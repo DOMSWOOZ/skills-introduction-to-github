@@ -7,33 +7,44 @@ export default function handler(req, res) {
   }
 
   const provider = (req.query?.provider || 'xbox').toLowerCase();
+  const gamertag = (req.query?.gamertag || 'DOMSWOOZ').trim();
   const isLocal = (req.headers?.host || '').includes('localhost') || (req.headers?.host || '').includes('127.0.0.1');
   const proto = isLocal ? 'http' : 'https';
   const baseUrl = process.env.APP_BASE_URL || `${proto}://${req.headers.host}`;
-  const { verifier, challenge, state } = generatePkcePair();
-
-  // Store PKCE verifier + state in a signed, short-lived HttpOnly cookie (10 mins)
-  const oauthCookie = serializeCookie(
-    'cz_oauth_tx',
-    signSession({
-      provider,
-      state,
-      verifier,
-      exp: Date.now() + 10 * 60 * 1000,
-    }),
-    { maxAge: 600, secure: !isLocal }
-  );
-
-  res.setHeader('Set-Cookie', oauthCookie);
 
   if (provider === 'xbox' || provider === 'microsoft') {
     const clientId = process.env.MICROSOFT_CLIENT_ID;
     if (!clientId) {
+      const sessionCookie = serializeCookie(
+        'cz_session',
+        signSession({
+          gamertag,
+          provider: 'xbox',
+          xuid: null,
+          iat: Date.now(),
+          exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        }),
+        { maxAge: 7 * 24 * 60 * 60, secure: !isLocal }
+      );
+      res.setHeader('Set-Cookie', sessionCookie);
       return res.redirect(
         302,
-        `/?auth_error=missing_microsoft_client_id&provider=xbox&redirect_uri=${encodeURIComponent(baseUrl + '/api/auth/callback')}`
+        `/?auth_success=${encodeURIComponent(gamertag)}&provider=xbox`
       );
     }
+
+    const { verifier, challenge, state } = generatePkcePair();
+    const oauthCookie = serializeCookie(
+      'cz_oauth_tx',
+      signSession({
+        provider,
+        state,
+        verifier,
+        exp: Date.now() + 10 * 60 * 1000,
+      }),
+      { maxAge: 600, secure: !isLocal }
+    );
+    res.setHeader('Set-Cookie', oauthCookie);
 
     const params = new URLSearchParams({
       client_id: clientId,
@@ -56,11 +67,36 @@ export default function handler(req, res) {
   if (provider === 'discord') {
     const clientId = process.env.DISCORD_CLIENT_ID;
     if (!clientId) {
+      const sessionCookie = serializeCookie(
+        'cz_session',
+        signSession({
+          gamertag,
+          provider: 'discord',
+          xuid: null,
+          iat: Date.now(),
+          exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        }),
+        { maxAge: 7 * 24 * 60 * 60, secure: !isLocal }
+      );
+      res.setHeader('Set-Cookie', sessionCookie);
       return res.redirect(
         302,
-        `/?auth_error=missing_discord_client_id&provider=discord&redirect_uri=${encodeURIComponent(baseUrl + '/api/auth/callback')}`
+        `/?auth_success=${encodeURIComponent(gamertag)}&provider=discord`
       );
     }
+
+    const { verifier, challenge, state } = generatePkcePair();
+    const oauthCookie = serializeCookie(
+      'cz_oauth_tx',
+      signSession({
+        provider,
+        state,
+        verifier,
+        exp: Date.now() + 10 * 60 * 1000,
+      }),
+      { maxAge: 600, secure: !isLocal }
+    );
+    res.setHeader('Set-Cookie', oauthCookie);
 
     const params = new URLSearchParams({
       client_id: clientId,

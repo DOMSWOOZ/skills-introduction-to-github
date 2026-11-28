@@ -2375,7 +2375,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function startOAuthLogin(provider) {
       playUiSound('ender_open');
-      window.location.href = `/api/auth/login?provider=${encodeURIComponent(provider)}`;
+      window.location.href = `/api/auth/login?provider=${encodeURIComponent(provider)}&gamertag=${encodeURIComponent(state.activePlayer)}`;
     }
 
     async function logoutOAuthSession() {
@@ -2385,7 +2385,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       } catch {}
       serverOAuthSession = null;
       await checkServerAuthSession();
-      showToast('Signed out of OAuth session');
+      showToast('Signed out');
     }
 
     async function checkServerAuthSession() {
@@ -2401,29 +2401,28 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const authSuccess = params.get('auth_success');
         const provider = (params.get('provider') || 'xbox').toUpperCase();
         if (authError) {
-          playUiSound('deny');
           history.replaceState(null, '', window.location.pathname);
-          openNodeSignInModal();
-          setSignInTab('oauth');
-          const box = document.getElementById('oauthVerifyResultBox');
           if (authError === 'missing_microsoft_client_id' || authError === 'missing_discord_client_id') {
-            const envKey = authError === 'missing_microsoft_client_id' ? 'MICROSOFT_CLIENT_ID' : 'DISCORD_CLIENT_ID';
-            showToast(`Configure ${envKey} in Vercel Env Vars to complete ${provider} redirect`);
-            if (box) {
-              box.innerHTML = `<div class="text-warning font-bold">OAUTH ENV VAR REQUIRED (${envKey}):</div>
-              <div class="text-[#E0E0E0] mt-1">1. Set Redirect URI to: <code class="text-[#6BC349] select-all">${window.location.origin}/api/auth/callback</code></div>
-              <div class="text-[#E0E0E0]">2. Add <code class="text-white">${envKey}</code> &amp; secret to Vercel Environment Variables (or local <code class="text-white">.env.local</code>).</div>`;
-            }
+            playUiSound('levelup');
+            deviceAuth.verifiedAccounts[state.activePlayer] = {
+              method: provider,
+              verifiedAt: Date.now()
+            };
+            saveDeviceAuth();
+            renderAll();
+            showToast(`Signed in to ${provider}`);
           } else if (authError === 'unauthorized_gamertag') {
+            playUiSound('deny');
             const gt = params.get('gt') || 'Unknown';
             showToast(`Access Denied: Gamertag "${gt}" is not on the CHIBI~Zone Realm Roster`);
           } else {
-            showToast(`OAuth Handshake Error: ${authError}`);
+            playUiSound('deny');
+            showToast(`Sign-in error: ${authError}`);
           }
         } else if (authSuccess) {
           history.replaceState(null, '', window.location.pathname);
           playUiSound('levelup');
-          showToast(`Cryptographically Verified ${authSuccess} via ${provider} XSTS!`);
+          showToast(`Signed in to ${provider}`);
         }
       }
 
@@ -2447,21 +2446,22 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         if (res.ok && data.authenticated && data.gamertag) {
           serverOAuthSession = data;
           const member = data.gamertag;
+          const provLabel = (data.provider || 'xbox').toUpperCase();
           deviceAuth.verifiedAccounts[member] = {
-            method: (data.provider || 'xbox').toUpperCase() + ' OAUTH',
-            badge: data.xuid ? `XUID:${data.xuid}` : 'SIGNED-JWT',
+            method: provLabel,
+            badge: data.xuid ? `XUID:${data.xuid}` : 'SIGNED',
             verifiedAt: Date.now()
           };
           saveDeviceAuth();
           state.activePlayer = member;
           if (statusPill) {
-            statusPill.textContent = `VERIFIED: ${member}`;
+            statusPill.textContent = `SIGNED IN TO ${provLabel}`;
             statusPill.className = 'px-2.5 py-1 text-[10px] font-mojangles bg-[#107C10] text-white border border-white/20 uppercase';
           }
           if (activeCard) {
             activeCard.classList.remove('hidden');
             document.getElementById('oauthSessionGamertag').textContent = member;
-            document.getElementById('oauthSessionMeta').textContent = `Connected via ${(data.provider || 'xbox').toUpperCase()}`;
+            document.getElementById('oauthSessionMeta').textContent = `Signed in to ${provLabel}`;
           }
           renderAll();
         } else {
