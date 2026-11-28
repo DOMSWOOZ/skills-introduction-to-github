@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- CONCEPT 2: "MINECRAFT TITLE EDITION: CHiBi & CZ" — 3D EXTRUDED MINECRAFT BLOCK TITLE + PIXEL FRETBOARD & CYRILLIC SUBTITLE -->
+  <rect x="0" y="0" width="512" height="512" fill="#0A0A0C"/>
+  <!-- Outer Ore UI Frame -->
+  <rect x="16" y="16" width="480" height="480" fill="#121216" stroke="#26262E" stroke-width="8"/>
+  <path d="M24 488V24h464" fill="none" stroke="#85D865" stroke-width="8"/>
+  <path d="M24 488h464V24" fill="none" stroke="#1E4713" stroke-width="12"/>
+  <rect x="44" y="44" width="424" height="424" fill="#141418" stroke="#08080A" stroke-width="8"/>
+
+  <!-- Top Minecraft Grass & Stone Block Header Strip -->
+  <rect x="64" y="64" width="384" height="24" fill="#3C8527"/>
+  <rect x="64" y="88" width="384" height="16" fill="#5C4033"/>
+
+  <!-- 3D EXTRUDED MINECRAFT TITLE-STYLE "CZ" MONOLITH (Centerpiece) -->
+  <!-- Deep 3D Extrusion Shadow (Minecraft Title Drop Block) -->
+  <g fill="#08080A">
+    <!-- C shadow -->
+    <path d="M88 148h144v44H136v68h96v44H88V148z"/>
+    <!-- Z shadow -->
+    <path d="M268 148h156v44l-92 68h92v44H268v-44l92-68h-92V148z"/>
+  </g>
+  <!-- 3D Stone Extrusion Depth Layer -->
+  <g fill="#3A3D45">
+    <path d="M84 136h144v44H132v68h96v44H84V136z"/>
+    <path d="M264 136h156v44l-92 68h92v44H264v-44l92-68h-92V136z"/>
+  </g>
+  <!-- Main Cracked Stone / Metallic Face of "CZ" (Minecraft Logo Style) -->
+  <g fill="#D0D1D4">
+    <path d="M78 122h144v44H126v68h96v44H78V122z"/>
+  </g>
+  <g fill="#6BC349">
+    <path d="M258 122h156v44l-92 68h92v44H258v-44l92-68h-92V122z"/>
+  </g>
+  <!-- Top Pixel Highlight Bevel on CZ Letters -->
+  <g fill="#FFFFFF">
+    <rect x="78" y="122" width="144" height="10"/>
+    <rect x="78" y="122" width="10" height="156"/>
+    <rect x="258" y="122" width="156" height="10"/>
+  </g>
+
+  <!-- Guitar Fretboard + 6 Strings Divider Bar Under CZ -->
+  <rect x="64" y="316" width="384" height="28" fill="#1C1C22" stroke="#FFB900" stroke-width="4"/>
+  <!-- 6 Guitar Strings & Fret Markers -->
+  <line x1="68" y1="324" x2="444" y2="324" stroke="#6BC349" stroke-width="3"/>
+  <line x1="68" y1="330" x2="444" y2="330" stroke="#F3F4F6" stroke-width="2"/>
+  <line x1="68" y1="336" x2="444" y2="336" stroke="#FFB900" stroke-width="3"/>
+  <rect x="140" y="318" width="6" height="24" fill="#FFB900"/>
+  <rect x="216" y="318" width="6" height="24" fill="#FFB900"/>
+  <rect x="292" y="318" width="6" height="24" fill="#FFB900"/>
+  <rect x="368" y="318" width="6" height="24" fill="#FFB900"/>
+
+  <!-- MINECRAFT TITLE BANNER: "CHiBi" (With 3D Gold/Emerald Block Letters) -->
+  <rect x="64" y="360" width="384" height="64" fill="#107C10" stroke="#F3F4F6" stroke-width="6"/>
+  <text x="256" y="407" text-anchor="middle" font-family="'Impact', 'Arial Black', sans-serif" font-weight="900" font-size="48" fill="#F3F4F6" letter-spacing="8">CHiBi~ZONE</text>
+
+  <!-- Russian Cyrillic & Music Producer Micro-Label Plate ("ЧИБИ // ЗОНА МУЗЫКИ") -->
+  <rect x="96" y="434" width="320" height="24" fill="#0A0A0C" stroke="#26262E" stroke-width="2"/>
+  <text x="256" y="451" text-anchor="middle" font-family="'Courier New', monospace" font-weight="700" font-size="14" fill="#FFB900" letter-spacing="3">ЧИБИ // REALM SOUND &amp; OPS</text>
+</svg>

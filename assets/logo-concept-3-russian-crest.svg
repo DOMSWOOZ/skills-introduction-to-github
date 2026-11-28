@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- CONCEPT 3: "ЧИБИ // BALALAIKA & AMP CREST" — RUSSIAN CONSTRUCTIVIST TRIANGLE GUITAR + SOUNDWAVE + CZ HERALDRY -->
+  <rect x="0" y="0" width="512" height="512" fill="#0A0A0C"/>
+  <!-- Outer Ore UI Frame -->
+  <rect x="16" y="16" width="480" height="480" fill="#121216" stroke="#26262E" stroke-width="8"/>
+  <path d="M24 488V24h464" fill="none" stroke="#FFB900" stroke-width="8"/>
+  <path d="M24 488h464V24" fill="none" stroke="#78350F" stroke-width="12"/>
+  <rect x="44" y="44" width="424" height="424" fill="#141418" stroke="#08080A" stroke-width="8"/>
+
+  <!-- Constructivist Angular Sunburst Rays (Muted 30% Surface Contrast) -->
+  <polygon points="256,240 60,60 140,60" fill="#1C1C22"/>
+  <polygon points="256,240 372,60 452,60" fill="#1C1C22"/>
+  <polygon points="256,240 60,220 60,300" fill="#1C1C22"/>
+  <polygon points="256,240 452,220 452,300" fill="#1C1C22"/>
+
+  <!-- Iconic Russian Triangular Balalaika / Flying-V Hybrid Guitar Shield (Center) -->
+  <!-- Guitar Neck & Headstock Rising Vertically at X=256 -->
+  <rect x="236" y="60" width="40" height="44" fill="#C41E1E" stroke="#FFB900" stroke-width="4"/>
+  <!-- 6 Tuning Pegs -->
+  <rect x="220" y="66" width="12" height="8" fill="#F3F4F6"/>
+  <rect x="220" y="82" width="12" height="8" fill="#F3F4F6"/>
+  <rect x="280" y="66" width="12" height="8" fill="#F3F4F6"/>
+  <rect x="280" y="82" width="12" height="8" fill="#F3F4F6"/>
+  <!-- Fretboard -->
+  <rect x="242" y="104" width="28" height="110" fill="#1C1C22" stroke="#F3F4F6" stroke-width="4"/>
+
+  <!-- Geometric Triangular Balalaika / Electric V Body -->
+  <polygon points="256,168 104,356 408,356" fill="#C41E1E" stroke="#FFB900" stroke-width="8"/>
+  <polygon points="256,192 132,340 380,340" fill="#121216" stroke="#6BC349" stroke-width="4"/>
+
+  <!-- Studio Audio Waveform + Guitar Soundhole Inside Triangle -->
+  <g fill="#6BC349">
+    <rect x="188" y="292" width="12" height="28"/>
+    <rect x="208" y="268" width="12" height="52"/>
+    <rect x="228" y="244" width="12" height="76"/>
+    <rect x="248" y="224" width="16" height="96" fill="#FFB900"/>
+    <rect x="272" y="244" width="12" height="76"/>
+    <rect x="292" y="268" width="12" height="52"/>
+    <rect x="312" y="292" width="12" height="28"/>
+  </g>
+
+  <!-- Interlocked "CZ" Monogram Flanking the Guitar Neck -->
+  <!-- Left "C" Block -->
+  <path fill="#F3F4F6" d="M96 124h76v22h-52v40h52v22H96V124z"/>
+  <!-- Right "Z" Block -->
+  <path fill="#6BC349" d="M340 124h76v22l-46 40h46v22h-76v-22l46-40h-46v-22z"/>
+
+  <!-- Bottom Banner: "CHiBi // ЧИБИ" Dual-Script Crest -->
+  <rect x="72" y="376" width="368" height="76" fill="#107C10" stroke="#F3F4F6" stroke-width="6"/>
+  <text x="256" y="420" text-anchor="middle" font-family="'Courier New', monospace" font-weight="900" font-size="38" fill="#F3F4F6" letter-spacing="4">CZ // CHiBi</text>
+  <text x="256" y="443" text-anchor="middle" font-family="'Courier New', monospace" font-weight="700" font-size="14" fill="#FFB900" letter-spacing="6">ЧИБИ · GUITAR &amp; REALM OPS</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- CONCEPT 1: "THE REDSTONE SHREDDER" — 16-BIT PIXEL ELECTRIC V-GUITAR + NOTE BLOCK + CZ MONOGRAM -->
+  <!-- Strict 0px Corner Geometry | Dominant #0A0A0C / #121216 Chassis | 30% #1C1C1E Surface | 10% Emerald & Crimson/Gold Accent -->
+  <rect x="0" y="0" width="512" height="512" fill="#0A0A0C"/>
+  <!-- Outer Ore UI 3D Beveled Frame -->
+  <rect x="16" y="16" width="480" height="480" fill="#121216" stroke="#26262E" stroke-width="8"/>
+  <!-- Top & Left Specular Bevel Highlight -->
+  <path d="M24 488V24h464" fill="none" stroke="#6BC349" stroke-width="8"/>
+  <!-- Bottom & Right Deep Bevel Lip -->
+  <path d="M24 488h464V24" fill="none" stroke="#1E4713" stroke-width="12"/>
+  <!-- Recessed Inventory Slot Inner Canvas -->
+  <rect x="44" y="44" width="424" height="424" fill="#141418" stroke="#08080A" stroke-width="8"/>
+
+  <!-- Subtle Pixel Equalizer Bars (Music Producer Backdrop) -->
+  <g fill="#1E2920">
+    <rect x="64" y="340" width="24" height="104"/>
+    <rect x="96" y="292" width="24" height="152"/>
+    <rect x="128" y="324" width="24" height="120"/>
+    <rect x="160" y="260" width="24" height="184"/>
+    <rect x="328" y="276" width="24" height="168"/>
+    <rect x="360" y="308" width="24" height="136"/>
+    <rect x="392" y="244" width="24" height="200"/>
+    <rect x="424" y="324" width="24" height="120"/>
+  </g>
+
+  <!-- Russian Constructivist / Imperial Gold Star & Cyrillic Music Note Accent (Top Left) -->
+  <g fill="#FFB900">
+    <rect x="84" y="76" width="16" height="16"/>
+    <rect x="68" y="92" width="48" height="16"/>
+    <rect x="84" y="108" width="16" height="16"/>
+  </g>
+  <!-- Minecraft Note Block Floating Musical Note (Top Right) -->
+  <g fill="#6BC349">
+    <rect x="384" y="76" width="48" height="16"/>
+    <rect x="384" y="92" width="16" height="48"/>
+    <rect x="416" y="92" width="16" height="48"/>
+    <rect x="368" y="124" width="32" height="24"/>
+    <rect x="400" y="124" width="32" height="24"/>
+  </g>
+
+  <!-- 16-BIT PIXEL ART FLYING-V ELECTRIC GUITAR (Diagonal Shredder Angle) -->
+  <!-- Guitar Headstock (Top Right Diagonal) -->
+  <g fill="#D48E00">
+    <rect x="336" y="88" width="32" height="16"/>
+    <rect x="320" y="104" width="48" height="16"/>
+    <rect x="320" y="120" width="32" height="16"/>
+  </g>
+  <!-- Tuning Pegs (Silver/White) -->
+  <g fill="#F3F4F6">
+    <rect x="320" y="72" width="12" height="12"/>
+    <rect x="352" y="72" width="12" height="12"/>
+    <rect x="368" y="104" width="12" height="12"/>
+  </g>
+
+  <!-- Guitar Fretboard & Neck (Deepslate + Gold Frets) -->
+  <g fill="#26262E">
+    <rect x="288" y="136" width="32" height="32"/>
+    <rect x="264" y="160" width="32" height="32"/>
+    <rect x="240" y="184" width="32" height="32"/>
+    <rect x="216" y="208" width="32" height="32"/>
+    <rect x="192" y="232" width="32" height="32"/>
+  </g>
+  <!-- Glowing Emerald Strings on Neck -->
+  <g fill="#6BC349">
+    <rect x="296" y="144" width="16" height="16"/>
+    <rect x="272" y="168" width="16" height="16"/>
+    <rect x="248" y="192" width="16" height="16"/>
+    <rect x="224" y="216" width="16" height="16"/>
+    <rect x="200" y="240" width="16" height="16"/>
+  </g>
+
+  <!-- Electric V-Guitar Body (Crimson Redstone & Obsidian Trim) -->
+  <!-- Outer Obsidian Pixel Outline -->
+  <g fill="#08080A">
+    <rect x="88" y="216" width="120" height="24"/>
+    <rect x="72" y="240" width="152" height="112"/>
+    <rect x="144" y="264" width="128" height="136"/>
+    <rect x="168" y="400" width="104" height="24"/>
+  </g>
+  <!-- Crimson Redstone Guitar Wings -->
+  <g fill="#C41E1E">
+    <rect x="96" y="232" width="104" height="24"/>
+    <rect x="88" y="256" width="128" height="48"/>
+    <rect x="88" y="304" width="80" height="32"/>
+    <rect x="160" y="272" width="88" height="112"/>
+    <rect x="184" y="384" width="64" height="24"/>
+  </g>
+  <!-- Specular Red Highlight Pixels -->
+  <g fill="#FF5E57">
+    <rect x="96" y="232" width="88" height="12"/>
+    <rect x="88" y="256" width="24" height="48"/>
+    <rect x="224" y="288" width="24" height="80"/>
+  </g>
+  <!-- Gold Humbucker Pickups & Bridge -->
+  <g fill="#FFB900">
+    <rect x="152" y="264" width="48" height="16"/>
+    <rect x="136" y="288" width="48" height="16"/>
+  </g>
+  <g fill="#F3F4F6">
+    <rect x="120" y="312" width="56" height="12"/>
+  </g>
+
+  <!-- Bold Pixel "CZ" Monogram Badge (Bottom Left Overlay) -->
+  <rect x="60" y="364" width="136" height="84" fill="#107C10" stroke="#F3F4F6" stroke-width="6"/>
+  <!-- Letter C -->
+  <path fill="#F3F4F6" d="M78 382h42v12H90v24h30v12H78V382z"/>
+  <!-- Letter Z -->
+  <path fill="#FFB900" d="M132 382h44v12l-26 24h26v12h-44v-12l26-24h-26v-12z"/>
+
+  <!-- Bottom Right "CHiBi" Pixel Plate -->
+  <rect x="212" y="380" width="236" height="68" fill="#1C1C22" stroke="#6BC349" stroke-width="4"/>
+  <text x="330" y="427" text-anchor="middle" font-family="'Courier New', monospace" font-weight="900" font-size="44" fill="#F3F4F6" letter-spacing="4">CHiBi</text>
+</svg>

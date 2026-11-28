@@ -38,6 +38,7 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.mcpack': 'application/octet-stream',
+  '.ai': 'application/postscript',
   '.zip': 'application/zip',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -276,7 +277,7 @@ const server = http.createServer(async (req, res) => {
         'Content-Type': mime,
         'Cache-Control': 'public, max-age=86400',
       };
-      if (ext === '.mcpack') {
+      if (ext === '.mcpack' || ext === '.ai') {
         headers['Content-Disposition'] = `attachment; filename="${safeName}"`;
       }
       res.writeHead(200, headers);

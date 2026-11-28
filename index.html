@@ -576,16 +576,20 @@
 
   <!-- ==================== AUTHENTIC XBOX SHELL HEADER ==================== -->
   <header class="bg-[#181818] border-b border-white/10 px-3 sm:px-6 flex items-center justify-between h-14 sticky top-0 z-30 gap-0">
-    <!-- Left Pinned Brand / Home Anchor (Never shrinks or gets overlapped by scrolling tabs) -->
+    <!-- Left Pinned Brand / Home Anchor (Updated with CHiBi Guitar / Minecraft Title / Russian Music Crest Logo) -->
     <div onclick="switchTab('shared')" title="Return to Shared Quest Board (Home)"
-      class="flex items-center gap-2.5 shrink-0 pr-3 sm:pr-4 border-r border-white/15 h-9 cursor-pointer select-none group">
-      <!-- Solid Xbox-style square badge -->
-      <div class="w-7 h-7 bg-[#107C10] group-hover:bg-[#149414] flex items-center justify-center border border-white/25 shrink-0">
-        <span class="font-mojangles text-xs text-white leading-none">CZ</span>
+      class="flex items-center gap-2.5 shrink-0 pr-3 sm:pr-4 border-r border-white/15 h-10 cursor-pointer select-none group">
+      <!-- Custom CHiBi & CZ Emblem Badge -->
+      <div class="w-9 h-9 bg-[#121216] group-hover:border-[#6BC349] flex items-center justify-center border border-white/25 shrink-0 overflow-hidden">
+        <img id="headerBrandLogoImg" src="/assets/logo-concept-1-guitar.svg" alt="CZ // CHiBi" class="w-full h-full object-cover" />
       </div>
-      <img src="/assets/realms-logo.png" alt="Minecraft Realms" class="h-5 w-auto object-contain hidden sm:block shrink-0" />
-      <span class="font-mc-ten text-base sm:text-lg tracking-wide text-white group-hover:text-[#6BC349] uppercase leading-none whitespace-nowrap">CHIBI~ZONE</span>
-      <span class="font-mono text-xs text-[#8E8E8E] hidden xl:inline whitespace-nowrap">/ REALMS COMMAND</span>
+      <div class="flex flex-col justify-center leading-none">
+        <div class="flex items-center gap-1.5">
+          <span class="font-mc-ten text-base sm:text-lg tracking-wide text-white group-hover:text-[#6BC349] uppercase leading-none whitespace-nowrap">CHiBi~ZONE</span>
+          <span id="headerBrandSubTag" class="px-1 py-0.5 text-[9px] font-mojangles bg-[#107C10] text-white border border-white/20 hidden sm:inline-block">CZ · ЧИБИ</span>
+        </div>
+        <span class="font-mono text-[9px] text-[#8E8E8E] tracking-widest uppercase hidden md:inline whitespace-nowrap mt-0.5">GUITAR · SOUND · REALMS OPS</span>
+      </div>
       <div id="inputHardwareBadge" class="ore-slot px-2 py-1 hidden 2xl:flex items-center gap-1.5 ml-1 shrink-0" title="Active Hardware Navigation Mode (Gamepad D-Pad, LB/RB, A/B/X/Y &amp; Arrow Keys supported)">
         <img src="/assets/controller_glyph_color.png" alt="" class="w-4 h-3.5 pixel-art object-contain" />
         <span id="inputHardwareDot" class="w-2 h-2 bg-[#6BC349] inline-block"></span>
@@ -1476,6 +1480,118 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- FULL-WIDTH ROW 5: CHiBi & CZ BRAND IDENTITY STUDIO (3 CONCEPTS + ADOBE ILLUSTRATOR .AI & 1024px SOCIAL MEDIA PNG DOWNLOADS) -->
+        <div class="md:col-span-12">
+          <div class="xb-panel overflow-hidden">
+            <div class="p-3 border-b border-white/10 bg-[#141415] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <img src="/assets/logo-concept-1-guitar.svg" alt="" class="w-5 h-5 object-contain border border-white/20" />
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">5. CHiBi &amp; CZ Brand Identity Studio (3 Custom Concepts · .AI Vector &amp; Social Media PNG Kit)</span>
+              </div>
+              <span class="font-mojangles text-[10px] text-warning uppercase">CLICK ANY CONCEPT TO EQUIP IN TOP-LEFT HEADER</span>
+            </div>
+            <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+
+              <!-- Concept 1 Card: The Redstone Shredder (16-Bit Pixel Electric V-Guitar) -->
+              <div class="ore-slot p-3.5 flex flex-col justify-between gap-3">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-center justify-between">
+                    <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">CONCEPT 01 // PIXEL GUITAR</span>
+                    <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
+                  </div>
+                  <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
+                    <img src="/assets/logo-concept-1-guitar.svg" alt="Concept 1: Pixel Electric Guitar" class="w-full h-full object-contain" />
+                  </div>
+                  <div>
+                    <h4 class="font-mc-ten text-base text-white uppercase">1. "THE REDSTONE SHREDDER"</h4>
+                    <p class="text-[11px] text-[#A0A0A0] mt-1 leading-relaxed">
+                      16-bit pixel-art Crimson Flying-V Electric Guitar with gold humbucker pickups, emerald strings, studio EQ bars, Imperial Gold Russian star, and bold <strong>CZ + CHiBi</strong> plates.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
+                  <button type="button" onclick="setHeaderLogoConcept(1)" id="btnEquipLogo1" class="ore-btn ore-btn-primary w-full py-2 text-xs font-mono uppercase">
+                    <span>Equip in Top Header ✓</span>
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <a href="/assets/chibi-logo-1-pixel-guitar.ai" download="chibi-logo-1-pixel-guitar.ai" class="ore-btn ore-btn-stone py-1.5 px-2 text-center font-mono text-[11px] font-semibold uppercase no-underline">
+                      <span>Download .AI</span>
+                    </a>
+                    <a href="/assets/chibi-logo-1-pixel-guitar-1024.png" download="chibi-logo-1-pixel-guitar-1024.png" class="ore-btn py-1.5 px-2 text-center font-mono text-[11px] uppercase no-underline">
+                      <span>Social .PNG</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Concept 2 Card: Minecraft Title Block Edition (3D Extruded CZ + Fretboard + Cyrillic) -->
+              <div class="ore-slot p-3.5 flex flex-col justify-between gap-3">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-center justify-between">
+                    <span class="bg-[#1C1C22] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-warning uppercase">CONCEPT 02 // MINECRAFT TITLE</span>
+                    <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
+                  </div>
+                  <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
+                    <img src="/assets/logo-concept-2-mctitle.svg" alt="Concept 2: Minecraft Title Style" class="w-full h-full object-contain" />
+                  </div>
+                  <div>
+                    <h4 class="font-mc-ten text-base text-white uppercase">2. "MINECRAFT TITLE MONOLITH"</h4>
+                    <p class="text-[11px] text-[#A0A0A0] mt-1 leading-relaxed">
+                      Authentic 3D-extruded Minecraft Title block letters (cracked stone <strong>C</strong> + emerald <strong>Z</strong>) sitting on a 6-string gold-fretted guitar neck above <strong>CHiBi~ZONE // ЧИБИ</strong>.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
+                  <button type="button" onclick="setHeaderLogoConcept(2)" id="btnEquipLogo2" class="ore-btn w-full py-2 text-xs font-mono uppercase">
+                    <span>Equip in Top Header</span>
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <a href="/assets/chibi-logo-2-minecraft-title.ai" download="chibi-logo-2-minecraft-title.ai" class="ore-btn ore-btn-stone py-1.5 px-2 text-center font-mono text-[11px] font-semibold uppercase no-underline">
+                      <span>Download .AI</span>
+                    </a>
+                    <a href="/assets/chibi-logo-2-minecraft-title-1024.png" download="chibi-logo-2-minecraft-title-1024.png" class="ore-btn py-1.5 px-2 text-center font-mono text-[11px] uppercase no-underline">
+                      <span>Social .PNG</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Concept 3 Card: Russian Constructivist Balalaika / V-Guitar & Soundwave Crest -->
+              <div class="ore-slot p-3.5 flex flex-col justify-between gap-3">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-center justify-between">
+                    <span class="bg-[#1C1C22] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-[#6BC349] uppercase">CONCEPT 03 // ЧИБИ CREST</span>
+                    <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
+                  </div>
+                  <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
+                    <img src="/assets/logo-concept-3-russian-crest.svg" alt="Concept 3: Russian Music Crest" class="w-full h-full object-contain" />
+                  </div>
+                  <div>
+                    <h4 class="font-mc-ten text-base text-white uppercase">3. "ЧИБИ // BALALAIKA &amp; AMP CREST"</h4>
+                    <p class="text-[11px] text-[#A0A0A0] mt-1 leading-relaxed">
+                      Russian Constructivist heraldic shield merging the iconic triangular Russian Balalaika / Flying-V guitar body with a live studio audio waveform and dual-script <strong>CZ // CHiBi · ЧИБИ</strong> badge.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2 pt-2 border-t border-white/10">
+                  <button type="button" onclick="setHeaderLogoConcept(3)" id="btnEquipLogo3" class="ore-btn w-full py-2 text-xs font-mono uppercase">
+                    <span>Equip in Top Header</span>
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <a href="/assets/chibi-logo-3-russian-music-crest.ai" download="chibi-logo-3-russian-music-crest.ai" class="ore-btn ore-btn-stone py-1.5 px-2 text-center font-mono text-[11px] font-semibold uppercase no-underline">
+                      <span>Download .AI</span>
+                    </a>
+                    <a href="/assets/chibi-logo-3-russian-music-crest-1024.png" download="chibi-logo-3-russian-music-crest-1024.png" class="ore-btn py-1.5 px-2 text-center font-mono text-[11px] uppercase no-underline">
+                      <span>Social .PNG</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
         </div>
 
       </div>
@@ -3015,6 +3131,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       renderGpsTable();
       renderBackpackSystem();
       renderOpsBackendConsole();
+      renderHeaderLogoConcept();
     }
 
     function renderSharedTasks() {
@@ -4052,6 +4169,40 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       bp.foodLocked = !bp.foodLocked;
       saveState();
       showToast(`Operator Override: ${player}'s Ration Oath is now ${bp.foodLocked ? 'SEALED 🔒' : 'UNLOCKED 🔓'}`);
+    }
+
+    const LOGO_CONCEPTS = {
+      1: { svg: '/assets/logo-concept-1-guitar.svg',        name: 'Concept 1: The Redstone Shredder (Pixel Guitar)', tag: 'CZ · SHRED' },
+      2: { svg: '/assets/logo-concept-2-mctitle.svg',       name: 'Concept 2: Minecraft Title Monolith',             tag: 'CZ · TITLE' },
+      3: { svg: '/assets/logo-concept-3-russian-crest.svg', name: 'Concept 3: ЧИБИ Balalaika & Amp Crest',           tag: 'CZ · ЧИБИ' }
+    };
+
+    function setHeaderLogoConcept(conceptId) {
+      const meta = LOGO_CONCEPTS[conceptId] || LOGO_CONCEPTS[1];
+      playUiSound('levelup');
+      state.activeLogoConcept = conceptId;
+      saveState();
+      showToast(`Equipped Top-Left Brand Logo: ${meta.name}`);
+    }
+
+    function renderHeaderLogoConcept() {
+      const activeId = state.activeLogoConcept || 1;
+      const meta = LOGO_CONCEPTS[activeId] || LOGO_CONCEPTS[1];
+      const imgEl = document.getElementById('headerBrandLogoImg');
+      const tagEl = document.getElementById('headerBrandSubTag');
+      if (imgEl) imgEl.src = meta.svg;
+      if (tagEl) tagEl.textContent = meta.tag;
+      [1, 2, 3].forEach(id => {
+        const btn = document.getElementById('btnEquipLogo' + id);
+        if (!btn) return;
+        if (id === activeId) {
+          btn.className = 'ore-btn ore-btn-primary w-full py-2 text-xs font-mono uppercase';
+          btn.innerHTML = '<span>Equipped in Header ✓</span>';
+        } else {
+          btn.className = 'ore-btn w-full py-2 text-xs font-mono uppercase';
+          btn.innerHTML = '<span>Equip in Top Header</span>';
+        }
+      });
     }
 
     function exportFullRealmJsonBackup() {
