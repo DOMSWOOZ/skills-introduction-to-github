@@ -400,6 +400,54 @@
         inset -2px -2px 0px #F59E0B;
     }
 
+    /* Authentic Minecraft Ore UI 3D Mechanical Toggle Switch (0px Radius) */
+    .ore-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 52px;
+      height: 26px;
+      background-color: #141415;
+      border: 2px solid #0B0B0C;
+      box-shadow:
+        inset 2px 2px 0px #09090A,
+        inset -2px -2px 0px #2C2D2F;
+      cursor: pointer;
+      padding: 2px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ore-toggle[aria-checked="true"] {
+      background-color: #1E4713;
+      border-color: #0B0B0C;
+      box-shadow:
+        inset 2px 2px 0px #14300C,
+        inset -2px -2px 0px #3C8527;
+    }
+
+    .ore-toggle-thumb {
+      width: 22px;
+      height: 18px;
+      background-color: var(--ore-stone-face);
+      border: 2px solid #0B0B0C;
+      box-shadow:
+        inset 1px 1px 0px #FFFFFF,
+        inset -1px -2px 0px var(--ore-stone-dark);
+      transition: transform 90ms linear, background-color 90ms linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ore-toggle[aria-checked="true"] .ore-toggle-thumb {
+      transform: translateX(22px);
+      background-color: var(--ore-green-face);
+      box-shadow:
+        inset 1px 1px 0px var(--ore-green-light),
+        inset -1px -2px 0px var(--ore-green-dark);
+    }
+
     /* Xbox Controller / Keyboard Focus Ring (Strict 2px Solid White) */
     .ore-btn:focus-visible,
     .ore-btn-primary:focus-visible,
@@ -584,15 +632,11 @@
           <span class="font-mojangles text-xs bg-black/15 px-1.5 py-0.5 text-[#1E1E1F]">X</span>
         </button>
 
-        <!-- Dark Slate Keycap Row: Audio Toggle & Ops Console Shortcut -->
-        <div class="grid grid-cols-2 gap-2">
+        <!-- Dark Slate Keycap Row: Audio Toggle -->
+        <div class="grid grid-cols-1 gap-2">
           <button onclick="toggleSound()" class="ore-btn w-full">
             <span id="soundToggleBtn" class="font-sans text-xs text-[#E0E0E0] uppercase">SFX: ON</span>
-            <span class="font-mono text-[11px] text-[#8E8E8E]">AUD</span>
-          </button>
-          <button id="sidebarOpsShortcutBtn" onclick="switchTab('ops')" title="OPs ONLY Back-End Console (Operators Only)" class="ore-btn w-full">
-            <span class="font-sans text-xs text-[#E0E0E0] uppercase">OPs ONLY</span>
-            <span class="font-mono text-[11px] text-[#6BC349]">OPS</span>
+            <span class="font-mono text-[11px] text-[#8E8E8E]">AUDIO</span>
           </button>
         </div>
       </div>
@@ -1341,7 +1385,15 @@
                   <button type="button" onclick="applyOpsGeneratedClaimCodeNow()" class="ore-btn ore-btn-primary px-2.5 py-1.5 text-[11px] font-mono uppercase">Apply Now ✓</button>
                 </div>
               </div>
-              <div id="opsRosterAdminList" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto pt-1"></div>
+              <div id="opsRosterAdminList" class="flex flex-col gap-2 max-h-64 overflow-y-auto pt-1"></div>
+
+              <!-- Operator-Only New Realm Member Registration (Moved out of public sign-in modal) -->
+              <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                <input type="text" id="newCrewModalInput" placeholder="Register New Realm Member Gamertag..." class="ore-slot ui-input flex-1 px-3 py-2 text-xs font-mono" />
+                <button type="button" onclick="addCrewFromModal()" class="ore-btn ore-btn-stone px-3 py-2 text-xs font-mono font-semibold uppercase">
+                  <span>+ Add Member</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1521,13 +1573,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 <span class="font-mojangles text-[10px] bg-black/30 px-1 text-white">A</span>
               </button>
             </form>
-          </div>
-
-          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-            <input type="text" id="newCrewModalInput" placeholder="Add Realm Member Gamertag..." class="ore-slot ui-input flex-1 px-3 py-2 text-xs font-mono" />
-            <button onclick="addCrewFromModal()" class="ore-btn ore-btn-stone px-3 py-2 text-xs font-mono font-semibold uppercase">
-              <span>+ Register</span>
-            </button>
           </div>
         </div>
 
@@ -2440,18 +2485,24 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function addCrewFromModal() {
+      if (getMemberRole(state.activePlayer) !== 'Operator') {
+        playUiSound('deny');
+        showToast('Operator clearance required to register new Realm members');
+        return;
+      }
       const input = document.getElementById('newCrewModalInput');
       const clean = input.value.trim();
       if (!clean) return;
       if (!state.crew.includes(clean)) state.crew.push(clean);
+      if (!state.memberRoles) state.memberRoles = { ...DEFAULT_STATE.memberRoles };
+      if (!state.memberRoles[clean]) state.memberRoles[clean] = 'Member';
       if (!state.privateVaults[clean]) {
         state.privateVaults[clean] = { pinHash: null, mustChangePin: false, encryptedPayload: null, itemCount: 0 };
       }
-      state.activePlayer = clean;
+      playUiSound('levelup');
       input.value = '';
       saveState();
-      closeNodeSignInModal();
-      showToast('Registered new Realm member: ' + clean);
+      showToast('Operator registered new Realm Member: ' + clean);
     }
 
     function switchTab(tab) {
@@ -3834,7 +3885,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       updateOpsGeneratedClaimCodePreview();
 
-      // Render Operator Roster Role, Oath & Tier Admin rows
+      // Render Operator Roster Role Toggle Switches & Oath Lock Toggle Switches inside OPs ONLY
       const adminListEl = document.getElementById('opsRosterAdminList');
       if (adminListEl) {
         adminListEl.innerHTML = state.crew.map(name => {
@@ -3843,37 +3894,57 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           const tiersDone = getPlayerCompletedBackpackTiers(name);
           const locked = isPlayerFoodOathLocked(name);
           const role = getMemberRole(name);
+          const isOp = role === 'Operator';
           const isFounder = FOUNDER_OPERATORS.has(name);
+          const safeName = name.replace(/'/g, "\\'");
           return `
-            <div class="ore-slot p-2 flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2 min-w-0">
-                <img src="${getAvatar(name)}" alt="" class="w-6 h-6 object-cover border border-white/15 pixel-art shrink-0" />
+            <div class="ore-slot p-2.5 flex items-center justify-between gap-3 flex-wrap">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${getAvatar(name)}" alt="" class="w-7 h-7 object-cover border border-white/15 pixel-art shrink-0" />
                 <div class="min-w-0">
                   <div class="font-mono text-xs font-bold text-white truncate flex items-center gap-1.5">
                     <span>${name}</span>
-                    <span class="px-1.5 py-0.5 text-[9px] font-mojangles ${role === 'Operator' ? 'bg-[#107C10] text-white border border-white/25' : 'bg-[#1C1C1C] text-[#A0A0A0] border border-white/10'} uppercase">${isFounder ? 'FOUNDER OP' : role.toUpperCase()}</span>
+                    <span class="px-1.5 py-0.5 text-[9px] font-mojangles ${isOp ? 'bg-[#107C10] text-white border border-white/25' : 'bg-[#1C1C1C] text-[#A0A0A0] border border-white/10'} uppercase">${isFounder ? 'FOUNDER OP' : role.toUpperCase()}</span>
                     <span class="text-[10px] font-mojangles text-[#8E8E8E]">(${tiersDone}/5)</span>
                   </div>
                   <div class="font-mojangles text-[10px] text-[#A0A0A0] flex items-center gap-1 mt-0.5">
                     <img src="${pFood.icon}" alt="" class="w-3 h-3 pixel-art" />
                     <span>${pFood.name}</span>
-                    <span>${locked ? '🔒 SEALED' : '🔓 OPEN'}</span>
                   </div>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${isFounder ? `
-                  <span class="px-2 py-1 text-[9px] font-mojangles text-[#6BC349] bg-[#141415] border border-white/10 uppercase">PERMANENT OP</span>
-                ` : `
-                  <button type="button" onclick="opsToggleMemberOperatorRole('${name.replace(/'/g, "\\'")}')"
-                    class="${role === 'Operator' ? 'ore-btn text-warning' : 'ore-btn ore-btn-primary'} px-2 py-1 text-[10px] font-mono uppercase">
-                    ${role === 'Operator' ? 'Revoke OP' : 'Grant OP ★'}
+
+              <!-- Tactile Ore UI Hardware Toggle Switches (Operator Title Toggle + Oath Lock Toggle) -->
+              <div class="flex items-center gap-4 shrink-0">
+                <!-- Toggle 1: Operator Title (OPs ONLY Access) -->
+                <div class="flex items-center gap-2">
+                  <div class="text-right">
+                    <span class="block font-mono text-[9px] uppercase text-[#8E8E8E] leading-none">OPERATOR</span>
+                    <span class="font-mojangles text-[10px] ${isOp ? 'text-[#6BC349]' : 'text-[#8E8E8E]'}">${isFounder ? 'LOCKED ON' : (isOp ? 'ON' : 'OFF')}</span>
+                  </div>
+                  <button type="button" role="switch" aria-checked="${isOp}"
+                    ${isFounder ? 'disabled title="Founder Operator title cannot be turned off"' : `onclick="opsToggleMemberOperatorRole('${safeName}')"`}
+                    class="ore-toggle ${isFounder ? 'opacity-80 cursor-not-allowed' : ''}">
+                    <span class="ore-toggle-thumb">
+                      <span class="font-mojangles text-[8px] ${isOp ? 'text-white' : 'text-[#1E1E1F]'}">${isOp ? 'I' : 'O'}</span>
+                    </span>
                   </button>
-                `}
-                <button type="button" onclick="opsTogglePlayerOathLock('${name.replace(/'/g, "\\'")}')"
-                  class="ore-btn px-2 py-1 text-[10px] font-mono uppercase">
-                  ${locked ? 'Unlock Oath' : 'Seal Oath'}
-                </button>
+                </div>
+
+                <!-- Toggle 2: Ration Oath Lock -->
+                <div class="flex items-center gap-2 pl-3 border-l border-white/10">
+                  <div class="text-right">
+                    <span class="block font-mono text-[9px] uppercase text-[#8E8E8E] leading-none">OATH LOCK</span>
+                    <span class="font-mojangles text-[10px] ${locked ? 'text-warning' : 'text-[#8E8E8E]'}">${locked ? 'SEALED' : 'OPEN'}</span>
+                  </div>
+                  <button type="button" role="switch" aria-checked="${locked}"
+                    onclick="opsTogglePlayerOathLock('${safeName}')"
+                    class="ore-toggle">
+                    <span class="ore-toggle-thumb">
+                      <span class="font-mojangles text-[8px] ${locked ? 'text-white' : 'text-[#1E1E1F]'}">${locked ? '🔒' : 'O'}</span>
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
           `;
