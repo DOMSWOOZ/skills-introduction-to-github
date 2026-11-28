@@ -1397,19 +1397,36 @@
             </div>
           </div>
 
-          <!-- 4. Community State Backup, Auth Reset & Database Maintenance -->
+          <!-- 4. Security, State Snapshot & Auth Maintenance -->
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/lock-locked.png" alt="" class="w-4 h-4 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">4. Security, State Snapshot &amp; Auth Maintenance</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">4. Security, OAuth Diagnostics &amp; State Snapshot</span>
               </div>
               <span class="font-mojangles text-[10px] text-white">AES-256-GCM</span>
             </div>
-            <div class="p-4 flex flex-col gap-2.5 text-xs">
+            <div class="p-4 flex flex-col gap-3 text-xs">
               <p class="text-[#A0A0A0] leading-relaxed">
-                Administrative controls for resetting test PINs/sessions, exporting the full Realm JSON state, or opening the OAuth2 / XSTS configuration inspector.
+                Administrative controls for resetting test PINs/sessions, exporting the full Realm JSON state, and inspecting the live Xbox Live XSTS &amp; Discord OAuth2 server environment variables.
               </p>
+
+              <!-- Live Provider Configuration & Redirect URI Inspector (Moved here to OPs ONLY) -->
+              <div id="oauthVerifyResultBox" class="ore-slot p-3 text-xs font-mono text-[#A0A0A0] flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[#8E8E8E]">CALLBACK REDIRECT URI:</span>
+                  <code id="oauthCallbackUriDisplay" class="text-white select-all break-all">/api/auth/callback</code>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[#8E8E8E]">MICROSOFT_CLIENT_ID:</span>
+                  <span id="oauthMsConfigBadge" class="text-warning">CHECKING...</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[#8E8E8E]">DISCORD_CLIENT_ID:</span>
+                  <span id="oauthDiscordConfigBadge" class="text-warning">CHECKING...</span>
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button type="button" onclick="exportFullRealmJsonBackup()" class="ore-btn ore-btn-stone py-2 px-3 text-xs font-mono font-semibold uppercase">
                   <span>Export Full State (.JSON)</span>
@@ -1538,7 +1555,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       </div>
 
       <div class="p-5 flex flex-col gap-4 max-h-[78vh] overflow-y-auto">
-        <!-- Auth Mode Switcher: Method 1 (Realm Roster & PIN Lock) vs Method 2 (Xbox / Discord OAuth2 Gate) -->
+        <!-- Auth Mode Switcher: Method 1 (Realm Roster & PIN) vs Method 2 (Xbox & Discord Sign-In) -->
         <div class="grid grid-cols-2 gap-2">
           <button onclick="setSignInTab('nodes')" id="signin-tab-nodes"
             class="ore-btn ore-btn-primary text-xs font-mono uppercase">
@@ -1547,7 +1564,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           </button>
           <button onclick="setSignInTab('oauth')" id="signin-tab-oauth"
             class="ore-btn text-xs font-mono uppercase">
-            <span>2. Xbox / Discord OAuth</span>
+            <span>2. Xbox &amp; Discord</span>
             <span class="font-mojangles text-[10px] bg-black/30 px-1.5 py-0.5 text-white">RB</span>
           </button>
         </div>
@@ -1555,7 +1572,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         <!-- TAB A: REALM ROSTER NODES (Locked accounts require PIN or OAuth verification) -->
         <div id="signInNodesPanel" class="flex flex-col gap-4">
           <p class="text-xs text-[#A0A0A0]">
-            Each Realm member's account is locked to their identity. Selecting a PIN-protected Operator/Member requires their confidential PIN (or verified Xbox/Discord Gamertag).
+            Select your Gamertag below to switch into your Realm profile.
           </p>
           <div id="modalCrewNodeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
 
@@ -1576,20 +1593,20 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           </div>
         </div>
 
-        <!-- TAB B: CRYPTOGRAPHIC OAUTH2 + XBOX LIVE XSTS IDENTITY GATE (/api/auth/login -> /api/auth/callback) -->
+        <!-- TAB B: CLEAN PLAYER-FACING XBOX LIVE & DISCORD SIGN-IN -->
         <div id="signInOAuthPanel" class="hidden flex flex-col gap-4">
           <div class="xb-panel p-4 bg-[#141415] flex flex-col gap-4">
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">SERVER-SIDE PKCE + XBOX LIVE XSTS HANDSHAKE</span>
-                <h4 class="font-mc-ten text-base text-white uppercase mt-0.5">XBOX CONSOLE &amp; DISCORD OAUTH2 GATE</h4>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">VERIFIED REALM IDENTITY</span>
+                <h4 class="font-mc-ten text-base text-white uppercase mt-0.5">ACCOUNT SIGN-IN</h4>
               </div>
               <span id="oauthSessionStatusPill" class="px-2.5 py-1 text-[10px] font-mojangles bg-[#1C1C1C] text-[#A0A0A0] border border-white/10 uppercase">
-                CHECKING /API/AUTH/ME
+                NOT SIGNED IN
               </span>
             </div>
 
-            <!-- Active Signed Session Banner (Shown when /api/auth/me returns authenticated: true) -->
+            <!-- Active Signed Session Banner -->
             <div id="oauthActiveSessionCard" class="hidden ore-slot p-3 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <div class="w-3 h-3 bg-[#107C10] border border-white/30"></div>
@@ -1606,50 +1623,28 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             </div>
 
             <p class="text-xs text-[#A0A0A0] leading-relaxed">
-              Authenticates directly with <strong>Microsoft Live → Xbox Live User Auth → XSTS (`xsts.auth.xboxlive.com`)</strong> or <strong>Discord OAuth2</strong> using a server-side `HttpOnly` PKCE challenge (`cz_oauth_tx`) and verifies your cryptographically signed `gtg` Gamertag claim against the 6-member Realm allowlist before issuing an `HMAC-SHA256` session cookie (`cz_session`).
+              Sign in with your Xbox Live or Discord account to automatically link your CHIBI~Zone Realm Gamertag.
             </p>
 
-            <!-- Tactile Ore UI Console Keycap Sign-In Buttons -->
+            <!-- Clean, Professionally Finished Console Keycap Sign-In Buttons (Title Only) -->
             <div class="flex flex-col gap-3">
               <button type="button" onclick="startOAuthLogin('xbox')"
-                class="ore-btn ore-btn-primary w-full py-3 px-4">
+                class="ore-btn ore-btn-primary w-full py-3.5 px-4">
                 <div class="flex items-center gap-3">
-                  <div class="w-6 h-6 bg-[#107C10] border border-white/30 flex items-center justify-center font-mojangles text-xs text-white">X</div>
-                  <div class="text-left">
-                    <div class="font-mc-ten text-sm uppercase text-white leading-tight">Sign In with Xbox Live (Microsoft XSTS)</div>
-                    <div class="font-mono text-[10px] text-white/80">GET /api/auth/login?provider=xbox · Scope: XboxLive.signin</div>
-                  </div>
+                  <div class="w-7 h-7 bg-[#107C10] border border-white/30 flex items-center justify-center font-mojangles text-xs text-white shrink-0">X</div>
+                  <span class="font-mc-ten text-base uppercase text-white tracking-wide">Sign In with Xbox Live</span>
                 </div>
                 <span class="font-mojangles text-xs bg-black/30 px-2 py-0.5 text-white">A</span>
               </button>
 
               <button type="button" onclick="startOAuthLogin('discord')"
-                class="ore-btn w-full py-3 px-4">
+                class="ore-btn w-full py-3.5 px-4">
                 <div class="flex items-center gap-3">
-                  <div class="w-6 h-6 bg-[#262626] border border-white/20 flex items-center justify-center font-mojangles text-xs text-[#E0E0E0]">D</div>
-                  <div class="text-left">
-                    <div class="font-mc-ten text-sm uppercase text-white leading-tight">Sign In with Discord OAuth2</div>
-                    <div class="font-mono text-[10px] text-[#A0A0A0]">GET /api/auth/login?provider=discord · Scope: identify</div>
-                  </div>
+                  <div class="w-7 h-7 bg-[#262626] border border-white/20 flex items-center justify-center font-mojangles text-xs text-[#E0E0E0] shrink-0">D</div>
+                  <span class="font-mc-ten text-base uppercase text-white tracking-wide">Sign In with Discord</span>
                 </div>
                 <span class="font-mojangles text-xs bg-black/40 px-2 py-0.5 text-[#E0E0E0]">X</span>
               </button>
-            </div>
-
-            <!-- Live Provider Configuration & Redirect URI Inspector -->
-            <div id="oauthVerifyResultBox" class="ore-slot p-3 text-xs font-mono text-[#A0A0A0] flex flex-col gap-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[#8E8E8E]">CALLBACK REDIRECT URI:</span>
-                <code id="oauthCallbackUriDisplay" class="text-white select-all">/api/auth/callback</code>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-[#8E8E8E]">MICROSOFT_CLIENT_ID:</span>
-                <span id="oauthMsConfigBadge" class="text-warning">CHECKING...</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-[#8E8E8E]">DISCORD_CLIENT_ID:</span>
-                <span id="oauthDiscordConfigBadge" class="text-warning">CHECKING...</span>
-              </div>
             </div>
           </div>
         </div>
@@ -2432,13 +2427,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           if (activeCard) {
             activeCard.classList.remove('hidden');
             document.getElementById('oauthSessionGamertag').textContent = member;
-            document.getElementById('oauthSessionMeta').textContent = `Provider: ${(data.provider || 'xbox').toUpperCase()} ${data.xuid ? '· XUID: ' + data.xuid : ''} · 7-Day HMAC Cookie`;
+            document.getElementById('oauthSessionMeta').textContent = `Connected via ${(data.provider || 'xbox').toUpperCase()}`;
           }
           renderAll();
         } else {
           serverOAuthSession = null;
           if (statusPill) {
-            statusPill.textContent = 'NO ACTIVE OAUTH COOKIE';
+            statusPill.textContent = 'NOT SIGNED IN';
             statusPill.className = 'px-2.5 py-1 text-[10px] font-mojangles bg-[#1C1C1C] text-[#A0A0A0] border border-white/10 uppercase';
           }
           if (activeCard) activeCard.classList.add('hidden');
