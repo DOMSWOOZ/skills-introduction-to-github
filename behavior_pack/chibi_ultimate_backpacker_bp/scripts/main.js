@@ -74,8 +74,55 @@ function getPlayerState(player) {
   };
 }
 
+// World-Level Realm Ledger: Stores all 6 members' progress on the Realm World itself so that even if a member completes tiers at 3 AM while DOMSWOOZ is offline, the moment any Operator joins the Realm later, the world automatically broadcasts every member's offline progress to Bridge #1!
+function getWorldRealmLedger() {
+  const raw = world.getDynamicProperty("cz_world_ledger_v5");
+  if (raw && typeof raw === "string") {
+    try { return JSON.parse(raw); } catch {}
+  }
+  return {};
+}
+
+function saveToWorldRealmLedger(playerName, state) {
+  try {
+    const ledger = getWorldRealmLedger();
+    ledger[playerName] = {
+      foodId: state.foodId,
+      foodLocked: state.foodLocked,
+      levels: state.levels,
+      updatedAt: Date.now()
+    };
+    world.setDynamicProperty("cz_world_ledger_v5", JSON.stringify(ledger));
+  } catch {}
+}
+
+function broadcastFullWorldLedgerToBridge() {
+  try {
+    const ledger = getWorldRealmLedger();
+    for (const [playerName, entry] of Object.entries(ledger)) {
+      if (!entry || !entry.levels) continue;
+      for (const lvl of [1, 2, 3, 4, 5]) {
+        const filledSlots = entry.levels[lvl] || 0;
+        if (filledSlots > 0) {
+          const claimCode = generateInGameClaimCode(playerName, lvl, filledSlots, entry.foodId || "spider_eye");
+          const syncPacket = {
+            player: playerName,
+            levelId: lvl,
+            filledSlots,
+            foodId: entry.foodId || "spider_eye",
+            claimCode,
+            timestamp: entry.updatedAt || Date.now()
+          };
+          console.warn(`[CHIBI_BACKPACK_SYNC] ${JSON.stringify(syncPacket)}`);
+        }
+      }
+    }
+  } catch {}
+}
+
 function savePlayerState(player, state) {
   player.setDynamicProperty("cz_backpack_v5", JSON.stringify(state));
+  saveToWorldRealmLedger(player.name, state);
 }
 
 function getCompletedTierCount(state) {
@@ -396,6 +443,19 @@ world.afterEvents.worldInitialize.subscribe(() => {
     const oldObj = world.scoreboard.getObjective("cz_backpack");
     if (oldObj) world.scoreboard.removeObjective("cz_backpack");
   } catch {}
+});
+
+// Auto-Sync Offline Member Progress Whenever Any Player/Operator Joins the Realm
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (!initialSpawn || !player) return;
+  system.runTimeout(() => {
+    try {
+      const state = getPlayerState(player);
+      saveToWorldRealmLedger(player.name, state);
+      updatePlayerHudAndScoreboard(player, state);
+      broadcastFullWorldLedgerToBridge();
+    } catch {}
+  }, 40);
 });
 
 // 1. Immediate container check on interaction + register block for 20-tick live polling while open
