@@ -64,6 +64,9 @@ const MC_LOG_DIRS = [
   process.env.APPDATA
     ? path.join(process.env.APPDATA, 'Minecraft Bedrock', 'logs')
     : null,
+  process.env.APPDATA
+    ? path.join(process.env.APPDATA, 'Minecraft Bedrock', 'Users', '16914474525563813195', 'games', 'com.mojang', 'logs')
+    : null,
   path.join(__dirname, 'mc_logs'),
 ].filter(Boolean);
 

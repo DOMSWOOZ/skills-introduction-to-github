@@ -1728,8 +1728,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
   </div>
 
   <script>
-    // Bump to v4_spider_oath so DOMSWOOZ's Locked Spider Eye Vampire Oath loads immediately!
-    const STORAGE_KEY = 'chibi_zone_realm_v4_spider_oath';
+    // Bump to v5_pin_locked so DOMSWOOZ's permanent PIN hash loads immediately!
+    const STORAGE_KEY = 'chibi_zone_realm_v5_pin_locked';
     const DEVICE_AUTH_KEY = 'chibi_zone_device_auth_v3';
     let sfxEnabled = true;
 
@@ -1869,12 +1869,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       return JSON.parse(new TextDecoder().decode(pt));
     }
 
-    // Zero-Plaintext Default State: DOMSWOOZ's starter PIN is stored ONLY as a SHA-256 digest
+    // Zero-Plaintext Default State: DOMSWOOZ's permanent PIN is stored ONLY as a SHA-256 digest
     // and DOMSWOOZ's secret vault items exist ONLY as AES-256-GCM ciphertext!
-    const DOMSWOOZ_STARTER_HASH = '272d7ee0953be793aab5428c2bf831320186776a8dda22e0f2abc260f7c158ca';
+    const DOMSWOOZ_STARTER_HASH = '28ce145c654f64ad5e689c9d87fb5a19306ded522a1bbc575a2c615397da6ec0';
     const DOMSWOOZ_ENCRYPTED_VAULT = {
-      iv: '5zL7PvTepmRPo5C4',
-      ct: 'JBPbbm9736XAtuI4JCv1fY80A1r3fVGqsWm4Ua3Aa7ALqUvDqDdzifjjn0jROYxWDmp0306odMs5abvqNPkBtdg1SmDZtL/lEnuKsY+R7jo03WKX8ZDKJKGgqxEMjHoASdgbJu7deYAhq0u9R+L96KIP/yptKkakvgvURg4kkeb5u2A28F4SSfpW4Vu01s6FXvzylZVT1awZ47vLAht9uyFxP5x61eV1Azxcy/jGhZ1EoobYB8ka90ROpX8OuMu9AFdTHhYikkz7i9wM5/Ys6y6wa8HtnFEuJD5H7gmQbPszwgx9YxVaHlLgVQ4yU8rtZlpO2xforSBPTs+9Y5eutKHAuRx8w1BuDpd3sOwjG3GIQlIdfC+kn4XJc69mmGWbPhd+bHjwali8IcxWVq9sHXcDZr2O6dg+uwwcB4n61FbUKTjf1JyViL0Oj3Sf3Bnz197GBkQnUUFxUtZ69PlHxKD404D+KeINcJxzPX9edrK7h37Xqc8ggKA4VJNfYpH8MqurirnkWx/aOCp2DGFlwYusXtlUYncTR62XnmzV7OTRMRiipGNxItPIpaAi8qdoR8/ww3TyxReHTyNOyI2zSW2LwhQp4IYy/KJ94XERWhtOUwb7QjgowJnWrPpZ/MDEC096RCJ7C6Uc4pi590vRQCjeXYiU7RXTROeCtfvF6Ype4s6dGanzM2lgzZKzEDj/W21cFwVF7ml6KsU1P0tMINezv/aivL7cJFsdT80nM1u5s9VfcrQ6wRbAzw70qW9hlPrjnKKoLGo4IBh2I19XH4ks6Llhc39ms+22ec0QJWjS1ykX9MULs8J0ElvLaGZ2QJESiNszFCzpFOeqAN9YKdD6uO+muqFMGrtlLeGPjh8MM0IX/7KR6MlGFeVl5vPP3XOOETyVZXjIpFMg90HQLV4rF2vJupfbsOvK+6er+r5Zd3vZ5NqyxA4w2pLeNjf1MdmX+308DUM9jaNtB1zYE4+83B6a+CBFbRx41LPIj+cCAO4mo7UO3Z7GMjBetXGtcylKYg91N9MNOhM9Wbc4GGiTpwayCfJjovdhugjId/h9CW6HM/MtNYVna9QL9xI8felU4A4uFm+IR56drXm/jhRMJq/sLifnSPSHWsBPKTeK4UIuTz041uiMysxJKDGUs0JMWvE9N966MkmGtlfWkjtaKlLBY9NUkXqUlFhnPr4GbrqTc1LC3DTL'
+      iv: 'wCNBN5oY1/DbRGud',
+      ct: 'Qkqo2BZd4xsjk9HbeoneAMC2oqJWXcV04252YZYBjhFCSyArttPKpqlM9yj9KzRaO2ud5pZCEJbiefvgen5VJoL0y/D3oLy2Bo+cjiO9Bc9mr+WzrSHrXr/fXvLHBL0su49E06pRCsarM+KLXSF0u0onDe0Ccn1x5FABCWNbC/0zCp39Hu1+ko780V5HY1na0JPHtlKeOnUjpwWzQ3ZchUCN4LNiWlQeXyXSx9hS+0ffftyzp3LwVdGUe8SSndFjF/9lTL7bmFzDzmgB3fdsNFVFqJ1dvvT7R+agOio+kq/P7zewsmPzEWQbNCl2CUbM4qb4fWufb79LynpNX+uhKcF84vj6jXQfRR0yttDm2mMvOD4ZUuDZU0kpn9STcmYJBza4zAiLCtVSHrGcJmyG4BXP4+uf94aCcVHuPdK8XTB/256RIuo4nQX7E1nX7IAxJRtUR181SAc1vd5UOzNbT6rTZAhXOYCnDoBaaDrTUWVuxUphxDncAdvtjIYHxBhbB8+Q5khXCjFDkYuS2Or0ZLZVMiVg6C8o9/G3sImD8U7xQvvui9US0/dSV3eMUh9TfKQoFX9HXAdk0kK0V8YZpRUDfPKs8M10RQWItc9pEKUUj2JZCAn2axBZomPtN5PqZKFcB7iDb7Cux6KnSvzmv/Yh0/jvcE5axmE80Y/HPLwceWwei264KkC/t31Iq7uxkzHK1gChBG83Tfkbq5azdvry4tCcNGc5oly6RICcPbsgZ/uMiBqN6G99VOoEuhJ5dVh2avrwEHjB+q3uum8sNMZ/P5R5Uqna9x8dMqwvS48WU6oVtAHnQ4hZ/jWRdJ81QpXNhebCgCRIBdrNBB4DaW4N25oxaGeTtfofUTn1tLyfLu+2H6l6v4q80kV3AuVfifUt6GHYcLD9zSOxo4NBKHFmTFDCIlkVhFOnOr4S7Mz+j8M8pJJ0thC23AMxLphcAxZymNKBeYdtmWe85hiRLZpvT6/QNPl/ml77FXq85hHixjplwCMqxFPPxAA3vwrs9mnvgQj44jR95FTMOyOn1Mj0AL3NvVSgLHPgfCfQLGQydi3QKHbuGQtRp+GVUZUEAzMy0puEuXOfPnUJzSikFiu4zsvRABGzXgOwocdzVP34z5NQ33N6XL7OyOjfEFuaU6+BCDFy1kDYFci0IPAt2OO5NWdtpKWmUkF2gyFUSk0rtpTrI5JR4+6d'
     };
 
     const DEFAULT_STATE = {
@@ -2033,7 +2033,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       privateVaults: {
         'DOMSWOOZ': {
           pinHash: DOMSWOOZ_STARTER_HASH,
-          mustChangePin: true,
+          mustChangePin: false,
           encryptedPayload: DOMSWOOZ_ENCRYPTED_VAULT,
           itemCount: 3
         },
