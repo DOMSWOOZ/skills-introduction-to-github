@@ -448,24 +448,31 @@
         inset -1px -2px 0px var(--ore-green-dark);
     }
 
-    /* Authentic Microsoft Xbox Series X|S Hardware Vector Controller Glyphs */
-    .xb-glyph {
+    /* Authentic Microsoft Xbox Series X|S Hardware Vector Controller Glyphs
+       Hidden by default on PC (KBM) and Mobile/Touch browsers;
+       Automatically revealed ONLY when a physical Gamepad/Controller is connected! */
+    .xb-glyph,
+    .xb-bumper-glyph {
+      display: none !important;
+    }
+
+    body.gamepad-connected .xb-glyph {
       width: 21px;
       height: 21px;
       image-rendering: auto;
       object-fit: contain;
-      display: inline-block;
+      display: inline-block !important;
       vertical-align: middle;
       flex-shrink: 0;
       filter: drop-shadow(0px 1.5px 1px rgba(0, 0, 0, 0.75));
     }
 
-    .xb-bumper-glyph {
+    body.gamepad-connected .xb-bumper-glyph {
       height: 20px;
       width: auto;
       image-rendering: auto;
       object-fit: contain;
-      display: inline-block;
+      display: inline-block !important;
       vertical-align: middle;
       flex-shrink: 0;
       filter: drop-shadow(0px 1.5px 1px rgba(0, 0, 0, 0.75));
@@ -4265,11 +4272,20 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     });
 
     // HTML5 Gamepad API (Xbox / PlayStation / Bluetooth Controller Auto-Detection & 60fps Polling)
+    function setGamepadGlyphVisibility(isConnected) {
+      if (isConnected) {
+        document.body.classList.add('gamepad-connected');
+      } else {
+        document.body.classList.remove('gamepad-connected');
+      }
+    }
+
     window.addEventListener('gamepadconnected', (e) => {
+      setGamepadGlyphVisibility(true);
       const gpName = (e.gamepad.id || 'CONTROLLER').split('(')[0].trim().slice(0, 18).toUpperCase();
       setHardwareStatusBadge('gamepad', `PAD: ${gpName || 'XBOX CONTROLLER'}`, '#107C10');
       playUiSound('levelup');
-      showToast(`Controller Connected: ${e.gamepad.id} — Use D-Pad/Stick, A, B, X, Y, LB/RB`);
+      showToast(`Controller Connected: ${e.gamepad.id} — Xbox Button Prompts Active`);
       const items = getVisibleFocusableElements();
       if (items.length && (!document.activeElement || document.activeElement === document.body)) {
         items[0].focus();
@@ -4277,14 +4293,22 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     });
 
     window.addEventListener('gamepaddisconnected', () => {
-      setHardwareStatusBadge('kbm', 'INPUT: KBM / DEX READY', '#6BC349');
-      showToast('Controller Disconnected — Switched to KBM / Touch Mode');
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const stillConnected = Array.from(pads).some(p => p && p.connected);
+      setGamepadGlyphVisibility(stillConnected);
+      if (!stillConnected) {
+        setHardwareStatusBadge('kbm', 'INPUT: KBM / DEX READY', '#6BC349');
+        showToast('Controller Disconnected — Switched to KBM / Touch Mode');
+      }
     });
 
     function pollGamepadLoop() {
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
       const gp = pads[0] || pads[1] || pads[2] || pads[3];
-      if (gp) {
+      if (gp && gp.connected) {
+        if (!document.body.classList.contains('gamepad-connected')) {
+          setGamepadGlyphVisibility(true);
+        }
         const now = performance.now();
         const btn = (idx) => !!(gp.buttons[idx] && gp.buttons[idx].pressed);
         const justPressed = (idx) => btn(idx) && !lastGamepadBtnState[idx];
