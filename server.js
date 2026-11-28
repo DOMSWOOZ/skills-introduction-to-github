@@ -115,6 +115,14 @@ function applyBackpackSyncToStateFile({ player, levelId, filledSlots, foodId, cl
 }
 
 function scanMinecraftContentLogs() {
+  let resetCutoff = 0;
+  try {
+    if (fs.existsSync(STATE_FILE)) {
+      const st = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+      resetCutoff = Number(st.resetCutoffTimestamp || 0);
+    }
+  } catch {}
+
   for (const dir of MC_LOG_DIRS) {
     if (!fs.existsSync(dir)) continue;
     try {
@@ -137,6 +145,9 @@ function scanMinecraftContentLogs() {
           processedLogSignatures.add(dedupeKey);
           try {
             const pkt = JSON.parse(jsonStr);
+            if (pkt && pkt.timestamp && Number(pkt.timestamp) <= resetCutoff) {
+              continue;
+            }
             if (pkt && pkt.player && pkt.levelId) {
               console.log(`[BRIDGE #1 AUTO-SYNC] Detected In-Game Completion: ${pkt.player} Level ${pkt.levelId} (${pkt.filledSlots} slots)`);
               applyBackpackSyncToStateFile({
@@ -254,8 +265,18 @@ const server = http.createServer(async (req, res) => {
     });
     req.on('end', () => {
       try {
-        JSON.parse(body);
-        fs.writeFileSync(STATE_FILE, body, 'utf8');
+        const incoming = JSON.parse(body);
+        let existing = {};
+        if (fs.existsSync(STATE_FILE)) {
+          try { existing = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch {}
+        }
+        const merged = {
+          ...existing,
+          ...incoming,
+          resetCutoffTimestamp: incoming.resetCutoffTimestamp || existing.resetCutoffTimestamp || 0,
+          lastSyncedBridgeEvent: incoming.lastSyncedBridgeEvent !== undefined ? incoming.lastSyncedBridgeEvent : existing.lastSyncedBridgeEvent
+        };
+        fs.writeFileSync(STATE_FILE, JSON.stringify(merged), 'utf8');
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true }));
       } catch {

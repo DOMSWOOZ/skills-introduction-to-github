@@ -58,7 +58,7 @@ function generateInGameClaimCode(player, levelId, filledSlots, foodId) {
 }
 
 function getPlayerState(player) {
-  let raw = player.getDynamicProperty("cz_backpack_v4");
+  let raw = player.getDynamicProperty("cz_backpack_v5");
   if (typeof raw === "string") {
     try {
       return JSON.parse(raw);
@@ -72,7 +72,7 @@ function getPlayerState(player) {
 }
 
 function savePlayerState(player, state) {
-  player.setDynamicProperty("cz_backpack_v4", JSON.stringify(state));
+  player.setDynamicProperty("cz_backpack_v5", JSON.stringify(state));
 }
 
 function getCompletedTierCount(state) {
@@ -103,13 +103,12 @@ function updatePlayerHudAndScoreboard(player, state) {
     player.nameTag = `§8[${pips}§8] §f${player.name}`;
   }
 
-  // Clean Sidebar Scoreboard (Only displayed briefly or updated cleanly)
+  // Clean up any legacy right-side scoreboard sidebar from v1.0 so the HUD stays 100% clean!
   try {
-    let obj = world.scoreboard.getObjective("cz_backpack");
-    if (!obj) {
-      obj = world.scoreboard.addObjective("cz_backpack", "§2§lCHIBI~ZONE §a§lTIERS");
+    const oldObj = world.scoreboard.getObjective("cz_backpack");
+    if (oldObj) {
+      world.scoreboard.removeObjective("cz_backpack");
     }
-    obj.setScore(player, doneCount);
   } catch {}
 }
 
@@ -246,11 +245,58 @@ function emitBridgeSyncAndCelebrate(player, state, levelId, prevSlots, newSlots,
 }
 
 // Inspect any Barrel, Chest, Double Chest, Shulker Box, Hopper, or Dropper on interaction
+world.afterEvents.worldInitialize.subscribe(() => {
+  try {
+    const oldObj = world.scoreboard.getObjective("cz_backpack");
+    if (oldObj) world.scoreboard.removeObjective("cz_backpack");
+  } catch {}
+});
+
 world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
   system.runTimeout(() => {
     if (!block || !player) return;
     const typeId = block.typeId || "";
     const state = getPlayerState(player);
+
+    // Clear legacy v1.0 nameTag if player has 0 completed tiers
+    if (getCompletedTierCount(state) === 0 && player.nameTag !== player.name) {
+      player.nameTag = player.name;
+    }
+
+    // Special Case 1: Level 3 Ender Chest (`minecraft:ender_chest`)
+    // Bedrock's Script API does not expose a block inventory component on ender_chest because it is per-player.
+    // Instead, when a player interacts with an Ender Chest, we scan their carried 36-slot inventory for 64x stacks
+    // of their Ration Oath food (up to 27 stacks = 1,728 items) to verify Level 3: Ender Chest Nexus!
+    if (typeId.includes("ender_chest")) {
+      const playerInv = player.getComponent("minecraft:inventory")?.container;
+      if (!playerInv) return;
+      let maxedOathSlots = 0;
+      let detectedFoodLabel = TRACKED_FOOD_MAP[`minecraft:${state.foodId}`]?.label || state.foodId;
+      for (let i = 0; i < playerInv.size; i++) {
+        const item = playerInv.getItem(i);
+        if (!item) continue;
+        const mapped = TRACKED_FOOD_MAP[item.typeId];
+        if (!mapped) continue;
+        if (!state.foodLocked) {
+          state.foodId = mapped.id;
+          state.foodLocked = true;
+        }
+        if (mapped.id === state.foodId) {
+          detectedFoodLabel = mapped.label;
+          if (item.amount >= 64) maxedOathSlots++;
+        }
+      }
+      const reportedFilled = Math.min(27, maxedOathSlots);
+      if (reportedFilled > 0) {
+        const prev = state.levels[3] || 0;
+        const updated = Math.max(prev, reportedFilled);
+        state.levels[3] = updated;
+        savePlayerState(player, state);
+        updatePlayerHudAndScoreboard(player, state);
+        emitBridgeSyncAndCelebrate(player, state, 3, prev, reportedFilled, detectedFoodLabel);
+      }
+      return;
+    }
 
     const invComp = block.getComponent("minecraft:inventory");
     const container = invComp?.container;
@@ -295,7 +341,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
       reportedFilled = maxedOathSlots;
     } else if (typeId.includes("hopper") || typeId.includes("dropper")) {
       levelId = 5;
-      reportedFilled = Math.min(13, totalOathItems);
+      // Level 5 rule: Move 13 food items/stacks through Hoppers & Droppers (accumulate across checks up to 13)
+      const prevHopper = state.levels[5] || 0;
+      reportedFilled = totalOathItems >= 13 ? 13 : Math.min(13, Math.max(prevHopper, totalOathItems));
     }
 
     if (levelId !== null && reportedFilled > 0) {

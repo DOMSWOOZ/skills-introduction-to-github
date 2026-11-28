@@ -1976,8 +1976,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
   </div>
 
   <script>
-    // Bump to v5_pin_locked so DOMSWOOZ's permanent PIN hash loads immediately!
-    const STORAGE_KEY = 'chibi_zone_realm_v5_pin_locked';
+    // Bump to v6_fresh_reset so DOMSWOOZ and all 6 members start at 0/5 tiers cleanly!
+    const STORAGE_KEY = 'chibi_zone_realm_v6_fresh_reset';
     const DEVICE_AUTH_KEY = 'chibi_zone_device_auth_v3';
     let sfxEnabled = true;
 
@@ -2395,8 +2395,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function loadState() {
-      // Purge legacy v2 storage so DOMSWOOZ's PIN and all sessions start fresh for testing
+      // Purge legacy storage keys so DOMSWOOZ's achievement progress starts fresh at 0/5
       localStorage.removeItem('chibi_zone_realm_v2');
+      localStorage.removeItem('chibi_zone_realm_v5_pin_locked');
       if (window.location.hash && window.location.hash.startsWith('#sync=')) {
         try {
           const encoded = window.location.hash.replace('#sync=', '');
@@ -2436,6 +2437,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(DEVICE_AUTH_KEY);
       localStorage.removeItem('chibi_zone_realm_v2');
+      localStorage.removeItem('chibi_zone_realm_v5_pin_locked');
       state = JSON.parse(JSON.stringify(DEFAULT_STATE));
       unlockedVaults = {};
       pendingPinRotation = {};
@@ -2445,6 +2447,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          resetCutoffTimestamp: Date.now() + 5000,
+          lastSyncedBridgeEvent: null,
           crew: state.crew,
           memberRoles: state.memberRoles,
           sharedTasks: state.sharedTasks,
@@ -2454,7 +2458,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         })
       }).catch(() => {});
       renderAll();
-      showToast('Reset Complete: DOMSWOOZ starter PIN & Xbox/Discord auth ready for fresh testing!');
+      showToast('Reset Complete: All 6 Realm members at 0/5 Backpacker tiers & fresh auth state!');
     }
 
     function saveState() {
@@ -4393,7 +4397,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               if (serverBp.levels) {
                 for (const [lvlKey, slotVal] of Object.entries(serverBp.levels)) {
                   const prevVal = localBp.levels[lvlKey] || 0;
-                  const nextVal = Math.max(prevVal, Number(slotVal || 0));
+                  const nextVal = Number(slotVal || 0);
                   if (nextVal !== prevVal) {
                     localBp.levels[lvlKey] = nextVal;
                     changed = true;
