@@ -1,6 +1,7 @@
 // ============================================================================
-// CHIBI~ZONE REALM // ULTIMATE BACKPACKER 5-LEVEL ACHIEVEMENT SYSTEM
+// CHIBI~ZONE REALM // ULTIMATE BACKPACKER 5-LEVEL ACHIEVEMENT SYSTEM (v2.0)
 // Designed by ChibiZANIMUS & DOMSWOOZ
+// Mojang Ore UI / Xbox Achievement Grade In-Game HUD & Multi-Frame Animations
 // Hybrid Bridge #1 (Local PC ContentLog Auto-Watcher) + Bridge #3 (Signed In-Game Claim Codes)
 // ============================================================================
 import { world, system } from "@minecraft/server";
@@ -16,26 +17,29 @@ const DEFAULT_OATHS = {
 };
 
 const TRACKED_FOOD_MAP = {
-  "minecraft:spider_eye": { id: "spider_eye", label: "Spider Eyes (Vampire)" },
-  "minecraft:sweet_berries": { id: "sweet_berries", label: "Blood Briar Berries" },
-  "minecraft:golden_carrot": { id: "golden_carrot", label: "Golden Carrots" },
-  "minecraft:cooked_salmon": { id: "cooked_salmon", label: "Spear-Hunted Salmon" },
-  "minecraft:enchanted_golden_apple": { id: "dream_apple", label: "Enchanted G-Apple" },
-  "minecraft:golden_apple": { id: "golden_apple", label: "Golden Apple" },
-  "minecraft:cooked_beef": { id: "cooked_beef", label: "Cooked Steak" },
-  "minecraft:baked_potato": { id: "baked_potato", label: "Baked Potatoes" },
-  "minecraft:bread": { id: "baked_potato", label: "Bread" },
-  "minecraft:cooked_porkchop": { id: "cooked_beef", label: "Cooked Porkchop" },
-  "minecraft:dried_kelp": { id: "cooked_salmon", label: "Dried Kelp" }
+  "minecraft:spider_eye": { id: "spider_eye", label: "Spider Eyes", oathTitle: "Vampire Ration Oath" },
+  "minecraft:sweet_berries": { id: "sweet_berries", label: "Sweet Berries", oathTitle: "Blood Briar Oath" },
+  "minecraft:golden_carrot": { id: "golden_carrot", label: "Golden Carrots", oathTitle: "Alchemist Oath" },
+  "minecraft:cooked_salmon": { id: "cooked_salmon", label: "Cooked Salmon", oathTitle: "Spear-Hunter Oath" },
+  "minecraft:enchanted_golden_apple": { id: "dream_apple", label: "Enchanted Golden Apple", oathTitle: "Founder God-Apple Oath" },
+  "minecraft:golden_apple": { id: "golden_apple", label: "Golden Apples", oathTitle: "Gilded Orchard Oath" },
+  "minecraft:cooked_beef": { id: "cooked_beef", label: "Cooked Steak", oathTitle: "Iron Butcher Oath" },
+  "minecraft:baked_potato": { id: "baked_potato", label: "Baked Potatoes", oathTitle: "Harvest Hearth Oath" },
+  "minecraft:bread": { id: "baked_potato", label: "Artisan Bread", oathTitle: "Harvest Hearth Oath" },
+  "minecraft:cooked_porkchop": { id: "cooked_beef", label: "Cooked Porkchop", oathTitle: "Iron Butcher Oath" },
+  "minecraft:dried_kelp": { id: "cooked_salmon", label: "Dried Kelp", oathTitle: "Trench Diver Oath" }
 };
 
 const LEVEL_META = {
-  1: { id: 1, name: "LEVEL 1: BARRELS", slots: 27, total: 1728 },
-  2: { id: 2, name: "LEVEL 2: DOUBLE CHEST", slots: 54, total: 3456 },
-  3: { id: 3, name: "LEVEL 3: ENDER CHEST", slots: 27, total: 1728 },
-  4: { id: 4, name: "LEVEL 4: SHULKER BOX", slots: 27, total: 1728 },
-  5: { id: 5, name: "LEVEL 5: HOPPER PIPELINE", slots: 13, total: 832 }
+  1: { id: 1, tag: "TIER I", name: "BARREL VAULT", shortName: "Barrels", slots: 27, total: 1728, gamerscore: 150 },
+  2: { id: 2, tag: "TIER II", name: "DOUBLE CHEST DEPOT", shortName: "Double Chest", slots: 54, total: 3456, gamerscore: 250 },
+  3: { id: 3, tag: "TIER III", name: "ENDER CHEST NEXUS", shortName: "Ender Chest", slots: 27, total: 1728, gamerscore: 200 },
+  4: { id: 4, tag: "TIER IV", name: "SHULKER EXPEDITION", shortName: "Shulker Box", slots: 27, total: 1728, gamerscore: 200 },
+  5: { id: 5, tag: "TIER V", name: "HOPPER LOGISTICS", shortName: "Hopper Pipeline", slots: 13, total: 832, gamerscore: 200 }
 };
+
+// Track active actionbar animation loops per player so rapid clicks replace cleanly
+const activeHudTimers = new Map();
 
 // Deterministic 32-bit FNV-1a signature matching the CHIBI~Zone Web Command Center
 function computeChibiClaimSignature(player, levelId, filledSlots, foodId) {
@@ -48,8 +52,6 @@ function computeChibiClaimSignature(player, levelId, filledSlots, foodId) {
   return h.toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
 }
 
-// Generates a compact claim code players on Console/Mobile/PC can paste into the Web App:
-// Format: BP<level>-<player>-<filledSlots>-<foodId>-<6charSig>
 function generateInGameClaimCode(player, levelId, filledSlots, foodId) {
   const sig = computeChibiClaimSignature(player, levelId, filledSlots, foodId);
   return `BP${levelId}-${player}-${filledSlots}-${foodId}-${sig}`;
@@ -81,26 +83,138 @@ function getCompletedTierCount(state) {
   return done;
 }
 
+function getFivePipBadge(state) {
+  let pips = "";
+  for (const k of [1, 2, 3, 4, 5]) {
+    const done = (state.levels[k] || 0) >= LEVEL_META[k].slots;
+    pips += done ? "§a■" : "§8□";
+  }
+  return pips;
+}
+
 function updatePlayerHudAndScoreboard(player, state) {
   const doneCount = getCompletedTierCount(state);
-  const stars = "★".repeat(doneCount) + "☆".repeat(5 - doneCount);
+  const pips = getFivePipBadge(state);
 
-  // Update overhead nameplate badge
+  // Polished Mojang/Xbox Overhead Nameplate Tag
   if (doneCount >= 5) {
-    player.nameTag = `§6[🏆 ULTIMATE BACKPACKER] §f${player.name}`;
+    player.nameTag = `§2§l[§a✔ BACKPACKER V§2§l]§r §f${player.name}`;
   } else if (doneCount > 0) {
-    player.nameTag = `§a[BP ${stars}] §f${player.name}`;
+    player.nameTag = `§8[${pips}§8] §f${player.name}`;
   }
 
-  // Update in-game Sidebar Scoreboard
+  // Clean Sidebar Scoreboard (Only displayed briefly or updated cleanly)
   try {
     let obj = world.scoreboard.getObjective("cz_backpack");
     if (!obj) {
-      obj = world.scoreboard.addObjective("cz_backpack", "§a§lULTIMATE BACKPACKER");
+      obj = world.scoreboard.addObjective("cz_backpack", "§2§lCHIBI~ZONE §a§lTIERS");
     }
-    player.runCommandAsync(`scoreboard objectives setdisplay sidebar cz_backpack`);
-    player.runCommandAsync(`scoreboard players set "${player.name}" cz_backpack ${doneCount}`);
+    obj.setScore(player, doneCount);
   } catch {}
+}
+
+// Builds a precision 24-segment Ore UI progress bar with leading-edge pulse highlight
+function buildOreProgressBar(currentSlots, maxSlots, totalSegments = 24, pulsePhase = 0) {
+  const ratio = Math.min(1, Math.max(0, currentSlots / maxSlots));
+  const filled = Math.round(ratio * totalSegments);
+  let bar = "";
+  for (let i = 0; i < totalSegments; i++) {
+    if (i < filled - 1) {
+      bar += "§2█";
+    } else if (i === filled - 1) {
+      // Leading edge shimmers between bright Xbox lime (§a) and white (§f)
+      bar += (pulsePhase % 2 === 0) ? "§a█" : "§f█";
+    } else {
+      bar += "§8▒";
+    }
+  }
+  return bar;
+}
+
+// Smooth multi-tick Xbox / Ore UI Actionbar Progress Animation with audio ticks
+function playAnimatedOreActionbar(player, state, meta, prevSlots, targetSlots, foodLabel) {
+  const prevTimer = activeHudTimers.get(player.id);
+  if (prevTimer) {
+    system.clearRun(prevTimer);
+    activeHudTimers.delete(player.id);
+  }
+
+  const startSlots = Math.min(prevSlots, targetSlots);
+  const totalFrames = 18;
+  let frame = 0;
+  let lastTickSlot = startSlots;
+  const pips = getFivePipBadge(state);
+
+  const runId = system.runInterval(() => {
+    frame++;
+    const progress = Math.min(1, frame / 12);
+    // Ease-out cubic interpolation for crisp Xbox UI motion
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const currentAnimSlots = Math.round(startSlots + (targetSlots - startSlots) * eased);
+    const pct = Math.round((currentAnimSlots / meta.slots) * 100);
+    const stackedCount = currentAnimSlots * 64;
+    const bar = buildOreProgressBar(currentAnimSlots, meta.slots, 22, frame);
+    const statusIcon = currentAnimSlots >= meta.slots ? "§a✔ VERIFIED" : `§e${pct}%`;
+
+    // Play subtle mechanical UI click as the bar fills up
+    if (currentAnimSlots > lastTickSlot) {
+      lastTickSlot = currentAnimSlots;
+      try {
+        player.playSound("random.click", { pitch: 1.15 + (currentAnimSlots / meta.slots) * 0.45, volume: 0.35 });
+      } catch {}
+    }
+
+    // Two-line Mojang Ore UI HUD Telemetry Card above hotbar
+    const line1 = `§8[§2§lCZ§8] §f§l${meta.tag}: §a${meta.name} §8│ §7${foodLabel} §8│ ${pips}`;
+    const line2 = `§8[ ${bar} §8] §f§l${currentAnimSlots}§7/${meta.slots} §8(§7${stackedCount.toLocaleString()} items§8) ${statusIcon}`;
+    player.onScreenDisplay.setActionBar(`${line1}\n${line2}`);
+
+    if (frame >= totalFrames) {
+      system.clearRun(runId);
+      activeHudTimers.delete(player.id);
+    }
+  }, 2);
+
+  activeHudTimers.set(player.id, runId);
+}
+
+// Multi-stage Xbox Rare Achievement / Mojang Ore UI Title Banner Sequence (NO literal quote marks!)
+function playXboxAchievementCelebration(player, state, meta, foodLabel, claimCode, doneCount) {
+  const isAllComplete = doneCount >= 5;
+
+  // Stage 1 (t = 0): Authentic Xbox Rare Achievement / Challenge Toast Sound + Pre-Header Flash
+  try {
+    player.playSound("random.levelup", { pitch: 1.0, volume: 0.9 });
+    player.runCommandAsync(`particle minecraft:totem_particle ~ ~1.2 ~`);
+  } catch {}
+
+  player.onScreenDisplay.setTitle(
+    isAllComplete ? `§6§l★ ULTIMATE BACKPACKER ★` : `§a§l✔ ${meta.tag} UNLOCKED`,
+    {
+      subtitle: isAllComplete
+        ? `§e1000G §8│ §fAll 5 Food Self-Sufficiency Tiers Complete §8(§a${foodLabel}§8)`
+        : `§a+${meta.gamerscore}G §8│ §f${meta.name} §7• §a${meta.slots}/${meta.slots} Stacks §8(§f${meta.total.toLocaleString()} ${foodLabel}§8)`,
+      fadeInDuration: 4,
+      stayDuration: 75,
+      fadeOutDuration: 16
+    }
+  );
+
+  // Stage 2 (t = 12 ticks / 0.6s): Secondary Chime + Emerald Sparkle Burst
+  system.runTimeout(() => {
+    try {
+      player.playSound(isAllComplete ? "ui.toast.challenge_complete" : "note.chime", { pitch: 1.35, volume: 1.0 });
+      player.runCommandAsync(`particle minecraft:villager_happy ~ ~1.5 ~`);
+    } catch {}
+  }, 12);
+
+  // Clean, Compact 3-Line Mojang / Xbox Fluent Chat Receipt (Zero wrapping `===` spam!)
+  const pips = getFivePipBadge(state);
+  player.sendMessage(
+    `\n§2§l▌ §a§lCHIBI~ZONE ACHIEVEMENT §8│ §f§l${meta.tag}: ${meta.name} §a+${meta.gamerscore}G\n` +
+    `§2§l▌ §7Ration Oath: §f${foodLabel} §8(§a${meta.slots}/${meta.slots} @ 64x §7= §f${meta.total.toLocaleString()}§8) §8│ §7Tiers: ${pips}\n` +
+    `§2§l▌ §7Web Sync: §a● LIVE AUTO-SYNCED §8│ §7Claim Key: §b${claimCode}\n`
+  );
 }
 
 function emitBridgeSyncAndCelebrate(player, state, levelId, prevSlots, newSlots, foodLabel) {
@@ -122,35 +236,12 @@ function emitBridgeSyncAndCelebrate(player, state, levelId, prevSlots, newSlots,
   };
   console.warn("[CHIBI_BACKPACK_SYNC]" + JSON.stringify(syncPacket));
 
-  // Visual Actionbar Progress Meter above hotbar
-  const filledBars = Math.round((newSlots / meta.slots) * 15);
-  const barStr = "§a" + "█".repeat(filledBars) + "§8" + "░".repeat(15 - filledBars);
-  player.onScreenDisplay.setActionBar(
-    `§6[${meta.name}] ${barStr} §f${newSlots}/${meta.slots} Slots @ 64x §7(${foodLabel})`
-  );
+  // Always play the smooth 2-line Ore UI animated progress bar above the hotbar
+  playAnimatedOreActionbar(player, state, meta, prevSlots, newSlots, foodLabel);
 
-  // If this interaction newly completed the tier, fire full Realm celebration + Bridge #3 Claim Code!
-  if (prevSlots < meta.slots && newSlots >= meta.slots) {
-    if (doneCount >= 5) {
-      player.runCommandAsync(`title @a title "§6🏆 ULTIMATE BACKPACKER 🏆"`);
-      player.runCommandAsync(`title @a subtitle "§a${player.name} completed all 5 Food Self-Sufficiency Tiers (${foodLabel})!"`);
-      player.runCommandAsync(`playsound ui.toast.challenge_complete @a`);
-    } else {
-      player.runCommandAsync(`title @a title "§a${meta.name} COMPLETE"`);
-      player.runCommandAsync(`title @a subtitle "§e${player.name} maxed ${meta.slots}x64 (${meta.total} ${foodLabel})!"`);
-      player.runCommandAsync(`playsound random.levelup @a`);
-    }
-    player.runCommandAsync(`particle minecraft:villager_happy ~ ~1 ~`);
-
-    // BRIDGE #3: Send signed Claim Code in chat so Xbox / Switch / Mobile / PC players can paste anytime!
-    player.sendMessage(
-      `§8==================================================\n` +
-      `§a§l[CHIBI~ZONE ULTIMATE BACKPACKER] §r§e${meta.name} VERIFIED!\n` +
-      `§7Ration Oath: §f${foodLabel} (${newSlots}/${meta.slots} @ 64x)\n` +
-      `§7PC Companion Auto-Sync: §aPACKET EMITTED\n` +
-      `§7Web App Claim Code: §b§l${claimCode}\n` +
-      `§8==================================================`
-    );
+  // Trigger full Xbox Achievement Celebration whenever a tier hits 100% (or when testing a full container)
+  if (newSlots >= meta.slots && (prevSlots < meta.slots || prevSlots === newSlots)) {
+    playXboxAchievementCelebration(player, state, meta, foodLabel, claimCode, doneCount);
   }
 }
 
@@ -161,8 +252,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
     const typeId = block.typeId || "";
     const state = getPlayerState(player);
 
-    // Note: Ender Chest inventory is tied to the player; if they crouch-interact an Ender Chest while holding
-    // a 64x stack of their oath food (or check via !bp ender), we also allow slot inspection.
     const invComp = block.getComponent("minecraft:inventory");
     const container = invComp?.container;
     if (!container) return;
@@ -178,7 +267,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
       const mapped = TRACKED_FOOD_MAP[item.typeId];
       if (!mapped) continue;
 
-      // Enforce Character Ration Oath Lock: if not locked yet, lock to first valid 64x food stacked
       if (!state.foodLocked) {
         state.foodId = mapped.id;
         state.foodLocked = true;
@@ -193,7 +281,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
       }
     }
 
-    // Determine which of the 5 Ultimate Backpacker Levels this container corresponds to
     let levelId = null;
     let reportedFilled = 0;
 
@@ -208,7 +295,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
       reportedFilled = maxedOathSlots;
     } else if (typeId.includes("hopper") || typeId.includes("dropper")) {
       levelId = 5;
-      // Level 5 rule: Move 13 food items/stacks through Hoppers & Droppers
       reportedFilled = Math.min(13, totalOathItems);
     }
 
@@ -218,7 +304,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
       state.levels[levelId] = updated;
       savePlayerState(player, state);
       updatePlayerHudAndScoreboard(player, state);
-      emitBridgeSyncAndCelebrate(player, state, levelId, prev, updated, detectedFoodLabel);
+      emitBridgeSyncAndCelebrate(player, state, levelId, prev, reportedFilled, detectedFoodLabel);
     }
   }, 5);
 });

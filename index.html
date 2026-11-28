@@ -448,6 +448,103 @@
         inset -1px -2px 0px var(--ore-green-dark);
     }
 
+    /* ==================== XBOX SERIES X|S & MOJANG ORE UI ANIMATED BANNERS & PROGRESS BARS ==================== */
+    @keyframes xbAchievementSlideIn {
+      0% { opacity: 0; transform: translate(-50%, -28px) scale(0.94); }
+      60% { opacity: 1; transform: translate(-50%, 3px) scale(1.01); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes xbShimmerSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(260%) skewX(-18deg); }
+    }
+
+    @keyframes xbDiamondPulse {
+      0%, 100% { box-shadow: inset 2px 2px 0px #6BC349, inset -2px -2px 0px #1D4D13; }
+      50% { box-shadow: inset 2px 2px 0px #FFFFFF, inset -2px -2px 0px #3C8527; }
+    }
+
+    @keyframes xbCountdownDrain {
+      0% { width: 100%; }
+      100% { width: 0%; }
+    }
+
+    .xb-fanfare-animate {
+      animation: xbAchievementSlideIn 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .xb-shimmer-track {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .xb-shimmer-track::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      animation: xbShimmerSweep 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+
+    .xb-fanfare-diamond {
+      animation: xbDiamondPulse 1.8s ease-in-out infinite;
+    }
+
+    .xb-fanfare-timer-bar {
+      animation: xbCountdownDrain 6.5s linear forwards;
+    }
+
+    /* Segmented Mojang Ore UI Progress Bar (Recessed 3D Channel + Beveled Emerald/Gold Fills) */
+    .ore-progress-track {
+      position: relative;
+      width: 100%;
+      background-color: #0B0B0C;
+      border: 2px solid #09090A;
+      box-shadow:
+        inset 2px 2px 0px #050506,
+        inset -1px -1px 0px #2C2D2F;
+      overflow: hidden;
+    }
+
+    .ore-progress-fill-green {
+      position: relative;
+      height: 100%;
+      background-color: #3C8527;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 10px,
+        rgba(11, 11, 12, 0.45) 10px,
+        rgba(11, 11, 12, 0.45) 12px
+      );
+      box-shadow:
+        inset 0px 2px 0px #6BC349,
+        inset 0px -2px 0px #1D4D13;
+      transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ore-progress-fill-amber {
+      position: relative;
+      height: 100%;
+      background-color: #D97706;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 10px,
+        rgba(11, 11, 12, 0.45) 10px,
+        rgba(11, 11, 12, 0.45) 12px
+      );
+      box-shadow:
+        inset 0px 2px 0px #FBBF24,
+        inset 0px -2px 0px #78350F;
+      transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* Authentic Microsoft Xbox Series X|S Hardware Vector Controller Glyphs
        Hidden by default on PC (KBM) and Mobile/Touch browsers;
        Automatically revealed ONLY when a physical Gamepad/Controller is connected! */
@@ -1246,6 +1343,17 @@
               </div>
             </div>
 
+            <!-- Recessed Ore UI Container Progress Meter Bar -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between text-[11px] font-mojangles">
+                <span class="text-[#A0A0A0] uppercase">CONTAINER SATURATION TELEMETRY</span>
+                <span id="bpInspectorProgressPct" class="text-[#6BC349] tabular-nums">100%</span>
+              </div>
+              <div class="ore-progress-track h-3.5">
+                <div id="bpInspectorProgressBar" class="ore-progress-fill-green xb-shimmer-track" style="width: 100%"></div>
+              </div>
+            </div>
+
             <!-- Interactive Minecraft 9-Column Recessed Inventory Slot Grid (.ore-slot) -->
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -1599,20 +1707,37 @@
 
   </main>
 
-  <!-- ==================== XBOX / MINECRAFT ACHIEVEMENT UNLOCKED FANFARE BANNER ==================== -->
-  <div id="achievementFanfareOverlay" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-none">
-    <div class="xb-panel bg-[#181818] border-2 border-[#6BC349] p-3.5 flex items-center gap-3.5 pointer-events-auto">
-      <div class="w-12 h-12 bg-[#107C10] border border-white/30 flex items-center justify-center shrink-0">
-        <img id="fanfareIcon" src="/assets/anim-achieve.gif" alt="" class="w-9 h-9 pixel-art object-contain" />
-      </div>
-      <div class="flex-1 min-w-0">
+  <!-- ==================== XBOX SERIES X|S / MOJANG ORE UI RARE ACHIEVEMENT FANFARE BANNER ==================== -->
+  <div id="achievementFanfareOverlay" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4 pointer-events-none xb-fanfare-animate">
+    <div class="xb-panel bg-[#141416] border-2 border-[#6BC349] overflow-hidden pointer-events-auto xb-shimmer-track">
+      <!-- Top Metallic Accent Header Strip -->
+      <div class="px-3.5 py-1.5 bg-[#107C10] border-b border-white/25 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span id="fanfareHeaderTag" class="font-mojangles text-[11px] uppercase text-[#6BC349]">ACHIEVEMENT UNLOCKED // +100G</span>
+          <img src="/assets/xbox-nexus-logo.svg" alt="Xbox" class="w-4 h-4 object-contain" />
+          <span id="fanfareHeaderTag" class="font-mojangles text-[11px] uppercase tracking-wider text-white">RARE ACHIEVEMENT UNLOCKED // +150G</span>
         </div>
-        <div id="fanfareTitle" class="font-mc-ten text-base text-white uppercase truncate mt-0.5">ULTIMATE BACKPACKER</div>
-        <div id="fanfareSubtitle" class="font-mono text-[11px] text-[#E0E0E0] truncate">DOMSWOOZ maxed out Level 1: Barrels (1,728 items)!</div>
+        <div class="flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 bg-black/40 border border-white/20 font-mojangles text-[10px] text-[#6BC349] uppercase">BRIDGE #1 VERIFIED</span>
+          <button onclick="hideAchievementFanfare()" class="ore-btn px-2 py-0.5 text-[10px] font-mono">DISMISS</button>
+        </div>
       </div>
-      <button onclick="hideAchievementFanfare()" class="ore-btn px-2 py-1 text-xs font-mono">OK</button>
+      <!-- Main Achievement Body -->
+      <div class="p-3.5 flex items-center gap-3.5 bg-[#161618]">
+        <div class="w-14 h-14 bg-[#107C10] border-2 border-white/35 flex items-center justify-center shrink-0 xb-fanfare-diamond">
+          <img id="fanfareIcon" src="/assets/anim-achieve.gif" alt="" class="w-10 h-10 pixel-art object-contain" />
+        </div>
+        <div class="flex-1 min-w-0">
+          <div id="fanfareTitle" class="font-mc-ten text-lg text-white uppercase truncate tracking-wide">TIER I: BARREL VAULT COMPLETE</div>
+          <div id="fanfareSubtitle" class="font-mono text-xs text-[#E0E0E0] truncate mt-0.5">DOMSWOOZ maxed 27/27 Slots @ 64x (1,728 Spider Eyes)!</div>
+          <div class="mt-2 ore-progress-track h-2">
+            <div class="ore-progress-fill-green xb-shimmer-track" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Auto-Dismiss Countdown Progress Drain Bar -->
+      <div class="w-full h-1 bg-[#0B0B0C]">
+        <div id="fanfareTimerBar" class="h-full bg-[#6BC349] xb-fanfare-timer-bar"></div>
+      </div>
     </div>
   </div>
 
@@ -3597,16 +3722,24 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       showToast(`Reset ${lvl.shortName} slot tracker for ${state.activePlayer}`);
     }
 
-    function triggerAchievementFanfare(title, subtitle, headerTag = 'ACHIEVEMENT UNLOCKED // +100G', iconUrl = '/assets/anim-achieve.gif') {
+    function triggerAchievementFanfare(title, subtitle, headerTag = 'RARE ACHIEVEMENT UNLOCKED // +150G', iconUrl = '/assets/anim-achieve.gif') {
       playUiSound('toast');
-      setTimeout(() => playUiSound('levelup'), 380);
+      setTimeout(() => playUiSound('levelup'), 360);
       const overlay = document.getElementById('achievementFanfareOverlay');
       if (!overlay) return;
       document.getElementById('fanfareTitle').textContent = title;
       document.getElementById('fanfareSubtitle').textContent = subtitle;
       document.getElementById('fanfareHeaderTag').textContent = headerTag;
       document.getElementById('fanfareIcon').src = iconUrl;
-      overlay.classList.remove('hidden');
+
+      // Restart CSS slide-in & countdown drain animations cleanly
+      overlay.classList.remove('hidden', 'xb-fanfare-animate');
+      const timerBar = document.getElementById('fanfareTimerBar');
+      if (timerBar) timerBar.classList.remove('xb-fanfare-timer-bar');
+      void overlay.offsetWidth;
+      overlay.classList.add('xb-fanfare-animate');
+      if (timerBar) timerBar.classList.add('xb-fanfare-timer-bar');
+
       clearTimeout(window._fanfareTimer);
       window._fanfareTimer = setTimeout(() => {
         overlay.classList.add('hidden');
@@ -3781,7 +3914,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           : 'font-mc-ten text-lg text-warning uppercase';
       }
 
-      // 1. Render 5-Tier Overview Strip
+      // 1. Render 5-Tier Overview Strip with Segmented Ore UI Progress Bars & Shimmer
       const stripEl = document.getElementById('backpackTierOverviewStrip');
       if (stripEl) {
         stripEl.innerHTML = BACKPACK_LEVELS.map(lvl => {
@@ -3798,11 +3931,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   <span class="font-mc-ten text-xs text-white uppercase">${lvl.shortName}</span>
                 </div>
                 <span class="font-mojangles text-[10px] px-1.5 py-0.5 ${isComplete ? 'bg-[#107C10] text-white border border-white/30' : 'bg-black/40 text-[#E0E0E0]'} tabular-nums">
-                  ${isComplete ? 'DONE ✓' : `${filled}/${lvl.slots}`}
+                  ${isComplete ? 'VERIFIED ✓' : `${filled}/${lvl.slots}`}
                 </span>
               </div>
-              <div class="w-full h-1.5 bg-[#0B0B0C] border border-white/10 overflow-hidden">
-                <div class="h-full ${isComplete ? 'bg-[#6BC349]' : 'bg-[#FFB900]'}" style="width: ${pct}%"></div>
+              <div class="ore-progress-track h-2.5">
+                <div class="${isComplete ? 'ore-progress-fill-green xb-shimmer-track' : 'ore-progress-fill-amber'}" style="width: ${pct}%"></div>
               </div>
               <div class="flex items-center justify-between w-full text-[10px] font-mojangles text-white/80 tabular-nums">
                 <span>${(filled * lvl.stackSize).toLocaleString()} / ${lvl.totalItems.toLocaleString()} ITEMS</span>
@@ -3969,6 +4102,20 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       document.getElementById('bpInspectorDesc').textContent = activeLvl.desc;
       document.getElementById('bpInspectorSlotCount').textContent = `${String(filledSlots).padStart(2, '0')} / ${String(activeLvl.slots).padStart(2, '0')}`;
       document.getElementById('bpInspectorItemTotal').textContent = `${currentItems.toLocaleString()} / ${activeLvl.totalItems.toLocaleString()}`;
+
+      const inspectorPct = Math.round((filledSlots / activeLvl.slots) * 100);
+      const inspectorBarEl = document.getElementById('bpInspectorProgressBar');
+      const inspectorPctEl = document.getElementById('bpInspectorProgressPct');
+      if (inspectorBarEl) {
+        inspectorBarEl.style.width = `${inspectorPct}%`;
+        inspectorBarEl.className = isTierComplete
+          ? 'ore-progress-fill-green xb-shimmer-track'
+          : 'ore-progress-fill-amber';
+      }
+      if (inspectorPctEl) {
+        inspectorPctEl.textContent = isTierComplete ? `100% // VERIFIED MAX 64x ✓` : `${inspectorPct}% (${filledSlots}/${activeLvl.slots} SLOTS)`;
+        inspectorPctEl.className = isTierComplete ? 'text-[#6BC349] tabular-nums' : 'text-warning tabular-nums';
+      }
 
       // Redstone Comparator Signal Calculation (0..15)
       const comparatorSignal = filledSlots === 0 ? 0 : Math.floor(1 + (filledSlots / activeLvl.slots) * 14);
@@ -4217,30 +4364,68 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       showToast('Exported full CHIBI~Zone Realm JSON backup!');
     }
 
+    let lastProcessedBridgeTimestamp = 0;
+
     async function syncFromServer() {
       try {
         const res = await fetch('/api/state');
         if (!res.ok) return;
         const data = await res.json();
-        if (data && !data.empty && data.sharedTasks) {
-          state.crew = data.crew || state.crew;
+        if (data && !data.empty) {
+          let changed = false;
+          if (data.crew) { state.crew = data.crew; changed = true; }
           if (data.memberRoles) {
             state.memberRoles = { ...DEFAULT_STATE.memberRoles, ...data.memberRoles };
+            changed = true;
           }
-          state.sharedTasks = data.sharedTasks || state.sharedTasks;
-          state.landmarks = data.landmarks || state.landmarks;
+          if (data.sharedTasks) { state.sharedTasks = data.sharedTasks; changed = true; }
+          if (data.landmarks) { state.landmarks = data.landmarks; changed = true; }
           if (data.privateVaults) {
             state.privateVaults = { ...state.privateVaults, ...data.privateVaults };
+            changed = true;
           }
           if (data.backpackProgress) {
-            state.backpackProgress = { ...state.backpackProgress, ...data.backpackProgress };
+            for (const [playerKey, serverBp] of Object.entries(data.backpackProgress)) {
+              const localBp = getPlayerBackpack(playerKey);
+              if (serverBp.foodId) localBp.foodId = serverBp.foodId;
+              if (typeof serverBp.foodLocked === 'boolean') localBp.foodLocked = serverBp.foodLocked;
+              if (serverBp.activeLevel) localBp.activeLevel = serverBp.activeLevel;
+              if (serverBp.levels) {
+                for (const [lvlKey, slotVal] of Object.entries(serverBp.levels)) {
+                  const prevVal = localBp.levels[lvlKey] || 0;
+                  const nextVal = Math.max(prevVal, Number(slotVal || 0));
+                  if (nextVal !== prevVal) {
+                    localBp.levels[lvlKey] = nextVal;
+                    changed = true;
+                  }
+                }
+              }
+            }
+            changed = true;
           }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
+          if (data.lastSyncedBridgeEvent && data.lastSyncedBridgeEvent.timestamp > lastProcessedBridgeTimestamp) {
+            const ev = data.lastSyncedBridgeEvent;
+            const isFirstLoad = lastProcessedBridgeTimestamp === 0;
+            lastProcessedBridgeTimestamp = ev.timestamp;
+            const lvl = BACKPACK_LEVELS.find(l => l.id === Number(ev.levelId)) || BACKPACK_LEVELS[0];
+            const food = getFoodMeta(ev.foodId);
+            if (!isFirstLoad || (Date.now() - ev.timestamp < 60000)) {
+              triggerAchievementFanfare(
+                `${lvl.name} (${ev.filledSlots}/${lvl.slots})`,
+                `${ev.player} auto-synced ${ev.filledSlots}x64 ${food.name} from Minecraft!`,
+                ev.filledSlots >= lvl.slots ? 'XBOX LIVE // BRIDGE #1 VERIFIED +150G' : 'LIVE IN-GAME CONTAINER TELEMETRY',
+                lvl.icon
+              );
+            }
+          }
+          if (changed) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          }
         }
       } catch (e) {}
     }
-    setInterval(syncFromServer, 5000);
+    setInterval(syncFromServer, 2500);
     syncFromServer();
     checkServerAuthSession();
 
