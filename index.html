@@ -2631,8 +2631,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
   </div>
 
   <script>
-    // Bump to v7_live_telemetry_zero so DOMSWOOZ and all 6 members start at 0/5 tiers cleanly on both localhost and Vercel!
-    const STORAGE_KEY = 'chibi_zone_realm_v7_live_telemetry_zero';
+    // Bump to v8_clean_ui_zero so DOMSWOOZ and all 6 members load the non-redundant UI and 0/5 state immediately on every device!
+    const STORAGE_KEY = 'chibi_zone_realm_v8_clean_ui_zero';
     const DEVICE_AUTH_KEY = 'chibi_zone_device_auth_v3';
     let sfxEnabled = true;
 
@@ -3054,6 +3054,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       localStorage.removeItem('chibi_zone_realm_v2');
       localStorage.removeItem('chibi_zone_realm_v5_pin_locked');
       localStorage.removeItem('chibi_zone_realm_v6_fresh_reset');
+      localStorage.removeItem('chibi_zone_realm_v7_live_telemetry_zero');
       if (window.location.hash && window.location.hash.startsWith('#sync=')) {
         try {
           const encoded = window.location.hash.replace('#sync=', '');
