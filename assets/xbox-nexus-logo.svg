@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- Official Microsoft Xbox Sphere Metallic/Emerald Gradient -->
+    <radialGradient id="xbSphere" cx="35%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#48E82C"/>
+      <stop offset="45%" stop-color="#149414"/>
+      <stop offset="85%" stop-color="#0E6A0E"/>
+      <stop offset="100%" stop-color="#073B07"/>
+    </radialGradient>
+    <linearGradient id="xbSlash" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D8E2DC"/>
+    </linearGradient>
+  </defs>
+  <!-- Xbox Sphere Base -->
+  <circle cx="32" cy="32" r="29" fill="url(#xbSphere)" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.35"/>
+  <!-- Iconic Xbox Nexus X Cross Curves -->
+  <path fill="url(#xbSlash)" d="M16.5 11.8c4.2-2.2 9.2-3 15.5-0.2 6.3-2.8 11.3-2 15.5 0.2-3.5 3.6-7.6 8.6-11.2 13.8 4.8 6.4 9.5 13.8 12.9 22.8-5.1-4.8-10.7-10.8-17.2-17.4-6.5 6.6-12.1 12.6-17.2 17.4 3.4-9 8.1-16.4 12.9-22.8-3.6-5.2-7.7-10.2-11.2-13.8z"/>
+</svg>

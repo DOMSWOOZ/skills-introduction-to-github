@@ -448,27 +448,27 @@
         inset -1px -2px 0px var(--ore-green-dark);
     }
 
-    /* Official Vanilla Minecraft Xbox Controller Glyph Badges */
+    /* Authentic Microsoft Xbox Series X|S Hardware Vector Controller Glyphs */
     .xb-glyph {
-      width: 18px;
-      height: 18px;
-      image-rendering: pixelated;
+      width: 21px;
+      height: 21px;
+      image-rendering: auto;
       object-fit: contain;
       display: inline-block;
       vertical-align: middle;
       flex-shrink: 0;
-      filter: drop-shadow(0px 1px 0px rgba(0, 0, 0, 0.75));
+      filter: drop-shadow(0px 1.5px 1px rgba(0, 0, 0, 0.75));
     }
 
     .xb-bumper-glyph {
-      height: 18px;
+      height: 20px;
       width: auto;
-      image-rendering: pixelated;
+      image-rendering: auto;
       object-fit: contain;
       display: inline-block;
       vertical-align: middle;
       flex-shrink: 0;
-      filter: drop-shadow(0px 1px 0px rgba(0, 0, 0, 0.75));
+      filter: drop-shadow(0px 1.5px 1px rgba(0, 0, 0, 0.75));
     }
 
     /* Hide scrollbar inside horizontal nav track while preserving smooth touch/wheel scrolling */
@@ -588,7 +588,7 @@
 
     <!-- Right Scrolling Navigation Viewport (Direct overflow-x-auto on nav with ml-auto on first tab so scroll works on all mobile/desktop screens) -->
     <nav class="flex-1 min-w-0 flex items-center gap-1.5 h-full overflow-x-auto pl-3 pr-2 py-1.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;" role="tablist">
-      <img src="/assets/xbox_bumper_left.png" alt="LB" class="xb-bumper-glyph hidden xl:inline-block ml-auto mr-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(-1)" title="Previous Tab (Gamepad LB)" />
+      <img src="/assets/xbox-bumper-lb.svg" alt="LB" class="xb-bumper-glyph hidden xl:inline-block ml-auto mr-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(-1)" title="Previous Tab (Gamepad LB)" />
       <button onclick="switchTab('shared')" id="tab-shared" role="tab" aria-selected="true"
         class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0 xl:ml-0 ml-auto">
         <img src="/assets/enchanted-book.png" alt="" class="w-4 h-4 pixel-art" />
@@ -631,7 +631,7 @@
         <span>OPs ONLY</span>
         <span id="opsTabLockBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-[#141415] text-warning border border-warning-border uppercase">ADMIN</span>
       </button>
-      <img src="/assets/xbox_bumper_right.png" alt="RB" class="xb-bumper-glyph hidden xl:inline-block ml-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(1)" title="Next Tab (Gamepad RB)" />
+      <img src="/assets/xbox-bumper-rb.svg" alt="RB" class="xb-bumper-glyph hidden xl:inline-block ml-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(1)" title="Next Tab (Gamepad RB)" />
     </nav>
   </header>
 
@@ -655,7 +655,7 @@
               <div id="headerActivePlayerName" class="font-mc-ten text-base uppercase text-white leading-tight">DOMSWOOZ</div>
             </div>
           </div>
-          <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+          <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
         </button>
 
         <!-- Secondary Stone Keycap Button: Sync / Discord Report & Backup -->
@@ -664,7 +664,7 @@
             <img src="/assets/cloud-sync.png" alt="" class="w-4 h-4 object-contain" />
             <span class="font-sans text-sm uppercase tracking-tight">Sync / Discord Backup</span>
           </div>
-          <img src="/assets/xbox_face_button_left.png" alt="X" class="xb-glyph" />
+          <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
         </button>
 
         <!-- Dark Slate Keycap Row: Audio Toggle -->
@@ -777,7 +777,7 @@
                   <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
                   <span>Post Quest</span>
                 </span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
           </div>
@@ -881,7 +881,7 @@
                 </div>
                 <button type="submit" class="ore-btn ore-btn-primary w-full mt-1">
                   <span class="font-mc-ten text-base uppercase">Encrypt &amp; Save Stash</span>
-                  <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                  <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
                 </button>
               </form>
             </div>
@@ -1003,7 +1003,7 @@
               </div>
               <button type="submit" class="ore-btn ore-btn-primary w-full mt-1">
                 <span class="font-mc-ten text-base uppercase">+ Save Coordinate</span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
           </div>
@@ -1193,11 +1193,11 @@
             <div class="flex items-center gap-2">
               <button onclick="fillNextBackpackSlot()" class="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
                 <span>+1 Stack (64)</span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
               <button onclick="maxAllBackpackSlots()" class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase">
                 <span>Fill All 64x (Complete Tier)</span>
-                <img src="/assets/xbox_face_button_left.png" alt="X" class="xb-glyph" />
+                <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
               </button>
               <button onclick="clearCurrentBackpackLevel()" class="ore-btn px-2.5 py-1.5 text-xs font-mono text-[#A0A0A0] hover:text-danger">
                 Clear
@@ -1290,7 +1290,7 @@
         </p>
         <button onclick="openNodeSignInModal()" class="ore-btn ore-btn-primary px-5 py-2.5 font-mc-ten text-sm uppercase">
           <span>Authenticate as Realm Operator</span>
-          <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+          <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
         </button>
       </div>
 
@@ -1323,11 +1323,11 @@
                   onclick="playUiSound('levelup'); showToast('Operator Download: chibi-ultimate-backpacker.mcpack');"
                   class="ore-btn ore-btn-primary py-2.5 px-3 text-center no-underline">
                   <span class="font-mc-ten text-xs uppercase text-white">Download .MCPACK Add-On</span>
-                  <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                  <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
                 </a>
                 <button type="button" onclick="openBedrockScriptModal()" class="ore-btn ore-btn-stone py-2.5 px-3 font-semibold">
                   <span class="font-sans text-xs uppercase tracking-tight">Inspect Script API Source</span>
-                  <img src="/assets/xbox_face_button_up.png" alt="Y" class="xb-glyph" />
+                  <img src="/assets/xbox-btn-y.svg" alt="Y" class="xb-glyph" />
                 </button>
               </div>
             </div>
@@ -1359,7 +1359,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button type="button" onclick="simulateLiveWebhookTrigger()" class="ore-btn ore-btn-primary py-2 px-3 text-xs font-mono uppercase">
                   <span>Fire Test Webhook Packet</span>
-                  <img src="/assets/xbox_face_button_left.png" alt="X" class="xb-glyph" />
+                  <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
                 </button>
                 <button type="button" onclick="generateSampleClaimCodeForActiveTier(); switchTab('backpack');" class="ore-btn py-2 px-3 text-xs font-mono uppercase">
                   <span>Generate Sample Claim Code</span>
@@ -1503,7 +1503,7 @@
         </div>
         <button onclick="closeBedrockScriptModal()" class="ore-btn px-2 py-1 text-xs font-mono">
           <span>CLOSE</span>
-          <img src="/assets/xbox_face_button_right.png" alt="B" class="xb-glyph" />
+          <img src="/assets/xbox-btn-b.svg" alt="B" class="xb-glyph" />
         </button>
       </div>
       <div class="p-5 flex flex-col gap-4 max-h-[80vh] overflow-y-auto text-xs">
@@ -1558,11 +1558,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         <div class="flex items-center justify-between gap-3">
           <button onclick="copyBedrockScriptCode()" class="ore-btn ore-btn-primary px-4 py-2 font-mono uppercase">
             <span>Copy Bedrock Script API Code</span>
-            <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+            <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
           </button>
           <button onclick="simulateLiveWebhookTrigger()" class="ore-btn ore-btn-stone px-4 py-2 font-mono font-semibold uppercase">
             <span>Test Live In-Game Webhook Trigger</span>
-            <img src="/assets/xbox_face_button_left.png" alt="X" class="xb-glyph" />
+            <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
           </button>
         </div>
       </div>
@@ -1577,7 +1577,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         <div class="absolute inset-0 bg-gradient-to-t from-[#1C1C1C] via-[#1C1C1C]/40 to-transparent"></div>
         <button onclick="closeNodeSignInModal()" class="ore-btn absolute top-3 right-3 px-2.5 py-1 text-xs font-mono">
           <span>CLOSE</span>
-          <img src="/assets/xbox_face_button_right.png" alt="B" class="xb-glyph" />
+          <img src="/assets/xbox-btn-b.svg" alt="B" class="xb-glyph" />
         </button>
         <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
           <div>
@@ -1594,12 +1594,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           <button onclick="setSignInTab('nodes')" id="signin-tab-nodes"
             class="ore-btn ore-btn-primary text-xs font-mono uppercase">
             <span>1. Player Profiles</span>
-            <img src="/assets/xbox_bumper_left.png" alt="LB" class="xb-bumper-glyph" />
+            <img src="/assets/xbox-bumper-lb.svg" alt="LB" class="xb-bumper-glyph" />
           </button>
           <button onclick="setSignInTab('oauth')" id="signin-tab-oauth"
             class="ore-btn text-xs font-mono uppercase">
             <span>2. Xbox &amp; Discord</span>
-            <img src="/assets/xbox_bumper_right.png" alt="RB" class="xb-bumper-glyph" />
+            <img src="/assets/xbox-bumper-rb.svg" alt="RB" class="xb-bumper-glyph" />
           </button>
         </div>
 
@@ -1621,7 +1621,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 class="ore-slot ui-input flex-1 px-3 py-2 text-xs font-mojangles tracking-widest tabular-nums" />
               <button type="submit" class="ore-btn ore-btn-primary px-4 py-2 text-xs font-mono uppercase">
                 <span>Verify</span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
           </div>
@@ -1665,10 +1665,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               <button type="button" onclick="startOAuthLogin('xbox')"
                 class="ore-btn ore-btn-primary w-full py-3.5 px-4">
                 <div class="flex items-center gap-3">
-                  <img src="/assets/controller_glyph_color.png" alt="" class="w-6 h-5 pixel-art object-contain shrink-0" />
+                  <img src="/assets/xbox-nexus-logo.svg" alt="" class="w-6 h-6 object-contain shrink-0" />
                   <span class="font-mc-ten text-base uppercase text-white tracking-wide">Sign In with Xbox Live</span>
                 </div>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
 
               <button type="button" onclick="startOAuthLogin('discord')"
@@ -1677,7 +1677,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   <img src="/assets/anim-friends.gif" alt="" class="w-6 h-6 pixel-art object-contain shrink-0" />
                   <span class="font-mc-ten text-base uppercase text-white tracking-wide">Sign In with Discord</span>
                 </div>
-                <img src="/assets/xbox_face_button_left.png" alt="X" class="xb-glyph" />
+                <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
               </button>
             </div>
           </div>
@@ -1696,7 +1696,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         </div>
         <button onclick="closeShareModal()" class="ore-btn px-2 py-1 text-xs font-mono">
           <span>CLOSE</span>
-          <img src="/assets/xbox_face_button_right.png" alt="B" class="xb-glyph" />
+          <img src="/assets/xbox-btn-b.svg" alt="B" class="xb-glyph" />
         </button>
       </div>
       <div class="p-5 flex flex-col gap-5 text-xs">
@@ -1705,7 +1705,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           <p class="text-[#A0A0A0]">Generates a formatted markdown summary of all active Shared Quests, Bounty Votes, and GPS Coordinates (excludes private Ender Vaults!).</p>
           <button onclick="copyDiscordSummary()" class="ore-btn ore-btn-primary w-full">
             <span class="font-mc-ten text-base uppercase">Copy Formatted Discord Report</span>
-            <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+            <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
           </button>
         </div>
         <div class="ore-slot p-4 flex flex-col gap-3">
@@ -1713,7 +1713,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           <p class="text-[#A0A0A0]">Generates a shareable link containing the latest shared tasks, votes, and GPS coordinates so anyone on mobile, console, or PC loads the updated state.</p>
           <button onclick="copyShareableUrl()" class="ore-btn ore-btn-stone w-full font-semibold">
             <span class="font-sans text-sm uppercase tracking-tight">Copy Sync Link with Current Board State</span>
-            <img src="/assets/xbox_face_button_left.png" alt="X" class="xb-glyph" />
+            <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
           </button>
         </div>
       </div>
@@ -3098,7 +3098,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   <button onclick="cycleStatus('${t.id}')" class="${actionBtnClass} px-3 py-1 text-xs font-mono uppercase flex items-center gap-2">
                     <img src="/assets/anim-pickaxe.gif" alt="" class="w-3.5 h-3.5 pixel-art" />
                     <span>${actionLabel}</span>
-                    <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                    <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
                   </button>
                   <button onclick="deleteSharedTask('${t.id}')" title="Delete Quest"
                     class="ore-btn px-2 py-1 text-xs text-[#8E8E8E] hover:text-danger">✕</button>
@@ -3173,7 +3173,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
               <button type="submit" class="ore-btn ore-btn-primary w-full">
                 <span class="font-mc-ten text-base uppercase">Initialize Ender Vault</span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
           `;
@@ -3192,7 +3192,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
               <button type="submit" class="ore-btn ore-btn-primary w-full">
                 <span class="font-mc-ten text-base uppercase">Re-Encrypt &amp; Unlock Vault</span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
           `;
@@ -3206,7 +3206,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
               <button type="submit" class="ore-btn ore-btn-primary w-full">
                 <span class="font-mc-ten text-base uppercase">Decrypt &amp; Unlock Vault</span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
           `;
@@ -3230,7 +3230,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         <button onclick="openRotatePinGate()" class="ore-btn ore-btn-stone px-3 py-1.5 text-xs font-mono font-semibold uppercase">Rotate PIN</button>
         <button onclick="lockCurrentVault()" class="ore-btn px-3 py-1.5 text-xs font-mono text-warning uppercase">
           <span>Lock Ender Vault</span>
-          <img src="/assets/xbox_face_button_right.png" alt="B" class="xb-glyph" />
+          <img src="/assets/xbox-btn-b.svg" alt="B" class="xb-glyph" />
         </button>
       `;
 
@@ -3290,7 +3290,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               </div>
               <button onclick="copyCoords('${coordStr}')" class="ore-btn ore-btn-stone px-3 py-2 text-xs font-mono font-semibold uppercase">
                 <span>Copy</span>
-                <img src="/assets/xbox_face_button_down.png" alt="A" class="xb-glyph" />
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </div>
           </div>
