@@ -1244,7 +1244,7 @@
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <img id="backpackOathLockIcon" src="/assets/lock-locked.png" alt="" class="w-4 h-4 pixel-art" />
+                <img id="backpackOathLockIcon" src="/assets/ach-oath-wax-seal-locked.svg" alt="" class="w-5 h-5 object-contain" />
                 <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">1. Character Ration Oath</span>
               </div>
               <span id="backpackActiveFoodLabel" class="font-mojangles text-xs text-[#6BC349]">SPIDER EYES (64x)</span>
@@ -1295,21 +1295,14 @@
         <!-- RIGHT 8 COLS: Active Level Selector & Interactive 27-Slot / 54-Slot / 13-Hopper Ore UI Container Grid -->
         <div class="md:col-span-8 flex flex-col gap-4">
 
-          <!-- Level Tabs (Level 1..5) -->
+          <!-- Level Tabs (Level 1..5) + Live In-Game Telemetry Status Pill (No Manual Cheat Buttons!) -->
           <div class="xb-panel p-3 flex flex-wrap items-center justify-between gap-2">
             <div id="backpackLevelTabs" class="flex items-center gap-2 flex-wrap"></div>
             <div class="flex items-center gap-2">
-              <button onclick="fillNextBackpackSlot()" class="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
-                <span>+1 Stack (64)</span>
-                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
-              </button>
-              <button onclick="maxAllBackpackSlots()" class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase">
-                <span>Fill All 64x (Complete Tier)</span>
-                <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
-              </button>
-              <button onclick="clearCurrentBackpackLevel()" class="ore-btn px-2.5 py-1.5 text-xs font-mono text-[#A0A0A0] hover:text-danger">
-                Clear
-              </button>
+              <div class="ore-slot px-3 py-1.5 flex items-center gap-2">
+                <span class="w-2 h-2 bg-[#6BC349] inline-block"></span>
+                <span class="font-mono text-[11px] uppercase text-[#E0E0E0]">READ-ONLY · SYNCS FROM MINECRAFT</span>
+              </div>
             </div>
           </div>
 
@@ -1343,21 +1336,523 @@
               </div>
             </div>
 
-            <!-- Recessed Ore UI Container Progress Meter Bar -->
+            <!-- Recessed Ore UI Container Progress Meter Bar (Asset #4 27-Slot Hardware SVG + Standard Track Fallback) -->
             <div class="flex flex-col gap-1.5">
               <div class="flex items-center justify-between text-[11px] font-mojangles">
                 <span class="text-[#A0A0A0] uppercase">CONTAINER SATURATION TELEMETRY</span>
                 <span id="bpInspectorProgressPct" class="text-[#6BC349] tabular-nums">100%</span>
               </div>
-              <div class="ore-progress-track h-3.5">
+
+              <!-- Asset #4: Stepped-Voxel Ore UI × SWOOZ 27-Segment Recessed Hardware Progress Bar (580x52 viewBox, 20px Pitch at translate(21,19)) -->
+              <div id="bp27SlotHardwareMeter" class="w-full overflow-hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 52" class="w-full h-auto block" shape-rendering="crispEdges">
+                  <defs>
+                    <linearGradient id="oreBarStoneCore" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1E1E20"/>
+                      <stop offset="20%" stop-color="#18181A"/>
+                      <stop offset="85%" stop-color="#121214"/>
+                      <stop offset="100%" stop-color="#0B0B0C"/>
+                    </linearGradient>
+                    <linearGradient id="oreWellTrack27" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#070708"/>
+                      <stop offset="50%" stop-color="#0D0D0F"/>
+                      <stop offset="100%" stop-color="#141416"/>
+                    </linearGradient>
+                    <linearGradient id="oreBarEmeraldArmor" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#6BC349"/>
+                      <stop offset="25%" stop-color="#3C8527"/>
+                      <stop offset="85%" stop-color="#2A641C"/>
+                      <stop offset="100%" stop-color="#1D4D13"/>
+                    </linearGradient>
+                    <linearGradient id="emeraldCell27" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#6BC349"/>
+                      <stop offset="30%" stop-color="#3C8527"/>
+                      <stop offset="100%" stop-color="#1E4713"/>
+                    </linearGradient>
+                    <linearGradient id="cursorCell27" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FFFFFF"/>
+                      <stop offset="35%" stop-color="#EDEBE4"/>
+                      <stop offset="100%" stop-color="#6BC349"/>
+                    </linearGradient>
+                    <style>
+                      #bp27SlotHardwareMeter .slot-lit .slot-body { fill: url(#emeraldCell27); }
+                      #bp27SlotHardwareMeter .slot-lit .slot-cap { fill: #A3E4B7; }
+                      #bp27SlotHardwareMeter .slot-lit .slot-base { fill: #112B0B; }
+                      #bp27SlotHardwareMeter .slot-lit .slot-reticle { fill: #6BC349; opacity: 0.35; }
+                      #bp27SlotHardwareMeter .slot-active .slot-body { fill: url(#cursorCell27); }
+                      #bp27SlotHardwareMeter .slot-active .slot-cap { fill: #FFFFFF; }
+                      #bp27SlotHardwareMeter .slot-active .slot-base { fill: #3C8527; }
+                      #bp27SlotHardwareMeter .slot-active .slot-reticle { fill: #09090A; opacity: 1; }
+                      #bp27SlotHardwareMeter .slot-empty .slot-body { fill: #141416; }
+                      #bp27SlotHardwareMeter .slot-empty .slot-cap { fill: #09090A; }
+                      #bp27SlotHardwareMeter .slot-empty .slot-base { fill: #26272A; }
+                      #bp27SlotHardwareMeter .slot-empty .slot-reticle { fill: #1E1E22; opacity: 0.4; }
+                    </style>
+                  </defs>
+                  <g id="01_Voxel_Stepped_Cable_And_Registration">
+                    <g fill="#6BC349" opacity="0.75">
+                      <path d="M 1,1 H 9 V 2 H 2 V 9 H 1 Z"/>
+                      <path d="M 571,1 H 579 V 9 H 578 V 2 H 571 Z"/>
+                      <path d="M 1,43 H 2 V 50 H 9 V 51 H 1 Z"/>
+                      <path d="M 578,43 H 579 V 51 H 571 V 50 H 578 Z"/>
+                    </g>
+                    <path d="M 0,18 H 5 V 21 H 2 V 35 H 5 V 38 H 0 Z" fill="#09090A"/>
+                    <rect x="1" y="21" width="1.5" height="14" fill="#6BC349"/>
+                  </g>
+                  <g id="02_Stepped_Ore_UI_Chassis">
+                    <path d="M 8,1 H 186 V 3 H 192 V 4 H 388 V 3 H 394 V 1 H 566 V 4 H 569 V 7 H 571 V 45 H 569 V 48 H 566 V 51 H 454 V 49 H 448 V 48 H 132 V 49 H 126 V 51 H 8 V 48 H 5 V 45 H 3 V 7 H 5 V 4 H 8 Z" fill="#09090A"/>
+                    <path d="M 9,2 H 185 V 4 H 191 V 5 H 389 V 4 H 395 V 2 H 565 V 5 H 568 V 8 H 570 V 44 H 568 V 47 H 565 V 50 H 455 V 48 H 449 V 47 H 131 V 48 H 125 V 50 H 9 V 47 H 6 V 44 H 4 V 8 H 6 V 5 H 9 Z" fill="url(#oreBarEmeraldArmor)"/>
+                    <path d="M 9,2 H 185 V 3.5 H 9 Z M 395,2 H 565 V 3.5 H 395 Z M 191,5 H 389 V 6.5 H 191 Z" fill="#A3E4B7" opacity="0.75"/>
+                    <path d="M 11,4 H 183 V 6 H 189 V 7 H 391 V 6 H 397 V 4 H 563 V 7 H 566 V 10 H 568 V 42 H 566 V 45 H 563 V 48 H 457 V 46 H 451 V 45 H 129 V 46 H 123 V 48 H 11 V 45 H 8 V 42 H 6 V 10 H 8 V 7 H 11 Z" fill="url(#oreBarStoneCore)"/>
+                    <path d="M 11,4 H 183 V 5.5 H 11 Z M 397,4 H 563 V 5.5 H 397 Z M 6,10 H 7.5 V 42 H 6 Z" fill="#2E2F33"/>
+                  </g>
+                  <g id="03_Ore_UI_Telemetry_Header">
+                    <rect x="13" y="7" width="6" height="6" fill="#09090A"/>
+                    <rect x="14" y="8" width="4" height="4" fill="#6BC349"/>
+                    <rect x="14" y="8" width="4" height="1.5" fill="#A3E4B7"/>
+                    <rect x="21" y="7" width="4" height="6" fill="#09090A"/>
+                    <rect x="22" y="8" width="2" height="4" fill="#3C8527"/>
+                    <text id="bar27HeaderTitle" x="30" y="13" fill="#EDEBE4" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8.5" font-weight="bold" letter-spacing="1">27-SLOT CONTAINER PROGRESS</text>
+                    <g transform="translate(462, 5)">
+                      <rect x="0" y="0" width="98" height="10" fill="#09090A"/>
+                      <rect x="1" y="1" width="96" height="8" fill="#EDEBE4"/>
+                      <rect x="1" y="1" width="96" height="1" fill="#FFFFFF"/>
+                      <rect x="1" y="8" width="96" height="1" fill="#8C8D90"/>
+                      <rect x="3" y="2.5" width="4" height="5" fill="#107C10"/>
+                      <text id="bar27QuotaText" x="52" y="7.5" text-anchor="middle" fill="#09090A" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="7.5" font-weight="900" letter-spacing="0.5">0 / 27 SLOTS</text>
+                    </g>
+                  </g>
+                  <g id="04_Recessed_27_Segment_Track_Housing">
+                    <rect x="18" y="16" width="544" height="25" fill="#09090A"/>
+                    <rect x="19" y="17" width="542" height="23" fill="url(#oreWellTrack27)"/>
+                    <rect x="19" y="17" width="542" height="1.5" fill="#050506"/>
+                    <rect x="19" y="38.5" width="542" height="1.5" fill="#2E2F33"/>
+                    <rect x="10" y="17" width="6" height="23" fill="#09090A"/>
+                    <rect x="11" y="18" width="4" height="21" fill="#3C8527"/>
+                    <rect x="11" y="18" width="4" height="2" fill="#6BC349"/>
+                    <rect x="12" y="21" width="1.5" height="15" fill="#A3E4B7"/>
+                    <rect x="563" y="17" width="5" height="23" fill="#09090A"/>
+                    <rect x="564" y="18" width="3" height="21" fill="#1E1E22"/>
+                  </g>
+                  <g id="slots-27-container" transform="translate(21, 19)">
+                    <g id="slot-01" class="slot-empty"><rect x="0" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="1" y="1" width="16" height="17"/><rect class="slot-cap" x="1" y="1" width="16" height="3"/><rect class="slot-base" x="1" y="16" width="16" height="2"/><rect class="slot-reticle" x="7" y="7" width="4" height="5"/></g>
+                    <g id="slot-02" class="slot-empty"><rect x="20" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="21" y="1" width="16" height="17"/><rect class="slot-cap" x="21" y="1" width="16" height="3"/><rect class="slot-base" x="21" y="16" width="16" height="2"/><rect class="slot-reticle" x="27" y="7" width="4" height="5"/></g>
+                    <g id="slot-03" class="slot-empty"><rect x="40" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="41" y="1" width="16" height="17"/><rect class="slot-cap" x="41" y="1" width="16" height="3"/><rect class="slot-base" x="41" y="16" width="16" height="2"/><rect class="slot-reticle" x="47" y="7" width="4" height="5"/></g>
+                    <g id="slot-04" class="slot-empty"><rect x="60" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="61" y="1" width="16" height="17"/><rect class="slot-cap" x="61" y="1" width="16" height="3"/><rect class="slot-base" x="61" y="16" width="16" height="2"/><rect class="slot-reticle" x="67" y="7" width="4" height="5"/></g>
+                    <g id="slot-05" class="slot-empty"><rect x="80" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="81" y="1" width="16" height="17"/><rect class="slot-cap" x="81" y="1" width="16" height="3"/><rect class="slot-base" x="81" y="16" width="16" height="2"/><rect class="slot-reticle" x="87" y="7" width="4" height="5"/></g>
+                    <g id="slot-06" class="slot-empty"><rect x="100" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="101" y="1" width="16" height="17"/><rect class="slot-cap" x="101" y="1" width="16" height="3"/><rect class="slot-base" x="101" y="16" width="16" height="2"/><rect class="slot-reticle" x="107" y="7" width="4" height="5"/></g>
+                    <g id="slot-07" class="slot-empty"><rect x="120" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="121" y="1" width="16" height="17"/><rect class="slot-cap" x="121" y="1" width="16" height="3"/><rect class="slot-base" x="121" y="16" width="16" height="2"/><rect class="slot-reticle" x="127" y="7" width="4" height="5"/></g>
+                    <g id="slot-08" class="slot-empty"><rect x="140" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="141" y="1" width="16" height="17"/><rect class="slot-cap" x="141" y="1" width="16" height="3"/><rect class="slot-base" x="141" y="16" width="16" height="2"/><rect class="slot-reticle" x="147" y="7" width="4" height="5"/></g>
+                    <g id="slot-09" class="slot-empty"><rect x="160" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="161" y="1" width="16" height="17"/><rect class="slot-cap" x="161" y="1" width="16" height="3"/><rect class="slot-base" x="161" y="16" width="16" height="2"/><rect class="slot-reticle" x="167" y="7" width="4" height="5"/></g>
+                    <g id="slot-10" class="slot-empty"><rect x="180" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="181" y="1" width="16" height="17"/><rect class="slot-cap" x="181" y="1" width="16" height="3"/><rect class="slot-base" x="181" y="16" width="16" height="2"/><rect class="slot-reticle" x="187" y="7" width="4" height="5"/></g>
+                    <g id="slot-11" class="slot-empty"><rect x="200" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="201" y="1" width="16" height="17"/><rect class="slot-cap" x="201" y="1" width="16" height="3"/><rect class="slot-base" x="201" y="16" width="16" height="2"/><rect class="slot-reticle" x="207" y="7" width="4" height="5"/></g>
+                    <g id="slot-12" class="slot-empty"><rect x="220" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="221" y="1" width="16" height="17"/><rect class="slot-cap" x="221" y="1" width="16" height="3"/><rect class="slot-base" x="221" y="16" width="16" height="2"/><rect class="slot-reticle" x="227" y="7" width="4" height="5"/></g>
+                    <g id="slot-13" class="slot-empty"><rect x="240" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="241" y="1" width="16" height="17"/><rect class="slot-cap" x="241" y="1" width="16" height="3"/><rect class="slot-base" x="241" y="16" width="16" height="2"/><rect class="slot-reticle" x="247" y="7" width="4" height="5"/></g>
+                    <g id="slot-14" class="slot-empty"><rect x="260" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="261" y="1" width="16" height="17"/><rect class="slot-cap" x="261" y="1" width="16" height="3"/><rect class="slot-base" x="261" y="16" width="16" height="2"/><rect class="slot-reticle" x="267" y="7" width="4" height="5"/></g>
+                    <g id="slot-15" class="slot-empty"><rect x="280" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="281" y="1" width="16" height="17"/><rect class="slot-cap" x="281" y="1" width="16" height="3"/><rect class="slot-base" x="281" y="16" width="16" height="2"/><rect class="slot-reticle" x="287" y="7" width="4" height="5"/></g>
+                    <g id="slot-16" class="slot-empty"><rect x="300" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="301" y="1" width="16" height="17"/><rect class="slot-cap" x="301" y="1" width="16" height="3"/><rect class="slot-base" x="301" y="16" width="16" height="2"/><rect class="slot-reticle" x="307" y="7" width="4" height="5"/></g>
+                    <g id="slot-17" class="slot-empty"><rect x="320" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="321" y="1" width="16" height="17"/><rect class="slot-cap" x="321" y="1" width="16" height="3"/><rect class="slot-base" x="321" y="16" width="16" height="2"/><rect class="slot-reticle" x="327" y="7" width="4" height="5"/></g>
+                    <g id="slot-18" class="slot-empty"><rect x="340" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="341" y="1" width="16" height="17"/><rect class="slot-cap" x="341" y="1" width="16" height="3"/><rect class="slot-base" x="341" y="16" width="16" height="2"/><rect class="slot-reticle" x="347" y="7" width="4" height="5"/></g>
+                    <g id="slot-19" class="slot-empty"><rect x="360" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="361" y="1" width="16" height="17"/><rect class="slot-cap" x="361" y="1" width="16" height="3"/><rect class="slot-base" x="361" y="16" width="16" height="2"/><rect class="slot-reticle" x="367" y="7" width="4" height="5"/></g>
+                    <g id="slot-20" class="slot-empty"><rect x="380" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="381" y="1" width="16" height="17"/><rect class="slot-cap" x="381" y="1" width="16" height="3"/><rect class="slot-base" x="381" y="16" width="16" height="2"/><rect class="slot-reticle" x="387" y="7" width="4" height="5"/></g>
+                    <g id="slot-21" class="slot-empty"><rect x="400" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="401" y="1" width="16" height="17"/><rect class="slot-cap" x="401" y="1" width="16" height="3"/><rect class="slot-base" x="401" y="16" width="16" height="2"/><rect class="slot-reticle" x="407" y="7" width="4" height="5"/></g>
+                    <g id="slot-22" class="slot-empty"><rect x="420" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="421" y="1" width="16" height="17"/><rect class="slot-cap" x="421" y="1" width="16" height="3"/><rect class="slot-base" x="421" y="16" width="16" height="2"/><rect class="slot-reticle" x="427" y="7" width="4" height="5"/></g>
+                    <g id="slot-23" class="slot-empty"><rect x="440" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="441" y="1" width="16" height="17"/><rect class="slot-cap" x="441" y="1" width="16" height="3"/><rect class="slot-base" x="441" y="16" width="16" height="2"/><rect class="slot-reticle" x="447" y="7" width="4" height="5"/></g>
+                    <g id="slot-24" class="slot-empty"><rect x="460" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="461" y="1" width="16" height="17"/><rect class="slot-cap" x="461" y="1" width="16" height="3"/><rect class="slot-base" x="461" y="16" width="16" height="2"/><rect class="slot-reticle" x="467" y="7" width="4" height="5"/></g>
+                    <g id="slot-25" class="slot-empty"><rect x="480" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="481" y="1" width="16" height="17"/><rect class="slot-cap" x="481" y="1" width="16" height="3"/><rect class="slot-base" x="481" y="16" width="16" height="2"/><rect class="slot-reticle" x="487" y="7" width="4" height="5"/></g>
+                    <g id="slot-26" class="slot-empty"><rect x="500" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="501" y="1" width="16" height="17"/><rect class="slot-cap" x="501" y="1" width="16" height="3"/><rect class="slot-base" x="501" y="16" width="16" height="2"/><rect class="slot-reticle" x="507" y="7" width="4" height="5"/></g>
+                    <g id="slot-27" class="slot-empty"><rect x="520" y="0" width="18" height="19" fill="#09090A"/><rect class="slot-body" x="521" y="1" width="16" height="17"/><rect class="slot-cap" x="521" y="1" width="16" height="3"/><rect class="slot-base" x="521" y="16" width="16" height="2"/><rect class="slot-reticle" x="527" y="7" width="4" height="5"/></g>
+                  </g>
+                  <g id="06_Chest_Row_Markers_Swoosh_And_Jack">
+                    <path d="M 21,43 H 140 V 42 H 290 V 43 H 430 V 44.5 H 422 V 45.5 H 290 V 44 H 140 V 44 H 21 Z" fill="#3C8527"/>
+                    <rect x="24" y="42" width="240" height="1" fill="#6BC349"/>
+                    <g id="marker-09" transform="translate(182, 41)">
+                      <rect x="17" y="0" width="2" height="4" fill="#6BC349"/>
+                      <text x="13" y="6.5" text-anchor="end" fill="#6BC349" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="6.5" font-weight="bold">09</text>
+                    </g>
+                    <g id="marker-18" transform="translate(362, 41)">
+                      <rect x="17" y="0" width="2" height="4" fill="#6BC349"/>
+                      <text x="13" y="6.5" text-anchor="end" fill="#6BC349" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="6.5" font-weight="bold">18</text>
+                    </g>
+                    <g id="marker-27" transform="translate(542, 41)">
+                      <rect x="16" y="0" width="2" height="4" fill="#8C8D90"/>
+                      <text x="13" y="6.5" text-anchor="end" fill="#A0A0A0" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="6.5" font-weight="bold">27</text>
+                    </g>
+                    <g id="bar27CursorPointer" transform="translate(30, 18)" style="display:none">
+                      <path d="M -5,-6 H 5 V -3 H 3 V -1 H 1.5 V 0 H -1.5 V -1 H -3 V -3 H -5 Z" fill="#09090A"/>
+                      <path d="M -3.5,-5 H 3.5 V -3 H 1.5 V -1.5 H -1.5 V -3 H -3.5 Z" fill="#EDEBE4"/>
+                      <rect x="-2.5" y="-5" width="5" height="1" fill="#FFFFFF"/>
+                    </g>
+                    <g transform="translate(568, 23)">
+                      <path d="M 0,1 H 7 V 2.5 H 11 V 4 H 12 V 6 H 11 V 7.5 H 7 V 9 H 0 Z" fill="#09090A"/>
+                      <rect x="1" y="2.5" width="5.5" height="5" fill="#D97706"/>
+                      <rect x="1" y="2.5" width="5.5" height="1.2" fill="#FDE047"/>
+                      <rect x="3" y="2.5" width="1" height="5" fill="#09090A"/>
+                      <rect x="7" y="3.5" width="3" height="3" fill="#EDEBE4"/>
+                      <rect x="9" y="3.5" width="1" height="3" fill="#09090A"/>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Asset #5: Stepped-Voxel Ore UI × SWOOZ 54-Segment Dual-Channel Double Chest Progress Bar (580x76 viewBox, Flush with Asset #4) -->
+              <div id="bp54SlotHardwareMeter" class="w-full overflow-hidden hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 76" class="w-full h-auto block" shape-rendering="crispEdges">
+                  <defs>
+                    <linearGradient id="oreBarStoneCore54" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1E1E20"/>
+                      <stop offset="20%" stop-color="#18181A"/>
+                      <stop offset="85%" stop-color="#121214"/>
+                      <stop offset="100%" stop-color="#0B0B0C"/>
+                    </linearGradient>
+                    <linearGradient id="doubleWellTrack" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#070708"/>
+                      <stop offset="50%" stop-color="#0D0D0F"/>
+                      <stop offset="100%" stop-color="#141416"/>
+                    </linearGradient>
+                    <linearGradient id="oreBarEmeraldArmor54" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#6BC349"/>
+                      <stop offset="25%" stop-color="#3C8527"/>
+                      <stop offset="85%" stop-color="#2A641C"/>
+                      <stop offset="100%" stop-color="#1D4D13"/>
+                    </linearGradient>
+                    <linearGradient id="emeraldCell54" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#6BC349"/>
+                      <stop offset="30%" stop-color="#3C8527"/>
+                      <stop offset="100%" stop-color="#1E4713"/>
+                    </linearGradient>
+                    <linearGradient id="cursorCell54" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FFFFFF"/>
+                      <stop offset="38%" stop-color="#EDEBE4"/>
+                      <stop offset="100%" stop-color="#6BC349"/>
+                    </linearGradient>
+                    <style>
+                      #bp54SlotHardwareMeter .slot-lit .slot-body { fill: url(#emeraldCell54); }
+                      #bp54SlotHardwareMeter .slot-lit .slot-cap { fill: #A3E4B7; }
+                      #bp54SlotHardwareMeter .slot-lit .slot-base { fill: #112B0B; }
+                      #bp54SlotHardwareMeter .slot-lit .slot-reticle { fill: #6BC349; opacity: 0.35; }
+                      #bp54SlotHardwareMeter .slot-active .slot-body { fill: url(#cursorCell54); }
+                      #bp54SlotHardwareMeter .slot-active .slot-cap { fill: #FFFFFF; }
+                      #bp54SlotHardwareMeter .slot-active .slot-base { fill: #3C8527; }
+                      #bp54SlotHardwareMeter .slot-active .slot-reticle { fill: #09090A; opacity: 1; }
+                      #bp54SlotHardwareMeter .slot-empty .slot-body { fill: #141416; }
+                      #bp54SlotHardwareMeter .slot-empty .slot-cap { fill: #09090A; }
+                      #bp54SlotHardwareMeter .slot-empty .slot-base { fill: #26272A; }
+                      #bp54SlotHardwareMeter .slot-empty .slot-reticle { fill: #1E1E22; opacity: 0.4; }
+                    </style>
+                  </defs>
+                  <g id="01_Voxel_Stepped_Cable_And_Registration">
+                    <g fill="#6BC349" opacity="0.75">
+                      <path d="M 1,1 H 9 V 2 H 2 V 9 H 1 Z"/>
+                      <path d="M 571,1 H 579 V 9 H 578 V 2 H 571 Z"/>
+                      <path d="M 1,67 H 2 V 74 H 9 V 75 H 1 Z"/>
+                      <path d="M 578,67 H 579 V 75 H 571 V 74 H 578 Z"/>
+                    </g>
+                    <path d="M 0,19 H 5 V 22 H 2 V 34 H 5 V 37 H 0 Z" fill="#09090A"/>
+                    <rect x="1" y="22" width="1.5" height="12" fill="#6BC349"/>
+                    <path d="M 0,43 H 5 V 46 H 2 V 58 H 5 V 61 H 0 Z" fill="#09090A"/>
+                    <rect x="1" y="46" width="1.5" height="12" fill="#6BC349"/>
+                  </g>
+                  <g id="02_Stepped_Ore_UI_Chassis">
+                    <path d="M 8,1 H 186 V 3 H 192 V 4 H 388 V 3 H 394 V 1 H 566 V 4 H 569 V 7 H 571 V 69 H 569 V 72 H 566 V 75 H 454 V 73 H 448 V 72 H 132 V 73 H 126 V 75 H 8 V 72 H 5 V 69 H 3 V 7 H 5 V 4 H 8 Z" fill="#09090A"/>
+                    <path d="M 9,2 H 185 V 4 H 191 V 5 H 389 V 4 H 395 V 2 H 565 V 5 H 568 V 8 H 570 V 68 H 568 V 71 H 565 V 74 H 455 V 72 H 449 V 71 H 131 V 72 H 125 V 74 H 9 V 71 H 6 V 68 H 4 V 8 H 6 V 5 H 9 Z" fill="url(#oreBarEmeraldArmor54)"/>
+                    <path d="M 9,2 H 185 V 3.5 H 9 Z M 395,2 H 565 V 3.5 H 395 Z M 191,5 H 389 V 6.5 H 191 Z" fill="#A3E4B7" opacity="0.75"/>
+                    <path d="M 11,4 H 183 V 6 H 189 V 7 H 391 V 6 H 397 V 4 H 563 V 7 H 566 V 10 H 568 V 66 H 566 V 69 H 563 V 72 H 457 V 70 H 451 V 69 H 129 V 70 H 123 V 72 H 11 V 69 H 8 V 66 H 6 V 10 H 8 V 7 H 11 Z" fill="url(#oreBarStoneCore54)"/>
+                    <path d="M 11,4 H 183 V 5.5 H 11 Z M 397,4 H 563 V 5.5 H 397 Z M 6,10 H 7.5 V 66 H 6 Z" fill="#2E2F33"/>
+                  </g>
+                  <g id="03_Ore_UI_Telemetry_Header">
+                    <rect x="13" y="7" width="6" height="6" fill="#09090A"/>
+                    <rect x="14" y="8" width="4" height="4" fill="#6BC349"/>
+                    <rect x="14" y="8" width="4" height="1.5" fill="#A3E4B7"/>
+                    <rect x="21" y="7" width="6" height="6" fill="#09090A"/>
+                    <rect x="22" y="8" width="4" height="4" fill="#3C8527"/>
+                    <text id="bar54HeaderTitle" x="32" y="13" fill="#EDEBE4" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8.5" font-weight="bold" letter-spacing="1">DOUBLE CHEST PROGRESS</text>
+                    <g transform="translate(462, 5)">
+                      <rect x="0" y="0" width="98" height="10" fill="#09090A"/>
+                      <rect x="1" y="1" width="96" height="8" fill="#EDEBE4"/>
+                      <rect x="1" y="1" width="96" height="1" fill="#FFFFFF"/>
+                      <rect x="1" y="8" width="96" height="1" fill="#8C8D90"/>
+                      <rect x="3" y="2.5" width="4" height="5" fill="#107C10"/>
+                      <text id="bar54QuotaText" x="52" y="7.5" text-anchor="middle" fill="#09090A" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="7.5" font-weight="900" letter-spacing="0.5">0 / 54 SLOTS</text>
+                    </g>
+                  </g>
+                  <g id="04_Dual_Channel_Track_Housing">
+                    <rect x="18" y="16" width="544" height="48" fill="#09090A"/>
+                    <rect x="19" y="17" width="542" height="46" fill="url(#doubleWellTrack)"/>
+                    <rect x="19" y="17" width="542" height="1.5" fill="#050506"/>
+                    <rect x="19" y="61.5" width="542" height="1.5" fill="#2E2F33"/>
+                    <rect x="10" y="17" width="6" height="21" fill="#09090A"/>
+                    <rect x="11" y="18" width="4" height="19" fill="#3C8527"/>
+                    <rect x="11" y="18" width="4" height="2" fill="#6BC349"/>
+                    <rect x="12" y="20" width="1.5" height="14" fill="#A3E4B7"/>
+                    <rect x="563" y="17" width="5" height="21" fill="#09090A"/>
+                    <rect id="bar54ChARightFill" x="564" y="18" width="3" height="19" fill="#1E1E22"/>
+                    <rect x="10" y="42" width="6" height="21" fill="#09090A"/>
+                    <rect id="bar54ChBLeftFill" x="11" y="43" width="4" height="19" fill="#1E1E22"/>
+                    <rect x="563" y="42" width="5" height="21" fill="#09090A"/>
+                    <rect id="bar54ChBRightFill" x="564" y="43" width="3" height="19" fill="#1E1E22"/>
+                    <rect x="19" y="38.5" width="542" height="3" fill="#09090A"/>
+                    <rect x="19" y="39.5" width="542" height="1.5" fill="#2E2F33"/>
+                    <rect id="bar54CenterDividerGlow" x="19" y="39.5" width="0" height="1" fill="#6BC349" opacity="0.65"/>
+                  </g>
+                  <g id="channel-a-27" transform="translate(21, 19)">
+                    <g id="slot-01" class="slot-empty"><rect x="0" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="1" y="1" width="16" height="16"/><rect class="slot-cap" x="1" y="1" width="16" height="2.5"/><rect class="slot-base" x="1" y="15" width="16" height="2"/><rect class="slot-reticle" x="7" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-02" class="slot-empty"><rect x="20" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="21" y="1" width="16" height="16"/><rect class="slot-cap" x="21" y="1" width="16" height="2.5"/><rect class="slot-base" x="21" y="15" width="16" height="2"/><rect class="slot-reticle" x="27" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-03" class="slot-empty"><rect x="40" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="41" y="1" width="16" height="16"/><rect class="slot-cap" x="41" y="1" width="16" height="2.5"/><rect class="slot-base" x="41" y="15" width="16" height="2"/><rect class="slot-reticle" x="47" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-04" class="slot-empty"><rect x="60" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="61" y="1" width="16" height="16"/><rect class="slot-cap" x="61" y="1" width="16" height="2.5"/><rect class="slot-base" x="61" y="15" width="16" height="2"/><rect class="slot-reticle" x="67" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-05" class="slot-empty"><rect x="80" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="81" y="1" width="16" height="16"/><rect class="slot-cap" x="81" y="1" width="16" height="2.5"/><rect class="slot-base" x="81" y="15" width="16" height="2"/><rect class="slot-reticle" x="87" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-06" class="slot-empty"><rect x="100" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="101" y="1" width="16" height="16"/><rect class="slot-cap" x="101" y="1" width="16" height="2.5"/><rect class="slot-base" x="101" y="15" width="16" height="2"/><rect class="slot-reticle" x="107" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-07" class="slot-empty"><rect x="120" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="121" y="1" width="16" height="16"/><rect class="slot-cap" x="121" y="1" width="16" height="2.5"/><rect class="slot-base" x="121" y="15" width="16" height="2"/><rect class="slot-reticle" x="127" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-08" class="slot-empty"><rect x="140" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="141" y="1" width="16" height="16"/><rect class="slot-cap" x="141" y="1" width="16" height="2.5"/><rect class="slot-base" x="141" y="15" width="16" height="2"/><rect class="slot-reticle" x="147" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-09" class="slot-empty"><rect x="160" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="161" y="1" width="16" height="16"/><rect class="slot-cap" x="161" y="1" width="16" height="2.5"/><rect class="slot-base" x="161" y="15" width="16" height="2"/><rect class="slot-reticle" x="167" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-10" class="slot-empty"><rect x="180" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="181" y="1" width="16" height="16"/><rect class="slot-cap" x="181" y="1" width="16" height="2.5"/><rect class="slot-base" x="181" y="15" width="16" height="2"/><rect class="slot-reticle" x="187" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-11" class="slot-empty"><rect x="200" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="201" y="1" width="16" height="16"/><rect class="slot-cap" x="201" y="1" width="16" height="2.5"/><rect class="slot-base" x="201" y="15" width="16" height="2"/><rect class="slot-reticle" x="207" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-12" class="slot-empty"><rect x="220" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="221" y="1" width="16" height="16"/><rect class="slot-cap" x="221" y="1" width="16" height="2.5"/><rect class="slot-base" x="221" y="15" width="16" height="2"/><rect class="slot-reticle" x="227" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-13" class="slot-empty"><rect x="240" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="241" y="1" width="16" height="16"/><rect class="slot-cap" x="241" y="1" width="16" height="2.5"/><rect class="slot-base" x="241" y="15" width="16" height="2"/><rect class="slot-reticle" x="247" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-14" class="slot-empty"><rect x="260" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="261" y="1" width="16" height="16"/><rect class="slot-cap" x="261" y="1" width="16" height="2.5"/><rect class="slot-base" x="261" y="15" width="16" height="2"/><rect class="slot-reticle" x="267" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-15" class="slot-empty"><rect x="280" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="281" y="1" width="16" height="16"/><rect class="slot-cap" x="281" y="1" width="16" height="2.5"/><rect class="slot-base" x="281" y="15" width="16" height="2"/><rect class="slot-reticle" x="287" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-16" class="slot-empty"><rect x="300" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="301" y="1" width="16" height="16"/><rect class="slot-cap" x="301" y="1" width="16" height="2.5"/><rect class="slot-base" x="301" y="15" width="16" height="2"/><rect class="slot-reticle" x="307" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-17" class="slot-empty"><rect x="320" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="321" y="1" width="16" height="16"/><rect class="slot-cap" x="321" y="1" width="16" height="2.5"/><rect class="slot-base" x="321" y="15" width="16" height="2"/><rect class="slot-reticle" x="327" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-18" class="slot-empty"><rect x="340" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="341" y="1" width="16" height="16"/><rect class="slot-cap" x="341" y="1" width="16" height="2.5"/><rect class="slot-base" x="341" y="15" width="16" height="2"/><rect class="slot-reticle" x="347" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-19" class="slot-empty"><rect x="360" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="361" y="1" width="16" height="16"/><rect class="slot-cap" x="361" y="1" width="16" height="2.5"/><rect class="slot-base" x="361" y="15" width="16" height="2"/><rect class="slot-reticle" x="367" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-20" class="slot-empty"><rect x="380" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="381" y="1" width="16" height="16"/><rect class="slot-cap" x="381" y="1" width="16" height="2.5"/><rect class="slot-base" x="381" y="15" width="16" height="2"/><rect class="slot-reticle" x="387" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-21" class="slot-empty"><rect x="400" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="401" y="1" width="16" height="16"/><rect class="slot-cap" x="401" y="1" width="16" height="2.5"/><rect class="slot-base" x="401" y="15" width="16" height="2"/><rect class="slot-reticle" x="407" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-22" class="slot-empty"><rect x="420" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="421" y="1" width="16" height="16"/><rect class="slot-cap" x="421" y="1" width="16" height="2.5"/><rect class="slot-base" x="421" y="15" width="16" height="2"/><rect class="slot-reticle" x="427" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-23" class="slot-empty"><rect x="440" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="441" y="1" width="16" height="16"/><rect class="slot-cap" x="441" y="1" width="16" height="2.5"/><rect class="slot-base" x="441" y="15" width="16" height="2"/><rect class="slot-reticle" x="447" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-24" class="slot-empty"><rect x="460" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="461" y="1" width="16" height="16"/><rect class="slot-cap" x="461" y="1" width="16" height="2.5"/><rect class="slot-base" x="461" y="15" width="16" height="2"/><rect class="slot-reticle" x="467" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-25" class="slot-empty"><rect x="480" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="481" y="1" width="16" height="16"/><rect class="slot-cap" x="481" y="1" width="16" height="2.5"/><rect class="slot-base" x="481" y="15" width="16" height="2"/><rect class="slot-reticle" x="487" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-26" class="slot-empty"><rect x="500" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="501" y="1" width="16" height="16"/><rect class="slot-cap" x="501" y="1" width="16" height="2.5"/><rect class="slot-base" x="501" y="15" width="16" height="2"/><rect class="slot-reticle" x="507" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-27" class="slot-empty"><rect x="520" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="521" y="1" width="16" height="16"/><rect class="slot-cap" x="521" y="1" width="16" height="2.5"/><rect class="slot-base" x="521" y="15" width="16" height="2"/><rect class="slot-reticle" x="527" y="6.5" width="4" height="5"/></g>
+                  </g>
+                  <g id="channel-b-27" transform="translate(21, 43)">
+                    <g id="slot-28" class="slot-empty"><rect x="0" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="1" y="1" width="16" height="16"/><rect class="slot-cap" x="1" y="1" width="16" height="2.5"/><rect class="slot-base" x="1" y="15" width="16" height="2"/><rect class="slot-reticle" x="7" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-29" class="slot-empty"><rect x="20" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="21" y="1" width="16" height="16"/><rect class="slot-cap" x="21" y="1" width="16" height="2.5"/><rect class="slot-base" x="21" y="15" width="16" height="2"/><rect class="slot-reticle" x="27" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-30" class="slot-empty"><rect x="40" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="41" y="1" width="16" height="16"/><rect class="slot-cap" x="41" y="1" width="16" height="2.5"/><rect class="slot-base" x="41" y="15" width="16" height="2"/><rect class="slot-reticle" x="47" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-31" class="slot-empty"><rect x="60" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="61" y="1" width="16" height="16"/><rect class="slot-cap" x="61" y="1" width="16" height="2.5"/><rect class="slot-base" x="61" y="15" width="16" height="2"/><rect class="slot-reticle" x="67" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-32" class="slot-empty"><rect x="80" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="81" y="1" width="16" height="16"/><rect class="slot-cap" x="81" y="1" width="16" height="2.5"/><rect class="slot-base" x="81" y="15" width="16" height="2"/><rect class="slot-reticle" x="87" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-33" class="slot-empty"><rect x="100" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="101" y="1" width="16" height="16"/><rect class="slot-cap" x="101" y="1" width="16" height="2.5"/><rect class="slot-base" x="101" y="15" width="16" height="2"/><rect class="slot-reticle" x="107" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-34" class="slot-empty"><rect x="120" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="121" y="1" width="16" height="16"/><rect class="slot-cap" x="121" y="1" width="16" height="2.5"/><rect class="slot-base" x="121" y="15" width="16" height="2"/><rect class="slot-reticle" x="127" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-35" class="slot-empty"><rect x="140" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="141" y="1" width="16" height="16"/><rect class="slot-cap" x="141" y="1" width="16" height="2.5"/><rect class="slot-base" x="141" y="15" width="16" height="2"/><rect class="slot-reticle" x="147" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-36" class="slot-empty"><rect x="160" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="161" y="1" width="16" height="16"/><rect class="slot-cap" x="161" y="1" width="16" height="2.5"/><rect class="slot-base" x="161" y="15" width="16" height="2"/><rect class="slot-reticle" x="167" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-37" class="slot-empty"><rect x="180" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="181" y="1" width="16" height="16"/><rect class="slot-cap" x="181" y="1" width="16" height="2.5"/><rect class="slot-base" x="181" y="15" width="16" height="2"/><rect class="slot-reticle" x="187" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-38" class="slot-empty"><rect x="200" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="201" y="1" width="16" height="16"/><rect class="slot-cap" x="201" y="1" width="16" height="2.5"/><rect class="slot-base" x="201" y="15" width="16" height="2"/><rect class="slot-reticle" x="207" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-39" class="slot-empty"><rect x="220" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="221" y="1" width="16" height="16"/><rect class="slot-cap" x="221" y="1" width="16" height="2.5"/><rect class="slot-base" x="221" y="15" width="16" height="2"/><rect class="slot-reticle" x="227" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-40" class="slot-empty"><rect x="240" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="241" y="1" width="16" height="16"/><rect class="slot-cap" x="241" y="1" width="16" height="2.5"/><rect class="slot-base" x="241" y="15" width="16" height="2"/><rect class="slot-reticle" x="247" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-41" class="slot-empty"><rect x="260" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="261" y="1" width="16" height="16"/><rect class="slot-cap" x="261" y="1" width="16" height="2.5"/><rect class="slot-base" x="261" y="15" width="16" height="2"/><rect class="slot-reticle" x="267" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-42" class="slot-empty"><rect x="280" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="281" y="1" width="16" height="16"/><rect class="slot-cap" x="281" y="1" width="16" height="2.5"/><rect class="slot-base" x="281" y="15" width="16" height="2"/><rect class="slot-reticle" x="287" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-43" class="slot-empty"><rect x="300" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="301" y="1" width="16" height="16"/><rect class="slot-cap" x="301" y="1" width="16" height="2.5"/><rect class="slot-base" x="301" y="15" width="16" height="2"/><rect class="slot-reticle" x="307" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-44" class="slot-empty"><rect x="320" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="321" y="1" width="16" height="16"/><rect class="slot-cap" x="321" y="1" width="16" height="2.5"/><rect class="slot-base" x="321" y="15" width="16" height="2"/><rect class="slot-reticle" x="327" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-45" class="slot-empty"><rect x="340" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="341" y="1" width="16" height="16"/><rect class="slot-cap" x="341" y="1" width="16" height="2.5"/><rect class="slot-base" x="341" y="15" width="16" height="2"/><rect class="slot-reticle" x="347" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-46" class="slot-empty"><rect x="360" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="361" y="1" width="16" height="16"/><rect class="slot-cap" x="361" y="1" width="16" height="2.5"/><rect class="slot-base" x="361" y="15" width="16" height="2"/><rect class="slot-reticle" x="367" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-47" class="slot-empty"><rect x="380" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="381" y="1" width="16" height="16"/><rect class="slot-cap" x="381" y="1" width="16" height="2.5"/><rect class="slot-base" x="381" y="15" width="16" height="2"/><rect class="slot-reticle" x="387" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-48" class="slot-empty"><rect x="400" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="401" y="1" width="16" height="16"/><rect class="slot-cap" x="401" y="1" width="16" height="2.5"/><rect class="slot-base" x="401" y="15" width="16" height="2"/><rect class="slot-reticle" x="407" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-49" class="slot-empty"><rect x="420" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="421" y="1" width="16" height="16"/><rect class="slot-cap" x="421" y="1" width="16" height="2.5"/><rect class="slot-base" x="421" y="15" width="16" height="2"/><rect class="slot-reticle" x="427" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-50" class="slot-empty"><rect x="440" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="441" y="1" width="16" height="16"/><rect class="slot-cap" x="441" y="1" width="16" height="2.5"/><rect class="slot-base" x="441" y="15" width="16" height="2"/><rect class="slot-reticle" x="447" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-51" class="slot-empty"><rect x="460" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="461" y="1" width="16" height="16"/><rect class="slot-cap" x="461" y="1" width="16" height="2.5"/><rect class="slot-base" x="461" y="15" width="16" height="2"/><rect class="slot-reticle" x="467" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-52" class="slot-empty"><rect x="480" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="481" y="1" width="16" height="16"/><rect class="slot-cap" x="481" y="1" width="16" height="2.5"/><rect class="slot-base" x="481" y="15" width="16" height="2"/><rect class="slot-reticle" x="487" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-53" class="slot-empty"><rect x="500" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="501" y="1" width="16" height="16"/><rect class="slot-cap" x="501" y="1" width="16" height="2.5"/><rect class="slot-base" x="501" y="15" width="16" height="2"/><rect class="slot-reticle" x="507" y="6.5" width="4" height="5"/></g>
+                    <g id="slot-54" class="slot-empty"><rect x="520" y="0" width="18" height="18" fill="#09090A"/><rect class="slot-body" x="521" y="1" width="16" height="16"/><rect class="slot-cap" x="521" y="1" width="16" height="2.5"/><rect class="slot-base" x="521" y="15" width="16" height="2"/><rect class="slot-reticle" x="527" y="6.5" width="4" height="5"/></g>
+                  </g>
+                  <g id="06_Double_Chest_Markers_Swoosh_And_Jack">
+                    <path d="M 21,67 H 140 V 66 H 290 V 67 H 430 V 68.5 H 422 V 69.5 H 290 V 68 H 140 V 68 H 21 Z" fill="#3C8527"/>
+                    <rect x="24" y="66" width="240" height="1" fill="#6BC349"/>
+                    <g id="marker-36" transform="translate(182, 65)">
+                      <rect x="17" y="0" width="2" height="4" fill="#6BC349"/>
+                      <text x="13" y="6.5" text-anchor="end" fill="#6BC349" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="6.5" font-weight="bold">36</text>
+                    </g>
+                    <g id="marker-45" transform="translate(362, 65)">
+                      <rect x="17" y="0" width="2" height="4" fill="#8C8D90"/>
+                      <text x="13" y="6.5" text-anchor="end" fill="#A0A0A0" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="6.5" font-weight="bold">45</text>
+                    </g>
+                    <g id="marker-54" transform="translate(542, 65)">
+                      <rect x="16" y="0" width="2" height="4" fill="#8C8D90"/>
+                      <text x="13" y="6.5" text-anchor="end" fill="#A0A0A0" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="6.5" font-weight="bold">54</text>
+                    </g>
+                    <g id="bar54CursorPointer" transform="translate(30, 18)" style="display:none">
+                      <path d="M -5,-6 H 5 V -3 H 3 V -1 H 1.5 V 0 H -1.5 V -1 H -3 V -3 H -5 Z" fill="#09090A"/>
+                      <path d="M -3.5,-5 H 3.5 V -3 H 1.5 V -1.5 H -1.5 V -3 H -3.5 Z" fill="#EDEBE4"/>
+                      <rect x="-2.5" y="-5" width="5" height="1" fill="#FFFFFF"/>
+                    </g>
+                    <g transform="translate(568, 35)">
+                      <path d="M 0,1 H 7 V 2.5 H 11 V 4 H 12 V 6 H 11 V 7.5 H 7 V 9 H 0 Z" fill="#09090A"/>
+                      <rect x="1" y="2.5" width="5.5" height="5" fill="#D97706"/>
+                      <rect x="1" y="2.5" width="5.5" height="1.2" fill="#FDE047"/>
+                      <rect x="3" y="2.5" width="1" height="5" fill="#09090A"/>
+                      <rect x="7" y="3.5" width="3" height="3" fill="#EDEBE4"/>
+                      <rect x="9" y="3.5" width="1" height="3" fill="#09090A"/>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+
+              <div id="bpStandardProgressTrack" class="ore-progress-track h-3.5 hidden">
                 <div id="bpInspectorProgressBar" class="ore-progress-fill-green xb-shimmer-track" style="width: 100%"></div>
+              </div>
+
+              <!-- Asset #6: Stepped-Voxel Ore UI × SWOOZ 15-Lamp Redstone Comparator Signal Gauge (580x56 viewBox, Flush with Assets #4 & #5) -->
+              <div id="bpComparatorHardwareGauge" class="w-full overflow-hidden mt-1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 56" class="w-full h-auto block" shape-rendering="crispEdges">
+                  <defs>
+                    <linearGradient id="compStoneCore" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1E1E20"/>
+                      <stop offset="20%" stop-color="#18181A"/>
+                      <stop offset="85%" stop-color="#121214"/>
+                      <stop offset="100%" stop-color="#0B0B0C"/>
+                    </linearGradient>
+                    <linearGradient id="compWell" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#070608"/>
+                      <stop offset="50%" stop-color="#0E0B0D"/>
+                      <stop offset="100%" stop-color="#161113"/>
+                    </linearGradient>
+                    <linearGradient id="compRedstoneArmor" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FF4D4D"/>
+                      <stop offset="25%" stop-color="#DC2626"/>
+                      <stop offset="85%" stop-color="#991B1B"/>
+                      <stop offset="100%" stop-color="#5E0B0F"/>
+                    </linearGradient>
+                    <linearGradient id="redLow" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#B81D24"/>
+                      <stop offset="100%" stop-color="#5E0B0F"/>
+                    </linearGradient>
+                    <linearGradient id="redMid" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FF3B3B"/>
+                      <stop offset="100%" stop-color="#9E1118"/>
+                    </linearGradient>
+                    <linearGradient id="redHigh" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FF8A8A"/>
+                      <stop offset="35%" stop-color="#FF2A2A"/>
+                      <stop offset="100%" stop-color="#B80D14"/>
+                    </linearGradient>
+                    <linearGradient id="sigPeak15" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#A3E4B7"/>
+                      <stop offset="35%" stop-color="#6BC349"/>
+                      <stop offset="100%" stop-color="#1D4D13"/>
+                    </linearGradient>
+                    <style>
+                      #bpComparatorHardwareGauge .lamp-low .lamp-body { fill: url(#redLow); }
+                      #bpComparatorHardwareGauge .lamp-low .lamp-cap { fill: #FF6B6B; }
+                      #bpComparatorHardwareGauge .lamp-low .lamp-base { fill: #3B0609; }
+                      #bpComparatorHardwareGauge .lamp-low .lamp-num { fill: #FFD6D6; }
+                      #bpComparatorHardwareGauge .lamp-mid .lamp-body { fill: url(#redMid); }
+                      #bpComparatorHardwareGauge .lamp-mid .lamp-cap { fill: #FFA3A3; }
+                      #bpComparatorHardwareGauge .lamp-mid .lamp-base { fill: #5E0B0F; }
+                      #bpComparatorHardwareGauge .lamp-mid .lamp-num { fill: #FFFFFF; }
+                      #bpComparatorHardwareGauge .lamp-high .lamp-body { fill: url(#redHigh); }
+                      #bpComparatorHardwareGauge .lamp-high .lamp-cap { fill: #FFD6D6; }
+                      #bpComparatorHardwareGauge .lamp-high .lamp-base { fill: #7F1D1D; }
+                      #bpComparatorHardwareGauge .lamp-high .lamp-num { fill: #FFFFFF; }
+                      #bpComparatorHardwareGauge .lamp-cursor .lamp-cap { fill: #FFFFFF; height: 3px; }
+                      #bpComparatorHardwareGauge .lamp-peak .lamp-body { fill: url(#sigPeak15); }
+                      #bpComparatorHardwareGauge .lamp-peak .lamp-cap { fill: #FFFFFF; }
+                      #bpComparatorHardwareGauge .lamp-peak .lamp-base { fill: #112B0B; }
+                      #bpComparatorHardwareGauge .lamp-peak .lamp-num { fill: #FFFFFF; }
+                      #bpComparatorHardwareGauge .lamp-off .lamp-body { fill: #170C0E; }
+                      #bpComparatorHardwareGauge .lamp-off .lamp-cap { fill: #2B1518; }
+                      #bpComparatorHardwareGauge .lamp-off .lamp-base { fill: #0D0608; }
+                      #bpComparatorHardwareGauge .lamp-off .lamp-num { fill: #6E3D43; }
+                      #bpComparatorHardwareGauge .lamp-peak-off .lamp-body { fill: #0D1A10; }
+                      #bpComparatorHardwareGauge .lamp-peak-off .lamp-cap { fill: #1E4229; }
+                      #bpComparatorHardwareGauge .lamp-peak-off .lamp-base { fill: #070E09; }
+                      #bpComparatorHardwareGauge .lamp-peak-off .lamp-num { fill: #3C7A4D; }
+                    </style>
+                  </defs>
+                  <g id="01_Voxel_Stepped_Cable_And_Registration">
+                    <g fill="#FF4D4D" opacity="0.75">
+                      <path d="M 1,1 H 9 V 2 H 2 V 9 H 1 Z"/>
+                      <path d="M 571,1 H 579 V 9 H 578 V 2 H 571 Z"/>
+                      <path d="M 1,47 H 2 V 54 H 9 V 55 H 1 Z"/>
+                      <path d="M 578,47 H 579 V 55 H 571 V 54 H 578 Z"/>
+                    </g>
+                    <path d="M 0,20 H 5 V 23 H 2 V 37 H 5 V 40 H 0 Z" fill="#09090A"/>
+                    <rect x="1" y="23" width="1.5" height="14" fill="#FF3B3B"/>
+                  </g>
+                  <g id="02_Stepped_Ore_UI_Chassis">
+                    <path d="M 8,1 H 186 V 3 H 192 V 4 H 388 V 3 H 394 V 1 H 566 V 4 H 569 V 7 H 571 V 49 H 569 V 52 H 566 V 55 H 454 V 53 H 448 V 52 H 132 V 53 H 126 V 55 H 8 V 52 H 5 V 49 H 3 V 7 H 5 V 4 H 8 Z" fill="#09090A"/>
+                    <path d="M 9,2 H 185 V 4 H 191 V 5 H 389 V 4 H 395 V 2 H 565 V 5 H 568 V 8 H 570 V 48 H 568 V 51 H 565 V 54 H 455 V 52 H 449 V 51 H 131 V 52 H 125 V 54 H 9 V 51 H 6 V 48 H 4 V 8 H 6 V 5 H 9 Z" fill="url(#compRedstoneArmor)"/>
+                    <path d="M 9,2 H 185 V 3.5 H 9 Z M 395,2 H 565 V 3.5 H 395 Z M 191,5 H 389 V 6.5 H 191 Z" fill="#FFA3A3" opacity="0.75"/>
+                    <path d="M 11,4 H 183 V 6 H 189 V 7 H 391 V 6 H 397 V 4 H 563 V 7 H 566 V 10 H 568 V 46 H 566 V 49 H 563 V 52 H 457 V 50 H 451 V 49 H 129 V 50 H 123 V 52 H 11 V 49 H 8 V 46 H 6 V 10 H 8 V 7 H 11 Z" fill="url(#compStoneCore)"/>
+                    <path d="M 11,4 H 183 V 5.5 H 11 Z M 397,4 H 563 V 5.5 H 397 Z M 6,10 H 7.5 V 46 H 6 Z" fill="#2E2F33"/>
+                  </g>
+                  <g id="03_Ore_UI_Telemetry_Header">
+                    <rect x="13" y="7" width="6" height="6" fill="#09090A"/>
+                    <rect x="14" y="8" width="4" height="4" fill="#FF3B3B"/>
+                    <rect x="14" y="8" width="4" height="1.5" fill="#FFA3A3"/>
+                    <rect x="21" y="7" width="4" height="6" fill="#09090A"/>
+                    <rect x="22" y="8" width="2" height="4" fill="#991B1B"/>
+                    <text id="compHeaderTitle" x="30" y="13" fill="#EDEBE4" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8.5" font-weight="bold" letter-spacing="1">REDSTONE COMPARATOR SIGNAL</text>
+                    <g transform="translate(462, 5)">
+                      <rect x="0" y="0" width="98" height="10" fill="#09090A"/>
+                      <rect x="1" y="1" width="96" height="8" fill="#EDEBE4"/>
+                      <rect x="1" y="1" width="96" height="1" fill="#FFFFFF"/>
+                      <rect x="1" y="8" width="96" height="1" fill="#8C8D90"/>
+                      <rect id="compKeycapPip" x="3" y="2.5" width="4" height="5" fill="#DC2626"/>
+                      <text id="compQuotaText" x="52" y="7.5" text-anchor="middle" fill="#09090A" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="7.5" font-weight="900" letter-spacing="0.5">0 / 15 SIGNAL</text>
+                    </g>
+                  </g>
+                  <g id="04_Comparator_Tri_Torch_Schematic">
+                    <rect x="10" y="17" width="45" height="29" fill="#09090A"/>
+                    <rect x="11" y="18" width="43" height="27" fill="#121012"/>
+                    <rect x="11" y="18" width="43" height="1.5" fill="#050506"/>
+                    <rect x="11" y="43.5" width="43" height="1.5" fill="#2E2F33"/>
+                    <polygon points="32,20 46,42 18,42" fill="#1D1618" stroke="#7A3B42" stroke-width="1"/>
+                    <path id="compSchematicTrace" d="M 32,25 V 34 M 25,38 H 39" stroke="#DC2626" stroke-width="1.5"/>
+                    <rect x="22" y="36" width="5" height="5" fill="#09090A"/>
+                    <rect id="compTorchBackLeft" x="23" y="37" width="3" height="3" fill="#FF2A2A"/>
+                    <rect x="23" y="37" width="1.5" height="1.5" fill="#FFD6D6"/>
+                    <rect x="37" y="36" width="5" height="5" fill="#09090A"/>
+                    <rect id="compTorchBackRight" x="38" y="37" width="3" height="3" fill="#FF2A2A"/>
+                    <rect x="38" y="37" width="1.5" height="1.5" fill="#FFD6D6"/>
+                    <rect x="29.5" y="21" width="5" height="5" fill="#09090A"/>
+                    <rect id="compTorchFront" x="30.5" y="22" width="3" height="3" fill="#FF2A2A"/>
+                    <rect x="30.5" y="22" width="1.5" height="1.5" fill="#FFFFFF"/>
+                  </g>
+                  <g id="05_Comparator_15_Lamp_Well">
+                    <rect x="58" y="17" width="454" height="29" fill="#09090A"/>
+                    <rect x="59" y="18" width="452" height="27" fill="url(#compWell)"/>
+                    <rect x="59" y="18" width="452" height="1.5" fill="#050506"/>
+                    <rect x="59" y="43.5" width="452" height="1.5" fill="#2E2F33"/>
+                    <g id="comparator-lamps-15" transform="translate(61, 20)">
+                      <g id="sig-01" class="lamp-off"><rect x="0" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="1" y="1" width="24" height="22"/><rect class="lamp-cap" x="1" y="1" width="24" height="2.5"/><rect class="lamp-base" x="1" y="21" width="24" height="2"/><text class="lamp-num" x="13" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">01</text></g>
+                      <g id="sig-02" class="lamp-off"><rect x="30" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="31" y="1" width="24" height="22"/><rect class="lamp-cap" x="31" y="1" width="24" height="2.5"/><rect class="lamp-base" x="31" y="21" width="24" height="2"/><text class="lamp-num" x="43" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">02</text></g>
+                      <g id="sig-03" class="lamp-off"><rect x="60" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="61" y="1" width="24" height="22"/><rect class="lamp-cap" x="61" y="1" width="24" height="2.5"/><rect class="lamp-base" x="61" y="21" width="24" height="2"/><text class="lamp-num" x="73" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">03</text></g>
+                      <g id="sig-04" class="lamp-off"><rect x="90" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="91" y="1" width="24" height="22"/><rect class="lamp-cap" x="91" y="1" width="24" height="2.5"/><rect class="lamp-base" x="91" y="21" width="24" height="2"/><text class="lamp-num" x="103" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">04</text></g>
+                      <g id="sig-05" class="lamp-off"><rect x="120" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="121" y="1" width="24" height="22"/><rect class="lamp-cap" x="121" y="1" width="24" height="2.5"/><rect class="lamp-base" x="121" y="21" width="24" height="2"/><text class="lamp-num" x="133" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">05</text></g>
+                      <g id="sig-06" class="lamp-off"><rect x="150" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="151" y="1" width="24" height="22"/><rect class="lamp-cap" x="151" y="1" width="24" height="2.5"/><rect class="lamp-base" x="151" y="21" width="24" height="2"/><text class="lamp-num" x="163" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">06</text></g>
+                      <g id="sig-07" class="lamp-off"><rect x="180" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="181" y="1" width="24" height="22"/><rect class="lamp-cap" x="181" y="1" width="24" height="2.5"/><rect class="lamp-base" x="181" y="21" width="24" height="2"/><text class="lamp-num" x="193" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">07</text></g>
+                      <g id="sig-08" class="lamp-off"><rect x="210" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="211" y="1" width="24" height="22"/><rect class="lamp-cap" x="211" y="1" width="24" height="2.5"/><rect class="lamp-base" x="211" y="21" width="24" height="2"/><text class="lamp-num" x="223" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">08</text></g>
+                      <g id="sig-09" class="lamp-off"><rect x="240" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="241" y="1" width="24" height="22"/><rect class="lamp-cap" x="241" y="1" width="24" height="2.5"/><rect class="lamp-base" x="241" y="21" width="24" height="2"/><text class="lamp-num" x="253" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">09</text></g>
+                      <g id="sig-10" class="lamp-off"><rect x="270" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="271" y="1" width="24" height="22"/><rect class="lamp-cap" x="271" y="1" width="24" height="2.5"/><rect class="lamp-base" x="271" y="21" width="24" height="2"/><text class="lamp-num" x="283" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">10</text></g>
+                      <g id="sig-11" class="lamp-off"><rect x="300" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="301" y="1" width="24" height="22"/><rect class="lamp-cap" x="301" y="1" width="24" height="2.5"/><rect class="lamp-base" x="301" y="21" width="24" height="2"/><text class="lamp-num" x="313" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">11</text></g>
+                      <g id="sig-12" class="lamp-off"><rect x="330" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="331" y="1" width="24" height="22"/><rect class="lamp-cap" x="331" y="1" width="24" height="2.5"/><rect class="lamp-base" x="331" y="21" width="24" height="2"/><text class="lamp-num" x="343" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">12</text></g>
+                      <g id="sig-13" class="lamp-off"><rect x="360" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="361" y="1" width="24" height="22"/><rect class="lamp-cap" x="361" y="1" width="24" height="2.5"/><rect class="lamp-base" x="361" y="21" width="24" height="2"/><text class="lamp-num" x="373" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">13</text></g>
+                      <g id="sig-14" class="lamp-off"><rect x="390" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="391" y="1" width="24" height="22"/><rect class="lamp-cap" x="391" y="1" width="24" height="2.5"/><rect class="lamp-base" x="391" y="21" width="24" height="2"/><text class="lamp-num" x="403" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">14</text></g>
+                      <g id="sig-15" class="lamp-peak-off"><rect x="420" y="0" width="26" height="24" fill="#09090A"/><rect class="lamp-body" x="421" y="1" width="24" height="22"/><rect class="lamp-cap" x="421" y="1" width="24" height="2.5"/><rect class="lamp-base" x="421" y="21" width="24" height="2"/><text class="lamp-num" x="433" y="16" text-anchor="middle" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold">15</text></g>
+                    </g>
+                  </g>
+                  <g id="06_Digital_Readout_Swoosh_And_Jack">
+                    <path d="M 59,47.5 H 180 V 46.5 H 330 V 47.5 H 470 V 49 H 462 V 50 H 330 V 48.5 H 180 V 48.5 H 59 Z" fill="#991B1B"/>
+                    <rect x="62" y="46.5" width="260" height="1" fill="#FF4D4D"/>
+                    <rect x="515" y="17" width="50" height="29" fill="#09090A"/>
+                    <rect id="compDigitalBoxBorder" x="516" y="18" width="48" height="27" fill="#12090B" stroke="#FF2A2A" stroke-width="1"/>
+                    <text id="compDigitalNumber" x="540" y="33" text-anchor="middle" fill="#FF4D4D" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="13" font-weight="900">00</text>
+                    <text id="compDigitalLabel" x="540" y="41.5" text-anchor="middle" fill="#A0A0A0" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="6.5" font-weight="bold">OF 15</text>
+                    <g transform="translate(568, 26)">
+                      <path d="M 0,1 H 7 V 2.5 H 11 V 4 H 12 V 6 H 11 V 7.5 H 7 V 9 H 0 Z" fill="#09090A"/>
+                      <rect x="1" y="2.5" width="5.5" height="5" fill="#D97706"/>
+                      <rect x="1" y="2.5" width="5.5" height="1.2" fill="#FDE047"/>
+                      <rect x="3" y="2.5" width="1" height="5" fill="#09090A"/>
+                      <rect x="7" y="3.5" width="3" height="3" fill="#EDEBE4"/>
+                      <rect x="9" y="3.5" width="1" height="3" fill="#09090A"/>
+                    </g>
+                  </g>
+                </svg>
               </div>
             </div>
 
-            <!-- Interactive Minecraft 9-Column Recessed Inventory Slot Grid (.ore-slot) -->
+            <!-- Read-Only Minecraft 9-Column Recessed Inventory Slot Grid (.ore-slot) -->
             <div>
               <div class="flex items-center justify-between mb-2">
-                <span id="bpGridHeaderLabel" class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">CONTAINER INVENTORY SLOTS (CLICK ANY SLOT TO TOGGLE FULL 64x STACK)</span>
+                <span id="bpGridHeaderLabel" class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">CONTAINER INVENTORY SLOTS (LIVE IN-GAME TELEMETRY · READ-ONLY)</span>
                 <span id="bpComparatorSignalLabel" class="font-mojangles text-xs text-[#8E8E8E]">REDSTONE COMPARATOR SIGNAL: 00 / 15</span>
               </div>
               <div id="backpackSlotsGrid" class="grid grid-cols-9 gap-1.5 bg-[#141415] p-3 border-2 border-[#0B0B0C]"></div>
@@ -1707,38 +2202,207 @@
 
   </main>
 
-  <!-- ==================== XBOX SERIES X|S / MOJANG ORE UI RARE ACHIEVEMENT FANFARE BANNER ==================== -->
-  <div id="achievementFanfareOverlay" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-full max-w-lg px-4 pointer-events-none xb-fanfare-animate">
-    <div class="xb-panel bg-[#141416] border-2 border-[#6BC349] overflow-hidden pointer-events-auto xb-shimmer-track">
-      <!-- Top Metallic Accent Header Strip -->
-      <div class="px-3.5 py-1.5 bg-[#107C10] border-b border-white/25 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <img src="/assets/xbox-nexus-logo.svg" alt="Xbox" class="w-4 h-4 object-contain" />
-          <span id="fanfareHeaderTag" class="font-mojangles text-[11px] uppercase tracking-wider text-white">RARE ACHIEVEMENT UNLOCKED // +150G</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="px-1.5 py-0.5 bg-black/40 border border-white/20 font-mojangles text-[10px] text-[#6BC349] uppercase">BRIDGE #1 VERIFIED</span>
-          <button onclick="hideAchievementFanfare()" class="ore-btn px-2 py-0.5 text-[10px] font-mono">DISMISS</button>
-        </div>
+  <!-- ==================== XBOX SERIES X|S × MOJANG × SWOOZ RARE ACHIEVEMENT FANFARE BANNER (GROUP A: ASSETS #1, #2, #3) ==================== -->
+  <div id="achievementFanfareOverlay" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 w-full max-w-[640px] px-3 pointer-events-none xb-fanfare-animate">
+    <!-- MODE A: Standard Rare Achievement Toast (Asset #1 640x128 + Asset #2 72x72 at left:28px, top:39px -> center 64,75) -->
+    <div id="fanfareStandardToastBox" class="relative w-full aspect-[640/128] pointer-events-auto select-none xb-shimmer-track">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 128" class="w-full h-full block drop-shadow-[0_10px_28px_rgba(0,0,0,0.85)]" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="oreStoneCore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1E20"/>
+      <stop offset="15%" stop-color="#18181A"/>
+      <stop offset="85%" stop-color="#121214"/>
+      <stop offset="100%" stop-color="#0B0B0C"/>
+    </linearGradient>
+    <linearGradient id="oreEmeraldArmor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6BC349"/>
+      <stop offset="20%" stop-color="#3C8527"/>
+      <stop offset="85%" stop-color="#2A641C"/>
+      <stop offset="100%" stop-color="#1D4D13"/>
+    </linearGradient>
+    <linearGradient id="oreHeaderStrip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1E4713"/>
+      <stop offset="35%" stop-color="#152E10"/>
+      <stop offset="75%" stop-color="#141415"/>
+      <stop offset="100%" stop-color="#101012"/>
+    </linearGradient>
+    <radialGradient id="oreSocketGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6BC349" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#3C8527" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0B0B0C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 01: UMI Registration Crop Brackets & Stepped Coiled Amp Cord -->
+  <g id="01_Voxel_Stepped_Cable_And_Registration">
+    <g fill="#6BC349" opacity="0.75">
+      <path d="M 2,2 H 16 V 4 H 4 V 16 H 2 Z"/>
+      <path d="M 624,2 H 638 V 16 H 636 V 4 H 624 Z"/>
+      <path d="M 2,112 H 4 V 124 H 16 V 126 H 2 Z"/>
+      <path d="M 636,112 H 638 V 126 H 624 V 124 H 636 Z"/>
+    </g>
+    <!-- Left Flank Stepped Coiled Amp Cable Loops -->
+    <path d="M 2,48 H 10 V 52 H 6 V 64 H 10 V 68 H 2 Z" fill="#09090A"/>
+    <rect x="4" y="52" width="2" height="12" fill="#6BC349"/>
+    <path d="M 2,74 H 10 V 78 H 6 V 90 H 10 V 94 H 2 Z" fill="#09090A"/>
+    <rect x="4" y="78" width="2" height="12" fill="#6BC349"/>
+    <!-- Bottom Stepped Cable Rail -->
+    <path d="M 16,120 H 120 V 124 H 520 V 120 H 624 V 124 H 522 V 127 H 118 V 124 H 16 Z" fill="#09090A"/>
+    <rect x="20" y="121" width="98" height="2" fill="#3C8527"/>
+    <rect x="122" y="124" width="220" height="2" fill="#6BC349"/>
+  </g>
+
+  <!-- 02: Stepped-Voxel Ore UI Chassis (Nine-Slice Safe: left:120, top:32, right:16, bottom:16) -->
+  <g id="02_Stepped_Ore_UI_Chassis">
+    <path d="M 14,4 H 184 V 8 H 192 V 10 H 424 V 8 H 432 V 4 H 626
+             V 8 H 630 V 12 H 634 V 114 H 630 V 118 H 626 V 122
+             H 524 V 118 H 516 V 116 H 124 V 118 H 116 V 122 H 14
+             V 118 H 10 V 114 H 6 V 12 H 10 V 8 H 14 Z" fill="#09090A"/>
+    <path d="M 16,6 H 182 V 10 H 190 V 12 H 426 V 10 H 434 V 6 H 624
+             V 10 H 628 V 14 H 632 V 112 H 628 V 116 H 624 V 120
+             H 526 V 116 H 518 V 114 H 122 V 116 H 114 V 120 H 16
+             V 116 H 12 V 112 H 8 V 14 H 12 V 10 H 16 Z" fill="url(#oreEmeraldArmor)"/>
+    <path d="M 16,6 H 182 V 8 H 16 Z M 434,6 H 624 V 8 H 434 Z M 190,12 H 426 V 14 H 190 Z" fill="#A3E4B7" opacity="0.7"/>
+    <path d="M 18,10 H 180 V 14 H 188 V 16 H 428 V 14 H 436 V 10 H 622
+             V 14 H 626 V 18 H 628 V 108 H 626 V 112 H 622 V 116
+             H 528 V 112 H 520 V 110 H 120 V 112 H 112 V 116 H 18
+             V 112 H 14 V 108 H 12 V 18 H 14 V 14 H 18 Z" fill="url(#oreStoneCore)"/>
+    <path d="M 18,10 H 180 V 12 H 18 Z M 436,10 H 622 V 12 H 436 Z M 12,18 H 14 V 108 H 12 Z" fill="#2E2F33"/>
+    <path d="M 18,114 H 112 V 116 H 18 Z M 120,108 H 520 V 110 H 120 Z M 528,114 H 622 V 116 H 528 Z M 626,18 H 628 V 108 H 626 Z" fill="#09090A"/>
+  </g>
+
+  <!-- 03: UMI Cooling Louvers & Stepped Redstone Circuit Traces -->
+  <g id="03_Voxel_Stone_Cracks_And_Redstone_Traces">
+    <g fill="#0D0D0E" stroke="#26272A" stroke-width="1">
+      <rect x="448" y="42" width="42" height="4"/>
+      <rect x="448" y="50" width="42" height="4"/>
+      <rect x="448" y="58" width="42" height="4"/>
+      <rect x="448" y="66" width="42" height="4"/>
+    </g>
+    <g fill="#222326">
+      <path d="M 126,40 H 196 V 44 H 316 V 46 H 194 V 42 H 126 Z"/>
+      <path d="M 126,90 H 228 V 86 H 396 V 88 H 230 V 92 H 126 Z"/>
+      <path d="M 502,44 H 552 V 48 H 620 V 50 H 550 V 46 H 502 Z"/>
+    </g>
+    <rect x="314" y="42" width="6" height="6" fill="#7F1D1D"/>
+    <rect x="315" y="43" width="4" height="4" fill="#EF4444"/>
+    <rect x="394" y="84" width="6" height="6" fill="#1D4D13"/>
+    <rect x="395" y="85" width="4" height="4" fill="#6BC349"/>
+    <rect x="498" y="42" width="6" height="6" fill="#1D4D13"/>
+    <rect x="499" y="43" width="4" height="4" fill="#6BC349"/>
+  </g>
+
+  <!-- 04: Top Ore UI Telemetry Bar (Height locked inside top:32 nine_slice boundary) -->
+  <g id="04_Ore_UI_Telemetry_Header">
+    <path d="M 18,12 H 180 V 16 H 188 V 18 H 428 V 16 H 436 V 12 H 622 V 31 H 18 Z" fill="url(#oreHeaderStrip)"/>
+    <rect x="14" y="31" width="612" height="2" fill="#09090A"/>
+    <rect x="120" y="31" width="132" height="2" fill="#6BC349"/>
+
+    <rect x="22" y="16" width="10" height="10" fill="#09090A"/>
+    <rect x="23" y="17" width="8" height="8" fill="#6BC349"/>
+    <rect x="23" y="17" width="8" height="2" fill="#A3E4B7"/>
+    <rect x="35" y="16" width="6" height="10" fill="#09090A"/>
+    <rect x="36" y="17" width="4" height="8" fill="#3C8527"/>
+    <rect x="44" y="16" width="6" height="10" fill="#09090A"/>
+    <rect x="45" y="17" width="4" height="8" fill="#1E4713"/>
+
+    <text id="fanfareHeaderTag" x="58" y="25" fill="#EDEBE4" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="10" font-weight="bold" letter-spacing="1.2">
+      RARE ACHIEVEMENT UNLOCKED
+    </text>
+
+    <!-- UMI Bone-Cream 3D Keycap (+200G) -->
+    <g transform="translate(534, 13)" class="cursor-pointer" onclick="hideAchievementFanfare()">
+      <rect x="0" y="0" width="84" height="16" fill="#09090A"/>
+      <rect x="1" y="1" width="82" height="14" fill="#D0D1D4"/>
+      <rect x="1" y="1" width="82" height="2" fill="#FFFFFF"/>
+      <rect x="1" y="13" width="82" height="2" fill="#8C8D90"/>
+      <rect x="4" y="3" width="7" height="10" fill="#107C10"/>
+      <rect x="4" y="3" width="7" height="2" fill="#6BC349"/>
+      <text x="46" y="11.5" text-anchor="middle" fill="#141415" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="9.5" font-weight="900" letter-spacing="0.6">+200G</text>
+    </g>
+  </g>
+
+  <!-- 05: Left Stepped-Voxel Diamond Socket (Center EXACTLY at x="64" y="75", 72x72 Clearance: x=28..100, y=39..111) -->
+  <g id="05_Voxel_Diamond_Socket_64_75">
+    <circle cx="64" cy="75" r="40" fill="url(#oreSocketGlow)"/>
+
+    <!-- cloud_realm.svg Stepped Orbital Swooshes -->
+    <path d="M 20,86 H 24 V 92 H 30 V 96 H 38 V 100 H 48 V 98 H 40 V 94 H 32 V 90 H 26 V 84 H 20 Z" fill="#EDEBE4" opacity="0.85"/>
+    <path d="M 78,50 H 90 V 54 H 98 V 58 H 104 V 64 H 108 V 70 H 104 V 66 H 100 V 60 H 92 V 56 H 78 Z" fill="#6BC349" opacity="0.85"/>
+
+    <!-- Outer Chiseled Diamond Bezel Centered at (64, 75) -->
+    <polygon points="64,35 68,35 104,71 104,79 68,115 60,115 24,79 24,71 60,35" fill="#09090A"/>
+    <polygon points="64,37 67,37 102,72 102,78 67,113 61,113 26,78 26,72 61,37" fill="#3C8527"/>
+    <polyline points="27,75 27,72 61,38 67,38 101,72" fill="none" stroke="#6BC349" stroke-width="2"/>
+    <polyline points="101,75 101,78 67,112 61,112 27,78" fill="none" stroke="#1D4D13" stroke-width="2"/>
+
+    <!-- Inner 72x72 Clearance Well (28..100, 39..111) -->
+    <polygon points="64,41 98,75 64,109 30,75" fill="#09090A"/>
+    <polygon points="64,43 96,75 64,107 32,75" fill="#121214"/>
+    <polygon points="64,49 90,75 64,101 38,75" fill="#0D0D0F" stroke="#26272A" stroke-width="1"/>
+
+    <!-- 4 Cardinal Stepped Sparkle Stars around (64, 75) -->
+    <path d="M 63,31 H 65 V 35 H 69 V 37 H 65 V 41 H 63 V 37 H 59 V 35 H 63 Z" fill="#6BC349"/>
+    <path d="M 63,109 H 65 V 113 H 69 V 115 H 65 V 119 H 63 V 115 H 59 V 113 H 63 Z" fill="#6BC349"/>
+    <path d="M 21,70 H 23 V 74 H 27 V 76 H 23 V 80 H 21 V 76 H 17 V 74 H 21 Z" fill="#EDEBE4"/>
+    <path d="M 105,70 H 107 V 74 H 111 V 76 H 107 V 80 H 105 V 76 H 101 V 74 H 105 Z" fill="#EDEBE4"/>
+  </g>
+
+  <!-- 06: Content Zone (Starts cleanly right of left:120 nine_slice cut), Voxel SWOOZ Blade & 1/4" Amp Jack -->
+  <g id="06_Content_Zone_And_Voxel_Swoosh">
+    <rect x="118" y="38" width="2" height="66" fill="#09090A"/>
+    <rect x="120" y="38" width="1" height="66" fill="#2C2D2F"/>
+    <rect x="118" y="38" width="3" height="18" fill="#6BC349"/>
+
+    
+
+    <!-- Stepped-Voxel Official_SWOOZ_logo Swoosh Blade -->
+    <path d="M 132,98 H 196 V 96 H 296 V 94 H 450 V 96 H 566
+             V 100 H 558 V 102 H 550 V 104 H 538
+             V 102 H 446 V 100 H 292 V 100 H 192 V 101 H 132 Z" fill="#09090A"/>
+    <path d="M 134,99 H 196 V 97 H 296 V 95 H 448 V 97 H 562
+             V 99 H 554 V 101 H 546 V 102 H 540
+             V 100 H 448 V 98 H 296 V 98 H 196 V 99 H 134 Z" fill="#3C8527"/>
+    <path d="M 136,99 H 196 V 97 H 296 V 95 H 448 V 97 H 558 V 98 H 448 V 96 H 296 V 98 H 196 V 100 H 136 Z" fill="#6BC349"/>
+
+    <!-- Pixel-Art 1/4" Gold Guitar Amplifier Plug Jack -->
+    <g transform="translate(574, 90)">
+      <path d="M 0,2 H 20 V 4 H 32 V 6 H 36 V 10 H 32 V 12 H 20 V 14 H 0 Z" fill="#09090A"/>
+      <rect x="2" y="4" width="16" height="8" fill="#D97706"/>
+      <rect x="2" y="4" width="16" height="2" fill="#FDE047"/>
+      <rect x="2" y="10" width="16" height="2" fill="#92400E"/>
+      <rect x="7" y="4" width="2" height="8" fill="#09090A"/>
+      <rect x="13" y="4" width="2" height="8" fill="#09090A"/>
+      <rect x="20" y="6" width="10" height="4" fill="#EDEBE4"/>
+      <rect x="20" y="6" width="10" height="1" fill="#FFFFFF"/>
+      <rect x="25" y="6" width="2" height="4" fill="#09090A"/>
+      <rect x="30" y="7" width="4" height="2" fill="#EDEBE4"/>
+    </g>
+  </g>
+</svg>
+
+      <!-- Asset #2 (72x72) Drop-In Socket Alignment: left: 28px (4.375%), top: 39px (30.46875%), width: 72px (11.25%), height: 72px (56.25%) -> Center lands on (64, 75)! -->
+      <div class="absolute left-[4.375%] top-[30.46875%] w-[11.25%] h-[56.25%] flex items-center justify-center pointer-events-none">
+        <img src="/assets/ach-diamond-emblem-unlock.svg" alt="" class="absolute inset-0 w-full h-full object-contain" />
+        <img id="fanfareIcon" src="/assets/ach-diamond-emblem-unlock.svg" alt="" class="relative z-10 w-[55%] h-[55%] pixel-art object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]" />
       </div>
-      <!-- Main Achievement Body -->
-      <div class="p-3.5 flex items-center gap-3.5 bg-[#161618]">
-        <div class="w-14 h-14 bg-[#107C10] border-2 border-white/35 flex items-center justify-center shrink-0 xb-fanfare-diamond">
-          <img id="fanfareIcon" src="/assets/anim-achieve.gif" alt="" class="w-10 h-10 pixel-art object-contain" />
+
+      <!-- Content Zone Dynamic Title & Subtitle (Starts cleanly right of left:120 nine_slice cut) -->
+      <div class="absolute left-[20.625%] right-[11%] top-[28%] bottom-[26%] flex flex-col justify-center pointer-events-none overflow-hidden">
+        <div id="fanfareTitle" class="font-mc-ten text-base sm:text-xl text-white uppercase truncate tracking-wide drop-shadow-[2px_2px_0_#09090A]">
+          TIER I: BARREL VAULT MASTER
         </div>
-        <div class="flex-1 min-w-0">
-          <div id="fanfareTitle" class="font-mc-ten text-lg text-white uppercase truncate tracking-wide">TIER I: BARREL VAULT COMPLETE</div>
-          <div id="fanfareSubtitle" class="font-mono text-xs text-[#E0E0E0] truncate mt-0.5">DOMSWOOZ maxed 27/27 Slots @ 64x (1,728 Spider Eyes)!</div>
-          <div class="mt-2 ore-progress-track h-2">
-            <div class="ore-progress-fill-green xb-shimmer-track" style="width: 100%"></div>
-          </div>
+        <div id="fanfareSubtitle" class="font-mojangles text-[11px] sm:text-xs text-[#A0A0A0] truncate mt-0.5">
+          DOMSWOOZ verified 27/27 Slots @ 64x (1,728 Spider Eyes)!
         </div>
-      </div>
-      <!-- Auto-Dismiss Countdown Progress Drain Bar -->
-      <div class="w-full h-1 bg-[#0B0B0C]">
-        <div id="fanfareTimerBar" class="h-full bg-[#6BC349] xb-fanfare-timer-bar"></div>
       </div>
     </div>
+
+    <!-- MODE B: Dynamic Oath Trigger (completedTiers === 5 -> Swaps to Asset #3 720x160 Grand Master Championship Banner!) -->
+    <div id="fanfareGrandMasterBox" class="hidden relative w-full aspect-[720/160] pointer-events-auto select-none xb-shimmer-track cursor-pointer" onclick="hideAchievementFanfare()">
+      <img src="/assets/ach-grand-master-banner-5of5.svg" alt="ULTIMATE BACKPACKER (5/5) GRAND MASTER" class="w-full h-full block drop-shadow-[0_12px_32px_rgba(0,0,0,0.9)]" />
+    </div>
+  </div>
   </div>
 
   <!-- ==================== BEDROCK SCRIPT API (@minecraft/server) MODAL ==================== -->
@@ -1787,18 +2451,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     // Level 1 (Barrel 27x64), Level 2 (Double Chest 54x64), Level 4 (Shulker 27x64)
     if ((totalSlots === 27 || totalSlots === 54) &amp;&amp; maxedFoodSlots === totalSlots) {
-      const tierName = block.typeId.includes("barrel") ? "LEVEL 1: BARREL MASTER"
-        : block.typeId.includes("shulker") ? "LEVEL 4: SHULKER DENSITY"
-        : "LEVEL 2: DOUBLE CHEST";
-      player.runCommandAsync(`title @a title "§a${tierName}"`);
-      player.runCommandAsync(`title @a subtitle "§e${player.name} filled ${totalSlots}x64 (${totalFoodCount} ${detectedFoodId.replace('minecraft:','')})!"`);
-      player.runCommandAsync(`playsound random.levelup @a`);
+      const tierCode = block.typeId.includes("barrel") ? "T1|BARREL VAULT COMPLETE"
+        : block.typeId.includes("shulker") ? "T4|SHULKER EXPEDITION COMPLETE"
+        : "T2|DOUBLE CHEST DEPOT COMPLETE";
+      const gs = block.typeId.includes("barrel") ? 150 : (block.typeId.includes("shulker") ? 200 : 250);
+      player.runCommandAsync(`title @a subtitle ${totalSlots}/${totalSlots} Stacks Synced • +${gs}G Earned`);
+      player.runCommandAsync(`title @a title SWOOZ_ACH|${tierCode}`);
+      player.runCommandAsync(`playsound random.levelup @a ~ ~ ~ 1 1.2`);
     }
 
     // Level 5 (Hopper / Dropper Automated Pipeline: 13+ food items moving through)
     if ((block.typeId.includes("hopper") || block.typeId.includes("dropper")) &amp;&amp; totalFoodCount &gt;= 13) {
-      player.runCommandAsync(`title @a title "§6ULTIMATE BACKPACKER"`);
-      player.runCommandAsync(`title @a subtitle "§a${player.name} automated ${totalFoodCount} food items via Hoppers &amp; Droppers!"`);
+      player.runCommandAsync(`title @a subtitle All 5 Container Levels Complete • 1000G Earned`);
+      player.runCommandAsync(`title @a title SWOOZ_ACH|5OF5|ULTIMATE BACKPACKER (5/5)`);
       player.runCommandAsync(`playsound ui.toast.challenge_complete @a`);
     }
   });
@@ -1976,8 +2641,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
   </div>
 
   <script>
-    // Bump to v6_fresh_reset so DOMSWOOZ and all 6 members start at 0/5 tiers cleanly!
-    const STORAGE_KEY = 'chibi_zone_realm_v6_fresh_reset';
+    // Bump to v7_live_telemetry_zero so DOMSWOOZ and all 6 members start at 0/5 tiers cleanly on both localhost and Vercel!
+    const STORAGE_KEY = 'chibi_zone_realm_v7_live_telemetry_zero';
     const DEVICE_AUTH_KEY = 'chibi_zone_device_auth_v3';
     let sfxEnabled = true;
 
@@ -2292,12 +2957,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         'GoodScroll6570': { pinHash: null, mustChangePin: false, encryptedPayload: null, itemCount: 0 }
       },
       backpackProgress: {
-        'DOMSWOOZ':       { foodId: 'spider_eye',    foodLocked: true,  activeLevel: 1, levels: { 1: 18, 2: 0, 3: 0, 4: 0, 5: 0 } },
-        'ChibiZANIMUS':   { foodId: 'dream_apple',   foodLocked: true,  activeLevel: 4, levels: { 1: 27, 2: 54, 3: 27, 4: 19, 5: 0 } },
-        'BruthaManD':     { foodId: 'cooked_beef',   foodLocked: true,  activeLevel: 1, levels: { 1: 12, 2: 0, 3: 0, 4: 0, 5: 0 } },
-        'JacobParties':   { foodId: 'golden_carrot', foodLocked: true,  activeLevel: 1, levels: { 1: 9,  2: 0, 3: 0, 4: 0, 5: 0 } },
-        'SallyManDuur':   { foodId: 'cooked_salmon', foodLocked: false, activeLevel: 1, levels: { 1: 15, 2: 0, 3: 0, 4: 0, 5: 0 } },
-        'GoodScroll6570': { foodId: 'baked_potato',  foodLocked: false, activeLevel: 1, levels: { 1: 6,  2: 0, 3: 0, 4: 0, 5: 0 } }
+        'DOMSWOOZ':       { foodId: 'spider_eye',    foodLocked: true,  activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
+        'ChibiZANIMUS':   { foodId: 'dream_apple',   foodLocked: true,  activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
+        'BruthaManD':     { foodId: 'cooked_beef',   foodLocked: true,  activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
+        'JacobParties':   { foodId: 'golden_carrot', foodLocked: true,  activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
+        'SallyManDuur':   { foodId: 'cooked_salmon', foodLocked: false, activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
+        'GoodScroll6570': { foodId: 'baked_potato',  foodLocked: false, activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } }
       }
     };
 
@@ -2310,7 +2975,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         slots: 27,
         stackSize: 64,
         totalItems: 1728,
-        icon: '/assets/container-barrel.png',
+        icon: '/assets/ach-medal-tier1-barrel.svg',
         tag: 'LEVEL 1 // COMPACT 27-SLOT WALL STORAGE',
         desc: 'Compact 27-slot storage that opens even with a solid block above it, useful in tight spaces or walls. Fill all 27 slots with full 64x stacks (1,728 food items).'
       },
@@ -2321,7 +2986,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         slots: 54,
         stackSize: 64,
         totalItems: 3456,
-        icon: '/assets/container-chest.png',
+        icon: '/assets/ach-medal-tier2-doublechest.svg',
         tag: 'LEVEL 2 // STATIONARY 54-SLOT BULK STORAGE',
         desc: 'Basic stationary 54-slot storage for initial resources, tools, and bulk provisions. Fill all 54 slots with full 64x stacks (3,456 food items).'
       },
@@ -2332,7 +2997,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         slots: 27,
         stackSize: 64,
         totalItems: 1728,
-        icon: '/assets/container-ender-chest.png',
+        icon: '/assets/ach-medal-tier3-ender.svg',
         tag: 'LEVEL 3 // PERSONAL 27-SLOT CROSS-DIMENSIONAL RESERVE',
         desc: 'Personal 27-slot storage shared across dimensions and linked to any Ender Chest you place. Fill all 27 slots with full 64x stacks (1,728 food items).'
       },
@@ -2343,7 +3008,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         slots: 27,
         stackSize: 64,
         totalItems: 1728,
-        icon: '/assets/container-shulker.png',
+        icon: '/assets/ach-medal-tier4-shulker.svg',
         tag: 'LEVEL 4 // MID-TO-LATE GAME PORTABLE DENSITY',
         desc: 'Portable 27-slot containers that retain their contents when broken, letting you pack full chests into a single inventory slot or inside Ender Chests.'
       },
@@ -2354,21 +3019,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         slots: 13,
         stackSize: 64,
         totalItems: 832,
-        icon: '/assets/container-copper-chest.png',
+        icon: '/assets/ach-medal-tier5-hopper.svg',
         tag: 'LEVEL 5 // AUTOMATED & BULK STORAGE PIPELINE',
         desc: 'Once you move 13 food items/stacks between containers, water streams, and processing machines automatically, you are awarded: "ULTIMATE BACKPACKER"!'
       }
     ];
 
     const BACKPACK_FOOD_OPTIONS = [
-      { id: 'spider_eye',    name: 'Spider Eyes (Vampire)', mcId: 'minecraft:spider_eye',             icon: '/assets/ender-eye.png',        lore: 'Nocturnal Vampire Lord Ration (64x)' },
-      { id: 'sweet_berries', name: 'Blood Briar Berries',   mcId: 'minecraft:sweet_berries',          icon: '/assets/crimson-apple.png',    lore: 'Thorny Blood-Bush Harvest (64x)' },
-      { id: 'golden_carrot', name: 'Golden Carrots (64x)',  mcId: 'minecraft:golden_carrot',          icon: '/assets/star-golden.png',      lore: 'Night-Vision Alchemy Ration (64x)' },
-      { id: 'cooked_salmon', name: 'Spear-Hunted Salmon',   mcId: 'minecraft:cooked_salmon',          icon: '/assets/water-block.png',      lore: 'Panama Canal Spear Catch (64x)' },
-      { id: 'dream_apple',   name: 'Enchanted G-Apple',     mcId: 'minecraft:enchanted_golden_apple', icon: '/assets/anim-dream-apple.gif', lore: 'Immortal Golden Provision (64x)' },
-      { id: 'golden_apple',  name: 'Golden Apple (64x)',    mcId: 'minecraft:golden_apple',           icon: '/assets/golden-apple.png',     lore: 'Gilded Orchard Reserve (64x)' },
-      { id: 'cooked_beef',   name: 'Cooked Steak (64x)',    mcId: 'minecraft:cooked_beef',            icon: '/assets/achieve-bottle.png',   lore: 'Citadel Carnivore Feast (64x)' },
-      { id: 'baked_potato',  name: 'Baked Potatoes (64x)',  mcId: 'minecraft:baked_potato',           icon: '/assets/first-diamond.png',    lore: 'Fortune III Smoker Staple (64x)' }
+      { id: 'spider_eye',    name: 'Spider Eyes',         mcId: 'minecraft:spider_eye',             icon: '/assets/ender-eye.png',        lore: 'Nocturnal Vampire Lord Ration (64x)' },
+      { id: 'sweet_berries', name: 'Sweet Berries',       mcId: 'minecraft:sweet_berries',          icon: '/assets/crimson-apple.png',    lore: 'Thorny Blood-Bush Harvest (64x)' },
+      { id: 'golden_carrot', name: 'Golden Carrots',      mcId: 'minecraft:golden_carrot',          icon: '/assets/star-golden.png',      lore: 'Night-Vision Alchemy Ration (64x)' },
+      { id: 'cooked_salmon', name: 'Cooked Salmon',       mcId: 'minecraft:cooked_salmon',          icon: '/assets/water-block.png',      lore: 'Panama Canal Spear Catch (64x)' },
+      { id: 'dream_apple',   name: 'Enchanted G-Apple',   mcId: 'minecraft:enchanted_golden_apple', icon: '/assets/anim-dream-apple.gif', lore: 'Immortal Golden Provision (64x)' },
+      { id: 'golden_apple',  name: 'Golden Apples',       mcId: 'minecraft:golden_apple',           icon: '/assets/golden-apple.png',     lore: 'Gilded Orchard Reserve (64x)' },
+      { id: 'cooked_beef',   name: 'Cooked Steak',        mcId: 'minecraft:cooked_beef',            icon: '/assets/achieve-bottle.png',   lore: 'Citadel Carnivore Feast (64x)' },
+      { id: 'baked_potato',  name: 'Baked Potatoes',      mcId: 'minecraft:baked_potato',           icon: '/assets/first-diamond.png',    lore: 'Fortune III Smoker Staple (64x)' }
     ];
 
     let state = loadState();
@@ -2398,6 +3063,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       // Purge legacy storage keys so DOMSWOOZ's achievement progress starts fresh at 0/5
       localStorage.removeItem('chibi_zone_realm_v2');
       localStorage.removeItem('chibi_zone_realm_v5_pin_locked');
+      localStorage.removeItem('chibi_zone_realm_v6_fresh_reset');
       if (window.location.hash && window.location.hash.startsWith('#sync=')) {
         try {
           const encoded = window.location.hash.replace('#sync=', '');
@@ -3649,16 +4315,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const totalCompleted = getPlayerCompletedBackpackTiers(player);
         if (totalCompleted >= 5) {
           triggerAchievementFanfare(
-            'ULTIMATE BACKPACKER',
-            `${player} completed all 5 Food Self-Sufficiency Tiers (${food.name})!`,
-            'ULTIMATE BACKPACKER UNLOCKED // +500G',
-            '/assets/achieve-all-unlocked.png'
+            'ULTIMATE BACKPACKER (5/5)',
+            `${player} completed all 5 Container Levels (${food.name})!`,
+            'ULTIMATE BACKPACKER UNLOCKED',
+            '/assets/ach-diamond-emblem-unlock.svg',
+            true
           );
         } else {
           triggerAchievementFanfare(
             lvl.shortName + ' COMPLETE',
-            `${player} maxed all ${lvl.slots} slots (${lvl.totalItems.toLocaleString()} ${food.name})!`,
-            `TIER ${levelId} OF 5 UNLOCKED // +100G`,
+            `${player} filled all ${lvl.slots} slots with ${food.name}!`,
+            `LEVEL ${levelId} OF 5 UNLOCKED`,
             lvl.icon
           );
         }
@@ -3726,23 +4393,43 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       showToast(`Reset ${lvl.shortName} slot tracker for ${state.activePlayer}`);
     }
 
-    function triggerAchievementFanfare(title, subtitle, headerTag = 'RARE ACHIEVEMENT UNLOCKED // +150G', iconUrl = '/assets/anim-achieve.gif') {
+    function triggerAchievementFanfare(title, subtitle, headerTag = 'RARE ACHIEVEMENT UNLOCKED', iconUrl = '/assets/ach-diamond-emblem-unlock.svg', isGrandMaster5of5 = false) {
       playUiSound('toast');
       setTimeout(() => playUiSound('levelup'), 360);
       const overlay = document.getElementById('achievementFanfareOverlay');
       if (!overlay) return;
-      document.getElementById('fanfareTitle').textContent = title;
-      document.getElementById('fanfareSubtitle').textContent = subtitle;
-      document.getElementById('fanfareHeaderTag').textContent = headerTag;
-      document.getElementById('fanfareIcon').src = iconUrl;
 
-      // Restart CSS slide-in & countdown drain animations cleanly
+      const stdBox = document.getElementById('fanfareStandardToastBox');
+      const masterBox = document.getElementById('fanfareGrandMasterBox');
+      const isMaster = isGrandMaster5of5 || title.includes('ULTIMATE BACKPACKER') || headerTag.includes('500G') || headerTag.includes('1000G');
+
+      if (isMaster && stdBox && masterBox) {
+        overlay.classList.remove('max-w-[640px]');
+        overlay.classList.add('max-w-[720px]');
+        stdBox.classList.add('hidden');
+        masterBox.classList.remove('hidden');
+      } else {
+        overlay.classList.remove('max-w-[720px]');
+        overlay.classList.add('max-w-[640px]');
+        if (stdBox) stdBox.classList.remove('hidden');
+        if (masterBox) masterBox.classList.add('hidden');
+        const titleEl = document.getElementById('fanfareTitle');
+        const subEl = document.getElementById('fanfareSubtitle');
+        const tagEl = document.getElementById('fanfareHeaderTag');
+        const iconEl = document.getElementById('fanfareIcon');
+        if (titleEl) titleEl.textContent = title;
+        if (subEl) subEl.textContent = subtitle;
+        if (tagEl) tagEl.textContent = headerTag;
+        if (iconEl) {
+          iconEl.src = iconUrl || '/assets/ach-diamond-emblem-unlock.svg';
+          iconEl.style.display = (iconUrl && iconUrl !== '/assets/ach-diamond-emblem-unlock.svg') ? 'block' : 'none';
+        }
+      }
+
+      // Restart CSS slide-in animation cleanly
       overlay.classList.remove('hidden', 'xb-fanfare-animate');
-      const timerBar = document.getElementById('fanfareTimerBar');
-      if (timerBar) timerBar.classList.remove('xb-fanfare-timer-bar');
       void overlay.offsetWidth;
       overlay.classList.add('xb-fanfare-animate');
-      if (timerBar) timerBar.classList.add('xb-fanfare-timer-bar');
 
       clearTimeout(window._fanfareTimer);
       window._fanfareTimer = setTimeout(() => {
@@ -3959,42 +4646,50 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       const lockIconEl = document.getElementById('backpackOathLockIcon');
       if (lockIconEl) {
-        lockIconEl.src = oathLocked ? '/assets/lock-locked.png' : '/assets/lock-unlocked.png';
+        lockIconEl.src = oathLocked ? '/assets/ach-oath-wax-seal-locked.svg' : '/assets/ach-oath-wax-seal-broken.svg';
       }
       const oathBannerEl = document.getElementById('backpackOathStatusBanner');
       if (oathBannerEl) {
         if (oathFulfilled) {
           oathBannerEl.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <img src="${activeFood.icon}" alt="" class="w-6 h-6 pixel-art shrink-0" />
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="/assets/ach-oath-wax-seal-broken.svg" alt="Oath Broken" class="w-11 h-11 object-contain shrink-0" />
               <div class="min-w-0">
-                <div class="font-mojangles text-[10px] text-[#6BC349] uppercase">OATH FULFILLED // 5 OF 5 COMPLETE</div>
-                <div class="font-mono text-xs font-bold text-white truncate">${state.activePlayer}: ${activeFood.name}</div>
+                <div class="font-mojangles text-[10px] text-[#6BC349] uppercase">OATH BROKEN · 5 OF 5 COMPLETE</div>
+                <div class="font-mono text-xs font-bold text-white truncate flex items-center gap-1.5 mt-0.5">
+                  <img src="${activeFood.icon}" alt="" class="w-4 h-4 pixel-art shrink-0" />
+                  <span class="truncate">${state.activePlayer}: ${activeFood.name}</span>
+                </div>
               </div>
             </div>
             <span class="bg-[#107C10] px-2 py-1 border border-white/30 font-mojangles text-[10px] text-white uppercase shrink-0">UNLOCKED 🏆</span>
           `;
         } else if (oathLocked) {
           oathBannerEl.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <img src="${activeFood.icon}" alt="" class="w-6 h-6 pixel-art shrink-0" />
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="/assets/ach-oath-wax-seal-locked.svg" alt="Bound Oath" class="w-11 h-11 object-contain shrink-0" />
               <div class="min-w-0">
-                <div class="font-mojangles text-[10px] text-warning uppercase">BOUND OATH // LOCKED UNTIL 5/5</div>
-                <div class="font-mono text-xs font-bold text-white truncate">${activeFood.name}</div>
+                <div class="font-mojangles text-[10px] text-warning uppercase">BOUND OATH · LOCKED UNTIL 5/5</div>
+                <div class="font-mono text-xs font-bold text-white truncate flex items-center gap-1.5 mt-0.5">
+                  <img src="${activeFood.icon}" alt="" class="w-4 h-4 pixel-art shrink-0" />
+                  <span class="truncate">${activeFood.name}</span>
+                </div>
               </div>
             </div>
             <span class="bg-[#141415] px-2 py-1 border border-warning-border font-mojangles text-[10px] text-warning uppercase flex items-center gap-1 shrink-0">
-              <img src="/assets/lock-locked.png" alt="" class="w-3 h-3 pixel-art" />
               <span>SEALED (${completedCount}/5)</span>
             </span>
           `;
         } else {
           oathBannerEl.innerHTML = `
-            <div class="flex items-center gap-2 min-w-0">
-              <img src="${activeFood.icon}" alt="" class="w-6 h-6 pixel-art shrink-0" />
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="/assets/ach-oath-wax-seal-broken.svg" alt="Unsealed" class="w-11 h-11 object-contain opacity-75 shrink-0" />
               <div class="min-w-0">
                 <div class="font-mojangles text-[10px] text-[#A0A0A0] uppercase">UNSEALED RATION CHOICE</div>
-                <div class="font-mono text-xs font-bold text-white truncate">${activeFood.name}</div>
+                <div class="font-mono text-xs font-bold text-white truncate flex items-center gap-1.5 mt-0.5">
+                  <img src="${activeFood.icon}" alt="" class="w-4 h-4 pixel-art shrink-0" />
+                  <span class="truncate">${activeFood.name}</span>
+                </div>
               </div>
             </div>
             <button onclick="lockInPlayerFoodOath()" class="ore-btn ore-btn-primary px-2.5 py-1 text-[10px] font-mojangles uppercase shrink-0">
@@ -4015,11 +4710,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               class="${selected ? 'ore-btn ore-btn-primary' : 'ore-btn'} ${disabledByOath ? 'opacity-45 cursor-not-allowed' : ''} p-2 flex items-center gap-2 text-left">
               <img src="${f.icon}" alt="" class="w-5 h-5 pixel-art object-contain shrink-0" />
               <div class="min-w-0 flex-1">
-                <div class="text-[11px] font-mono font-bold text-white truncate flex items-center justify-between gap-1">
+                <div class="text-xs font-sans font-semibold text-[#F3F4F6] truncate flex items-center justify-between gap-1">
                   <span class="truncate">${f.name}</span>
                   ${selected && oathLocked ? '<img src="/assets/lock-locked.png" alt="Locked" class="w-3 h-3 pixel-art shrink-0" />' : ''}
                 </div>
-                <div class="text-[9px] font-mojangles text-white/75 truncate">${selected && oathLocked ? 'OATH BOUND · 64x' : 'STACK: 64x'}</div>
+                <div class="text-[10px] font-mono text-white/80 truncate">${selected && oathLocked ? 'OATH BOUND' : '64x STACKS'}</div>
               </div>
             </button>
           `;
@@ -4045,25 +4740,25 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           const entryLocked = isPlayerFoodOathLocked(entry.name);
           return `
             <div onclick="setActivePlayer('${entry.name.replace(/'/g, "\\'")}')"
-              class="ore-slot p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:border-white/25">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="font-mojangles text-xs text-[#8E8E8E] w-4">${idx + 1}.</span>
+              class="ore-slot p-2.5 flex items-center justify-between gap-2.5 cursor-pointer hover:border-white/25">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="font-mono text-xs font-bold text-[#9CA3AF] w-4 shrink-0 tabular-nums">${idx + 1}.</span>
                 <img src="${getAvatar(entry.name)}" alt="" class="w-7 h-7 object-cover border border-white/15 pixel-art shrink-0" />
-                <div class="min-w-0">
-                  <div class="text-xs font-mono font-bold text-white flex items-center gap-1.5 truncate">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-mono font-bold text-[#F3F4F6] flex items-center gap-1.5 truncate">
                     <span class="truncate">${entry.name}</span>
-                    ${isMaster ? '<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#107C10] text-white border border-white/30">ULTIMATE BACKPACKER 🏆</span>' : ''}
+                    ${isMaster ? '<span class="px-1.5 py-0.5 text-[9px] font-mono font-bold bg-[#107C10] text-white border border-white/30">5/5 MASTER 🏆</span>' : ''}
                   </div>
-                  <div class="text-[10px] font-mojangles text-[#A0A0A0] flex items-center gap-1.5 mt-0.5 tabular-nums">
-                    <img src="${entry.pFood.icon}" alt="" class="w-3.5 h-3.5 pixel-art" />
-                    <span class="text-white">${entry.pFood.name}</span>
-                    ${entryLocked ? '<span class="text-warning">🔒</span>' : ''}
-                    <span>· ${entry.totalItemsStacked.toLocaleString()} / 9,472</span>
+                  <div class="text-[11px] font-sans font-medium text-[#9CA3AF] flex items-center gap-1.5 mt-0.5 tabular-nums">
+                    <img src="${entry.pFood.icon}" alt="" class="w-3.5 h-3.5 pixel-art shrink-0" />
+                    <span class="text-[#F3F4F6] font-semibold truncate">${entry.pFood.name}</span>
+                    ${entryLocked ? '<span class="text-warning shrink-0" title="Oath Locked">🔒</span>' : ''}
+                    <span class="font-mono text-[10px] text-[#9CA3AF] whitespace-nowrap shrink-0">· ${entry.totalItemsStacked.toLocaleString()}/9,472</span>
                   </div>
                 </div>
               </div>
-              <span class="px-2 py-1 text-[11px] font-mojangles ${isMaster ? 'bg-[#107C10] text-white border border-white/30' : 'bg-[#1C1C1C] text-warning border border-white/10'} tabular-nums shrink-0">
-                ${entry.tiersDone} / 5 TIERS
+              <span class="px-2 py-1 text-[11px] font-mono font-bold ${isMaster ? 'bg-[#107C10] text-white border border-white/30' : 'bg-[#1C1C1C] text-warning border border-white/10'} tabular-nums shrink-0">
+                ${entry.tiersDone} / 5
               </span>
             </div>
           `;
@@ -4110,6 +4805,97 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const inspectorPct = Math.round((filledSlots / activeLvl.slots) * 100);
       const inspectorBarEl = document.getElementById('bpInspectorProgressBar');
       const inspectorPctEl = document.getElementById('bpInspectorProgressPct');
+      const meter27El = document.getElementById('bp27SlotHardwareMeter');
+      const meter54El = document.getElementById('bp54SlotHardwareMeter');
+      const standardTrackEl = document.getElementById('bpStandardProgressTrack');
+
+      if (activeLvl.slots === 27 && meter27El) {
+        meter27El.classList.remove('hidden');
+        if (meter54El) meter54El.classList.add('hidden');
+        if (standardTrackEl) standardTrackEl.classList.add('hidden');
+        const quotaTextEl = meter27El.querySelector('#bar27QuotaText');
+        const headerTitleEl = meter27El.querySelector('#bar27HeaderTitle');
+        const pointerEl = meter27El.querySelector('#bar27CursorPointer');
+        const plainContainerNames = {
+          1: 'BARREL STORAGE PROGRESS',
+          3: 'ENDER CHEST PROGRESS',
+          4: 'SHULKER BOX PROGRESS'
+        };
+        if (headerTitleEl) {
+          headerTitleEl.textContent = plainContainerNames[activeLvl.id] || '27-SLOT CONTAINER PROGRESS';
+        }
+        if (quotaTextEl) {
+          quotaTextEl.textContent = `${filledSlots} / 27 SLOTS`;
+        }
+        for (let s = 1; s <= 27; s++) {
+          const slotG = meter27El.querySelector(`#slot-${String(s).padStart(2, '0')}`);
+          if (!slotG) continue;
+          if (filledSlots === 27 || s < filledSlots) {
+            slotG.setAttribute('class', 'slot-lit');
+          } else if (s === filledSlots && filledSlots < 27) {
+            slotG.setAttribute('class', 'slot-active');
+          } else {
+            slotG.setAttribute('class', 'slot-empty');
+          }
+        }
+        if (pointerEl) {
+          if (filledSlots > 0 && filledSlots < 27) {
+            const pointerX = 21 + (filledSlots - 1) * 20 + 9;
+            pointerEl.setAttribute('transform', `translate(${pointerX}, 18)`);
+            pointerEl.style.display = '';
+          } else {
+            pointerEl.style.display = 'none';
+          }
+        }
+      } else if (activeLvl.slots === 54 && meter54El) {
+        meter54El.classList.remove('hidden');
+        if (meter27El) meter27El.classList.add('hidden');
+        if (standardTrackEl) standardTrackEl.classList.add('hidden');
+        const quota54El = meter54El.querySelector('#bar54QuotaText');
+        const pointer54El = meter54El.querySelector('#bar54CursorPointer');
+        const dividerGlowEl = meter54El.querySelector('#bar54CenterDividerGlow');
+        const chARightEl = meter54El.querySelector('#bar54ChARightFill');
+        const chBLeftEl = meter54El.querySelector('#bar54ChBLeftFill');
+        const chBRightEl = meter54El.querySelector('#bar54ChBRightFill');
+
+        if (quota54El) {
+          quota54El.textContent = `${filledSlots} / 54 SLOTS`;
+        }
+        for (let s = 1; s <= 54; s++) {
+          const slotG = meter54El.querySelector(`#slot-${String(s).padStart(2, '0')}`);
+          if (!slotG) continue;
+          if (filledSlots === 54 || s < filledSlots) {
+            slotG.setAttribute('class', 'slot-lit');
+          } else if (s === filledSlots && filledSlots < 54) {
+            slotG.setAttribute('class', 'slot-active');
+          } else {
+            slotG.setAttribute('class', 'slot-empty');
+          }
+        }
+        if (chARightEl) chARightEl.setAttribute('fill', filledSlots >= 27 ? '#3C8527' : '#1E1E22');
+        if (chBLeftEl) chBLeftEl.setAttribute('fill', filledSlots >= 28 ? '#3C8527' : '#1E1E22');
+        if (chBRightEl) chBRightEl.setAttribute('fill', filledSlots >= 54 ? '#3C8527' : '#1E1E22');
+        if (dividerGlowEl) {
+          const glowW = filledSlots <= 27 ? Math.round((filledSlots / 27) * 542) : 542;
+          dividerGlowEl.setAttribute('width', String(glowW));
+        }
+        if (pointer54El) {
+          if (filledSlots > 0 && filledSlots < 54) {
+            const colIdx = (filledSlots - 1) % 27;
+            const rowY = filledSlots <= 27 ? 18 : 42;
+            const pointerX = 21 + colIdx * 20 + 9;
+            pointer54El.setAttribute('transform', `translate(${pointerX}, ${rowY})`);
+            pointer54El.style.display = '';
+          } else {
+            pointer54El.style.display = 'none';
+          }
+        }
+      } else {
+        if (meter27El) meter27El.classList.add('hidden');
+        if (meter54El) meter54El.classList.add('hidden');
+        if (standardTrackEl) standardTrackEl.classList.remove('hidden');
+      }
+
       if (inspectorBarEl) {
         inspectorBarEl.style.width = `${inspectorPct}%`;
         inspectorBarEl.className = isTierComplete
@@ -4121,7 +4907,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         inspectorPctEl.className = isTierComplete ? 'text-[#6BC349] tabular-nums' : 'text-warning tabular-nums';
       }
 
-      // Redstone Comparator Signal Calculation (0..15)
+      // Redstone Comparator Signal Calculation (0..15) + Live Asset #6 15-Lamp Hardware Gauge Binding
       const comparatorSignal = filledSlots === 0 ? 0 : Math.floor(1 + (filledSlots / activeLvl.slots) * 14);
       const compEl = document.getElementById('bpComparatorSignalLabel');
       if (compEl) {
@@ -4130,6 +4916,48 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           ? 'font-mojangles text-xs text-[#6BC349]'
           : 'font-mojangles text-xs text-[#8E8E8E]';
       }
+      const compGaugeEl = document.getElementById('bpComparatorHardwareGauge');
+      if (compGaugeEl) {
+        const compQuotaEl = compGaugeEl.querySelector('#compQuotaText');
+        const compKeycapPipEl = compGaugeEl.querySelector('#compKeycapPip');
+        const compDigitalNumEl = compGaugeEl.querySelector('#compDigitalNumber');
+        const compDigitalBorderEl = compGaugeEl.querySelector('#compDigitalBoxBorder');
+        const torchBackL = compGaugeEl.querySelector('#compTorchBackLeft');
+        const torchBackR = compGaugeEl.querySelector('#compTorchBackRight');
+        const torchFront = compGaugeEl.querySelector('#compTorchFront');
+        const traceEl = compGaugeEl.querySelector('#compSchematicTrace');
+
+        if (compQuotaEl) {
+          compQuotaEl.textContent = `${comparatorSignal} / 15 SIGNAL`;
+        }
+        if (compKeycapPipEl) {
+          compKeycapPipEl.setAttribute('fill', comparatorSignal === 15 ? '#107C10' : (comparatorSignal > 0 ? '#DC2626' : '#6B7280'));
+        }
+        if (compDigitalNumEl) {
+          compDigitalNumEl.textContent = String(comparatorSignal).padStart(2, '0');
+          compDigitalNumEl.setAttribute('fill', comparatorSignal === 15 ? '#6BC349' : (comparatorSignal > 0 ? '#FF4D4D' : '#6B7280'));
+        }
+        if (compDigitalBorderEl) {
+          compDigitalBorderEl.setAttribute('stroke', comparatorSignal === 15 ? '#6BC349' : (comparatorSignal > 0 ? '#FF2A2A' : '#3A2024'));
+        }
+        const torchColor = comparatorSignal === 15 ? '#6BC349' : (comparatorSignal > 0 ? '#FF2A2A' : '#4A1C20');
+        if (torchBackL) torchBackL.setAttribute('fill', torchColor);
+        if (torchBackR) torchBackR.setAttribute('fill', torchColor);
+        if (torchFront) torchFront.setAttribute('fill', torchColor);
+        if (traceEl) traceEl.setAttribute('stroke', comparatorSignal === 15 ? '#6BC349' : (comparatorSignal > 0 ? '#DC2626' : '#3A1A1E'));
+
+        for (let l = 1; l <= 15; l++) {
+          const lampG = compGaugeEl.querySelector(`#sig-${String(l).padStart(2, '0')}`);
+          if (!lampG) continue;
+          if (l <= comparatorSignal) {
+            let tierCls = l === 15 ? 'lamp-peak' : (l <= 5 ? 'lamp-low' : (l <= 10 ? 'lamp-mid' : 'lamp-high'));
+            if (l === comparatorSignal && l < 15) tierCls += ' lamp-cursor';
+            lampG.setAttribute('class', tierCls);
+          } else {
+            lampG.setAttribute('class', l === 15 ? 'lamp-peak-off' : 'lamp-off');
+          }
+        }
+      }
 
       const slotsGridEl = document.getElementById('backpackSlotsGrid');
       if (slotsGridEl) {
@@ -4137,9 +4965,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         for (let i = 0; i < activeLvl.slots; i++) {
           const isFilled = i < filledSlots;
           slotsHtml += `
-            <button type="button" onclick="toggleBackpackSlot(${i})"
-              title="Slot #${i + 1}: ${isFilled ? '64x ' + activeFood.name : 'Empty (Click to fill 64x)'}"
-              class="ore-slot aspect-square relative flex flex-col items-center justify-center p-1.5 cursor-pointer select-none ${isFilled ? 'bg-[#1C2A1C] border-[#6BC349]' : 'hover:bg-[#1C1C1C]'}">
+            <div title="Slot #${i + 1}: ${isFilled ? '64x ' + activeFood.name + ' (Synced from Minecraft)' : 'Empty Slot (Fill in Minecraft to sync)'}"
+              class="ore-slot aspect-square relative flex flex-col items-center justify-center p-1.5 select-none ${isFilled ? 'bg-[#1C2A1C] border-[#6BC349]' : 'opacity-80'}">
               <span class="absolute top-0.5 left-1 font-mono text-[9px] text-[#8E8E8E] leading-none">${i + 1}</span>
               ${isFilled ? `
                 <img src="${activeFood.icon}" alt="${activeFood.name}" class="w-7 h-7 pixel-art object-contain" />
@@ -4147,7 +4974,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               ` : `
                 <span class="font-mojangles text-[10px] text-[#3A3A3D]">--</span>
               `}
-            </button>
+            </div>
           `;
         }
         slotsGridEl.innerHTML = slotsHtml;
@@ -4416,8 +5243,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             if (!isFirstLoad || (Date.now() - ev.timestamp < 60000)) {
               triggerAchievementFanfare(
                 `${lvl.name} (${ev.filledSlots}/${lvl.slots})`,
-                `${ev.player} auto-synced ${ev.filledSlots}x64 ${food.name} from Minecraft!`,
-                ev.filledSlots >= lvl.slots ? 'XBOX LIVE // BRIDGE #1 VERIFIED +150G' : 'LIVE IN-GAME CONTAINER TELEMETRY',
+                `${ev.player} synced ${ev.filledSlots} / ${lvl.slots} slots (${food.name}) from Minecraft!`,
+                ev.filledSlots >= lvl.slots ? 'RARE ACHIEVEMENT UNLOCKED' : 'CONTAINER PROGRESS UPDATED',
                 lvl.icon
               );
             }

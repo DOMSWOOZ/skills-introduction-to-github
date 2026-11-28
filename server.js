@@ -96,7 +96,10 @@ function applyBackpackSyncToStateFile({ player, levelId, filledSlots, foodId, cl
     }
     bp.foodLocked = true;
     bp.activeLevel = levelId;
-    bp.levels[levelId] = Math.max(bp.levels[levelId] || 0, Number(filledSlots || 0));
+    const maxSlotsMap = { 1: 27, 2: 54, 3: 27, 4: 27, 5: 13 };
+    const tierMax = maxSlotsMap[levelId] || 27;
+    const prevSlots = bp.levels[levelId] || 0;
+    bp.levels[levelId] = prevSlots >= tierMax ? tierMax : Number(filledSlots || 0);
 
     lastSyncedBridgeEvent = {
       player,

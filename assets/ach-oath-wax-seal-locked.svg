@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" shape-rendering="crispEdges">
+  <defs>
+    <!-- Crimson Wax / Tactical Armor Gradient -->
+    <linearGradient id="crimsonSeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="45%" stop-color="#991B1B"/>
+      <stop offset="100%" stop-color="#450A0A"/>
+    </linearGradient>
+
+    <!-- Warm Dark-Stone & Obsidian Core -->
+    <linearGradient id="oathObsidian" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E181A"/>
+      <stop offset="50%" stop-color="#121012"/>
+      <stop offset="100%" stop-color="#070608"/>
+    </linearGradient>
+
+    <!-- Brushed Steel Shackle -->
+    <linearGradient id="steelShackle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EDEBE4"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+
+    <!-- Ambient Crimson Seal Glow -->
+    <radialGradient id="lockedAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#7F1D1D" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#070608" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- LAYER 01: UMI CORNER REGISTRATION RETICLES & STEPPED COILED AMP CORD FLANKS -->
+  <g id="01_Voxel_Registration_And_Cable">
+    <g fill="#FF4D4D" opacity="0.75">
+      <path d="M 2,2 H 16 V 4 H 4 V 16 H 2 Z"/>
+      <path d="M 144,2 H 158 V 16 H 156 V 4 H 144 Z"/>
+      <path d="M 2,144 H 4 V 156 H 16 V 158 H 2 Z"/>
+      <path d="M 156,144 H 158 V 158 H 144 V 156 H 156 Z"/>
+    </g>
+    <!-- Left & Right Coiled Cable Brackets -->
+    <path d="M 0,62 H 6 V 66 H 3 V 94 H 6 V 98 H 0 Z" fill="#09090A"/>
+    <rect x="1" y="66" width="2" height="28" fill="#EF4444"/>
+    <path d="M 154,62 H 160 V 98 H 154 V 94 H 157 V 66 H 154 Z" fill="#09090A"/>
+    <rect x="157" y="66" width="2" height="28" fill="#EF4444"/>
+  </g>
+
+  <!-- LAYER 02: OUTER OCTAGONAL OATH SEAL CHASSIS (LOCKED TO 52,8 108,8 152,52 152,108 108,152 52,152 8,108 8,52) -->
+  <g id="02_Octagonal_Oath_Seal_Chassis">
+    <polygon points="51,6 109,6 154,51 154,109 109,154 51,154 6,109 6,51" fill="#09090A"/>
+    <polygon points="52,8 108,8 152,52 152,108 108,152 52,152 8,108 8,52" fill="#09090A" stroke="#EF4444" stroke-width="2.5"/>
+    <polygon points="55,14 105,14 146,55 146,105 105,146 55,146 14,105 14,55" fill="url(#crimsonSeal)" stroke="#FFA3A3" stroke-width="1"/>
+    <polygon points="59,22 101,22 138,59 138,101 101,138 59,138 22,101 22,59" fill="url(#oathObsidian)" stroke="#5E0B0F" stroke-width="1.5"/>
+    <circle cx="80" cy="80" r="46" fill="url(#lockedAura)"/>
+
+    <!-- cloud_realm.svg Stepped Orbital Swooshes -->
+    <path d="M 30,96 H 34 V 102 H 40 V 106 H 48 V 108 H 38 V 104 H 30 Z" fill="#EDEBE4" opacity="0.8"/>
+    <path d="M 114,48 H 122 V 52 H 128 V 58 H 132 V 62 H 126 V 55 H 114 Z" fill="#FF8A8A" opacity="0.85"/>
+  </g>
+
+  <!-- LAYER 03: HORIZONTAL RESTRAINT CHAIN LINKS (LEFT & RIGHT) -->
+  <g id="03_Restraint_Chain_Links">
+    <rect x="14" y="73" width="16" height="10" fill="#09090A"/>
+    <rect x="16" y="75" width="12" height="6" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+    <rect x="26" y="76" width="16" height="4" fill="#94A3B8" stroke="#09090A" stroke-width="1"/>
+    <rect x="38" y="74" width="14" height="8" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+
+    <rect x="130" y="73" width="16" height="10" fill="#09090A"/>
+    <rect x="132" y="75" width="12" height="6" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+    <rect x="118" y="76" width="16" height="4" fill="#94A3B8" stroke="#09090A" stroke-width="1"/>
+    <rect x="108" y="74" width="14" height="8" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+  </g>
+
+  <!-- LAYER 04: TOP STATUS HEADER (Plain English: BOUND OATH) -->
+  <g id="04_Top_Status_Header">
+    <polygon points="48,25 112,25 116,38 44,38" fill="#09090A"/>
+    <polygon points="49,26 111,26 114,37 46,37" fill="#24090C" stroke="#EF4444" stroke-width="1"/>
+    <text x="80" y="34" text-anchor="middle" fill="#FFD6D6" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8.5" font-weight="bold" letter-spacing="1.2">
+      BOUND OATH
+    </text>
+  </g>
+
+  <!-- LAYER 05: HEAVY TACTICAL PADLOCK (CLOSED SHACKLE & GLOWING RED KEYHOLE) -->
+  <g id="05_Heavy_Tactical_Padlock_Locked">
+    <!-- Closed Steel Shackle Outer Ink & Metallic Fill -->
+    <path d="M62,66 L62,50 L68,44 L92,44 L98,50 L98,66" fill="none" stroke="#09090A" stroke-width="9"/>
+    <path d="M62,66 L62,50 L68,44 L92,44 L98,50 L98,66" fill="none" stroke="url(#steelShackle)" stroke-width="6"/>
+    <path d="M62,64 L62,50 L68,44 L92,44" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+
+    <!-- Padlock Armor Body -->
+    <rect x="50" y="62" width="60" height="48" fill="#09090A"/>
+    <rect x="52" y="64" width="56" height="44" fill="#18181A" stroke="#EF4444" stroke-width="2"/>
+    <rect x="55" y="67" width="50" height="38" fill="#0D0C0E" stroke="#450A0A" stroke-width="1"/>
+
+    <!-- Corner Armor Rivets -->
+    <rect x="57" y="69" width="3" height="3" fill="#94A3B8"/>
+    <rect x="100" y="69" width="3" height="3" fill="#94A3B8"/>
+    <rect x="57" y="99" width="3" height="3" fill="#94A3B8"/>
+    <rect x="100" y="99" width="3" height="3" fill="#94A3B8"/>
+
+    <!-- Glowing Red Keyhole -->
+    <rect x="75" y="75" width="10" height="10" fill="#09090A"/>
+    <rect x="76" y="76" width="8" height="8" fill="#FF2A2A"/>
+    <polygon points="77,84 83,84 85,96 75,96" fill="#FF2A2A"/>
+    <rect x="78" y="78" width="4" height="4" fill="#FFD6D6"/>
+  </g>
+
+  <!-- LAYER 06: STEPPED SWOOZ RAZOR BLADE & UMI 3D BONE KEYCAP (LOCKED UNTIL 5/5) -->
+  <g id="06_Swoosh_And_Bottom_Stamp">
+    <!-- Stepped-Voxel Official_SWOOZ_logo Crimson Razor Swoosh -->
+    <path d="M 38,111 H 74 V 110 H 122 V 112 H 112 V 113 H 38 Z" fill="#EF4444"/>
+
+    <!-- UMI-0099 3D Bone-Cream Keycap Stamp (LOCKED UNTIL 5/5) -->
+    <g transform="translate(32, 114)">
+      <rect x="0" y="0" width="96" height="17" fill="#09090A"/>
+      <rect x="1" y="1" width="94" height="15" fill="#EDEBE4"/>
+      <rect x="1" y="1" width="94" height="1.5" fill="#FFFFFF"/>
+      <rect x="1" y="14.5" width="94" height="1.5" fill="#8C8D90"/>
+      <rect x="3" y="4" width="4" height="9" fill="#DC2626"/>
+      <text x="51" y="12" text-anchor="middle" fill="#09090A" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="900" letter-spacing="0.6">
+        LOCKED UNTIL 5/5
+      </text>
+    </g>
+  </g>
+</svg>

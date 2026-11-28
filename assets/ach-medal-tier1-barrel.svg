@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="crispEdges">
+  <defs>
+    <!-- Warm Dark-Stone Ore UI Hex Core (#1E1E20 -> #141416 -> #0B0B0C) -->
+    <linearGradient id="hexObsidian1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1E20"/>
+      <stop offset="50%" stop-color="#141416"/>
+      <stop offset="100%" stop-color="#0B0B0C"/>
+    </linearGradient>
+
+    <!-- Level 1 Bronze-Copper Metallic Rim -->
+    <linearGradient id="bronzeRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="30%" stop-color="#F59E0B"/>
+      <stop offset="70%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#6E470B"/>
+    </linearGradient>
+
+    <!-- Oak Wood Shading -->
+    <linearGradient id="oakTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D4A75D"/>
+      <stop offset="100%" stop-color="#9C7434"/>
+    </linearGradient>
+    <linearGradient id="oakLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A67C38"/>
+      <stop offset="100%" stop-color="#785622"/>
+    </linearGradient>
+    <linearGradient id="oakRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7A5824"/>
+      <stop offset="100%" stop-color="#4E3612"/>
+    </linearGradient>
+
+    <!-- Ambient Emerald & Bronze Radial Glow -->
+    <radialGradient id="barrelAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#6BC349" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#09090A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- LAYER 01: UMI CORNER REGISTRATION RETICLES & STEPPED COILED AMP CORD FLANKS -->
+  <g id="01_Voxel_Registration_And_Cable">
+    <g fill="#6BC349" opacity="0.75">
+      <path d="M 2,2 H 12 V 4 H 4 V 12 H 2 Z"/>
+      <path d="M 116,2 H 126 V 12 H 124 V 4 H 116 Z"/>
+      <path d="M 2,116 H 4 V 124 H 12 V 126 H 2 Z"/>
+      <path d="M 124,116 H 126 V 126 H 116 V 124 H 124 Z"/>
+    </g>
+    <!-- Left & Right Stepped Coiled Cable Ears -->
+    <path d="M 2,52 H 8 V 56 H 5 V 72 H 8 V 76 H 2 Z" fill="#09090A"/>
+    <rect x="3" y="56" width="2" height="16" fill="#F59E0B"/>
+    <path d="M 120,52 H 126 V 76 H 120 V 72 H 123 V 56 H 120 Z" fill="#09090A"/>
+    <rect x="123" y="56" width="2" height="16" fill="#6BC349"/>
+  </g>
+
+  <!-- LAYER 02: HEXAGONAL MEDALLION CHASSIS (LOCKED TO 64,4 118,35 118,93 64,124 10,93 10,35) -->
+  <g id="02_Hexagonal_Medallion_Chassis">
+    <!-- Outer Black Ink Perimeter -->
+    <polygon points="64,2 120,34 120,94 64,126 8,94 8,34" fill="#09090A"/>
+    <!-- Exact Spec Hexagon (64,4 118,35 118,93 64,124 10,93 10,35) -->
+    <polygon points="64,4 118,35 118,93 64,124 10,93 10,35" fill="#09090A" stroke="url(#bronzeRim)" stroke-width="3"/>
+    <!-- Inner Warm Dark-Stone Ore UI Plate with Mojang Emerald Armor Border -->
+    <polygon points="64,10 112,38 112,90 64,118 16,90 16,38" fill="url(#hexObsidian1)" stroke="#3C8527" stroke-width="1.5"/>
+    <polyline points="17,89 17,38.5 64,11 111,38.5" fill="none" stroke="#6BC349" stroke-width="1.2"/>
+    <circle cx="64" cy="62" r="38" fill="url(#barrelAura)"/>
+
+    <!-- cloud_realm.svg Stepped Orbital Swooshes -->
+    <path d="M 22,74 H 25 V 79 H 29 V 83 H 35 V 85 H 27 V 81 H 22 Z" fill="#EDEBE4" opacity="0.8"/>
+    <path d="M 93,42 H 99 V 46 H 103 V 52 H 106 V 56 H 101 V 49 H 93 Z" fill="#FDE047" opacity="0.85"/>
+  </g>
+
+  <!-- LAYER 03: TOP LEVEL 1 HEADER TAG (Plain English: LEVEL 1) -->
+  <g id="03_Level_Header_Tag">
+    <polygon points="41,13 87,13 91,25 37,25" fill="#09090A"/>
+    <polygon points="42,14 86,14 89,24 39,24" fill="#181410" stroke="#D97706" stroke-width="1"/>
+    <text x="64" y="22" text-anchor="middle" fill="#FDE047" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold" letter-spacing="1">LEVEL 1</text>
+  </g>
+
+  <!-- LAYER 04: ISOMETRIC OAK BARREL VOXEL ART -->
+  <g id="04_Isometric_Oak_Barrel">
+    <!-- Outer 2px Voxel Black Ink Silhouette -->
+    <polygon points="64,30 94,45 94,79 64,94 34,79 34,45" fill="#09090A"/>
+
+    <!-- Top Lid Diamond -->
+    <polygon points="64,32 92,46 64,60 36,46" fill="url(#oakTop)" stroke="#3D2B0E" stroke-width="1"/>
+    <!-- Top Lid Plank Lines & Recessed Handle -->
+    <line x1="50" y1="39" x2="78" y2="53" stroke="#6E4E1C" stroke-width="1"/>
+    <line x1="57" y1="35.5" x2="85" y2="49.5" stroke="#6E4E1C" stroke-width="1"/>
+    <polygon points="64,42 71,45.5 64,49 57,45.5" fill="#2A1D08" stroke="#09090A" stroke-width="0.75"/>
+
+    <!-- Left Face -->
+    <polygon points="36,46 64,60 64,92 36,78" fill="url(#oakLeft)" stroke="#3D2B0E" stroke-width="1"/>
+    <line x1="45" y1="50.5" x2="45" y2="82.5" stroke="#543B15" stroke-width="1"/>
+    <line x1="55" y1="55.5" x2="55" y2="87.5" stroke="#543B05" stroke-width="1"/>
+
+    <!-- Right Face -->
+    <polygon points="64,60 92,46 92,78 64,92" fill="url(#oakRight)" stroke="#3D2B0E" stroke-width="1"/>
+    <line x1="73" y1="55.5" x2="73" y2="87.5" stroke="#3D2B0E" stroke-width="1"/>
+    <line x1="83" y1="50.5" x2="83" y2="82.5" stroke="#3D2B0E" stroke-width="1"/>
+
+    <!-- Upper Iron Band -->
+    <polygon points="36,52 64,66 64,71 36,57" fill="#64748B" stroke="#09090A" stroke-width="0.5"/>
+    <polygon points="64,66 92,52 92,57 64,71" fill="#334155" stroke="#09090A" stroke-width="0.5"/>
+    <!-- Lower Iron Band -->
+    <polygon points="36,69 64,83 64,88 36,74" fill="#64748B" stroke="#09090A" stroke-width="0.5"/>
+    <polygon points="64,83 92,69 92,74 64,88" fill="#334155" stroke="#09090A" stroke-width="0.5"/>
+
+    <!-- Specular Pixel Corner Highlights -->
+    <rect x="62" y="34" width="4" height="2" fill="#FEF3C7"/>
+    <rect x="38" y="54" width="3" height="2" fill="#E2E8F0"/>
+    <rect x="38" y="71" width="3" height="2" fill="#E2E8F0"/>
+  </g>
+
+  <!-- LAYER 05: STEPPED SWOOZ RAZOR BLADE & UMI 3D BONE KEYCAP (+150G) -->
+  <g id="05_Swoosh_And_Gamerscore_Keycap">
+    <!-- Stepped-Voxel Official_SWOOZ_logo Swoosh Under Barrel -->
+    <path d="M 32,93 H 60 V 92 H 96 V 94 H 88 V 95 H 32 Z" fill="#6BC349"/>
+
+    <!-- UMI-0099 3D Bone-Cream Keycap (+150G) -->
+    <g transform="translate(35, 96)">
+      <rect x="0" y="0" width="58" height="15" fill="#09090A"/>
+      <rect x="1" y="1" width="56" height="13" fill="#EDEBE4"/>
+      <rect x="1" y="1" width="56" height="1.5" fill="#FFFFFF"/>
+      <rect x="1" y="12.5" width="56" height="1.5" fill="#8C8D90"/>
+      <rect x="3" y="3.5" width="4" height="8" fill="#107C10"/>
+      <rect x="3" y="3.5" width="4" height="2" fill="#6BC349"/>
+      <text x="32" y="10.5" text-anchor="middle" fill="#09090A" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="9" font-weight="900" letter-spacing="0.6">+150G</text>
+    </g>
+  </g>
+</svg>

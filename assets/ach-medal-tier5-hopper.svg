@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="crispEdges">
+  <defs>
+    <!-- Deep Redstone-Obsidian Hex Core -->
+    <linearGradient id="hexObsidian5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#221216"/>
+      <stop offset="50%" stop-color="#140C0E"/>
+      <stop offset="100%" stop-color="#080507"/>
+    </linearGradient>
+
+    <!-- Level 5 Redstone-Crimson & Gunmetal Rim -->
+    <linearGradient id="hopperRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFA3A3"/>
+      <stop offset="35%" stop-color="#EF4444"/>
+      <stop offset="75%" stop-color="#991B1B"/>
+      <stop offset="100%" stop-color="#450A0A"/>
+    </linearGradient>
+
+    <!-- Hopper Dark-Iron Basin Shading -->
+    <linearGradient id="ironTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="ironLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="ironRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+
+    <!-- Ambient Redstone & Emerald Aura -->
+    <radialGradient id="hopperAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#6BC349" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#080507" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- LAYER 01: UMI CORNER REGISTRATION RETICLES & STEPPED COILED AMP CORD FLANKS -->
+  <g id="01_Voxel_Registration_And_Cable">
+    <g fill="#FF4D4D" opacity="0.75">
+      <path d="M 2,2 H 12 V 4 H 4 V 12 H 2 Z"/>
+      <path d="M 116,2 H 126 V 12 H 124 V 4 H 116 Z"/>
+      <path d="M 2,116 H 4 V 124 H 12 V 126 H 2 Z"/>
+      <path d="M 124,116 H 126 V 126 H 116 V 124 H 124 Z"/>
+    </g>
+    <!-- Left & Right Stepped Coiled Cable Ears -->
+    <path d="M 2,52 H 8 V 56 H 5 V 72 H 8 V 76 H 2 Z" fill="#09090A"/>
+    <rect x="3" y="56" width="2" height="16" fill="#EF4444"/>
+    <path d="M 120,52 H 126 V 76 H 120 V 72 H 123 V 56 H 120 Z" fill="#09090A"/>
+    <rect x="123" y="56" width="2" height="16" fill="#6BC349"/>
+  </g>
+
+  <!-- LAYER 02: HEXAGONAL MEDALLION CHASSIS (LOCKED TO 64,4 118,35 118,93 64,124 10,93 10,35) -->
+  <g id="02_Hexagonal_Medallion_Chassis">
+    <polygon points="64,2 120,34 120,94 64,126 8,94 8,34" fill="#09090A"/>
+    <polygon points="64,4 118,35 118,93 64,124 10,93 10,35" fill="#09090A" stroke="url(#hopperRim)" stroke-width="3"/>
+    <polygon points="64,10 112,38 112,90 64,118 16,90 16,38" fill="url(#hexObsidian5)" stroke="#3C8527" stroke-width="1.5"/>
+    <polyline points="17,89 17,38.5 64,11 111,38.5" fill="none" stroke="#6BC349" stroke-width="1.2"/>
+    <circle cx="64" cy="64" r="36" fill="url(#hopperAura)"/>
+
+    <!-- cloud_realm.svg Stepped Orbital Swooshes -->
+    <path d="M 22,74 H 25 V 79 H 29 V 83 H 35 V 85 H 27 V 81 H 22 Z" fill="#EDEBE4" opacity="0.8"/>
+    <path d="M 93,42 H 99 V 46 H 103 V 52 H 106 V 56 H 101 V 49 H 93 Z" fill="#FF4D4D" opacity="0.85"/>
+  </g>
+
+  <!-- LAYER 03: TOP LEVEL 5 HEADER TAG (Plain English: LEVEL 5 — Cleanly Centered, No Intersecting Bar) -->
+  <g id="03_Level_Header_Tag">
+    <polygon points="40,13 88,13 92,25 36,25" fill="#09090A"/>
+    <polygon points="41,14 87,14 90,24 38,24" fill="#210B0E" stroke="#EF4444" stroke-width="1"/>
+    <text x="64" y="22" text-anchor="middle" fill="#FFD6D6" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="8" font-weight="bold" letter-spacing="1">LEVEL 5</text>
+  </g>
+
+  <!-- LAYER 04: ISOMETRIC IRON HOPPER & REDSTONE AUTOMATION BUS VOXEL ART -->
+  <g id="04_Isometric_Iron_Hopper">
+    <!-- Outer 2px Voxel Black Ink Silhouette -->
+    <polygon points="64,28 96,43 96,54 86,59 86,71 74,76 74,87 64,92 54,87 54,76 42,71 42,59 32,54 32,43" fill="#09090A"/>
+
+    <!-- Upper Basin Rim (Outer) -->
+    <polygon points="64,30 94,44 64,58 34,44" fill="url(#ironTop)" stroke="#09090A" stroke-width="1"/>
+    <!-- Upper Basin Interior Recess -->
+    <polygon points="64,34 86,44 64,54 42,44" fill="#12161C"/>
+    <!-- Glowing Emerald Intake Packet Inside Hopper -->
+    <polygon points="64,39 73,43.5 64,48 55,43.5" fill="#3C8527"/>
+    <polygon points="64,40 71,43.5 64,47 57,43.5" fill="#6BC349"/>
+    <rect x="62" y="42" width="4" height="3" fill="#A3E4B7"/>
+
+    <!-- Upper Basin Skirt (Left & Right) -->
+    <polygon points="34,44 64,58 64,67 34,53" fill="url(#ironLeft)" stroke="#09090A" stroke-width="1"/>
+    <polygon points="64,58 94,44 94,53 64,67" fill="url(#ironRight)" stroke="#09090A" stroke-width="1"/>
+
+    <!-- Middle Funnel Taper (Left & Right) -->
+    <polygon points="44,58 64,67 64,79 44,70" fill="url(#ironLeft)" stroke="#09090A" stroke-width="1"/>
+    <polygon points="64,67 84,58 84,70 64,79" fill="url(#ironRight)" stroke="#09090A" stroke-width="1"/>
+
+    <!-- Lower Output Nozzle -->
+    <polygon points="56,75 64,79 64,90 56,86" fill="#475569" stroke="#09090A" stroke-width="1"/>
+    <polygon points="64,79 72,75 72,86 64,90" fill="#1E293B" stroke="#09090A" stroke-width="1"/>
+
+    <!-- Stepped Redstone Automation Bus Lines & Comparator Repeater Nodes -->
+    <polyline points="26,64 40,64" fill="none" stroke="#FF2A2A" stroke-width="2"/>
+    <rect x="23" y="61.5" width="5" height="5" fill="#09090A"/>
+    <rect x="24" y="62.5" width="3" height="3" fill="#FF8A8A"/>
+
+    <polyline points="88,64 102,64" fill="none" stroke="#FF2A2A" stroke-width="2"/>
+    <rect x="100" y="61.5" width="5" height="5" fill="#09090A"/>
+    <rect x="101" y="62.5" width="3" height="3" fill="#FF8A8A"/>
+
+    <!-- Output Emerald Drop Packet -->
+    <rect x="61.5" y="90" width="5" height="4" fill="#09090A"/>
+    <rect x="62.5" y="90.5" width="3" height="3" fill="#6BC349"/>
+  </g>
+
+  <!-- LAYER 05: STEPPED SWOOZ RAZOR BLADE & UMI 3D BONE KEYCAP (+200G) -->
+  <g id="05_Swoosh_And_Gamerscore_Keycap">
+    <path d="M 32,93 H 60 V 92 H 96 V 94 H 88 V 95 H 32 Z" fill="#EF4444"/>
+
+    <!-- UMI-0099 3D Bone-Cream Keycap (+200G) -->
+    <g transform="translate(35, 96)">
+      <rect x="0" y="0" width="58" height="15" fill="#09090A"/>
+      <rect x="1" y="1" width="56" height="13" fill="#EDEBE4"/>
+      <rect x="1" y="1" width="56" height="1.5" fill="#FFFFFF"/>
+      <rect x="1" y="12.5" width="56" height="1.5" fill="#8C8D90"/>
+      <rect x="3" y="3.5" width="4" height="8" fill="#107C10"/>
+      <rect x="3" y="3.5" width="4" height="2" fill="#6BC349"/>
+      <text x="32" y="10.5" text-anchor="middle" fill="#09090A" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="9" font-weight="900" letter-spacing="0.6">+200G</text>
+    </g>
+  </g>
+</svg>

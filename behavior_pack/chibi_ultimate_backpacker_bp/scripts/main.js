@@ -1,8 +1,9 @@
 // ============================================================================
-// CHIBI~ZONE REALM // ULTIMATE BACKPACKER 5-LEVEL ACHIEVEMENT SYSTEM (v2.0)
+// CHIBI~ZONE REALM // ULTIMATE BACKPACKER 5-LEVEL ACHIEVEMENT SYSTEM (v3.0)
 // Designed by ChibiZANIMUS & DOMSWOOZ
 // Mojang Ore UI / Xbox Achievement Grade In-Game HUD & Multi-Frame Animations
 // Hybrid Bridge #1 (Local PC ContentLog Auto-Watcher) + Bridge #3 (Signed In-Game Claim Codes)
+// Live 20-Tick Active Container Polling (No need to close & re-open containers!)
 // ============================================================================
 import { world, system } from "@minecraft/server";
 
@@ -31,15 +32,17 @@ const TRACKED_FOOD_MAP = {
 };
 
 const LEVEL_META = {
-  1: { id: 1, tag: "TIER I", name: "BARREL VAULT", shortName: "Barrels", slots: 27, total: 1728, gamerscore: 150 },
-  2: { id: 2, tag: "TIER II", name: "DOUBLE CHEST DEPOT", shortName: "Double Chest", slots: 54, total: 3456, gamerscore: 250 },
-  3: { id: 3, tag: "TIER III", name: "ENDER CHEST NEXUS", shortName: "Ender Chest", slots: 27, total: 1728, gamerscore: 200 },
-  4: { id: 4, tag: "TIER IV", name: "SHULKER EXPEDITION", shortName: "Shulker Box", slots: 27, total: 1728, gamerscore: 200 },
-  5: { id: 5, tag: "TIER V", name: "HOPPER LOGISTICS", shortName: "Hopper Pipeline", slots: 13, total: 832, gamerscore: 200 }
+  1: { id: 1, tag: "LEVEL 1", name: "BARREL VAULT COMPLETE", subtitle: "27/27 Stacks Synced • +150G Earned", shortName: "Barrels", slots: 27, total: 1728, gamerscore: 150, sound: "random.levelup" },
+  2: { id: 2, tag: "LEVEL 2", name: "DOUBLE CHEST DEPOT", subtitle: "54/54 Stacks Synced • +250G Earned", shortName: "Double Chest", slots: 54, total: 3456, gamerscore: 250, sound: "random.levelup" },
+  3: { id: 3, tag: "LEVEL 3", name: "ENDER CHEST NEXUS", subtitle: "27/27 Void Stacks Synced • +200G Earned", shortName: "Ender Chest", slots: 27, total: 1728, gamerscore: 200, sound: "beacon.activate" },
+  4: { id: 4, tag: "LEVEL 4", name: "SHULKER EXPEDITION", subtitle: "27/27 Shulker Stacks Synced • +200G Earned", shortName: "Shulker Box", slots: 27, total: 1728, gamerscore: 200, sound: "random.levelup" },
+  5: { id: 5, tag: "LEVEL 5", name: "HOPPER PIPELINE ONLINE", subtitle: "13-Stack Pipeline Verified • +200G Earned", shortName: "Hopper Pipeline", slots: 13, total: 832, gamerscore: 200, sound: "random.anvil_use" }
 };
 
 // Track active actionbar animation loops per player so rapid clicks replace cleanly
 const activeHudTimers = new Map();
+// Track active block container inspections per player for live 20-tick polling while container UI is open
+const activeInspections = new Map();
 
 // Deterministic 32-bit FNV-1a signature matching the CHIBI~Zone Web Command Center
 function computeChibiClaimSignature(player, levelId, filledSlots, foodId) {
@@ -92,6 +95,12 @@ function getFivePipBadge(state) {
   return pips;
 }
 
+function computeComparatorSignal(filledSlots, maxSlots) {
+  if (filledSlots <= 0) return 0;
+  if (filledSlots >= maxSlots) return 15;
+  return 1 + Math.floor((filledSlots / maxSlots) * 14);
+}
+
 function updatePlayerHudAndScoreboard(player, state) {
   const doneCount = getCompletedTierCount(state);
   const pips = getFivePipBadge(state);
@@ -121,7 +130,6 @@ function buildOreProgressBar(currentSlots, maxSlots, totalSegments = 24, pulsePh
     if (i < filled - 1) {
       bar += "§2█";
     } else if (i === filled - 1) {
-      // Leading edge shimmers between bright Xbox lime (§a) and white (§f)
       bar += (pulsePhase % 2 === 0) ? "§a█" : "§f█";
     } else {
       bar += "§8▒";
@@ -147,15 +155,14 @@ function playAnimatedOreActionbar(player, state, meta, prevSlots, targetSlots, f
   const runId = system.runInterval(() => {
     frame++;
     const progress = Math.min(1, frame / 12);
-    // Ease-out cubic interpolation for crisp Xbox UI motion
     const eased = 1 - Math.pow(1 - progress, 3);
     const currentAnimSlots = Math.round(startSlots + (targetSlots - startSlots) * eased);
     const pct = Math.round((currentAnimSlots / meta.slots) * 100);
     const stackedCount = currentAnimSlots * 64;
+    const compSig = computeComparatorSignal(currentAnimSlots, meta.slots);
     const bar = buildOreProgressBar(currentAnimSlots, meta.slots, 22, frame);
-    const statusIcon = currentAnimSlots >= meta.slots ? "§a✔ VERIFIED" : `§e${pct}%`;
+    const statusIcon = currentAnimSlots >= meta.slots ? "§a✔ VERIFIED" : `§c⚡${compSig}/15 §8│ §e${pct}%`;
 
-    // Play subtle mechanical UI click as the bar fills up
     if (currentAnimSlots > lastTickSlot) {
       lastTickSlot = currentAnimSlots;
       try {
@@ -163,9 +170,8 @@ function playAnimatedOreActionbar(player, state, meta, prevSlots, targetSlots, f
       } catch {}
     }
 
-    // Two-line Mojang Ore UI HUD Telemetry Card above hotbar
     const line1 = `§8[§2§lCZ§8] §f§l${meta.tag}: §a${meta.name} §8│ §7${foodLabel} §8│ ${pips}`;
-    const line2 = `§8[ ${bar} §8] §f§l${currentAnimSlots}§7/${meta.slots} §8(§7${stackedCount.toLocaleString()} items§8) ${statusIcon}`;
+    const line2 = `§8[ ${bar} §8] §f§l${currentAnimSlots}§7/${meta.slots} §8(§7${stackedCount.toLocaleString()}§8) ${statusIcon}`;
     player.onScreenDisplay.setActionBar(`${line1}\n${line2}`);
 
     if (frame >= totalFrames) {
@@ -177,49 +183,67 @@ function playAnimatedOreActionbar(player, state, meta, prevSlots, targetSlots, f
   activeHudTimers.set(player.id, runId);
 }
 
-// Multi-stage Xbox Rare Achievement / Mojang Ore UI Title Banner Sequence (NO literal quote marks!)
+// Multi-stage Xbox Rare Achievement / Mojang Ore UI Title Banner Sequence
 function playXboxAchievementCelebration(player, state, meta, foodLabel, claimCode, doneCount) {
   const isAllComplete = doneCount >= 5;
 
-  // Stage 1 (t = 0): Authentic Xbox Rare Achievement / Challenge Toast Sound + Pre-Header Flash
+  // Stage 1 (t = 0): Fire the specific Tier Toast (`SWOOZ_ACH|T1..T5|...`) and tier sound
   try {
-    player.playSound("random.levelup", { pitch: 1.0, volume: 0.9 });
+    player.playSound(meta.sound || "random.levelup", { pitch: 1.15, volume: 1.0 });
     player.runCommandAsync(`particle minecraft:totem_particle ~ ~1.2 ~`);
   } catch {}
 
   player.onScreenDisplay.setTitle(
-    isAllComplete ? `§6§l★ ULTIMATE BACKPACKER ★` : `§a§l✔ ${meta.tag} UNLOCKED`,
+    `SWOOZ_ACH|T${meta.id}|${meta.name}`,
     {
-      subtitle: isAllComplete
-        ? `§e1000G §8│ §fAll 5 Food Self-Sufficiency Tiers Complete §8(§a${foodLabel}§8)`
-        : `§a+${meta.gamerscore}G §8│ §f${meta.name} §7• §a${meta.slots}/${meta.slots} Stacks §8(§f${meta.total.toLocaleString()} ${foodLabel}§8)`,
-      fadeInDuration: 4,
-      stayDuration: 75,
-      fadeOutDuration: 16
+      subtitle: meta.subtitle,
+      fadeInDuration: 5,
+      stayDuration: 70,
+      fadeOutDuration: 10
     }
   );
 
-  // Stage 2 (t = 12 ticks / 0.6s): Secondary Chime + Emerald Sparkle Burst
+  // Secondary Chime + Emerald Sparkle Burst at t = 12 ticks
   system.runTimeout(() => {
     try {
-      player.playSound(isAllComplete ? "ui.toast.challenge_complete" : "note.chime", { pitch: 1.35, volume: 1.0 });
+      player.playSound("note.chime", { pitch: 1.35, volume: 1.0 });
       player.runCommandAsync(`particle minecraft:villager_happy ~ ~1.5 ~`);
     } catch {}
   }, 12);
 
-  // Clean, Compact 3-Line Mojang / Xbox Fluent Chat Receipt (Zero wrapping `===` spam!)
+  // Clean 3-Line Mojang / Xbox Fluent Chat Receipt
   const pips = getFivePipBadge(state);
   player.sendMessage(
     `\n§2§l▌ §a§lCHIBI~ZONE ACHIEVEMENT §8│ §f§l${meta.tag}: ${meta.name} §a+${meta.gamerscore}G\n` +
-    `§2§l▌ §7Ration Oath: §f${foodLabel} §8(§a${meta.slots}/${meta.slots} @ 64x §7= §f${meta.total.toLocaleString()}§8) §8│ §7Tiers: ${pips}\n` +
+    `§2§l▌ §7Ration Oath: §f${foodLabel} §8(§a${meta.slots}/${meta.slots} @ 64x §7= §f${meta.total.toLocaleString()}§8) §8│ §7Levels: ${pips}\n` +
     `§2§l▌ §7Web Sync: §a● LIVE AUTO-SYNCED §8│ §7Claim Key: §b${claimCode}\n`
   );
+
+  // Stage 2 (t = 85 ticks): If all 5/5 levels are now complete, fire the Grand Master 5/5 Banner (`SWOOZ_ACH|5OF5|ULTIMATE BACKPACKER`)!
+  if (isAllComplete) {
+    system.runTimeout(() => {
+      try {
+        player.playSound("ui.toast.challenge_complete", { volume: 1.0, pitch: 1.0 });
+        player.runCommandAsync(`particle minecraft:totem_particle ~ ~1.5 ~`);
+      } catch {}
+      player.onScreenDisplay.setTitle(
+        `SWOOZ_ACH|5OF5|ULTIMATE BACKPACKER`,
+        {
+          subtitle: `ALL 9,472 ITEMS VERIFIED • OATH BROKEN [1000G]`,
+          fadeInDuration: 10,
+          stayDuration: 100,
+          fadeOutDuration: 15
+        }
+      );
+    }, 85);
+  }
 }
 
-function emitBridgeSyncAndCelebrate(player, state, levelId, prevSlots, newSlots, foodLabel) {
+function emitBridgeSyncAndCelebrate(player, state, levelId, prevSlots, newSlots, foodLabel, forceCelebration = false) {
   const meta = LEVEL_META[levelId];
   const claimCode = generateInGameClaimCode(player.name, levelId, newSlots, state.foodId);
   const doneCount = getCompletedTierCount(state);
+  const comparatorSignal = computeComparatorSignal(newSlots, meta.slots);
 
   // BRIDGE #1: Emit structured JSON packet to Minecraft ContentLog for automatic PC -> Web App sync!
   const syncPacket = {
@@ -228,6 +252,7 @@ function emitBridgeSyncAndCelebrate(player, state, levelId, prevSlots, newSlots,
     levelId,
     filledSlots: newSlots,
     maxSlots: meta.slots,
+    comparatorSignal,
     foodId: state.foodId,
     claimCode,
     completedTiers: doneCount,
@@ -235,16 +260,137 @@ function emitBridgeSyncAndCelebrate(player, state, levelId, prevSlots, newSlots,
   };
   console.warn("[CHIBI_BACKPACK_SYNC]" + JSON.stringify(syncPacket));
 
-  // Always play the smooth 2-line Ore UI animated progress bar above the hotbar
+  // Play the smooth 2-line Ore UI animated progress bar above the hotbar
   playAnimatedOreActionbar(player, state, meta, prevSlots, newSlots, foodLabel);
 
-  // Trigger full Xbox Achievement Celebration whenever a tier hits 100% (or when testing a full container)
-  if (newSlots >= meta.slots && (prevSlots < meta.slots || prevSlots === newSlots)) {
+  // Trigger full Xbox Achievement Celebration whenever a tier hits 100% (or when clicking an already-complete container)
+  if (newSlots >= meta.slots && (prevSlots < meta.slots || forceCelebration)) {
     playXboxAchievementCelebration(player, state, meta, foodLabel, claimCode, doneCount);
   }
 }
 
-// Inspect any Barrel, Chest, Double Chest, Shulker Box, Hopper, or Dropper on interaction
+function evaluatePlayerEnderChest(player, isDirectInteraction = false) {
+  const state = getPlayerState(player);
+  let maxedOathSlots = 0;
+  let detectedFoodLabel = TRACKED_FOOD_MAP[`minecraft:${state.foodId}`]?.label || state.foodId;
+
+  // Check native `minecraft:ender_chest` component if exposed by engine, plus carried 36-slot inventory fallback
+  const enderComp = player.getComponent("minecraft:ender_chest")?.container;
+  const playerInv = player.getComponent("minecraft:inventory")?.container;
+  const containersToCheck = [enderComp, playerInv].filter(Boolean);
+
+  for (const c of containersToCheck) {
+    let slotsInThisContainer = 0;
+    for (let i = 0; i < c.size; i++) {
+      const item = c.getItem(i);
+      if (!item) continue;
+      const mapped = TRACKED_FOOD_MAP[item.typeId];
+      if (!mapped) continue;
+      if (!state.foodLocked) {
+        state.foodId = mapped.id;
+        state.foodLocked = true;
+      }
+      if (mapped.id === state.foodId) {
+        detectedFoodLabel = mapped.label;
+        if (item.amount >= 64) slotsInThisContainer++;
+      }
+    }
+    if (slotsInThisContainer > maxedOathSlots) {
+      maxedOathSlots = slotsInThisContainer;
+    }
+  }
+
+  const reportedFilled = Math.min(27, maxedOathSlots);
+  const prev = state.levels[3] || 0;
+  const updated = prev >= 27 ? 27 : reportedFilled;
+
+  if (updated !== prev || (isDirectInteraction && (updated > 0 || prev > 0))) {
+    state.levels[3] = updated;
+    savePlayerState(player, state);
+    updatePlayerHudAndScoreboard(player, state);
+    emitBridgeSyncAndCelebrate(player, state, 3, prev, updated, detectedFoodLabel, isDirectInteraction && prev >= 27);
+  }
+}
+
+function evaluateWorldBlockContainer(player, block, isDirectInteraction = false) {
+  if (!block || !player) return;
+  const typeId = block.typeId || "";
+  const state = getPlayerState(player);
+
+  if (getCompletedTierCount(state) === 0 && player.nameTag !== player.name) {
+    player.nameTag = player.name;
+  }
+
+  if (typeId.includes("ender_chest")) {
+    evaluatePlayerEnderChest(player, isDirectInteraction);
+    return;
+  }
+
+  const invComp = block.getComponent("minecraft:inventory");
+  const container = invComp?.container;
+  if (!container) return;
+
+  const totalSlots = container.size;
+  let maxedOathSlots = 0;
+  let totalOathItems = 0;
+  let detectedFoodLabel = TRACKED_FOOD_MAP[`minecraft:${state.foodId}`]?.label || state.foodId;
+
+  for (let i = 0; i < totalSlots; i++) {
+    const item = container.getItem(i);
+    if (!item) continue;
+    const mapped = TRACKED_FOOD_MAP[item.typeId];
+    if (!mapped) continue;
+
+    if (!state.foodLocked) {
+      state.foodId = mapped.id;
+      state.foodLocked = true;
+    }
+
+    if (mapped.id === state.foodId) {
+      detectedFoodLabel = mapped.label;
+      totalOathItems += item.amount;
+      if (item.amount >= 64) {
+        maxedOathSlots++;
+      }
+    }
+  }
+
+  let levelId = null;
+  let reportedFilled = 0;
+
+  if (typeId.includes("barrel") && totalSlots === 27) {
+    levelId = 1;
+    reportedFilled = maxedOathSlots;
+  } else if (typeId.includes("chest") && totalSlots === 54) {
+    levelId = 2;
+    reportedFilled = maxedOathSlots;
+  } else if (typeId.includes("shulker_box") && totalSlots === 27) {
+    levelId = 4;
+    reportedFilled = maxedOathSlots;
+  } else if (typeId.includes("hopper") || typeId.includes("dropper")) {
+    levelId = 5;
+    const prevHopper = state.levels[5] || 0;
+    // Support either 5 full 64x stacks (320 items) OR 13+ food items moving through the Hopper pipeline
+    reportedFilled = (totalOathItems >= 320 || totalOathItems >= 13)
+      ? 13
+      : Math.min(13, Math.max(prevHopper, totalOathItems));
+  }
+
+  if (levelId !== null) {
+    const prev = state.levels[levelId] || 0;
+    const maxSlotsForTier = LEVEL_META[levelId].slots;
+    const updated = prev >= maxSlotsForTier ? maxSlotsForTier : reportedFilled;
+
+    // Emit sync whenever slot count changes OR when player directly clicks a container with items
+    if (updated !== prev || (isDirectInteraction && (updated > 0 || prev > 0))) {
+      state.levels[levelId] = updated;
+      savePlayerState(player, state);
+      updatePlayerHudAndScoreboard(player, state);
+      emitBridgeSyncAndCelebrate(player, state, levelId, prev, updated, detectedFoodLabel, isDirectInteraction && prev >= maxSlotsForTier);
+    }
+  }
+}
+
 world.afterEvents.worldInitialize.subscribe(() => {
   try {
     const oldObj = world.scoreboard.getObjective("cz_backpack");
@@ -252,107 +398,52 @@ world.afterEvents.worldInitialize.subscribe(() => {
   } catch {}
 });
 
+// 1. Immediate container check on interaction + register block for 20-tick live polling while open
 world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
+  if (!block || !player) return;
+  const typeId = block.typeId || "";
+  const trackable =
+    typeId.includes("barrel") ||
+    typeId.includes("chest") ||
+    typeId.includes("ender_chest") ||
+    typeId.includes("hopper") ||
+    typeId.includes("dropper") ||
+    typeId.includes("shulker_box");
+
+  if (trackable) {
+    activeInspections.set(player.id, {
+      dimensionId: block.dimension.id,
+      location: { x: block.location.x, y: block.location.y, z: block.location.z },
+      typeId,
+      startedAt: Date.now()
+    });
+  }
+
   system.runTimeout(() => {
-    if (!block || !player) return;
-    const typeId = block.typeId || "";
-    const state = getPlayerState(player);
-
-    // Clear legacy v1.0 nameTag if player has 0 completed tiers
-    if (getCompletedTierCount(state) === 0 && player.nameTag !== player.name) {
-      player.nameTag = player.name;
-    }
-
-    // Special Case 1: Level 3 Ender Chest (`minecraft:ender_chest`)
-    // Bedrock's Script API does not expose a block inventory component on ender_chest because it is per-player.
-    // Instead, when a player interacts with an Ender Chest, we scan their carried 36-slot inventory for 64x stacks
-    // of their Ration Oath food (up to 27 stacks = 1,728 items) to verify Level 3: Ender Chest Nexus!
-    if (typeId.includes("ender_chest")) {
-      const playerInv = player.getComponent("minecraft:inventory")?.container;
-      if (!playerInv) return;
-      let maxedOathSlots = 0;
-      let detectedFoodLabel = TRACKED_FOOD_MAP[`minecraft:${state.foodId}`]?.label || state.foodId;
-      for (let i = 0; i < playerInv.size; i++) {
-        const item = playerInv.getItem(i);
-        if (!item) continue;
-        const mapped = TRACKED_FOOD_MAP[item.typeId];
-        if (!mapped) continue;
-        if (!state.foodLocked) {
-          state.foodId = mapped.id;
-          state.foodLocked = true;
-        }
-        if (mapped.id === state.foodId) {
-          detectedFoodLabel = mapped.label;
-          if (item.amount >= 64) maxedOathSlots++;
-        }
-      }
-      const reportedFilled = Math.min(27, maxedOathSlots);
-      if (reportedFilled > 0) {
-        const prev = state.levels[3] || 0;
-        const updated = Math.max(prev, reportedFilled);
-        state.levels[3] = updated;
-        savePlayerState(player, state);
-        updatePlayerHudAndScoreboard(player, state);
-        emitBridgeSyncAndCelebrate(player, state, 3, prev, reportedFilled, detectedFoodLabel);
-      }
-      return;
-    }
-
-    const invComp = block.getComponent("minecraft:inventory");
-    const container = invComp?.container;
-    if (!container) return;
-
-    const totalSlots = container.size;
-    let maxedOathSlots = 0;
-    let totalOathItems = 0;
-    let detectedFoodLabel = TRACKED_FOOD_MAP[`minecraft:${state.foodId}`]?.label || state.foodId;
-
-    for (let i = 0; i < totalSlots; i++) {
-      const item = container.getItem(i);
-      if (!item) continue;
-      const mapped = TRACKED_FOOD_MAP[item.typeId];
-      if (!mapped) continue;
-
-      if (!state.foodLocked) {
-        state.foodId = mapped.id;
-        state.foodLocked = true;
-      }
-
-      if (mapped.id === state.foodId) {
-        detectedFoodLabel = mapped.label;
-        totalOathItems += item.amount;
-        if (item.amount >= 64) {
-          maxedOathSlots++;
-        }
-      }
-    }
-
-    let levelId = null;
-    let reportedFilled = 0;
-
-    if (typeId.includes("barrel") && totalSlots === 27) {
-      levelId = 1;
-      reportedFilled = maxedOathSlots;
-    } else if (typeId.includes("chest") && totalSlots === 54) {
-      levelId = 2;
-      reportedFilled = maxedOathSlots;
-    } else if (typeId.includes("shulker_box") && totalSlots === 27) {
-      levelId = 4;
-      reportedFilled = maxedOathSlots;
-    } else if (typeId.includes("hopper") || typeId.includes("dropper")) {
-      levelId = 5;
-      // Level 5 rule: Move 13 food items/stacks through Hoppers & Droppers (accumulate across checks up to 13)
-      const prevHopper = state.levels[5] || 0;
-      reportedFilled = totalOathItems >= 13 ? 13 : Math.min(13, Math.max(prevHopper, totalOathItems));
-    }
-
-    if (levelId !== null && reportedFilled > 0) {
-      const prev = state.levels[levelId] || 0;
-      const updated = Math.max(prev, reportedFilled);
-      state.levels[levelId] = updated;
-      savePlayerState(player, state);
-      updatePlayerHudAndScoreboard(player, state);
-      emitBridgeSyncAndCelebrate(player, state, levelId, prev, reportedFilled, detectedFoodLabel);
-    }
-  }, 5);
+    evaluateWorldBlockContainer(player, block, true);
+  }, 4);
 });
+
+// 2. Periodic 20-tick (1-second) live audit for active containers so placing/removing stacks while the chest UI is open updates the web app & triggers popups immediately!
+system.runInterval(() => {
+  for (const player of world.getAllPlayers()) {
+    const record = activeInspections.get(player.id);
+    if (!record) continue;
+
+    // Stop polling a container after 3 minutes of inactivity
+    if (Date.now() - record.startedAt > 180000) {
+      activeInspections.delete(player.id);
+      continue;
+    }
+
+    try {
+      const dim = world.getDimension(record.dimensionId);
+      const block = dim.getBlock(record.location);
+      if (block) {
+        evaluateWorldBlockContainer(player, block, false);
+      }
+    } catch {
+      activeInspections.delete(player.id);
+    }
+  }
+}, 20);
