@@ -26,6 +26,7 @@ const ASSETS = [
   { file: 'ach-medal-tier5-hopper.svg', out: 'ach_medal_tier5_hopper.png', w: 128, h: 128 },
   { file: 'ach-oath-wax-seal-locked.svg', out: 'ach_oath_wax_seal_locked.png', w: 160, h: 160 },
   { file: 'ach-oath-wax-seal-broken.svg', out: 'ach_oath_wax_seal_broken.png', w: 160, h: 160 },
+  { file: 'chibi-zone-wordmark.svg', out: 'chibi_zone_wordmark.png', w: 380, h: 80 },
 ];
 
 async function renderSvgWithChrome(svgMarkup, width, height, outPath) {
