@@ -250,13 +250,13 @@ async function buildPdf() {
       text-transform: uppercase;
       letter-spacing: 0.06em;
       text-align: left;
-      padding: 9px 12px;
+      padding: 7px 11px;
       border: 1px solid #262830;
     }
     table.clean-table td {
       background: #101217;
       color: #F3F4F6;
-      padding: 10px 12px;
+      padding: 7.5px 11px;
       border: 1px solid #22252E;
       vertical-align: middle;
     }
@@ -752,11 +752,11 @@ async function buildPdf() {
     </div>
 
     <!-- 2-Column Checklist: For Players vs For Realm Operators -->
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-      <div class="card accent-green-left" style="display:flex; flex-direction:column; gap:10px;">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+      <div class="card accent-green-left" style="display:flex; flex-direction:column; gap:8px; padding:12px 15px;">
         <div class="kicker">FOR ALL 6 REALM PLAYERS</div>
-        <div style="font-size:16px; font-weight:800; color:#FFF;">How to Play &amp; Track Progress</div>
-        <ol style="padding-left:18px; font-size:12.5px; color:#D1D5DB; line-height:1.65; display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:15px; font-weight:800; color:#FFF;">How to Play &amp; Track Progress</div>
+        <ol style="padding-left:18px; font-size:12px; color:#D1D5DB; line-height:1.5; display:flex; flex-direction:column; gap:4px;">
           <li>Open <strong>chibi-zone-realm-board.vercel.app</strong> and select your Gamertag.</li>
           <li>Go to the <strong>BACKPACKER</strong> tab to view your bound food ration and current 0/5 tier progress.</li>
           <li>In Minecraft on the Realm, fill a <strong>Barrel (27)</strong>, <strong>Double Chest (54)</strong>, <strong>Ender Chest (27)</strong>, <strong>Shulker Box (27)</strong>, or <strong>Hopper (13)</strong> with full 64x stacks of your oath food.</li>
@@ -764,10 +764,10 @@ async function buildPdf() {
         </ol>
       </div>
 
-      <div class="card accent-gold-left" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="card accent-gold-left" style="display:flex; flex-direction:column; gap:8px; padding:12px 15px;">
         <div class="kicker accent-gold">FOR REALM OPERATORS (DOMSWOOZ &amp; CHIBI)</div>
-        <div style="font-size:16px; font-weight:800; color:#FFF;">Attaching the Add-On to the Realm</div>
-        <ol style="padding-left:18px; font-size:12.5px; color:#D1D5DB; line-height:1.65; display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:15px; font-weight:800; color:#FFF;">Attaching the Add-On to the Realm</div>
+        <ol style="padding-left:18px; font-size:12px; color:#D1D5DB; line-height:1.5; display:flex; flex-direction:column; gap:4px;">
           <li>Sign in as <strong>DOMSWOOZ</strong> or <strong>ChibiZANIMUS</strong> on the website to unlock the hidden <strong>OPs ONLY</strong> tab.</li>
           <li>Click <strong>Download .MCADDON Suite (BP + RP)</strong> and double-click the file to import both packs into Minecraft Bedrock.</li>
           <li>In Minecraft → <strong>CHiBi~Zone Realm Settings (Pencil Icon) → Edit World</strong>: activate <strong>CHIBI~Zone: Ultimate Backpacker</strong> under both <strong>Behavior Packs</strong> and <strong>Resource Packs</strong>.</li>
@@ -776,49 +776,49 @@ async function buildPdf() {
     </div>
 
     <!-- Testing Commands Reference -->
-    <div class="card">
-      <div class="kicker" style="margin-bottom:8px;">IN-GAME OPERATOR TEST COMMANDS (PREVIEW ANY POPUP BANNER INSTANTLY)</div>
-      <p style="font-size:12px; color:#D1D5DB; margin-bottom:10px;">
+    <div class="card" style="padding:12px 15px;">
+      <div class="kicker" style="margin-bottom:5px;">IN-GAME OPERATOR TEST COMMANDS (PREVIEW ANY POPUP BANNER INSTANTLY)</div>
+      <p style="font-size:11.5px; color:#D1D5DB; margin-bottom:8px;">
         Want to preview the custom HUD achievement banners in Minecraft without waiting to fill a chest? Type any of these standard <code class="mono">/title</code> commands in chat as an Operator:
       </p>
       <table class="clean-table">
         <thead>
           <tr>
-            <th>Banner to Preview</th>
-            <th>Minecraft Chat Command (<code class="mono">/title</code>)</th>
+            <th style="padding:7px 10px;">Banner to Preview</th>
+            <th style="padding:7px 10px;">Minecraft Chat Command (<code class="mono">/title</code>)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Level 1: Barrel (+150G)</strong></td>
-            <td class="mono" style="font-size:11.5px; color:#6BC349;">/title @s title SWOOZ_ACH|T1|BARREL VAULT COMPLETE</td>
+            <td style="padding:7px 10px;"><strong>Level 1: Barrel (+150G)</strong></td>
+            <td class="mono" style="padding:7px 10px; font-size:11.5px; color:#6BC349;">/title @s title SWOOZ_ACH|T1|BARREL VAULT COMPLETE</td>
           </tr>
           <tr>
-            <td><strong>Level 2: Double Chest (+250G)</strong></td>
-            <td class="mono" style="font-size:11.5px; color:#FBBF24;">/title @s title SWOOZ_ACH|T2|DOUBLE CHEST DEPOT</td>
+            <td style="padding:7px 10px;"><strong>Level 2: Double Chest (+250G)</strong></td>
+            <td class="mono" style="padding:7px 10px; font-size:11.5px; color:#FBBF24;">/title @s title SWOOZ_ACH|T2|DOUBLE CHEST DEPOT</td>
           </tr>
           <tr>
-            <td><strong>Level 3: Ender Chest (+200G)</strong></td>
-            <td class="mono" style="font-size:11.5px; color:#6BC349;">/title @s title SWOOZ_ACH|T3|ENDER CHEST NEXUS</td>
+            <td style="padding:7px 10px;"><strong>Level 3: Ender Chest (+200G)</strong></td>
+            <td class="mono" style="padding:7px 10px; font-size:11.5px; color:#6BC349;">/title @s title SWOOZ_ACH|T3|ENDER CHEST NEXUS</td>
           </tr>
           <tr>
-            <td><strong>Level 4: Shulker Box (+200G)</strong></td>
-            <td class="mono" style="font-size:11.5px; color:#6BC349;">/title @s title SWOOZ_ACH|T4|SHULKER EXPEDITION</td>
+            <td style="padding:7px 10px;"><strong>Level 4: Shulker Box (+200G)</strong></td>
+            <td class="mono" style="padding:7px 10px; font-size:11.5px; color:#6BC349;">/title @s title SWOOZ_ACH|T4|SHULKER EXPEDITION</td>
           </tr>
           <tr>
-            <td><strong>Level 5: Hopper (+200G)</strong></td>
-            <td class="mono" style="font-size:11.5px; color:#F87171;">/title @s title SWOOZ_ACH|T5|HOPPER PIPELINE ONLINE</td>
+            <td style="padding:7px 10px;"><strong>Level 5: Hopper (+200G)</strong></td>
+            <td class="mono" style="padding:7px 10px; font-size:11.5px; color:#F87171;">/title @s title SWOOZ_ACH|T5|HOPPER PIPELINE ONLINE</td>
           </tr>
           <tr>
-            <td><strong>5/5 Grand Master (1000G)</strong></td>
-            <td class="mono" style="font-size:11.5px; color:#FBBF24;">/title @s title SWOOZ_ACH|5OF5|ULTIMATE BACKPACKER</td>
+            <td style="padding:7px 10px;"><strong>5/5 Grand Master (1000G)</strong></td>
+            <td class="mono" style="padding:7px 10px; font-size:11.5px; color:#FBBF24;">/title @s title SWOOZ_ACH|5OF5|ULTIMATE BACKPACKER</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <!-- Final Grand Master Banner Footer -->
-    <div class="asset-showcase" style="height: 120px; border-color: #6BC349;">
+    <div class="asset-showcase" style="height: 156px; border-color: #6BC349; padding: 10px;">
       <img src="${assets.grandMaster}" alt="Ultimate Backpacker 5/5 Grand Master Banner"/>
     </div>
   `)}
