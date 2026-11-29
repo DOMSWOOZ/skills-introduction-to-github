@@ -50,7 +50,7 @@ async function buildPdf() {
 
   function pageWrap(pageNum, totalPages, sectionLabel, bodyHtml) {
     return `
-    <section class="page">
+    <section class="page" id="guide-page-${pageNum}" data-page="${pageNum}">
       <div class="frame">
         <header class="top-bar">
           <div class="top-bar-left">
@@ -270,9 +270,110 @@ async function buildPdf() {
       padding: 2px 8px;
       margin-right: 6px;
     }
+    /* Screen-Only Horizontal Left-to-Right Book Deck Mode */
+    .deck-controls {
+      display: none;
+    }
+    @media screen {
+      html, body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #060709;
+        display: flex;
+        flex-direction: column;
+      }
+      .deck-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 54px;
+        padding: 0 24px;
+        background: #121419;
+        border-bottom: 2px solid #262830;
+        flex-shrink: 0;
+        z-index: 50;
+      }
+      .deck-btn {
+        background: #1B1E26;
+        border: 1.5px solid #2E323C;
+        color: #F3F4F6;
+        font-family: 'Consolas', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 14px;
+        cursor: pointer;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      .deck-btn:hover {
+        border-color: #6BC349;
+        color: #6BC349;
+      }
+      .deck-btn-primary {
+        background: #107C10;
+        border-color: #6BC349;
+        color: #FFFFFF;
+      }
+      .deck-btn-primary:hover {
+        background: #159415;
+        color: #FFFFFF;
+      }
+      .deck-track {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 32px;
+        padding: 20px calc(50vw - 4.25in);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+      }
+      .page {
+        flex: 0 0 8.5in;
+        scroll-snap-align: center;
+        transform-origin: center center;
+        border: 1px solid #262830;
+      }
+      @media (max-height: 1080px) {
+        .page {
+          transform: scale(0.84);
+          margin: 0 -0.65in;
+        }
+      }
+      @media (max-height: 920px) {
+        .page {
+          transform: scale(0.74);
+          margin: 0 -1.05in;
+        }
+      }
+    }
+    @media print {
+      .deck-controls {
+        display: none !important;
+      }
+      .deck-track {
+        display: block !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="deck-controls">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <a href="/" class="deck-btn">← Back to Command Center</a>
+      <span class="mono" style="font-size:12px; color:#9CA3AF;">SWIPE OR USE ◀ / ▶ ARROW KEYS TO SCROLL LEFT &amp; RIGHT</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button type="button" class="deck-btn" onclick="goGuidePage(-1)">◀ PREV PAGE</button>
+      <span id="deckPageIndicator" class="mono" style="font-size:12px; font-weight:800; color:#6BC349; padding:0 10px;">PAGE 1 / 6</span>
+      <button type="button" class="deck-btn" onclick="goGuidePage(1)">NEXT PAGE ▶</button>
+      <a href="/downloads/CHIBI_SWOOZ_OreUI_System_Spec.pdf#view=Fit&amp;pagemode=none" download="CHIBI_SWOOZ_OreUI_System_Spec.pdf" class="deck-btn deck-btn-primary">⬇ DOWNLOAD PDF</a>
+    </div>
+  </div>
+  <div class="deck-track" id="guideDeckTrack">
 
   <!-- =====================================================================
        PAGE 1: OVERVIEW — WHAT IS THE ULTIMATE BACKPACKER CHALLENGE?
@@ -822,12 +923,55 @@ async function buildPdf() {
       <img src="${assets.grandMaster}" alt="Ultimate Backpacker 5/5 Grand Master Banner"/>
     </div>
   `)}
+  </div>
+  <script>
+    (function() {
+      var track = document.getElementById('guideDeckTrack');
+      var indicator = document.getElementById('deckPageIndicator');
+      var pages = document.querySelectorAll('.page');
+      var currentIdx = 0;
 
+      window.goGuidePage = function(delta) {
+        currentIdx = Math.max(0, Math.min(pages.length - 1, currentIdx + delta));
+        pages[currentIdx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        if (indicator) indicator.textContent = 'PAGE ' + (currentIdx + 1) + ' / ' + pages.length;
+      };
+
+      if (track) {
+        // Convert vertical mouse-wheel scrolling into horizontal left/right scrolling!
+        track.addEventListener('wheel', function(e) {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            track.scrollBy({ left: e.deltaY * 1.35, behavior: 'auto' });
+          }
+        }, { passive: false });
+
+        track.addEventListener('scroll', function() {
+          var center = track.scrollLeft + track.clientWidth / 2;
+          var best = 0;
+          var bestDist = Infinity;
+          for (var i = 0; i < pages.length; i++) {
+            var pCenter = pages[i].offsetLeft + pages[i].offsetWidth / 2;
+            var d = Math.abs(center - pCenter);
+            if (d < bestDist) { bestDist = d; best = i; }
+          }
+          currentIdx = best;
+          if (indicator) indicator.textContent = 'PAGE ' + (currentIdx + 1) + ' / ' + pages.length;
+        });
+      }
+
+      window.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); window.goGuidePage(1); }
+        if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   { e.preventDefault(); window.goGuidePage(-1); }
+      });
+    })();
+  </script>
 </body>
 </html>`;
 
   const htmlPath = path.join(STAGE, 'spec.html');
   await fs.writeFile(htmlPath, html, 'utf8');
+  await fs.copyFile(htmlPath, path.join(ROOT, 'downloads/CHIBI_SWOOZ_OreUI_System_Guide.html'));
 
   const outPdfRoot = path.join(ROOT, 'CHIBI_SWOOZ_OreUI_System_Spec.pdf');
   const outPdfDl = path.join(ROOT, 'downloads/CHIBI_SWOOZ_OreUI_System_Spec.pdf');
@@ -840,10 +984,14 @@ async function buildPdf() {
   execSync(
     `"${chromeExe}" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf="${outPdfRoot}" "${fileUrl}"`
   );
+
+  // Inject /PageLayout /SinglePage into the PDF Catalog dictionary so PDF readers use page-by-page (left/right) navigation instead of continuous vertical scrolling
+  const rawPdf = await fs.readFile(outPdfRoot, 'latin1');
+  const patchedPdf = rawPdf.replace('/Type /Catalog', '/Type /Catalog /PageLayout /SinglePage');
+  await fs.writeFile(outPdfRoot, patchedPdf, 'latin1');
   await fs.copyFile(outPdfRoot, outPdfDl);
 
-  // Also render page preview PNGs so we can visually inspect the PDF layout
-  console.log('Successfully generated organized 6-page CHIBI_SWOOZ_OreUI_System_Spec.pdf!');
+  console.log('Successfully generated horizontal-scroll HTML Guide & SinglePage-layout CHIBI_SWOOZ_OreUI_System_Spec.pdf!');
 }
 
 buildPdf().catch(err => {
