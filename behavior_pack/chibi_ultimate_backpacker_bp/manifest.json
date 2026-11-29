@@ -21,10 +21,6 @@
     {
       "module_name": "@minecraft/server",
       "version": "1.14.0"
-    },
-    {
-      "uuid": "c41b120e-537d-4a99-b881-000000000003",
-      "version": [1, 0, 0]
     }
   ]
 }

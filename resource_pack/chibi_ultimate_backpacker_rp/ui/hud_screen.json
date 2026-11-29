@@ -19,6 +19,21 @@
     ]
   },
 
+  /* Zero-Cheat / Achievement-Safe Chat Trigger:
+     Attaches chat_achievement_toast_item into chat_grid_item so typing !ubc1..!ubc5 or !ubcmax
+     or pasting a BP1-..BP5- code in normal Survival chat displays the custom achievement banner! */
+  "chat_grid_item": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          { "swooz_chat_toast@swooz_ach.chat_achievement_toast_item": {} }
+        ]
+      }
+    ]
+  },
+
   /* Mount Rare Achievement Toast & 5/5 Grand Master Banner onto Root HUD */
   "root_panel": {
     "modifications": [
