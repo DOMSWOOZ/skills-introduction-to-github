@@ -1,0 +1,18 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "CHIBI~Zone: Ultimate Backpacker RP (Stepped-Voxel Ore UI × SWOOZ)",
+    "description": "Custom 9-Slice Xbox Rare Achievement Toast Chassis, 8-Frame Spinning Diamond Emblem Flipbook, and Hexagonal Tier I-V Medallion HUD overlays for CHIBI~Zone Realms.",
+    "uuid": "c41b120e-537d-4a99-b881-000000000003",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "description": "CHIBI~Zone Stepped-Voxel Ore UI × SWOOZ HUD Textures & JSON UI",
+      "type": "resources",
+      "uuid": "c41b120e-537d-4a99-b881-000000000004",
+      "version": [1, 0, 0]
+    }
+  ]
+}
