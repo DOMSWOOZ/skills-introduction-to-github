@@ -8,6 +8,7 @@ import callbackHandler from './api/auth/callback.js';
 import meHandler from './api/auth/me.js';
 import logoutHandler from './api/auth/logout.js';
 import backpackWebhookHandler, { parseAndVerifyClaimCode } from './api/backpack-webhook.js';
+import { executeProvablyFairRoll } from './api/casino/spin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -212,6 +213,72 @@ const server = http.createServer(async (req, res) => {
   if (cleanUrl === '/api/auth/me') return meHandler(req, res);
   if (cleanUrl === '/api/auth/logout') return logoutHandler(req, res);
 
+  // Provably Fair Minecraft Casino Loot Reel Endpoint (POST /api/casino/spin)
+  if (cleanUrl === '/api/casino/spin' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      try {
+        req.body = body ? JSON.parse(body) : {};
+      } catch {
+        req.body = {};
+      }
+      let saved = {};
+      if (fs.existsSync(STATE_FILE)) {
+        try { saved = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch {}
+      }
+      if (!saved.roster) saved.roster = {};
+      const pid = String(req.body.playerId || 'DOMSWOOZ').trim().slice(0, 32);
+      if (!saved.roster[pid]) {
+        saved.roster[pid] = { emeralds: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, usedClaimTokens: [] };
+      }
+
+      const result = executeProvablyFairRoll({
+        playerId: pid,
+        clientSeed: req.body.clientSeed || 'chibi-realm-default',
+        nonce: req.body.nonce,
+        spinReason: req.body.spinReason || 'daily',
+        claimToken: req.body.claimToken || '',
+        existingPlayerLedger: saved.roster[pid],
+      });
+
+      if (!result.ok) {
+        return res.status(result.status || 400).json(result);
+      }
+
+      // Server-authoritative credit to state.roster[playerId]
+      const rec = saved.roster[pid];
+      rec.emeralds = Number(rec.emeralds || 0) + Number(result.prize.emeralds || 0);
+      if (result.prize.multiplier && result.prize.multiplier > 1) {
+        rec.multiplier = Math.max(Number(rec.multiplier || 1), result.prize.multiplier);
+      }
+      if (result.prize.badge === 'GOLD_FRAME') rec.goldFrame = true;
+      if (result.prize.badge === 'DECREE_TOKEN') rec.decreeTokens = Number(rec.decreeTokens || 0) + 1;
+      rec.nonce = result.nonce;
+      if (result.spinReason === 'daily') rec.lastDailySpinAt = result.timestamp;
+      if (result.claimToken) {
+        if (!Array.isArray(rec.usedClaimTokens)) rec.usedClaimTokens = [];
+        rec.usedClaimTokens.push(result.claimToken);
+      }
+      try { fs.writeFileSync(STATE_FILE, JSON.stringify(saved), 'utf8'); } catch {}
+
+      return res.status(200).json({
+        ok: true,
+        playerId: pid,
+        prize: result.prize,
+        rollValue: result.rollValue,
+        proofHash: result.proofHash,
+        serverSeedHash: result.serverSeedHash,
+        clientSeed: result.clientSeed,
+        nonce: result.nonce,
+        spinReason: result.spinReason,
+        rosterProfile: rec,
+        timestamp: result.timestamp,
+      });
+    });
+    return;
+  }
+
   // Bridge #1 & Bridge #3 Webhook + Claim Code Verification
   if (cleanUrl === '/api/backpack-webhook' && req.method === 'POST') {
     let body = '';
@@ -290,12 +357,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Serve static files from /assets/ and /downloads/
+  // Serve static files from /assets/ and /downloads/ (supports nested subdirectories)
   if (cleanUrl.startsWith('/assets/') || cleanUrl.startsWith('/downloads/')) {
     const folder = cleanUrl.startsWith('/downloads/') ? 'downloads' : 'assets';
-    const safeName = path.basename(cleanUrl);
-    const assetPath = path.join(__dirname, folder, safeName);
-    if (fs.existsSync(assetPath)) {
+    const relSub = decodeURIComponent(cleanUrl.slice(folder.length + 2)).replace(/\.\.(\/|\\|$)/g, '');
+    const assetPath = path.join(__dirname, folder, relSub);
+    const safeName = path.basename(assetPath);
+    if (assetPath.startsWith(path.join(__dirname, folder)) && fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
       const ext = path.extname(assetPath).toLowerCase();
       const mime = MIME_TYPES[ext] || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream');
       const headers = {

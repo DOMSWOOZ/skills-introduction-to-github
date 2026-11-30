@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 128" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <!-- RARE Rarity Socket (#22D3EE Diamond Multiplier) -->
+  <rect x="0" y="0" width="112" height="128" fill="#09090A"/>
+  <rect x="2" y="2" width="108" height="124" fill="#102226"/>
+  <rect x="2" y="2" width="108" height="4" fill="#22D3EE"/>
+  <rect x="2" y="122" width="108" height="4" fill="#0E7490"/>
+  <rect x="6" y="8" width="100" height="112" fill="#0B181C"/>
+  <rect x="2" y="2" width="10" height="10" fill="#67E8F9"/>
+  <rect x="100" y="2" width="10" height="10" fill="#67E8F9"/>
+</svg>

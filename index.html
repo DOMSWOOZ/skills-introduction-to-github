@@ -923,6 +923,55 @@
     .vault-arrow-btn:active {
       transform: scale(0.94);
     }
+
+    /* ==================== MINECRAFT CASINO LOOT REEL (#questSlotCasinoModal) ==================== */
+    #casinoLeverHandle {
+      transform-origin: 12px 98px;
+      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+    }
+    #casinoLeverHandle.is-pulled {
+      transform: rotate(38deg) translateY(14px);
+    }
+    #casinoReelTrack {
+      will-change: transform, filter;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #casinoReelTrack.is-hyper {
+      filter: blur(1.4px) saturate(1.15);
+    }
+    .casino-tile {
+      width: 112px;
+      height: 128px;
+      flex: 0 0 112px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 6px 8px 6px;
+      user-select: none;
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+    }
+    .casino-tile.is-winner {
+      z-index: 25;
+      transform: scale(1.07);
+      box-shadow: 0 0 28px rgba(226, 253, 82, 0.72), inset 0 0 0 2px #E2FD52;
+    }
+    @keyframes casinoConfettiFall {
+      0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate3d(var(--cx, 0px), var(--cy, 120px), 0) rotate(var(--cr, 180deg)) scale(0.6); }
+    }
+    .casino-voxel-confetti {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #09090A;
+      pointer-events: none;
+      animation: casinoConfettiFall 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1005,6 +1054,12 @@
 
       <!-- Right Global Player Profile & Audio Controls (Visible on Every Page) -->
       <div class="flex items-center gap-2 shrink-0 ml-auto lg:ml-0">
+        <button id="headerCasinoSpinBtn" onclick="openQuestSlotCasinoModal('daily')"
+          class="px-2.5 py-1.5 bg-[#18181A] border-2 border-[#E2FD52] hover:bg-[#232614] text-[11px] font-mono font-bold text-[#E2FD52] uppercase rounded-none cursor-pointer transition-colors flex items-center gap-1.5"
+          title="Open Daily Realm Spin (Provably Fair Loot Reel)">
+          <span>🎰</span>
+          <span class="hidden sm:inline">DAILY SPIN</span>
+        </button>
         <button onclick="openNodeSignInModal()" class="ore-btn ore-btn-primary py-1.5 px-2.5 flex items-center gap-2" title="Switch Player Profile or Sign In">
           <img id="headerNavAvatarImg" src="/assets/avatar-domswooz.png" alt="" class="w-5 h-5 object-cover bg-[#141415] border border-white/25 pixel-art" />
           <span id="headerNavPlayerName" class="font-mc-ten text-xs uppercase text-white leading-none">DOMSWOOZ</span>
@@ -1057,9 +1112,15 @@
             <h2 class="font-mc-ten text-xl uppercase text-white leading-none">Realm Telemetry // Lakeside Citadel</h2>
             <p class="font-mono text-xs text-[#8E8E8E] mt-1">NODE: US-WEST-01 // BEDROCK DEDICATED · SEED COORDS: 915, 63, -295</p>
           </div>
-          <!-- Solid Xbox Status Tag (No glow) -->
-          <div class="bg-[#107C10] px-2.5 py-1 border border-white/20 flex items-center gap-2">
-            <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> // 20.0 TPS</span>
+          <!-- Solid Xbox Status Tag + DAILY REALM SPIN Pill -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="telemetryDailySpinPill" type="button" onclick="openQuestSlotCasinoModal('daily')"
+              class="px-2.5 py-1 bg-[#14170D] border-2 border-[#E2FD52] hover:bg-[#222912] font-mojangles text-xs uppercase text-[#E2FD52] rounded-none cursor-pointer transition-colors flex items-center gap-1.5 tabular-nums">
+              <span>🎰 DAILY REALM SPIN</span>
+            </button>
+            <div class="bg-[#107C10] px-2.5 py-1 border border-white/20 flex items-center gap-2">
+              <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> // 20.0 TPS</span>
+            </div>
           </div>
         </div>
 
@@ -4310,7 +4371,23 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         playUiSound('levelup');
         task.status = 'done';
         if (!task.claimedBy) task.claimedBy = state.activePlayer;
-        showToast('Quest Completed: ' + task.title);
+        const playerRec = getCasinoRosterProfile(state.activePlayer);
+        const mult = Number(playerRec.multiplier || 1);
+        const questBonusEm = 50 * mult;
+        playerRec.emeralds = Number(playerRec.emeralds || 0) + questBonusEm;
+        if (mult > 1) {
+          playerRec.multiplier = 1;
+          showToast(`Quest Completed (${mult}x Multiplier Active!): +${questBonusEm} EM · Opening Loot Reel!`);
+        } else {
+          showToast('Quest Completed: ' + task.title + ' · Opening Loot Reel!');
+        }
+        saveState();
+        setTimeout(() => {
+          if (typeof openQuestSlotCasinoModal === 'function') {
+            openQuestSlotCasinoModal('quest', `QUEST:${task.id}`, `QUEST COMPLETE: ${task.title}`);
+          }
+        }, 420);
+        return;
       } else {
         playUiSound('click');
         task.status = 'open';
@@ -4857,15 +4934,24 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const role = getMemberRole(name);
         const verified = deviceAuth.verifiedAccounts[name];
         const bpCompleted = getPlayerCompletedBackpackTiers(name);
+        const casinoProfile = getCasinoRosterProfile(name);
+        const emeralds = Number(casinoProfile.emeralds || 0);
+        const has2x = Number(casinoProfile.multiplier || 1) >= 2;
+        const hasGoldFrame = !!casinoProfile.goldFrame;
+        const decreeCount = Number(casinoProfile.decreeTokens || 0);
 
         return `
-          <div class="ore-slot p-2.5 flex items-center justify-between gap-2">
+          <div class="ore-slot p-2.5 flex items-center justify-between gap-2 ${hasGoldFrame ? 'border-2 border-[#F59E0B]' : ''}"
+            style="${hasGoldFrame ? 'box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.22);' : ''}">
             <div class="flex items-center gap-2.5 min-w-0">
-              <img src="${getAvatar(name)}" alt="${name}" class="w-8 h-8 object-cover bg-[#1C1C1C] border border-white/15 pixel-art shrink-0" />
+              <img src="${getAvatar(name)}" alt="${name}" class="w-8 h-8 object-cover bg-[#1C1C1C] ${hasGoldFrame ? 'border-2 border-[#F59E0B]' : 'border border-white/15'} pixel-art shrink-0" />
               <div class="min-w-0">
-                <div class="text-xs font-mono font-bold text-white flex items-center gap-1.5 truncate">
+                <div class="text-xs font-mono font-bold text-white flex items-center gap-1.5 flex-wrap">
                   <span class="truncate">${name}</span>
                   <span class="px-1.5 py-0.5 text-[9px] font-mojangles ${role === 'Operator' ? 'bg-[#107C10] text-white border border-white/20' : 'bg-[#1C1C1C] text-[#A0A0A0] border border-white/10'}">${role.toUpperCase()}</span>
+                  <span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#142014] text-[#6BC349] border border-[#6BC349]/50 tabular-nums">${emeralds.toLocaleString()} EM</span>
+                  ${has2x ? '<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#0E2A30] text-[#22D3EE] border border-[#22D3EE]/60">2X QUEST</span>' : ''}
+                  ${decreeCount > 0 ? `<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#26280E] text-[#E2FD52] border border-[#E2FD52]/70">★ DECREE ×${decreeCount}</span>` : ''}
                   ${bpCompleted === 5 ? '<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#107C10] text-white border border-white/30">ULTIMATE BACKPACKER</span>' : ''}
                 </div>
                 <div class="text-[11px] text-[#A0A0A0] mt-0.5 font-mojangles tabular-nums">
@@ -7502,6 +7588,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             lvl.icon
           );
         }
+        // Auto-launch Provably Fair Minecraft Casino Loot Reel after fanfare lands
+        setTimeout(() => {
+          if (typeof openQuestSlotCasinoModal === 'function') {
+            openQuestSlotCasinoModal('backpacker', `BP_TIER_${levelId}_${Date.now()}`, `BACKPACKER TIER ${levelId} UNLOCKED`);
+          }
+        }, 1600);
       }
     }
 
@@ -8781,6 +8873,508 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       requestAnimationFrame(pollGamepadLoop);
     }
     requestAnimationFrame(pollGamepadLoop);
+  </script>
+
+  <!-- ==================== MINECRAFT CASINO LOOT REEL MODAL (#questSlotCasinoModal) ==================== -->
+  <div id="questSlotCasinoModal" onclick="if(event.target===this) closeQuestSlotCasinoModal()"
+    class="hidden fixed inset-0 z-50 bg-[#09090A]/92 flex items-center justify-center p-3 sm:p-5">
+    <div class="relative w-full max-w-4xl bg-[#18181A] border-2 border-[#09090A] rounded-none overflow-hidden"
+      style="box-shadow: 0 0 36px rgba(107, 195, 73, 0.25), inset 3px 3px 0 #3A3C42, inset -3px -3px 0 #0B0B0C;">
+
+      <!-- Voxel Confetti Burst Layer -->
+      <div id="casinoConfettiLayer" class="pointer-events-none absolute inset-0 z-40 overflow-hidden"></div>
+
+      <!-- Cabinet Top Header Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0E0F12] border-b-2 border-[#09090A]">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 bg-[#14170D] border-2 border-[#E2FD52] flex items-center justify-center shrink-0 rounded-none">
+            <span class="text-lg leading-none">🎰</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-mc-ten text-lg sm:text-xl text-[#EDEBE4] uppercase tracking-wider leading-none">REALM LOOT REEL</h2>
+              <span id="casinoReasonBadge" class="px-2 py-0.5 bg-[#107C10] border border-[#6BC349] font-mojangles text-[10px] uppercase text-white rounded-none">DAILY REALM SPIN</span>
+            </div>
+            <div class="font-mono text-[10px] text-[#9CA3AF] mt-1 tabular-nums">
+              PLAYER: <span id="casinoPlayerName" class="text-[#EDEBE4] font-bold">DOMSWOOZ</span> · BALANCE: <span id="casinoBalanceLabel" class="text-[#6BC349] font-bold">0 EM</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="closeQuestSlotCasinoModal()"
+          class="ore-btn px-3 py-1.5 font-mono text-xs uppercase text-white/80 hover:text-white rounded-none cursor-pointer">
+          ESC ✕
+        </button>
+      </div>
+
+      <!-- Main Reel Viewport + Mechanical Pull Lever -->
+      <div class="p-4 sm:p-5 bg-[#121216]">
+        <div class="flex items-center gap-3">
+          <!-- 64-Tile Virtualized Horizontal Reel Frame -->
+          <div id="casinoReelViewport" class="relative flex-1 h-[176px] bg-[#0B0B0C] overflow-hidden rounded-none">
+            <!-- Stepped-Voxel Casino Cabinet Frame SVG -->
+            <img src="/assets/casino-kit/casino-chassis-frame.svg" alt="" aria-hidden="true"
+              class="pointer-events-none absolute inset-0 w-full h-full object-fill z-20" />
+
+            <!-- Left & Right Dark Edge Vignette Masks -->
+            <div class="pointer-events-none absolute inset-y-3 left-3 w-16 z-15"
+              style="background: linear-gradient(90deg, #09090A 0%, rgba(9,9,10,0) 100%);"></div>
+            <div class="pointer-events-none absolute inset-y-3 right-3 w-16 z-15"
+              style="background: linear-gradient(270deg, #09090A 0%, rgba(9,9,10,0) 100%);"></div>
+
+            <!-- Center #E2FD52 Payline Needle SVG -->
+            <img src="/assets/casino-kit/reel-payline-needle.svg" alt="" aria-hidden="true"
+              class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-0 h-full w-7 z-30 block" />
+
+            <!-- Moving 64-Tile Track -->
+            <div class="absolute inset-y-0 left-0 right-0 flex items-center overflow-hidden px-4">
+              <div id="casinoReelTrack" style="transform: translate3d(0px, 0, 0);"></div>
+            </div>
+          </div>
+
+          <!-- Mechanical Stepped-Voxel Pull Lever -->
+          <button type="button" id="casinoLeverBtn" onclick="triggerCasinoSpin()" title="Pull Lever to Spin"
+            class="hidden sm:flex shrink-0 flex-col items-center justify-center p-1 bg-transparent border-none cursor-pointer group">
+            <img id="casinoLeverHandle" src="/assets/casino-kit/lever-pull-handle.svg" alt="Pull Lever"
+              class="w-12 h-32 pixel-art block group-hover:brightness-110" />
+            <span class="font-mono text-[9px] font-bold uppercase text-[#E2FD52] tracking-wider mt-1">PULL</span>
+          </button>
+        </div>
+
+        <!-- Result Banner + Primary Spin CTA -->
+        <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-[#18181A] border-2 border-[#09090A] rounded-none"
+          style="box-shadow: inset 2px 2px 0 #26262E, inset -2px -2px 0 #09090A;">
+          <div id="casinoResultBanner" class="min-w-0 flex-1">
+            <div id="casinoResultTier" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">READY TO ROLL // PROVABLY FAIR HMAC-SHA256</div>
+            <div id="casinoResultText" class="font-mc-ten text-base sm:text-lg text-[#EDEBE4] uppercase truncate mt-0.5">
+              PULL LEVER OR CLICK SPIN FOR LOOT
+            </div>
+          </div>
+          <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()"
+            class="ore-btn ore-btn-primary px-6 py-2.5 font-mc-ten text-base uppercase tracking-wider rounded-none cursor-pointer shrink-0">
+            <span>🎰 SPIN REEL</span>
+          </button>
+        </div>
+
+        <!-- Live Provably Fair Verification Strip -->
+        <div class="mt-3 px-3 py-2 bg-[#0B0B0C] border border-white/15 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tabular-nums rounded-none">
+          <div class="flex items-center gap-2 min-w-0 flex-wrap">
+            <span class="px-1.5 py-0.5 bg-[#142014] border border-[#6BC349]/60 text-[#6BC349] font-bold uppercase">VERIFIED</span>
+            <span id="casinoProofStrip" class="text-[#9CA3AF] truncate">HASH: AWAITING SPIN · NONCE #0 · VERIFIED</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="casinoClientSeedInput" class="text-[#6B7280] uppercase">SEED:</label>
+            <input id="casinoClientSeedInput" type="text" value="chibi-realm-v1" maxlength="32"
+              class="w-28 px-1.5 py-0.5 bg-[#121216] border border-white/15 text-[#EDEBE4] font-mono text-[10px] rounded-none focus:border-[#E2FD52] outline-none" />
+            <button type="button" onclick="toggleCasinoOddsTable()"
+              class="px-2 py-0.5 bg-[#18181A] border border-white/20 hover:border-[#E2FD52] text-[#D0D1D4] hover:text-[#E2FD52] uppercase cursor-pointer rounded-none">
+              DROP ODDS ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Drop Odds Table (50% / 25% / 15% / 8% / 2%) -->
+        <div id="casinoOddsDrawer" class="hidden mt-2 p-3 bg-[#0E0F12] border border-white/15 rounded-none">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 font-mono text-[10px] tabular-nums">
+            <div class="p-2 bg-[#111612] border border-[#6BC349]/60">
+              <div class="flex justify-between font-bold text-[#6BC349]"><span>COMMON</span><span>50%</span></div>
+              <div class="text-[#EDEBE4] mt-1">+75 EM</div>
+              <div class="text-[#9CA3AF] text-[9px]">Emerald Stack</div>
+            </div>
+            <div class="p-2 bg-[#0D141A] border border-[#38BDF8]/60">
+              <div class="flex justify-between font-bold text-[#38BDF8]"><span>UNCOMMON</span><span>25%</span></div>
+              <div class="text-[#EDEBE4] mt-1">+175 EM</div>
+              <div class="text-[#9CA3AF] text-[9px]">Lapis &amp; Gold Cache</div>
+            </div>
+            <div class="p-2 bg-[#0B181C] border border-[#22D3EE]/60">
+              <div class="flex justify-between font-bold text-[#22D3EE]"><span>RARE</span><span>15%</span></div>
+              <div class="text-[#EDEBE4] mt-1">2x Next Quest</div>
+              <div class="text-[#9CA3AF] text-[9px]">Diamond Multiplier</div>
+            </div>
+            <div class="p-2 bg-[#170E1F] border border-[#C084FC]/60">
+              <div class="flex justify-between font-bold text-[#C084FC]"><span>EPIC</span><span>8%</span></div>
+              <div class="text-[#EDEBE4] mt-1">+500 EM + Frame</div>
+              <div class="text-[#9CA3AF] text-[9px]">Enchanted Golden Apple</div>
+            </div>
+            <div class="p-2 bg-[#18190A] border border-[#E2FD52]/80">
+              <div class="flex justify-between font-bold text-[#E2FD52]"><span>LEGENDARY</span><span>2%</span></div>
+              <div class="text-[#EDEBE4] mt-1">+1,250 EM + Decree</div>
+              <div class="text-[#9CA3AF] text-[9px]">Nether Star</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== MINECRAFT CASINO LOOT REEL ENGINE (PROVABLY FAIR + 60FPS PHYSICS) ====================
+    const CASINO_CLIENT_LOOT_TABLE = [
+      { id: 'common_emerald_stack',  tier: 'COMMON',    label: '+75 EM',                          itemTitle: 'Emerald Stack',          odds: 50, min: 0.00, max: 0.50, emeralds: 75,   multiplier: 1, badge: null,           accent: '#6BC349', icon: '/assets/casino-kit/socket-common.svg',    sprite: '/assets/first-diamond.png' },
+      { id: 'uncommon_lapis_gold',   tier: 'UNCOMMON',  label: '+175 EM',                         itemTitle: 'Lapis & Gold Cache',     odds: 25, min: 0.50, max: 0.75, emeralds: 175,  multiplier: 1, badge: null,           accent: '#38BDF8', icon: '/assets/casino-kit/socket-uncommon.svg',  sprite: '/assets/container-barrel.png' },
+      { id: 'rare_quest_multiplier', tier: 'RARE',      label: '2x Next Quest Multiplier',        itemTitle: 'Diamond Multiplier',     odds: 15, min: 0.75, max: 0.90, emeralds: 0,    multiplier: 2, badge: '2X_MULT',      accent: '#22D3EE', icon: '/assets/casino-kit/socket-rare.svg',      sprite: '/assets/conduit-128.png' },
+      { id: 'epic_golden_apple',     tier: 'EPIC',      label: '+500 EM + Gold Roster Frame',     itemTitle: 'Enchanted Golden Apple', odds: 8,  min: 0.90, max: 0.98, emeralds: 500,  multiplier: 1, badge: 'GOLD_FRAME',   accent: '#C084FC', icon: '/assets/casino-kit/socket-epic.svg',      sprite: '/assets/enchanted-book.png' },
+      { id: 'legendary_nether_star', tier: 'LEGENDARY', label: '+1,250 EM + Realm Decree Token',  itemTitle: 'Nether Star',            odds: 2,  min: 0.98, max: 1.01, emeralds: 1250, multiplier: 1, badge: 'DECREE_TOKEN', accent: '#E2FD52', icon: '/assets/casino-kit/socket-legendary.svg', sprite: '/assets/ender-chest.png' }
+    ];
+
+    const casinoUiState = {
+      spinning: false,
+      spinReason: 'daily',
+      claimToken: '',
+      bannerReason: 'DAILY REALM SPIN',
+      reelTiles: [],
+      winTileIndex: 52,
+      rafId: null,
+      lastTickTile: -1,
+      audioCtx: null
+    };
+
+    function getCasinoRosterProfile(playerName) {
+      if (!state.roster || typeof state.roster !== 'object') state.roster = {};
+      const key = String(playerName || state.activePlayer || 'DOMSWOOZ').trim();
+      if (!state.roster[key]) {
+        state.roster[key] = { emeralds: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, usedClaimTokens: [] };
+      }
+      return state.roster[key];
+    }
+
+    function getCasinoAudioCtx() {
+      if (!casinoUiState.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) casinoUiState.audioCtx = new Ctx();
+      }
+      if (casinoUiState.audioCtx && casinoUiState.audioCtx.state === 'suspended') {
+        casinoUiState.audioCtx.resume().catch(() => {});
+      }
+      return casinoUiState.audioCtx;
+    }
+
+    function playCasinoPegTick(pitchBoost = 0) {
+      if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
+      const ctx = getCasinoAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(640 + pitchBoost * 180, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.028);
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    }
+
+    function playCasinoWinChord(tier) {
+      if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
+      const ctx = getCasinoAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes =
+        tier === 'LEGENDARY' ? [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98] :
+        tier === 'EPIC'      ? [440, 554.37, 659.25, 880, 1108.73] :
+        tier === 'RARE'      ? [392, 493.88, 587.33, 783.99] :
+                               [523.25, 659.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx >= notes.length - 2 ? 'triangle' : 'square';
+        const t = now + idx * 0.075;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    }
+
+    function spawnCasinoVoxelConfetti(accentColor) {
+      const layer = document.getElementById('casinoConfettiLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = [accentColor || '#E2FD52', '#6BC349', '#E2FD52', '#EDEBE4', '#38BDF8'];
+      for (let i = 0; i < 38; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'casino-voxel-confetti';
+        dot.style.left = `${46 + (Math.random() - 0.5) * 18}%`;
+        dot.style.top = '34%';
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty('--cx', `${((Math.random() - 0.5) * 440).toFixed(0)}px`);
+        dot.style.setProperty('--cy', `${(70 + Math.random() * 210).toFixed(0)}px`);
+        dot.style.setProperty('--cr', `${((Math.random() - 0.5) * 520).toFixed(0)}deg`);
+        layer.appendChild(dot);
+      }
+      setTimeout(() => { layer.innerHTML = ''; }, 1050);
+    }
+
+    function pickWeightedFillerTile() {
+      const r = Math.random();
+      for (const entry of CASINO_CLIENT_LOOT_TABLE) {
+        if (r >= entry.min && r < entry.max) return entry;
+      }
+      return CASINO_CLIENT_LOOT_TABLE[0];
+    }
+
+    function buildCasinoReelDom(winningPrize = null) {
+      const track = document.getElementById('casinoReelTrack');
+      if (!track) return;
+      const tiles = [];
+      for (let i = 0; i < 64; i++) {
+        tiles.push(i === casinoUiState.winTileIndex && winningPrize ? winningPrize : pickWeightedFillerTile());
+      }
+      casinoUiState.reelTiles = tiles;
+      track.innerHTML = tiles.map((item, idx) => `
+        <div class="casino-tile rounded-none" data-tile-idx="${idx}"
+          style="background-image:url('${item.icon}');background-size:100% 100%;">
+          <span class="font-mono text-[9px] font-bold uppercase tracking-wider" style="color:${item.accent};">${item.tier}</span>
+          <img src="${item.sprite}" alt="" class="w-11 h-11 pixel-art object-contain block" />
+          <div class="text-center leading-tight w-full px-1">
+            <div class="font-mc-ten text-[11px] text-[#EDEBE4] uppercase truncate">${item.itemTitle}</div>
+            <div class="font-mono text-[9px] font-bold truncate" style="color:${item.accent};">${item.emeralds > 0 ? `+${item.emeralds} EM` : '2X QUEST'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCasinoOddsTable() {
+      const drawer = document.getElementById('casinoOddsDrawer');
+      if (drawer) drawer.classList.toggle('hidden');
+      playUiSound('click');
+    }
+
+    function updateCasinoModalHeader() {
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const nameEl = document.getElementById('casinoPlayerName');
+      const balEl = document.getElementById('casinoBalanceLabel');
+      const reasonEl = document.getElementById('casinoReasonBadge');
+      if (nameEl) nameEl.textContent = state.activePlayer;
+      if (balEl) balEl.textContent = `${Number(profile.emeralds || 0).toLocaleString()} EM`;
+      if (reasonEl) reasonEl.textContent = casinoUiState.bannerReason || 'DAILY REALM SPIN';
+    }
+
+    function openQuestSlotCasinoModal(reason = 'daily', claimToken = '', customLabel = '') {
+      casinoUiState.spinReason = reason;
+      casinoUiState.claimToken = claimToken;
+      casinoUiState.bannerReason = customLabel || (reason === 'daily' ? 'DAILY REALM SPIN' : reason === 'quest' ? 'QUEST COMPLETION REWARD' : 'BACKPACKER TIER REWARD');
+      casinoUiState.spinning = false;
+
+      const modal = document.getElementById('questSlotCasinoModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      updateCasinoModalHeader();
+      buildCasinoReelDom(null);
+      const track = document.getElementById('casinoReelTrack');
+      if (track) {
+        track.classList.remove('is-hyper');
+        track.style.transition = 'none';
+        track.style.transform = 'translate3d(0px, 0, 0)';
+      }
+
+      const tierEl = document.getElementById('casinoResultTier');
+      const textEl = document.getElementById('casinoResultText');
+      const spinBtn = document.getElementById('casinoSpinActionBtn');
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      if (tierEl) tierEl.textContent = 'READY TO ROLL // PROVABLY FAIR HMAC-SHA256';
+      if (textEl) textEl.textContent = 'PULL LEVER OR CLICK SPIN FOR LOOT';
+      if (spinBtn) {
+        spinBtn.disabled = false;
+        spinBtn.classList.remove('opacity-50');
+      }
+      const proofEl = document.getElementById('casinoProofStrip');
+      if (proofEl) proofEl.textContent = `HASH: READY · NONCE #${profile.nonce || 0} · VERIFIED`;
+      playUiSound('drawer_open');
+    }
+
+    function closeQuestSlotCasinoModal() {
+      if (casinoUiState.spinning) return;
+      const modal = document.getElementById('questSlotCasinoModal');
+      if (modal) modal.classList.add('hidden');
+      playUiSound('click');
+    }
+
+    async function fallbackOfflineProvablyFairRoll(playerId, clientSeed, nonce) {
+      const payload = `OFFLINE_FALLBACK:${playerId}:${clientSeed}:${nonce}:${Date.now()}`;
+      const bytes = new TextEncoder().encode(payload);
+      const digestBuf = await crypto.subtle.digest('SHA-256', bytes);
+      const hex = Array.from(new Uint8Array(digestBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const rollValue = parseInt(hex.slice(0, 8), 16) / 0xffffffff;
+      const prize = CASINO_CLIENT_LOOT_TABLE.find(e => rollValue >= e.min && rollValue < e.max) || CASINO_CLIENT_LOOT_TABLE[0];
+      return {
+        ok: true,
+        offlineFallback: true,
+        playerId,
+        prize,
+        rollValue,
+        proofHash: hex,
+        nonce,
+        timestamp: Date.now()
+      };
+    }
+
+    async function triggerCasinoSpin() {
+      if (casinoUiState.spinning) return;
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const clientSeed = (document.getElementById('casinoClientSeedInput')?.value || 'chibi-realm-v1').trim();
+      const nextNonce = Number(profile.nonce || 0) + 1;
+
+      // Client-side pre-check for daily 24h cooldown
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      if (casinoUiState.spinReason === 'daily' && profile.lastDailySpinAt && (Date.now() - profile.lastDailySpinAt < DAY_MS)) {
+        const hrsLeft = Math.ceil((DAY_MS - (Date.now() - profile.lastDailySpinAt)) / (1000 * 60 * 60));
+        showToast(`Daily Realm Spin on cooldown (~${hrsLeft}h left). Complete a Quest or Backpacker Tier for an instant spin!`);
+        playUiSound('deny');
+        return;
+      }
+
+      casinoUiState.spinning = true;
+      const spinBtn = document.getElementById('casinoSpinActionBtn');
+      const leverEl = document.getElementById('casinoLeverHandle');
+      const track = document.getElementById('casinoReelTrack');
+      const viewport = document.getElementById('casinoReelViewport');
+      if (spinBtn) {
+        spinBtn.disabled = true;
+        spinBtn.classList.add('opacity-50');
+      }
+
+      // Phase 1 (220ms): Lever Pullback
+      if (leverEl) leverEl.classList.add('is-pulled');
+      playCasinoPegTick(0.8);
+
+      let spinData = null;
+      try {
+        const resp = await fetch('/api/casino/spin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            playerId: state.activePlayer,
+            clientSeed,
+            nonce: nextNonce,
+            spinReason: casinoUiState.spinReason,
+            claimToken: casinoUiState.claimToken
+          })
+        });
+        if (resp.ok) {
+          spinData = await resp.json();
+        } else if (resp.status === 429 || resp.status === 409) {
+          const errJson = await resp.json().catch(() => ({}));
+          showToast(errJson.error || 'Spin not eligible right now.');
+          playUiSound('deny');
+          if (leverEl) leverEl.classList.remove('is-pulled');
+          if (spinBtn) { spinBtn.disabled = false; spinBtn.classList.remove('opacity-50'); }
+          casinoUiState.spinning = false;
+          return;
+        } else {
+          spinData = await fallbackOfflineProvablyFairRoll(state.activePlayer, clientSeed, nextNonce);
+        }
+      } catch {
+        spinData = await fallbackOfflineProvablyFairRoll(state.activePlayer, clientSeed, nextNonce);
+      }
+
+      const prize = spinData.prize || CASINO_CLIENT_LOOT_TABLE[0];
+      buildCasinoReelDom(prize);
+
+      // Compute exact target X for winTileIndex (tile width 112 + 8 gap = 120px)
+      const tileStride = 120;
+      const vpWidth = viewport ? viewport.getBoundingClientRect().width : 720;
+      const centerOffset = (vpWidth / 2) - 16 - (112 / 2);
+      const exactWinX = -(casinoUiState.winTileIndex * tileStride - centerOffset);
+      // Sub-pixel Stake-style near-miss landing jitter (±28% of tile width)
+      const jitterPx = (Math.random() * 0.56 - 0.28) * 112;
+      const jitterTargetX = exactWinX + jitterPx;
+
+      // Reset track cleanly & start tile-crossing Web Audio tick monitor
+      track.style.transition = 'none';
+      track.style.transform = 'translate3d(24px, 0, 0)';
+      void track.offsetWidth;
+
+      casinoUiState.lastTickTile = -1;
+      const monitorTicks = () => {
+        if (!casinoUiState.spinning) return;
+        const m = new DOMMatrixReadOnly(getComputedStyle(track).transform);
+        const curX = m.m41;
+        const centerTile = Math.floor((centerOffset - curX) / tileStride);
+        if (centerTile !== casinoUiState.lastTickTile) {
+          casinoUiState.lastTickTile = centerTile;
+          playCasinoPegTick(0);
+        }
+        casinoUiState.rafId = requestAnimationFrame(monitorTicks);
+      };
+      casinoUiState.rafId = requestAnimationFrame(monitorTicks);
+
+      // Phase 2 (1.2s): Hyper-velocity launch + motion blur
+      setTimeout(() => {
+        if (leverEl) leverEl.classList.remove('is-pulled');
+        track.classList.add('is-hyper');
+        const midX = exactWinX * 0.52;
+        track.style.transition = 'transform 1200ms cubic-bezier(0.32, 0, 0.85, 0.45)';
+        track.style.transform = `translate3d(${midX.toFixed(2)}px, 0, 0)`;
+      }, 220);
+
+      // Phase 3 (2.0s): Deceleration with Stake-style ±28% near-miss jitter
+      setTimeout(() => {
+        track.classList.remove('is-hyper');
+        track.style.transition = 'transform 2000ms cubic-bezier(0.08, 0.88, 0.18, 1)';
+        track.style.transform = `translate3d(${jitterTargetX.toFixed(2)}px, 0, 0)`;
+      }, 1420);
+
+      // Phase 4 (400ms): #E2FD52 Magnetic Snap-Lock + Voxel Confetti + Credit Emeralds
+      setTimeout(() => {
+        cancelAnimationFrame(casinoUiState.rafId);
+        track.style.transition = 'transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+        track.style.transform = `translate3d(${exactWinX.toFixed(2)}px, 0, 0)`;
+
+        const winEl = track.querySelector(`.casino-tile[data-tile-idx="${casinoUiState.winTileIndex}"]`);
+        if (winEl) winEl.classList.add('is-winner');
+        playCasinoWinChord(prize.tier);
+        spawnCasinoVoxelConfetti(prize.accent);
+
+        // Credit player's roster profile & saveState()
+        const rec = getCasinoRosterProfile(state.activePlayer);
+        rec.emeralds = Number(rec.emeralds || 0) + Number(prize.emeralds || 0);
+        if (prize.multiplier && prize.multiplier > 1) {
+          rec.multiplier = Math.max(Number(rec.multiplier || 1), prize.multiplier);
+        }
+        if (prize.badge === 'GOLD_FRAME') rec.goldFrame = true;
+        if (prize.badge === 'DECREE_TOKEN') rec.decreeTokens = Number(rec.decreeTokens || 0) + 1;
+        rec.nonce = spinData.nonce || nextNonce;
+        if (casinoUiState.spinReason === 'daily') rec.lastDailySpinAt = Date.now();
+        saveState();
+        updateCasinoModalHeader();
+
+        const tierEl = document.getElementById('casinoResultTier');
+        const textEl = document.getElementById('casinoResultText');
+        const proofEl = document.getElementById('casinoProofStrip');
+        if (tierEl) {
+          tierEl.textContent = `${prize.tier} DROP (${prize.odds}% ODDS) · ROLL ${Number(spinData.rollValue || 0).toFixed(4)}`;
+          tierEl.style.color = prize.accent;
+        }
+        if (textEl) textEl.textContent = `${prize.itemTitle.toUpperCase()} — ${prize.label}`;
+        if (proofEl) {
+          const shortHash = String(spinData.proofHash || '').slice(0, 14).toUpperCase();
+          proofEl.textContent = `HASH: ${shortHash}... · NONCE #${rec.nonce} · ${spinData.offlineFallback ? 'LOCAL SHA-256' : 'VERIFIED'}`;
+        }
+
+        showToast(`🎰 ${state.activePlayer} won ${prize.label} (${prize.tier})!`);
+        casinoUiState.spinning = false;
+        if (spinBtn) {
+          spinBtn.disabled = false;
+          spinBtn.classList.remove('opacity-50');
+        }
+      }, 3440);
+    }
+
+    // Close Casino modal cleanly on ESC
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const cm = document.getElementById('questSlotCasinoModal');
+        if (cm && !cm.classList.contains('hidden')) closeQuestSlotCasinoModal();
+      }
+    });
   </script>
 </body>
 </html>

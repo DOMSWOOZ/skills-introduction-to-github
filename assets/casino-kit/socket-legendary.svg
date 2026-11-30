@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 128" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <!-- LEGENDARY Rarity Socket (#E2FD52 Nether Star) -->
+  <rect x="0" y="0" width="112" height="128" fill="#09090A"/>
+  <rect x="2" y="2" width="108" height="124" fill="#26280E"/>
+  <rect x="2" y="2" width="108" height="5" fill="#E2FD52"/>
+  <rect x="2" y="121" width="108" height="5" fill="#A16207"/>
+  <rect x="6" y="9" width="100" height="110" fill="#18190A"/>
+  <path d="M2 2 H18 V8 H8 V18 H2 Z" fill="#FFFFFF"/>
+  <path d="M110 2 H94 V8 H104 V18 H110 Z" fill="#FFFFFF"/>
+  <path d="M2 126 H18 V120 H8 V110 H2 Z" fill="#FDE047"/>
+  <path d="M110 126 H94 V120 H104 V110 H110 Z" fill="#FDE047"/>
+</svg>
