@@ -1155,9 +1155,9 @@
             CURSOR [915, -295] · ZOOM 1.20x · <span class="text-[#10B981]">OVERWORLD</span>
           </div>
 
-          <!-- Bottom-Right Gamepad / Touch Hint Pill -->
-          <div id="radarInputHintHud" class="pointer-events-none absolute bottom-3 right-3 hidden sm:block border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[10px] text-white/60">
-            HOLD 450ms / SHIFT+CLICK: DROP BLIP
+          <!-- Bottom-Right Platform Status Legend Bar -->
+          <div id="radarInputHintHud" class="pointer-events-none absolute bottom-3 right-3 border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[10px] text-white/70 max-w-[65%] truncate">
+            DRAG PAN · SCROLL ZOOM · CLICK PIN · SHIFT+CLICK DROP BLIP
           </div>
         </div>
 
@@ -4867,49 +4867,41 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ctx.fillText(`YOU [${pPlayer.x}, ${pPlayer.z}]`, sx + 12, sy - 8);
       }
 
-      // Center Crosshair Reticle (Rendered when Xbox Controller or Touch/Mobile is active)
+      // Center Crosshair Reticle (Always rendered: subtle cream on desktop/touch, bright #E2FD52 on Xbox Controller)
       const isGamepadActive = document.body.classList.contains('gamepad-connected');
       const isTouchDevice = radarState.touchActive || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       const hintHud = document.getElementById('radarInputHintHud');
       if (hintHud) {
         if (isGamepadActive) {
-          hintHud.innerHTML = '<span class="text-[#E2FD52] font-bold">PAD:</span> [LS] PAN · [RS/LT/RT] ZOOM · [A] LOCK/BLIP · [X] LOG · [Y] NETHER · [LB/RB] CYCLE';
+          hintHud.innerHTML = '<span class="bg-[#E2FD52] text-[#0A0A0C] px-1.5 py-0.5 font-black mr-1.5">XBOX PAD ACTIVE</span>[LS] PAN · [RS/RT] ZOOM · [LB/RB] CYCLE PINS · [A] LOCK/BLIP · [X] LOG PIN · [Y] NETHER ÷8';
         } else if (isTouchDevice) {
-          hintHud.textContent = '1-FINGER PAN · 2-FINGER PINCH ZOOM · HOLD 450ms: DROP BLIP';
+          hintHud.textContent = '1-FINGER DRAG · PINCH ZOOM · TAP PIN · HOLD (0.5s) DROP BLIP';
         } else {
-          hintHud.textContent = 'HOLD 450ms / SHIFT+CLICK: DROP BLIP · WHEEL: ZOOM';
+          hintHud.textContent = 'DRAG PAN · SCROLL ZOOM · CLICK PIN · SHIFT+CLICK DROP BLIP';
         }
       }
 
-      if (isGamepadActive || isTouchDevice) {
-        const cx = w / 2;
-        const cy = h / 2;
-        ctx.save();
-        ctx.strokeStyle = '#E2FD52';
-        ctx.lineWidth = 1.5;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx.save();
+      ctx.strokeStyle = isGamepadActive ? '#E2FD52' : 'rgba(237, 235, 228, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, cy); ctx.lineTo(cx - 4, cy);
+      ctx.moveTo(cx + 4, cy);  ctx.lineTo(cx + 12, cy);
+      ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy - 4);
+      ctx.moveTo(cx, cy + 4);  ctx.lineTo(cx, cy + 12);
+      ctx.stroke();
 
-        // Crosshair ticks
-        ctx.beginPath();
-        ctx.moveTo(cx - 16, cy); ctx.lineTo(cx - 6, cy);
-        ctx.moveTo(cx + 6, cy);  ctx.lineTo(cx + 16, cy);
-        ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy - 6);
-        ctx.moveTo(cx, cy + 6);  ctx.lineTo(cx, cy + 16);
-        ctx.stroke();
-
-        // Corner brackets around center target
+      if (isGamepadActive) {
         ctx.strokeStyle = 'rgba(226, 253, 82, 0.55)';
         ctx.strokeRect(cx - 10, cy - 10, 20, 20);
-
-        // Center pixel dot
         ctx.fillStyle = '#E2FD52';
         ctx.fillRect(cx - 1.5, cy - 1.5, 3, 3);
-
-        // Center coordinate tag
         ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#E2FD52';
-        ctx.fillText(`RETICLE [${Math.round(center.x)}, ${Math.round(center.z)}]`, cx + 18, cy - 10);
-        ctx.restore();
+        ctx.fillText(`RETICLE [${Math.round(center.x)}, ${Math.round(center.z)}]`, cx + 16, cy - 10);
       }
+      ctx.restore();
     }
 
     // Shared Radar Actions (used by Touch, Mouse, AND Xbox Controller)
@@ -4944,7 +4936,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function handleRadarTapWorld(worldCoord) {
-      const hitRadiusBlocks = 14 / radarState.zoom;
+      const hitRadiusBlocks = 18 / radarState.zoom; // generous touch target radius
       const hit = state.landmarks.find(lm => {
         const pt = projectCoord(lm, radarState.mode);
         return Math.hypot(pt.x - worldCoord.x, pt.z - worldCoord.z) <= hitRadiusBlocks;
@@ -4960,7 +4952,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function handleRadarGamepadA() {
       const centerWorld = { x: Math.round(radarState.center.x), z: Math.round(radarState.center.z) };
-      const hitRadiusBlocks = 18 / radarState.zoom;
+      const hitRadiusBlocks = 22 / radarState.zoom;
       const hit = state.landmarks.find(lm => {
         const pt = projectCoord(lm, radarState.mode);
         return Math.hypot(pt.x - centerWorld.x, pt.z - centerWorld.z) <= hitRadiusBlocks;
