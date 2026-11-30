@@ -4982,12 +4982,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const { sx, sy } = worldToScreen(pt.x, pt.z);
         if (sx < -60 || sx > canvasW + 60 || sy < -40 || sy > canvasH + 40) return;
         const isSelected = lm.id === selectedId;
-        const onFloor = isLandmarkOnActiveFloor(lm, mode, radarState.ySlice);
+        const onFloor = isSelected || isLandmarkOnActiveFloor(lm, mode, radarState.ySlice);
         const dimNorm = (lm.dim || 'Overworld').toLowerCase();
         const pinColor = dimNorm.includes('nether') ? '#EF4444' : dimNorm.includes('end') ? '#A855F7' : '#6BC349';
 
         ctx.save();
-        ctx.globalAlpha = (onFloor || isSelected) ? 1.0 : 0.28;
+        ctx.globalAlpha = onFloor ? 1.0 : 0.25;
 
         // Recessed pixel socket + 16x16 Minecraft POI sprite
         ctx.fillStyle = '#09090A';
@@ -5005,9 +5005,15 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           ctx.fillRect(sx - 4, sy - 4, 8, 8);
         }
 
-        const shortName = lm.name.length > 26 ? lm.name.slice(0, 24) + '…' : lm.name;
-        const yTag = (!onFloor && typeof lm.y === 'number') ? ` Y:${lm.y}` : '';
-        const label = `${shortName} [${pt.x}, ${pt.z}]${yTag}`;
+        // Skip label plates for dimmed off-floor pins so they never block active floor labels
+        if (!onFloor) {
+          ctx.restore();
+          return;
+        }
+
+        const shortName = lm.name.length > 24 ? lm.name.slice(0, 22) + '…' : lm.name;
+        const yTag = typeof lm.y === 'number' ? `, Y${lm.y}` : '';
+        const label = `${shortName} [${pt.x}, ${pt.z}${yTag}]`;
         ctx.font = isSelected ? 'bold 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
         const tw = ctx.measureText(label).width + 10;
         const th = 18;
