@@ -1062,13 +1062,6 @@
           <span id="gpsCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">05</span>
         </a>
 
-        <a href="/backpacker" onclick="navigateToPage(event, 'backpack')" id="tab-backpack" aria-selected="false"
-          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
-          <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
-          <span>Backpacker</span>
-          <span id="backpackTierBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">0/5</span>
-        </a>
-
         <a href="/archive" onclick="navigateToPage(event, 'gallery')" id="tab-gallery" aria-selected="false"
           class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
           <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
@@ -1089,12 +1082,6 @@
 
       <!-- Right Global Player Profile & Audio Controls (Visible on Every Page) -->
       <div class="flex items-center gap-2 shrink-0 ml-auto lg:ml-0">
-        <button id="headerCasinoSpinBtn" onclick="openQuestSlotCasinoModal('daily')"
-          class="px-2.5 py-1.5 bg-[#18181A] border-2 border-[#E2FD52] hover:bg-[#232614] text-[11px] font-mono font-bold text-[#E2FD52] uppercase rounded-none cursor-pointer transition-colors flex items-center gap-1.5"
-          title="Open Daily Realm Spin (Provably Fair Loot Reel)">
-          <span>🎰</span>
-          <span class="hidden sm:inline">DAILY SPIN</span>
-        </button>
         <button onclick="openNodeSignInModal()" class="ore-btn ore-btn-primary py-1.5 px-2.5 flex items-center gap-2" title="Switch Player Profile or Sign In">
           <img id="headerNavAvatarImg" src="/assets/avatar-domswooz.png" alt="" class="w-5 h-5 object-cover bg-[#141415] border border-white/25 pixel-art" />
           <span id="headerNavPlayerName" class="font-mc-ten text-xs uppercase text-white leading-none">DOMSWOOZ</span>
@@ -1147,8 +1134,12 @@
             <h2 class="font-mc-ten text-xl uppercase text-white leading-none">Realm Telemetry // Lakeside Citadel</h2>
             <p class="font-mono text-xs text-[#8E8E8E] mt-1">NODE: US-WEST-01 // BEDROCK DEDICATED · SEED COORDS: 915, 63, -295</p>
           </div>
-          <!-- Solid Xbox Status Tag + DAILY REALM SPIN Pill -->
+          <!-- Solid Xbox Status Tag + Live EM Balance + DAILY REALM SPIN Pill -->
           <div class="flex flex-wrap items-center gap-2">
+            <div class="px-2.5 py-1 bg-[#111A11] border border-[#6BC349]/70 flex items-center gap-1.5 rounded-none">
+              <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-3.5 h-3.5 pixel-art" />
+              <span id="telemetryPlayerEmeralds" class="font-mojangles text-xs uppercase text-[#6BC349] tabular-nums">0 EM</span>
+            </div>
             <button id="telemetryDailySpinPill" type="button" onclick="openQuestSlotCasinoModal('daily')"
               class="px-2.5 py-1 bg-[#14170D] border-2 border-[#E2FD52] hover:bg-[#222912] font-mojangles text-xs uppercase text-[#E2FD52] rounded-none cursor-pointer transition-colors flex items-center gap-1.5 tabular-nums">
               <span>🎰 DAILY REALM SPIN</span>
@@ -1194,651 +1185,7 @@
 
     <!-- ==================== TAB 1: SHARED CREW QUEST BOARD ==================== -->
     <section id="view-shared" class="flex flex-col gap-4">
-
-      <!-- Main 12-Col Split: Proposal & Crew Huddle Left (4 cols) + Quest Inspector Right (8 cols) matching 2-Col Xbox Dashboard -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-
-        <!-- Left 4 Cols: Propose Build Card + Crew Huddle Roster -->
-        <div class="md:col-span-4 flex flex-col gap-4">
-          
-          <!-- Propose Build Card -->
-          <div class="xb-panel overflow-hidden">
-            <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <img src="/assets/recipe-book.png" alt="" class="w-5 h-5 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Propose Build / Quest</span>
-              </div>
-              <span class="text-[11px] font-mono text-[#8E8E8E]">PLAYER: <strong id="postingAsLabel" class="text-[#6BC349]">DOMSWOOZ</strong></span>
-            </div>
-            <form onsubmit="handleAddSharedTask(event)" class="p-4 flex flex-col gap-3">
-              <div>
-                <label class="micro-label block mb-1.5">Task or Build Title *</label>
-                <input type="text" id="taskTitleInput" required placeholder="e.g. Build Nether Hub Tunnel to Village"
-                  class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="micro-label block mb-1.5">Category</label>
-                  <select id="taskCategoryInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
-                    <option value="Architecture">Architecture</option>
-                    <option value="Nether / Portal">Nether / Portal</option>
-                    <option value="Farming / Bees">Farming / Bees</option>
-                    <option value="Mining / Gear">Mining / Gear</option>
-                    <option value="Taming / Mobs">Taming / Mobs</option>
-                    <option value="Redstone">Redstone</option>
-                    <option value="Exploration">Exploration</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="micro-label block mb-1.5">Coords (X, Y, Z)</label>
-                  <input type="text" id="taskCoordsInput" placeholder="915, 63, -295"
-                    class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono tabular-nums" />
-                </div>
-              </div>
-              <div>
-                <label class="micro-label block mb-1.5">Details / Materials Required</label>
-                <textarea id="taskNotesInput" rows="2" placeholder="Materials, recipe notes, or strategy..."
-                  class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono"></textarea>
-              </div>
-              <button type="submit" class="ore-btn ore-btn-primary w-full mt-1">
-                <span class="flex items-center gap-2 font-mc-ten text-base uppercase">
-                  <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
-                  <span>Post Quest</span>
-                </span>
-                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
-              </button>
-            </form>
-          </div>
-
-          <!-- Crew Huddle Roster Card (Using User Selection #3: crew-huddle.jpg) -->
-          <div class="xb-panel overflow-hidden">
-            <div class="relative h-24 bg-[#141415] border-b border-white/10 overflow-hidden">
-              <img src="/assets/crew-huddle.jpg" alt="CHIBI~Zone Crew Huddle" class="w-full h-full object-cover object-center opacity-85" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#1C1C1C] via-[#1C1C1C]/40 to-transparent"></div>
-              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
-                <div>
-                  <span class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349] block">REALM ROSTER</span>
-                  <h3 class="font-mc-ten text-sm text-white uppercase">CHIBI~ZONE BUILDERS</h3>
-                </div>
-              </div>
-            </div>
-            <div class="p-3 flex flex-col gap-2" id="crewStatsList"></div>
-          </div>
-
-        </div>
-
-        <!-- Right 8 Cols: Ore UI Filter Keycaps + Quest Slots -->
-        <div class="md:col-span-8 flex flex-col gap-3">
-          <div class="xb-panel p-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="setFilter('all')" id="filter-all" class="ore-btn ore-btn-primary text-xs font-mono uppercase">All Quests</button>
-              <button onclick="setFilter('open')" id="filter-open" class="ore-btn text-xs font-mono uppercase">Up For Votes</button>
-              <button onclick="setFilter('in_progress')" id="filter-in_progress" class="ore-btn text-xs font-mono uppercase">In Progress</button>
-              <button onclick="setFilter('done')" id="filter-done" class="ore-btn text-xs font-mono uppercase">Completed</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="micro-label">Sort:</span>
-              <select id="sortSelect" onchange="renderSharedTasks()" class="ore-slot ui-input px-2.5 py-1.5 text-xs font-mono">
-                <option value="votes">Highest Bounty Votes</option>
-                <option value="newest">Newest Added</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="sharedTasksList" class="flex flex-col gap-3"></div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: PRIVATE ENDER VAULT (PIN-LOCKED PER PLAYER) ==================== -->
-    <section id="view-vault" class="hidden">
-      <div class="flex flex-col gap-4">
-        
-        <!-- Ender Vault Hero Banner (Using User Selection #2: gold-coins.jpg + ender-chest.png) -->
-        <div class="xb-panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
-          <div class="md:col-span-8 p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-2">
-                <img src="/assets/ender-chest.png" alt="" class="w-5 h-5 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-warning">AES-256-GCM ENCRYPTED ENDER STASH // EYES ONLY</span>
-              </div>
-              <h2 class="font-mc-ten text-xl text-white uppercase">
-                <span id="vaultHeaderPlayerName">DOMSWOOZ</span>'S PRIVATE TREASURY &amp; SECRET VAULT
-              </h2>
-              <p class="text-xs text-[#A0A0A0] mt-2 leading-relaxed">
-                Protected by a per-player SHA-256 / AES-256-GCM key. Store hidden diamond chest coordinates, secret painting entrances, and surprise build blueprints away from the public crew feed.
-              </p>
-            </div>
-            <div id="vaultHeaderControls" class="flex items-center gap-2 mt-4 pt-3 border-t border-white/10"></div>
-          </div>
-          <div class="md:col-span-4 relative min-h-[140px] bg-[#141415] border-t md:border-t-0 md:border-l border-white/10 overflow-hidden flex items-center justify-center">
-            <img src="/assets/gold-coins.jpg" alt="Gold Treasury" class="w-full h-full object-cover object-center opacity-90 pixel-art" />
-            <div class="absolute inset-0 bg-gradient-to-r from-[#1C1C1C] via-transparent to-transparent"></div>
-          </div>
-        </div>
-
-        <!-- PIN Lock Gate (Uses official AccessDenied graphic + Ore UI Keycaps) -->
-        <div id="vaultPinGate" class="xb-panel p-6 max-w-md mx-auto w-full text-center"></div>
-
-        <!-- Unlocked Vault Content (2-Column Xbox Dashboard Split: 4 Cols Form Left + 8 Cols Vault Slots Right) -->
-        <div id="vaultUnlockedContent" class="hidden grid grid-cols-1 md:grid-cols-12 gap-4">
-          
-          <!-- Left 4 Cols: Add Secret Item Form -->
-          <div class="md:col-span-4">
-            <div class="xb-panel overflow-hidden">
-              <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center gap-2">
-                <img src="/assets/ender-chest.png" alt="" class="w-5 h-5 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Log Secret Stash or Goal</span>
-              </div>
-              <form onsubmit="handleAddPrivateTask(event)" class="p-4 flex flex-col gap-3">
-                <div>
-                  <label class="micro-label block mb-1.5">Secret Item / Stash Title *</label>
-                  <input type="text" id="privTitleInput" required placeholder="e.g. Hidden Diamond Chest"
-                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="micro-label block mb-1.5">Secret Coordinates (X, Y, Z)</label>
-                  <input type="text" id="privCoordsInput" placeholder="e.g. X, Y, Z"
-                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono tabular-nums" />
-                </div>
-                <div>
-                  <label class="micro-label block mb-1.5">Private Notes / Inventory Tally</label>
-                  <textarea id="privNotesInput" rows="3" placeholder="e.g. 3 Diamonds, 1 Diamond Pickaxe, 1 Enchanted Golden Apple..."
-                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono"></textarea>
-                </div>
-                <button type="submit" class="ore-btn ore-btn-primary w-full mt-1">
-                  <span class="font-mc-ten text-base uppercase">Encrypt &amp; Save Stash</span>
-                  <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <!-- Right 8 Cols: Decrypted Vault Slots + Secret Painting Reference Preview -->
-          <div class="md:col-span-8 flex flex-col gap-3">
-            <div id="swoozVaultPreviewCard" class="xb-panel overflow-hidden hidden">
-              <div class="grid grid-cols-1 sm:grid-cols-12">
-                <div class="sm:col-span-5 bg-[#141415] border-b sm:border-b-0 sm:border-r border-white/10">
-                  <img src="/assets/base-vault-art.jpg" alt="4x2 Classical Ruins Secret Painting Door" class="w-full h-full object-cover" />
-                </div>
-                <div class="sm:col-span-7 p-4 flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center gap-2 mb-1">
-                      <img src="/assets/first-diamond.png" alt="" class="w-4 h-4 pixel-art" />
-                      <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">VERIFIED VAULT CAM // AES-256 DECRYPTED</span>
-                    </div>
-                    <h3 id="swoozVaultPreviewTitle" class="font-mc-ten text-base text-white uppercase"></h3>
-                    <p id="swoozVaultPreviewNotes" class="text-xs text-[#A0A0A0] mt-1 leading-relaxed"></p>
-                  </div>
-                  <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mojangles text-white tabular-nums">
-                    <span id="swoozVaultPreviewCoords" class="ore-slot px-2 py-1 text-[#6BC349]"></span>
-                    <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 text-white uppercase">STATUS: CONCEALED</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div id="privateVaultList" class="flex flex-col gap-3"></div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: REALM GPS & ISLEMAPS × CHUNKBASE TACTICAL WORKSTATION ==================== -->
-    <section id="view-gps" class="hidden flex flex-col gap-3 pt-2">
-
-      <!-- Stepped-Voxel Ore UI × SWOOZ Compact Top Bar (Single Row, Zero Clutter) -->
-      <div class="bg-[#121214] border-2 border-[#09090A] p-2" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#18181A] border border-[#2E2F33]">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 bg-[#09090A] border-2 border-[#6BC349] flex items-center justify-center shrink-0">
-              <img src="/assets/conduit-128.png" alt="" class="w-5 h-5 object-contain" />
-            </div>
-            <div>
-              <h2 class="font-mc-ten text-lg text-[#EDEBE4] uppercase leading-none tracking-wide">REALM NAVIGATION RADAR</h2>
-              <div class="h-[2px] w-48 bg-[#6BC349] mt-1"></div>
-            </div>
-          </div>
-
-          <!-- UMI Bone-Cream 3D Keycaps & Chunkbase Biome Seed Map -->
-          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            <button type="button" onclick="copyCoords('-8548472298884914117')"
-              class="bg-[#EDEBE4] text-[#09090A] px-2.5 py-1 border-2 border-[#09090A] font-mojangles font-bold tabular-nums cursor-pointer"
-              style="box-shadow: inset 0 2px 0 #FFFFFF, inset 0 -2px 0 #8C8D90;" title="Click to copy Realm Bedrock Seed">
-              SEED -8548472298884914117
-            </button>
-            <a href="https://www.chunkbase.com/apps/seed-map#seed=-8548472298884914117&amp;platform=bedrock_1_21_60&amp;dimension=overworld&amp;x=915&amp;z=-295&amp;zoom=0.5"
-              target="_blank" rel="noopener noreferrer"
-              class="ore-btn ore-btn-primary px-3 py-1 text-[11px] font-mono uppercase no-underline">
-              <span>Biome Map ↗</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- MAIN 2-COLUMN WORKSTATION: 8-Col Full-Height Tactical Map + 4-Col Tabbed Side Drawer -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-
-        <!-- LEFT 8 COLS: IsleMaps X/Z Rulers + Vertical Tool Strip + 540px Canvas + Vector Telemetry -->
-        <div class="lg:col-span-8 flex flex-col gap-2">
-          <div class="relative border-2 border-[#09090A] bg-[#0B0B0C] select-none overflow-hidden" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
-
-            <!-- TOP X-AXIS RULER (Isle Maps Style) -->
-            <div class="flex border-b border-white/15 bg-[#121214]">
-              <div class="w-8 h-6 shrink-0 border-r border-white/15 flex items-center justify-center font-mono text-[9px] text-[#6BC349] font-bold">XZ</div>
-              <canvas id="radarRulerX" class="h-6 flex-1 min-w-0 block bg-[#121214]"></canvas>
-            </div>
-
-            <div class="relative flex">
-              <!-- LEFT Z-AXIS RULER (Isle Maps Style) -->
-              <canvas id="radarRulerZ" class="w-8 h-[540px] block bg-[#121214] border-r border-white/15 shrink-0"></canvas>
-
-              <!-- LEFT VERTICAL TACTICAL TOOL STRIP (Isle Maps + Chunkbase Tools) -->
-              <div class="absolute top-3 left-11 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-xs">
-                <button type="button" id="toolBtn-pan" onclick="setRadarTool('pan')" title="Pan & Inspect (Esc)" class="p-2 bg-[#3C8527] text-white border-b border-white/15 cursor-pointer">✥</button>
-                <button type="button" id="toolBtn-measure" onclick="setRadarTool('measure')" title="Measure Distance & Taxicab Steps" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">📏</button>
-                <button type="button" id="toolBtn-zone" onclick="setRadarTool('zone')" title="Draw Territory Polygon (Dbl-Click to Finish)" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">⬡</button>
-                <button type="button" id="layerBtn-slime" onclick="toggleRadarLayer('slime')" title="Toggle Bedrock Slime Chunks" class="p-2 text-white/60 hover:text-[#6BC349] border-b border-white/15 cursor-pointer">🟩</button>
-                <button type="button" id="layerBtn-terrain" onclick="toggleRadarLayer('terrain')" title="Toggle Real World Overhead Map" class="p-2 text-[#6BC349] bg-[#3C8527]/30 cursor-pointer">🗺️</button>
-              </div>
-
-              <!-- TOP FLOATING DIMENSION & LAYER HUD -->
-              <div class="absolute top-3 left-24 right-12 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                <div class="pointer-events-auto flex items-center border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px]">
-                  <button type="button" id="radarModeOverworldBtn" onclick="setRadarMode('overworld')" class="px-2.5 py-1 font-bold tracking-wider bg-[#3C8527] text-white cursor-pointer">OVERWORLD 1:1</button>
-                  <button type="button" id="radarModeNetherBtn" onclick="setRadarMode('nether')" class="px-2.5 py-1 font-bold tracking-wider text-white/60 hover:text-white cursor-pointer">[Y] NETHER ÷8</button>
-                  <button type="button" id="radarNightToggleBtn" onclick="toggleRadarNightMode()" class="border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#E2FD52] cursor-pointer" title="Toggle Day / Night Light Map">☀ DAY</button>
-                  <button type="button" onclick="resetRadarViewToCitadel()" class="border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#6BC349] cursor-pointer">CITADEL</button>
-                </div>
-
-                <div class="pointer-events-auto flex items-center gap-1 border-2 border-[#09090A] bg-[#121214]/95 p-1 font-mono text-[10px]">
-                  <button type="button" id="layerBtn-grid" onclick="toggleRadarLayer('grid')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CHUNK GRID</button>
-                  <button type="button" id="layerBtn-water" onclick="toggleRadarLayer('water')" class="px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-[#38BDF8] cursor-pointer">WATER</button>
-                  <button type="button" id="layerBtn-pins" onclick="toggleRadarLayer('pins')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">PINS</button>
-                  <button type="button" id="layerBtn-crew" onclick="toggleRadarLayer('crew')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CREW</button>
-                  <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">VECTOR</button>
-                </div>
-              </div>
-
-              <!-- TOP-RIGHT ZOOM CONTROLS -->
-              <div class="absolute top-3 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-xs select-none rounded-none">
-                <button type="button" onclick="zoomRadarMap(1.3)" title="Zoom In" class="border-b border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer rounded-none">+</button>
-                <button type="button" onclick="zoomRadarMap(1 / 1.3)" title="Zoom Out" class="px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer rounded-none">-</button>
-              </div>
-
-              <!-- RIGHT-SIDE VERTICAL Y-LEVEL ELEVATION SLICE GAUGE -->
-              <div id="radarYSliceRail" class="absolute top-20 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px] select-none rounded-none">
-                <div class="px-1.5 py-1 text-center font-bold text-white/40 border-b border-white/15 tracking-tighter">Y-LVL</div>
-                <div id="radarYSliceButtons" class="flex flex-col"></div>
-              </div>
-
-              <!-- MAIN INTERACTIVE CANVAS -->
-              <canvas id="realmTacticalCanvas" class="h-[540px] flex-1 min-w-0 block cursor-crosshair touch-none"></canvas>
-
-              <!-- ACTIVE TOOL HINT BANNER (Shown when Measure or Territory Polygon tool is active) -->
-              <div id="radarActiveToolBanner" class="hidden absolute bottom-12 left-1/2 -translate-x-1/2 z-10 border border-[#E2FD52] bg-[#09090A]/95 px-3 py-1 font-mono text-[10px] text-[#E2FD52] whitespace-nowrap"></div>
-
-              <!-- CENTERED BOTTOM COORDINATE READOUT (Isle Maps Signature Style) -->
-              <div id="radarCursorHud" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 border border-white/20 bg-[#09090A]/95 px-3 py-1 font-mojangles text-xs text-[#EDEBE4] tabular-nums tracking-wider whitespace-nowrap">
-                (915, -295) <span class="text-white/40 mx-1">|</span> <span class="text-[#6BC349]">CHUNK [57, -19]</span>
-              </div>
-
-              <!-- BOTTOM-RIGHT COMPACT PLATFORM HINT -->
-              <div id="radarInputHintHud" class="pointer-events-none hidden xl:block absolute bottom-3 right-3 border border-white/15 bg-[#09090A]/90 px-2 py-1 font-mono text-[9px] text-white/55">
-                DRAG PAN · SCROLL ZOOM · SHIFT+CLICK BLIP
-              </div>
-            </div>
-          </div>
-
-          <!-- 5-Column Vector Telemetry Bar -->
-          <div id="gpsVectorTelemetryCard"></div>
-        </div>
-
-        <!-- RIGHT 4 COLS: Sleek Tabbed Drawer (Player Check-In & Crew | Waypoints | Log Pin) -->
-        <aside class="lg:col-span-4 flex flex-col gap-3">
-
-          <!-- Quick Player Check-In Card -->
-          <div class="xb-panel p-3 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
-              <span id="radarWhoAmIBadge" class="font-mojangles text-xs uppercase text-[#6BC349]">CHECK IN: DOMSWOOZ</span>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="pasteCoordsAndCheckIn()"
-                  class="ore-btn px-2 py-0.5 text-[10px] font-mono uppercase">Paste</button>
-                <button type="button" id="radarClearPlayerBtn" onclick="clearRadarPlayerBlip()"
-                  class="hidden ore-btn px-2 py-0.5 text-[10px] font-mono text-warning uppercase">Clear</button>
-              </div>
-            </div>
-            <form onsubmit="handlePlotPlayerBlip(event)" class="grid grid-cols-12 gap-1.5 font-mono text-xs">
-              <input type="text" inputmode="numeric" id="radarPlayerXInput" placeholder="X (915)" onpaste="handleRadarCoordPaste(event)"
-                class="col-span-4 ore-slot ui-input px-2 py-1.5 tabular-nums" />
-              <input type="text" inputmode="numeric" id="radarPlayerZInput" placeholder="Z (-295)"
-                class="col-span-4 ore-slot ui-input px-2 py-1.5 tabular-nums" />
-              <button type="submit" class="col-span-4 ore-btn ore-btn-primary py-1.5 text-[11px] font-bold uppercase">Plot Blip</button>
-            </form>
-            <div id="gpsCrewBlipsBar" class="flex flex-wrap gap-1 pt-0.5"></div>
-          </div>
-
-          <!-- Drawer Tabs: Waypoints Directory vs. Log New Pin -->
-          <div class="xb-panel overflow-hidden flex flex-col flex-1">
-            <div class="grid grid-cols-2 border-b border-white/10 bg-[#141415] font-mono text-[11px] uppercase">
-              <button type="button" id="gpsDrawerTab-pins" onclick="setGpsDrawerTab('pins')"
-                class="py-2.5 font-bold text-[#6BC349] border-b-2 border-[#6BC349] bg-[#1C1C1E] cursor-pointer">
-                Waypoints
-              </button>
-              <button type="button" id="gpsDrawerTab-add" onclick="setGpsDrawerTab('add')"
-                class="py-2.5 font-bold text-white/50 hover:text-white border-b-2 border-transparent cursor-pointer">
-                + Log New Pin
-              </button>
-            </div>
-
-            <!-- Drawer View 1: Compact Waypoints List + Quick Exploration Filter Chips -->
-            <div id="gpsDrawer-pins" class="p-2.5 flex flex-col gap-2 max-h-[460px] overflow-y-auto">
-              <div id="gpsCategoryFilterBar" class="flex flex-wrap items-center gap-1 pb-1.5 border-b border-white/10 font-mono text-[9px] uppercase">
-                <button type="button" id="gpsCatFilter-all" onclick="setGpsCategoryFilter('all')" class="px-2 py-0.5 border border-[#6BC349] bg-[#3C8527]/35 text-[#6BC349] font-bold rounded-none cursor-pointer">ALL</button>
-                <button type="button" id="gpsCatFilter-citadel" onclick="setGpsCategoryFilter('citadel')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">BASE</button>
-                <button type="button" id="gpsCatFilter-portal" onclick="setGpsCategoryFilter('portal')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">PORTAL</button>
-                <button type="button" id="gpsCatFilter-canal" onclick="setGpsCategoryFilter('canal')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">CANAL</button>
-                <button type="button" id="gpsCatFilter-farm" onclick="setGpsCategoryFilter('farm')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">FARM</button>
-                <button type="button" id="gpsCatFilter-poi" onclick="setGpsCategoryFilter('poi')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">POI</button>
-              </div>
-              <div id="gpsTableBody" class="flex flex-col gap-2"></div>
-            </div>
-
-            <!-- Drawer View 2: Log New Landmark Form -->
-            <div id="gpsDrawer-add" class="hidden p-3">
-              <form onsubmit="handleAddLandmark(event)" class="flex flex-col gap-2.5">
-                <div>
-                  <label class="micro-label block mb-1">Landmark Name *</label>
-                  <input type="text" id="gpsNameInput" required placeholder="e.g. Ruined Portal / Village Trading Hall"
-                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
-                </div>
-                <div class="grid grid-cols-3 gap-2">
-                  <div>
-                    <label class="micro-label block mb-1">X *</label>
-                    <input type="number" id="gpsXInput" required placeholder="915" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums" />
-                  </div>
-                  <div>
-                    <label class="micro-label block mb-1">Y *</label>
-                    <input type="number" id="gpsYInput" required placeholder="63" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums" />
-                  </div>
-                  <div>
-                    <label class="micro-label block mb-1">Z *</label>
-                    <input type="number" id="gpsZInput" required placeholder="-295" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums" />
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="micro-label block mb-1">Dimension</label>
-                    <select id="gpsDimInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
-                      <option value="Overworld">Overworld</option>
-                      <option value="Nether">The Nether</option>
-                      <option value="End">The End</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="micro-label block mb-1">Category / Icon</label>
-                    <select id="gpsCategoryInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
-                      <option value="citadel">Base / Citadel</option>
-                      <option value="portal">Nether Portal / Hub</option>
-                      <option value="canal">Canal / Dock / Boatway</option>
-                      <option value="farm">Farm / Grinder / Mob</option>
-                      <option value="village">Village / Outpost / POI</option>
-                      <option value="cache">Loot Cache / Mine</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label class="micro-label block mb-1">Notes</label>
-                  <input type="text" id="gpsNotesInput" placeholder="e.g. Connected via Panama Canal boat tunnel"
-                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
-                </div>
-                <button type="submit" class="ore-btn ore-btn-primary w-full py-2 mt-1">
-                  <span class="font-mc-ten text-sm uppercase">+ Save Coordinate</span>
-                  <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
-                </button>
-              </form>
-            </div>
-          </div>
-
-        </aside>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: SPATIAL RECON DOSSIER ARCHIVE (FLOW CONCEPT 4) ==================== -->
-    <section id="view-gallery" class="hidden flex flex-col gap-3 pt-4">
-
-      <!-- REALM ALBUM VAULT: REFERENCE-EXACT ARCADE SHULKER STAGE -->
-      <div id="archiveVaultStage" class="vault-chamber relative border-2 border-[#23252C] rounded-none px-3 sm:px-6 pt-3 pb-6 overflow-hidden select-none mt-2">
-
-        <!-- Bottom-Left & Bottom-Right Stepped Amber Corner Flourishes (Reference Exact) -->
-        <svg class="pointer-events-none absolute bottom-2 left-2 w-6 h-6" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-          <path d="M2 8 H6 V18 H16 V22 H2 Z" fill="#A16E24"/>
-          <rect x="8" y="12" width="4" height="4" fill="#A16E24"/>
-        </svg>
-        <svg class="pointer-events-none absolute bottom-2 right-2 w-6 h-6 scale-x-[-1]" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-          <path d="M2 8 H6 V18 H16 V22 H2 Z" fill="#A16E24"/>
-          <rect x="8" y="12" width="4" height="4" fill="#A16E24"/>
-        </svg>
-
-        <!-- TOP ARCADE BAR: < BACK TO LOBBY [ESC] | REALM ALBUM VAULT | [05 ONLINE] + LOG -->
-        <div class="relative z-20 flex flex-wrap items-start justify-between gap-3 pb-4">
-          <!-- Top-Left Recessed Back Notch -->
-          <button type="button" onclick="switchTab('mission')"
-            class="flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] hover:border-[#F59E0B] font-mc-ten text-xs tracking-wider uppercase text-[#B8BCC4] hover:text-white rounded-none cursor-pointer transition-colors">
-            <span class="text-[#9CA3AF]">&larr;</span>
-            <span>BACK TO LOBBY <span class="text-[#F59E0B]">[ESC]</span></span>
-          </button>
-
-          <!-- Center Monumental Arcade Title -->
-          <div class="text-center mx-auto order-3 sm:order-2 w-full sm:w-auto">
-            <h2 class="font-mc-ten text-3xl sm:text-4xl lg:text-[42px] leading-none uppercase tracking-wider text-[#F59E0B]"
-              style="text-shadow: 3px 3px 0 #09090A, 0 0 22px rgba(245, 158, 11, 0.28);">
-              REALM ALBUM VAULT
-            </h2>
-            <div class="font-mc-ten text-xs sm:text-sm uppercase tracking-[0.16em] text-[#4ADE80] mt-1">
-              MINECRAFT REALM ARCHIVE
-            </div>
-          </div>
-
-          <!-- Top-Right Online Status + Upload Button -->
-          <div class="flex items-center gap-2 order-2 sm:order-3">
-            <button type="button" onclick="openArchiveUploadModal()"
-              class="px-2.5 py-1.5 bg-[#121318] border border-[#4ADE80]/60 hover:border-[#E2FD52] hover:bg-[#192316] font-mc-ten text-[11px] uppercase tracking-wider text-[#E2FD52] rounded-none cursor-pointer transition-colors">
-              + LOG CAPTURE
-            </button>
-            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] font-mc-ten text-xs uppercase tracking-wider text-[#B8BCC4] tabular-nums">
-              <span id="archiveStatsBadge">[06 CAPTURES]</span>
-              <span class="text-[#6B7280]">&#9881;</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- MAIN CAROUSEL ROW: PREV [A] | 3-CARD ISOMETRIC SHULKER STAGE | [D] NEXT -->
-        <div class="relative z-20 flex items-center justify-between gap-2 sm:gap-5 mt-2">
-          <!-- Floating Left Pixel Arrow -->
-          <button type="button" onclick="stepVaultCarousel(-1)" aria-label="Previous Shulker Album"
-            class="vault-arrow-btn vault-arrow-btn-prev shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
-            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block" />
-            <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
-              PREV <span class="text-[#F59E0B]">[A]</span>
-            </span>
-          </button>
-
-          <!-- 3-Slot Isometric Shulker Stage ([Prev] | [Active Center] | [Next]) -->
-          <div id="archiveVaultCarouselTrack" class="flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.16fr)_minmax(0,0.88fr)] items-center gap-4 lg:gap-6 py-3">
-          </div>
-
-          <!-- Floating Right Pixel Arrow -->
-          <button type="button" onclick="stepVaultCarousel(1)" aria-label="Next Shulker Album"
-            class="vault-arrow-btn vault-arrow-btn-next shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
-            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block scale-x-[-1]" />
-            <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
-              <span class="text-[#F59E0B]">[D]</span> NEXT
-            </span>
-          </button>
-        </div>
-
-        <!-- BOTTOM CENTERED PAGINATION DOTS + [ENTER] SELECT ALBUM -->
-        <div class="relative z-20 mt-5 flex flex-col items-center justify-center gap-3">
-          <div id="vaultPaginationDots" class="flex items-center justify-center gap-2.5"></div>
-          <button type="button" onclick="openActiveVaultAlbum()"
-            class="font-mc-ten text-sm sm:text-base uppercase tracking-[0.12em] text-[#D0D1D4] hover:text-white cursor-pointer transition-colors">
-            <span class="text-[#F59E0B]">[ENTER]</span> SELECT ALBUM
-          </button>
-        </div>
-      </div>
-
-      <!-- DOSSIER LIGHTBOX INSPECTOR MODAL (Sharp 0px Ore UI + Scale/Opacity Entrance) -->
-      <div id="archiveLightboxBackdrop" onclick="if(event.target===this) closeArchiveLightbox()"
-        class="hidden fixed inset-0 z-50 bg-[#09090A]/90 flex items-center justify-center p-3 sm:p-6">
-        <div id="archiveLightboxPanel"
-          class="w-full max-w-4xl bg-[#18181A] border-2 border-[#E2FD52] rounded-none flex flex-col overflow-hidden"
-          style="box-shadow: 0 0 24px rgba(226, 253, 82, 0.22), inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
-          <!-- Lightbox Top Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#09090A] border-b border-white/15">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-6 h-6 bg-[#18181A] border border-[#6BC349] flex items-center justify-center shrink-0">
-                <img id="lightboxAlbumIcon" src="/assets/conduit-128.png" alt="" class="w-4 h-4 pixel-art object-contain" />
-              </div>
-              <div class="min-w-0">
-                <div id="lightboxAlbumLoc" class="font-mono text-[10px] uppercase tracking-wider text-[#E2FD52] truncate">LOC: LAKESIDE CITADEL</div>
-                <div id="lightboxPhotoCounter" class="font-mojangles text-xs text-white/70 tabular-nums">CAPTURE 01 / 02</div>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" id="lightboxVouchBtn" onclick="vouchCurrentArchiveProof()"
-                class="px-2.5 py-1.5 bg-[#121216] border border-[#6BC349]/70 hover:border-[#E2FD52] hover:bg-[#1A1A20] text-[#6BC349] hover:text-[#E2FD52] text-xs font-mono font-bold uppercase rounded-none cursor-pointer transition-colors tabular-nums">
-                ✓ VOUCH PROOF (1)
-              </button>
-              <button type="button" id="lightboxJumpRadarBtn" onclick="jumpFromLightboxToRadar()"
-                class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-none cursor-pointer">
-                <span>🧭 JUMP TO RADAR</span>
-              </button>
-              <button type="button" onclick="closeArchiveLightbox()"
-                class="ore-btn px-2.5 py-1.5 text-xs font-mono text-white/80 hover:text-white rounded-none cursor-pointer">
-                ESC ✕
-              </button>
-            </div>
-          </div>
-
-          <!-- Main Stage with Prev/Next Controls -->
-          <div id="lightboxStage" class="relative bg-[#09090A] flex items-center justify-center min-h-[260px] sm:min-h-[380px] max-h-[55vh] overflow-hidden select-none">
-            <img id="lightboxMainImg" src="" alt="" class="max-h-[55vh] w-full object-contain block" />
-            <button type="button" onclick="stepArchiveLightbox(-1)" title="Previous Capture (Left Arrow)"
-              class="absolute left-3 top-1/2 -translate-y-1/2 bg-[#09090A]/90 border-2 border-white/25 hover:border-[#E2FD52] hover:text-[#E2FD52] text-white px-3 py-2 font-mono text-sm font-bold rounded-none cursor-pointer">
-              &lt;
-            </button>
-            <button type="button" onclick="stepArchiveLightbox(1)" title="Next Capture (Right Arrow)"
-              class="absolute right-3 top-1/2 -translate-y-1/2 bg-[#09090A]/90 border-2 border-white/25 hover:border-[#E2FD52] hover:text-[#E2FD52] text-white px-3 py-2 font-mono text-sm font-bold rounded-none cursor-pointer">
-              &gt;
-            </button>
-            <div id="lightboxCoordsPill" class="absolute top-3 left-3 bg-[#09090A]/92 border border-[#6BC349] px-2.5 py-1 font-mojangles text-xs text-[#6BC349] tabular-nums rounded-none">
-              XYZ: 915, 63, -295
-            </div>
-            <div id="lightboxTagPill" class="hidden absolute top-3 right-3 bg-[#09090A]/92 border border-[#E2FD52] px-2.5 py-1 font-mojangles text-xs text-[#E2FD52] uppercase rounded-none"></div>
-          </div>
-
-          <!-- Recon Lore Notes + CZ-XXX / SHA-256 Verification Seal -->
-          <div class="p-4 bg-[#18181A] border-t border-white/10">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div id="lightboxMetaLine" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]"></div>
-              <div id="lightboxSealBadge" class="font-mono text-[10px] px-2 py-0.5 bg-[#09090A] border border-white/15 text-[#9CA3AF] tabular-nums rounded-none">
-                SEAL: CZ-001 // SHA-256: 8F2A91C4
-              </div>
-            </div>
-            <h3 id="lightboxTitle" class="font-mc-ten text-lg text-white uppercase mt-1"></h3>
-            <p id="lightboxNotes" class="text-xs text-[#A0A0A0] mt-1 leading-relaxed"></p>
-          </div>
-
-          <!-- Interactive Horizontal Filmstrip -->
-          <div id="lightboxFilmstrip" class="flex items-center gap-2 px-4 py-2.5 bg-[#0E0F12] border-t border-white/10 overflow-x-auto"></div>
-        </div>
-      </div>
-
-      <!-- + LOG RECON CAPTURE MODAL (Client-Side 1200px 0.82 WebP/JPEG Compression) -->
-      <div id="archiveUploadModal" onclick="if(event.target===this) closeArchiveUploadModal()"
-        class="hidden fixed inset-0 z-50 bg-[#09090A]/85 flex items-center justify-center p-4">
-        <div class="w-full max-w-lg bg-[#18181A] border-2 border-[#6BC349] rounded-none overflow-hidden"
-          style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
-          <div class="flex items-center justify-between px-4 py-2.5 bg-[#09090A] border-b border-white/15">
-            <span class="font-mc-ten text-base text-[#6BC349] uppercase">+ LOG RECON CAPTURE</span>
-            <button type="button" onclick="closeArchiveUploadModal()" class="ore-btn px-2 py-0.5 text-xs font-mono rounded-none cursor-pointer">✕</button>
-          </div>
-          <form onsubmit="handleAddArchiveCapture(event)" class="p-4 flex flex-col gap-3 font-mono text-xs">
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="micro-label">Screenshot / Photo * (Auto-Scans In-Game Coordinates)</label>
-                <span class="text-[9px] text-[#6BC349] uppercase">DRAG · CLICK · CTRL+V</span>
-              </div>
-              <input type="file" id="archiveFileInput" accept="image/*" class="hidden" onchange="handleArchiveFilePreview(event)" />
-              <div id="archiveDropZone"
-                onclick="document.getElementById('archiveFileInput').click()"
-                ondragover="event.preventDefault(); this.classList.add('border-[#E2FD52]','bg-[#1E2218]');"
-                ondragleave="this.classList.remove('border-[#E2FD52]','bg-[#1E2218]');"
-                ondrop="handleArchiveFileDrop(event)"
-                class="ore-slot border-2 border-dashed border-white/25 hover:border-[#6BC349] p-4 text-center cursor-pointer transition-colors duration-150 rounded-none">
-                <div class="font-mc-ten text-sm text-[#EDEBE4] uppercase">DROP MINECRAFT SCREENSHOT HERE</div>
-                <div class="text-[10px] text-[#9CA3AF] mt-1">Keep <span class="text-[#6BC349]">Show Coordinates</span> ON in-game — X / Y / Z auto-fills automatically</div>
-              </div>
-              <div id="archiveUploadPreviewWrap" class="hidden mt-2 border-2 border-[#09090A] bg-[#09090A] p-1.5">
-                <img id="archiveUploadPreviewImg" src="" alt="Preview" class="h-36 w-full object-cover block" />
-                <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5 px-1">
-                  <div id="archiveUploadSizeInfo" class="text-[10px] text-[#9CA3AF]"></div>
-                  <div id="archiveOcrStatusBadge" class="text-[10px] font-bold text-[#E2FD52]"></div>
-                </div>
-              </div>
-            </div>
-            <div>
-              <label class="micro-label block mb-1">Recon Title *</label>
-              <input type="text" id="archiveTitleInput" required placeholder="e.g. Nether Hub Ice Highway Complete"
-                class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none" />
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="micro-label block mb-1">X</label>
-                <input type="number" id="archiveXInput" placeholder="915" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
-              </div>
-              <div>
-                <label class="micro-label block mb-1">Y</label>
-                <input type="number" id="archiveYInput" placeholder="63" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
-              </div>
-              <div>
-                <label class="micro-label block mb-1">Z</label>
-                <input type="number" id="archiveZInput" placeholder="-295" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="micro-label block mb-1">Theme / Category</label>
-                <select id="archiveThemeInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono rounded-none">
-                  <option value="location">Auto-Cluster by GPS (60 blk)</option>
-                  <option value="lore">Crew Rescues &amp; Lore</option>
-                  <option value="expedition">Expeditions</option>
-                </select>
-              </div>
-              <div>
-                <label class="micro-label block mb-1">Status Badge (Optional)</label>
-                <input type="text" id="archiveBadgeInput" placeholder="e.g. CO-FOUNDER CLUTCH"
-                  class="ore-slot ui-input w-full px-2.5 py-2 text-xs font-mono rounded-none" />
-              </div>
-            </div>
-            <div>
-              <label class="micro-label block mb-1">Reconnaissance Lore Notes</label>
-              <textarea id="archiveNotesInput" rows="2" placeholder="What happened here?"
-                class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none"></textarea>
-            </div>
-            <button type="submit" class="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-sm uppercase rounded-none cursor-pointer">
-              <span>Archive Recon Capture</span>
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 5: CHIBIZANIMUS'S "ULTIMATE BACKPACKER" 5-LEVEL ACHIEVEMENT SYSTEM ==================== -->
-    <section id="view-backpack" class="hidden flex flex-col gap-4">
+    <div id="grandCampaignBackpacker" class="flex flex-col gap-4 border-b-2 border-[#09090A] pb-6 mb-2">
 
       <!-- Ultimate Backpacker Hero Banner & Rules -->
       <div class="xb-panel p-5 flex flex-col gap-4">
@@ -1849,6 +1196,7 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-[#E2FD52] px-2 py-0.5 border border-[#09090A] font-mojangles text-[10px] text-[#09090A] font-bold uppercase">GRAND CAMPAIGN QUEST</span>
                 <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">DESIGNED BY CHIBIZANIMUS</span>
                 <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">5-TIER FOOD SELF-SUFFICIENCY PROTOCOL</span>
               </div>
@@ -1907,12 +1255,12 @@
           <!-- Player In-Game Sync Card (Clean Player-Facing View — No Dev/Download Clutter!) -->
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between gap-2">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">In-Game Achievement Sync</span>
-              <span class="bg-[#107C10] px-1.5 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">REALM LINKED</span>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Self-Service Tracker &amp; Code Sync</span>
+              <span class="bg-[#107C10] px-1.5 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">WEB SELF-SERVICE</span>
             </div>
             <div class="p-3.5 flex flex-col gap-3 text-xs">
               <p class="text-[11px] text-[#A0A0A0] leading-relaxed">
-                Your progress syncs automatically when an Operator is online in the Realm! Playing solo on Xbox or Mobile? Paste the verification code from in-game chat below:
+                Log your stacks directly on the web with <strong class="text-white">+1 STACK</strong>, <strong class="text-white">+9 SLOTS</strong>, or <strong class="text-[#E2FD52]">COMPLETE TIER &amp; SPIN LOOT</strong> to earn Emeralds (<strong class="text-[#6BC349]">EM</strong>) and trigger the Realm Loot Reel. Optional: paste a <code class="text-[#6BC349]">BP1-...</code> verification code below:
               </p>
               <form onsubmit="handleVerifyInGameClaimCode(event)" class="flex items-center gap-1.5">
                 <input type="text" id="inGameClaimCodeInput" required placeholder="BP1-GAMERTAG-27-food-XXXXXX"
@@ -1933,10 +1281,9 @@
           <div class="xb-panel p-3 flex flex-wrap items-center justify-between gap-2">
             <div id="backpackLevelTabs" class="flex items-center gap-2 flex-wrap"></div>
             <div class="flex items-center gap-2">
-              <div class="ore-slot px-3 py-1.5 flex items-center gap-2">
-                <span class="w-2 h-2 bg-[#6BC349] inline-block"></span>
-                <span class="font-mono text-[11px] uppercase text-[#E0E0E0]">READ-ONLY · SYNCS FROM MINECRAFT</span>
-              </div>
+              <button type="button" onclick="incrementBackpackSlots(1)" class="ore-btn px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase text-[#EDEBE4] rounded-none cursor-pointer">+1 STACK</button>
+              <button type="button" onclick="incrementBackpackSlots(9)" class="ore-btn px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase text-[#6BC349] rounded-none cursor-pointer">+9 SLOTS</button>
+              <button type="button" onclick="maxAllBackpackSlots()" class="px-3 py-1.5 bg-[#14170D] border-2 border-[#E2FD52] hover:bg-[#222912] text-[11px] font-mono font-bold uppercase text-[#E2FD52] rounded-none cursor-pointer transition-colors">🎰 COMPLETE TIER &amp; SPIN LOOT</button>
             </div>
           </div>
 
@@ -2492,7 +1839,652 @@
         </div>
 
       </div>
+    </div>
+
+      <!-- Main 12-Col Split: Proposal & Crew Huddle Left (4 cols) + Quest Inspector Right (8 cols) matching 2-Col Xbox Dashboard -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+        <!-- Left 4 Cols: Propose Build Card + Crew Huddle Roster -->
+        <div class="md:col-span-4 flex flex-col gap-4">
+          
+          <!-- Propose Build Card -->
+          <div class="xb-panel overflow-hidden">
+            <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <img src="/assets/recipe-book.png" alt="" class="w-5 h-5 pixel-art" />
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Propose Build / Quest</span>
+              </div>
+              <span class="text-[11px] font-mono text-[#8E8E8E]">PLAYER: <strong id="postingAsLabel" class="text-[#6BC349]">DOMSWOOZ</strong></span>
+            </div>
+            <form onsubmit="handleAddSharedTask(event)" class="p-4 flex flex-col gap-3">
+              <div>
+                <label class="micro-label block mb-1.5">Task or Build Title *</label>
+                <input type="text" id="taskTitleInput" required placeholder="e.g. Build Nether Hub Tunnel to Village"
+                  class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="micro-label block mb-1.5">Category</label>
+                  <select id="taskCategoryInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
+                    <option value="Architecture">Architecture</option>
+                    <option value="Nether / Portal">Nether / Portal</option>
+                    <option value="Farming / Bees">Farming / Bees</option>
+                    <option value="Mining / Gear">Mining / Gear</option>
+                    <option value="Taming / Mobs">Taming / Mobs</option>
+                    <option value="Redstone">Redstone</option>
+                    <option value="Exploration">Exploration</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="micro-label block mb-1.5">Coords (X, Y, Z)</label>
+                  <input type="text" id="taskCoordsInput" placeholder="915, 63, -295"
+                    class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono tabular-nums" />
+                </div>
+              </div>
+              <div>
+                <label class="micro-label block mb-1.5">Details / Materials Required</label>
+                <textarea id="taskNotesInput" rows="2" placeholder="Materials, recipe notes, or strategy..."
+                  class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono"></textarea>
+              </div>
+              <button type="submit" class="ore-btn ore-btn-primary w-full mt-1">
+                <span class="flex items-center gap-2 font-mc-ten text-base uppercase">
+                  <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
+                  <span>Post Quest</span>
+                </span>
+                <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
+              </button>
+            </form>
+          </div>
+
+          <!-- Crew Huddle Roster Card (Using User Selection #3: crew-huddle.jpg) -->
+          <div class="xb-panel overflow-hidden">
+            <div class="relative h-24 bg-[#141415] border-b border-white/10 overflow-hidden">
+              <img src="/assets/crew-huddle.jpg" alt="CHIBI~Zone Crew Huddle" class="w-full h-full object-cover object-center opacity-85" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#1C1C1C] via-[#1C1C1C]/40 to-transparent"></div>
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349] block">REALM ROSTER</span>
+                  <h3 class="font-mc-ten text-sm text-white uppercase">CHIBI~ZONE BUILDERS</h3>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 flex flex-col gap-2" id="crewStatsList"></div>
+          </div>
+
+        </div>
+
+        <!-- Right 8 Cols: Ore UI Filter Keycaps + Quest Slots -->
+        <div class="md:col-span-8 flex flex-col gap-3">
+          <div class="xb-panel p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="setFilter('all')" id="filter-all" class="ore-btn ore-btn-primary text-xs font-mono uppercase">All Quests</button>
+              <button onclick="setFilter('open')" id="filter-open" class="ore-btn text-xs font-mono uppercase">Up For Votes</button>
+              <button onclick="setFilter('in_progress')" id="filter-in_progress" class="ore-btn text-xs font-mono uppercase">In Progress</button>
+              <button onclick="setFilter('done')" id="filter-done" class="ore-btn text-xs font-mono uppercase">Completed</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="micro-label">Sort:</span>
+              <select id="sortSelect" onchange="renderSharedTasks()" class="ore-slot ui-input px-2.5 py-1.5 text-xs font-mono">
+                <option value="votes">Highest Bounty Votes</option>
+                <option value="newest">Newest Added</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sharedTasksList" class="flex flex-col gap-3"></div>
+        </div>
+
+      </div>
     </section>
+
+    <!-- ==================== TAB 2: PRIVATE ENDER VAULT (PIN-LOCKED PER PLAYER) ==================== -->
+    <section id="view-vault" class="hidden">
+      <div class="flex flex-col gap-4">
+        
+        <!-- Ender Vault Hero Banner (Using User Selection #2: gold-coins.jpg + ender-chest.png) -->
+        <div class="xb-panel overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-8 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <img src="/assets/ender-chest.png" alt="" class="w-5 h-5 pixel-art" />
+                <span class="font-mono text-[11px] uppercase tracking-wider text-warning">AES-256-GCM ENCRYPTED ENDER STASH // EYES ONLY</span>
+              </div>
+              <h2 class="font-mc-ten text-xl text-white uppercase">
+                <span id="vaultHeaderPlayerName">DOMSWOOZ</span>'S PRIVATE TREASURY &amp; SECRET VAULT
+              </h2>
+              <p class="text-xs text-[#A0A0A0] mt-2 leading-relaxed">
+                Protected by a per-player SHA-256 / AES-256-GCM key. Store hidden diamond chest coordinates, secret painting entrances, and surprise build blueprints away from the public crew feed.
+              </p>
+            </div>
+            <div id="vaultHeaderControls" class="flex items-center gap-2 mt-4 pt-3 border-t border-white/10"></div>
+          </div>
+          <div class="md:col-span-4 relative min-h-[140px] bg-[#141415] border-t md:border-t-0 md:border-l border-white/10 overflow-hidden flex items-center justify-center">
+            <img src="/assets/gold-coins.jpg" alt="Gold Treasury" class="w-full h-full object-cover object-center opacity-90 pixel-art" />
+            <div class="absolute inset-0 bg-gradient-to-r from-[#1C1C1C] via-transparent to-transparent"></div>
+          </div>
+        </div>
+
+        <!-- PIN Lock Gate (Uses official AccessDenied graphic + Ore UI Keycaps) -->
+        <div id="vaultPinGate" class="xb-panel p-6 max-w-md mx-auto w-full text-center"></div>
+
+        <!-- Unlocked Vault Content (2-Column Xbox Dashboard Split: 4 Cols Form Left + 8 Cols Vault Slots Right) -->
+        <div id="vaultUnlockedContent" class="hidden grid grid-cols-1 md:grid-cols-12 gap-4">
+          
+          <!-- Left 4 Cols: Add Secret Item Form -->
+          <div class="md:col-span-4">
+            <div class="xb-panel overflow-hidden">
+              <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center gap-2">
+                <img src="/assets/ender-chest.png" alt="" class="w-5 h-5 pixel-art" />
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Log Secret Stash or Goal</span>
+              </div>
+              <form onsubmit="handleAddPrivateTask(event)" class="p-4 flex flex-col gap-3">
+                <div>
+                  <label class="micro-label block mb-1.5">Secret Item / Stash Title *</label>
+                  <input type="text" id="privTitleInput" required placeholder="e.g. Hidden Diamond Chest"
+                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
+                </div>
+                <div>
+                  <label class="micro-label block mb-1.5">Secret Coordinates (X, Y, Z)</label>
+                  <input type="text" id="privCoordsInput" placeholder="e.g. X, Y, Z"
+                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono tabular-nums" />
+                </div>
+                <div>
+                  <label class="micro-label block mb-1.5">Private Notes / Inventory Tally</label>
+                  <textarea id="privNotesInput" rows="3" placeholder="e.g. 3 Diamonds, 1 Diamond Pickaxe, 1 Enchanted Golden Apple..."
+                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono"></textarea>
+                </div>
+                <button type="submit" class="ore-btn ore-btn-primary w-full mt-1">
+                  <span class="font-mc-ten text-base uppercase">Encrypt &amp; Save Stash</span>
+                  <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right 8 Cols: Decrypted Vault Slots + Secret Painting Reference Preview -->
+          <div class="md:col-span-8 flex flex-col gap-3">
+            <div id="swoozVaultPreviewCard" class="xb-panel overflow-hidden hidden">
+              <div class="grid grid-cols-1 sm:grid-cols-12">
+                <div class="sm:col-span-5 bg-[#141415] border-b sm:border-b-0 sm:border-r border-white/10">
+                  <img src="/assets/base-vault-art.jpg" alt="4x2 Classical Ruins Secret Painting Door" class="w-full h-full object-cover" />
+                </div>
+                <div class="sm:col-span-7 p-4 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <img src="/assets/first-diamond.png" alt="" class="w-4 h-4 pixel-art" />
+                      <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">VERIFIED VAULT CAM // AES-256 DECRYPTED</span>
+                    </div>
+                    <h3 id="swoozVaultPreviewTitle" class="font-mc-ten text-base text-white uppercase"></h3>
+                    <p id="swoozVaultPreviewNotes" class="text-xs text-[#A0A0A0] mt-1 leading-relaxed"></p>
+                  </div>
+                  <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] font-mojangles text-white tabular-nums">
+                    <span id="swoozVaultPreviewCoords" class="ore-slot px-2 py-1 text-[#6BC349]"></span>
+                    <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 text-white uppercase">STATUS: CONCEALED</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="privateVaultList" class="flex flex-col gap-3"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REALM GPS & ISLEMAPS × CHUNKBASE TACTICAL WORKSTATION ==================== -->
+    <section id="view-gps" class="hidden flex flex-col gap-3 pt-2">
+
+      <!-- Stepped-Voxel Ore UI × SWOOZ Compact Top Bar (Single Row, Zero Clutter) -->
+      <div class="bg-[#121214] border-2 border-[#09090A] p-2" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#18181A] border border-[#2E2F33]">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-[#09090A] border-2 border-[#6BC349] flex items-center justify-center shrink-0">
+              <img src="/assets/conduit-128.png" alt="" class="w-5 h-5 object-contain" />
+            </div>
+            <div>
+              <h2 class="font-mc-ten text-lg text-[#EDEBE4] uppercase leading-none tracking-wide">REALM NAVIGATION RADAR</h2>
+              <div class="h-[2px] w-48 bg-[#6BC349] mt-1"></div>
+            </div>
+          </div>
+
+          <!-- UMI Bone-Cream 3D Keycaps & Chunkbase Biome Seed Map -->
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            <button type="button" onclick="copyCoords('-8548472298884914117')"
+              class="bg-[#EDEBE4] text-[#09090A] px-2.5 py-1 border-2 border-[#09090A] font-mojangles font-bold tabular-nums cursor-pointer"
+              style="box-shadow: inset 0 2px 0 #FFFFFF, inset 0 -2px 0 #8C8D90;" title="Click to copy Realm Bedrock Seed">
+              SEED -8548472298884914117
+            </button>
+            <a href="https://www.chunkbase.com/apps/seed-map#seed=-8548472298884914117&amp;platform=bedrock_1_21_60&amp;dimension=overworld&amp;x=915&amp;z=-295&amp;zoom=0.5"
+              target="_blank" rel="noopener noreferrer"
+              class="ore-btn ore-btn-primary px-3 py-1 text-[11px] font-mono uppercase no-underline">
+              <span>Biome Map ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN 2-COLUMN WORKSTATION: 8-Col Full-Height Tactical Map + 4-Col Tabbed Side Drawer -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+        <!-- LEFT 8 COLS: IsleMaps X/Z Rulers + Vertical Tool Strip + 540px Canvas + Vector Telemetry -->
+        <div class="lg:col-span-8 flex flex-col gap-2">
+          <div class="relative border-2 border-[#09090A] bg-[#0B0B0C] select-none overflow-hidden" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+
+            <!-- TOP X-AXIS RULER (Isle Maps Style) -->
+            <div class="flex border-b border-white/15 bg-[#121214]">
+              <div class="w-8 h-6 shrink-0 border-r border-white/15 flex items-center justify-center font-mono text-[9px] text-[#6BC349] font-bold">XZ</div>
+              <canvas id="radarRulerX" class="h-6 flex-1 min-w-0 block bg-[#121214]"></canvas>
+            </div>
+
+            <div class="relative flex">
+              <!-- LEFT Z-AXIS RULER (Isle Maps Style) -->
+              <canvas id="radarRulerZ" class="w-8 h-[540px] block bg-[#121214] border-r border-white/15 shrink-0"></canvas>
+
+              <!-- LEFT VERTICAL TACTICAL TOOL STRIP (Isle Maps + Chunkbase Tools) -->
+              <div class="absolute top-3 left-11 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-xs">
+                <button type="button" id="toolBtn-pan" onclick="setRadarTool('pan')" title="Pan & Inspect (Esc)" class="p-2 bg-[#3C8527] text-white border-b border-white/15 cursor-pointer">✥</button>
+                <button type="button" id="toolBtn-measure" onclick="setRadarTool('measure')" title="Measure Distance & Taxicab Steps" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">📏</button>
+                <button type="button" id="toolBtn-zone" onclick="setRadarTool('zone')" title="Draw Territory Polygon (Dbl-Click to Finish)" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">⬡</button>
+                <button type="button" id="layerBtn-slime" onclick="toggleRadarLayer('slime')" title="Toggle Bedrock Slime Chunks" class="p-2 text-white/60 hover:text-[#6BC349] border-b border-white/15 cursor-pointer">🟩</button>
+                <button type="button" id="layerBtn-terrain" onclick="toggleRadarLayer('terrain')" title="Toggle Real World Overhead Map" class="p-2 text-[#6BC349] bg-[#3C8527]/30 cursor-pointer">🗺️</button>
+              </div>
+
+              <!-- TOP FLOATING DIMENSION & LAYER HUD -->
+              <div class="absolute top-3 left-24 right-12 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <div class="pointer-events-auto flex items-center border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px]">
+                  <button type="button" id="radarModeOverworldBtn" onclick="setRadarMode('overworld')" class="px-2.5 py-1 font-bold tracking-wider bg-[#3C8527] text-white cursor-pointer">OVERWORLD 1:1</button>
+                  <button type="button" id="radarModeNetherBtn" onclick="setRadarMode('nether')" class="px-2.5 py-1 font-bold tracking-wider text-white/60 hover:text-white cursor-pointer">[Y] NETHER ÷8</button>
+                  <button type="button" id="radarNightToggleBtn" onclick="toggleRadarNightMode()" class="border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#E2FD52] cursor-pointer" title="Toggle Day / Night Light Map">☀ DAY</button>
+                  <button type="button" onclick="resetRadarViewToCitadel()" class="border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#6BC349] cursor-pointer">CITADEL</button>
+                </div>
+
+                <div class="pointer-events-auto flex items-center gap-1 border-2 border-[#09090A] bg-[#121214]/95 p-1 font-mono text-[10px]">
+                  <button type="button" id="layerBtn-grid" onclick="toggleRadarLayer('grid')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CHUNK GRID</button>
+                  <button type="button" id="layerBtn-water" onclick="toggleRadarLayer('water')" class="px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-[#38BDF8] cursor-pointer">WATER</button>
+                  <button type="button" id="layerBtn-pins" onclick="toggleRadarLayer('pins')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">PINS</button>
+                  <button type="button" id="layerBtn-crew" onclick="toggleRadarLayer('crew')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CREW</button>
+                  <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">VECTOR</button>
+                </div>
+              </div>
+
+              <!-- TOP-RIGHT ZOOM CONTROLS -->
+              <div class="absolute top-3 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-xs select-none rounded-none">
+                <button type="button" onclick="zoomRadarMap(1.3)" title="Zoom In" class="border-b border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer rounded-none">+</button>
+                <button type="button" onclick="zoomRadarMap(1 / 1.3)" title="Zoom Out" class="px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer rounded-none">-</button>
+              </div>
+
+              <!-- RIGHT-SIDE VERTICAL Y-LEVEL ELEVATION SLICE GAUGE -->
+              <div id="radarYSliceRail" class="absolute top-20 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px] select-none rounded-none">
+                <div class="px-1.5 py-1 text-center font-bold text-white/40 border-b border-white/15 tracking-tighter">Y-LVL</div>
+                <div id="radarYSliceButtons" class="flex flex-col"></div>
+              </div>
+
+              <!-- MAIN INTERACTIVE CANVAS -->
+              <canvas id="realmTacticalCanvas" class="h-[540px] flex-1 min-w-0 block cursor-crosshair touch-none"></canvas>
+
+              <!-- ACTIVE TOOL HINT BANNER (Shown when Measure or Territory Polygon tool is active) -->
+              <div id="radarActiveToolBanner" class="hidden absolute bottom-12 left-1/2 -translate-x-1/2 z-10 border border-[#E2FD52] bg-[#09090A]/95 px-3 py-1 font-mono text-[10px] text-[#E2FD52] whitespace-nowrap"></div>
+
+              <!-- CENTERED BOTTOM COORDINATE READOUT (Isle Maps Signature Style) -->
+              <div id="radarCursorHud" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 border border-white/20 bg-[#09090A]/95 px-3 py-1 font-mojangles text-xs text-[#EDEBE4] tabular-nums tracking-wider whitespace-nowrap">
+                (915, -295) <span class="text-white/40 mx-1">|</span> <span class="text-[#6BC349]">CHUNK [57, -19]</span>
+              </div>
+
+              <!-- BOTTOM-RIGHT COMPACT PLATFORM HINT -->
+              <div id="radarInputHintHud" class="pointer-events-none hidden xl:block absolute bottom-3 right-3 border border-white/15 bg-[#09090A]/90 px-2 py-1 font-mono text-[9px] text-white/55">
+                DRAG PAN · SCROLL ZOOM · SHIFT+CLICK BLIP
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Column Vector Telemetry Bar -->
+          <div id="gpsVectorTelemetryCard"></div>
+        </div>
+
+        <!-- RIGHT 4 COLS: Sleek Tabbed Drawer (Player Check-In & Crew | Waypoints | Log Pin) -->
+        <aside class="lg:col-span-4 flex flex-col gap-3">
+
+          <!-- Quick Player Check-In Card -->
+          <div class="xb-panel p-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <span id="radarWhoAmIBadge" class="font-mojangles text-xs uppercase text-[#6BC349]">CHECK IN: DOMSWOOZ</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="pasteCoordsAndCheckIn()"
+                  class="ore-btn px-2 py-0.5 text-[10px] font-mono uppercase">Paste</button>
+                <button type="button" id="radarClearPlayerBtn" onclick="clearRadarPlayerBlip()"
+                  class="hidden ore-btn px-2 py-0.5 text-[10px] font-mono text-warning uppercase">Clear</button>
+              </div>
+            </div>
+            <form onsubmit="handlePlotPlayerBlip(event)" class="grid grid-cols-12 gap-1.5 font-mono text-xs">
+              <input type="text" inputmode="numeric" id="radarPlayerXInput" placeholder="X (915)" onpaste="handleRadarCoordPaste(event)"
+                class="col-span-4 ore-slot ui-input px-2 py-1.5 tabular-nums" />
+              <input type="text" inputmode="numeric" id="radarPlayerZInput" placeholder="Z (-295)"
+                class="col-span-4 ore-slot ui-input px-2 py-1.5 tabular-nums" />
+              <button type="submit" class="col-span-4 ore-btn ore-btn-primary py-1.5 text-[11px] font-bold uppercase">Plot Blip</button>
+            </form>
+            <div id="gpsCrewBlipsBar" class="flex flex-wrap gap-1 pt-0.5"></div>
+          </div>
+
+          <!-- Drawer Tabs: Waypoints Directory vs. Log New Pin -->
+          <div class="xb-panel overflow-hidden flex flex-col flex-1">
+            <div class="grid grid-cols-2 border-b border-white/10 bg-[#141415] font-mono text-[11px] uppercase">
+              <button type="button" id="gpsDrawerTab-pins" onclick="setGpsDrawerTab('pins')"
+                class="py-2.5 font-bold text-[#6BC349] border-b-2 border-[#6BC349] bg-[#1C1C1E] cursor-pointer">
+                Waypoints
+              </button>
+              <button type="button" id="gpsDrawerTab-add" onclick="setGpsDrawerTab('add')"
+                class="py-2.5 font-bold text-white/50 hover:text-white border-b-2 border-transparent cursor-pointer">
+                + Log New Pin
+              </button>
+            </div>
+
+            <!-- Drawer View 1: Compact Waypoints List + Quick Exploration Filter Chips -->
+            <div id="gpsDrawer-pins" class="p-2.5 flex flex-col gap-2 max-h-[460px] overflow-y-auto">
+              <div id="gpsCategoryFilterBar" class="flex flex-wrap items-center gap-1 pb-1.5 border-b border-white/10 font-mono text-[9px] uppercase">
+                <button type="button" id="gpsCatFilter-all" onclick="setGpsCategoryFilter('all')" class="px-2 py-0.5 border border-[#6BC349] bg-[#3C8527]/35 text-[#6BC349] font-bold rounded-none cursor-pointer">ALL</button>
+                <button type="button" id="gpsCatFilter-citadel" onclick="setGpsCategoryFilter('citadel')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">BASE</button>
+                <button type="button" id="gpsCatFilter-portal" onclick="setGpsCategoryFilter('portal')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">PORTAL</button>
+                <button type="button" id="gpsCatFilter-canal" onclick="setGpsCategoryFilter('canal')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">CANAL</button>
+                <button type="button" id="gpsCatFilter-farm" onclick="setGpsCategoryFilter('farm')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">FARM</button>
+                <button type="button" id="gpsCatFilter-poi" onclick="setGpsCategoryFilter('poi')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">POI</button>
+              </div>
+              <div id="gpsTableBody" class="flex flex-col gap-2"></div>
+            </div>
+
+            <!-- Drawer View 2: Log New Landmark Form -->
+            <div id="gpsDrawer-add" class="hidden p-3">
+              <form onsubmit="handleAddLandmark(event)" class="flex flex-col gap-2.5">
+                <div>
+                  <label class="micro-label block mb-1">Landmark Name *</label>
+                  <input type="text" id="gpsNameInput" required placeholder="e.g. Ruined Portal / Village Trading Hall"
+                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="micro-label block mb-1">X *</label>
+                    <input type="number" id="gpsXInput" required placeholder="915" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="micro-label block mb-1">Y *</label>
+                    <input type="number" id="gpsYInput" required placeholder="63" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="micro-label block mb-1">Z *</label>
+                    <input type="number" id="gpsZInput" required placeholder="-295" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="micro-label block mb-1">Dimension</label>
+                    <select id="gpsDimInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
+                      <option value="Overworld">Overworld</option>
+                      <option value="Nether">The Nether</option>
+                      <option value="End">The End</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="micro-label block mb-1">Category / Icon</label>
+                    <select id="gpsCategoryInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
+                      <option value="citadel">Base / Citadel</option>
+                      <option value="portal">Nether Portal / Hub</option>
+                      <option value="canal">Canal / Dock / Boatway</option>
+                      <option value="farm">Farm / Grinder / Mob</option>
+                      <option value="village">Village / Outpost / POI</option>
+                      <option value="cache">Loot Cache / Mine</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="micro-label block mb-1">Notes</label>
+                  <input type="text" id="gpsNotesInput" placeholder="e.g. Connected via Panama Canal boat tunnel"
+                    class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono" />
+                </div>
+                <button type="submit" class="ore-btn ore-btn-primary w-full py-2 mt-1">
+                  <span class="font-mc-ten text-sm uppercase">+ Save Coordinate</span>
+                  <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
+                </button>
+              </form>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SPATIAL RECON DOSSIER ARCHIVE (FLOW CONCEPT 4) ==================== -->
+    <section id="view-gallery" class="hidden flex flex-col gap-3 pt-4">
+
+      <!-- REALM ALBUM VAULT: REFERENCE-EXACT ARCADE SHULKER STAGE -->
+      <div id="archiveVaultStage" class="vault-chamber relative border-2 border-[#23252C] rounded-none px-3 sm:px-6 pt-3 pb-6 overflow-hidden select-none mt-2">
+
+        <!-- Bottom-Left & Bottom-Right Stepped Amber Corner Flourishes (Reference Exact) -->
+        <svg class="pointer-events-none absolute bottom-2 left-2 w-6 h-6" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M2 8 H6 V18 H16 V22 H2 Z" fill="#A16E24"/>
+          <rect x="8" y="12" width="4" height="4" fill="#A16E24"/>
+        </svg>
+        <svg class="pointer-events-none absolute bottom-2 right-2 w-6 h-6 scale-x-[-1]" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M2 8 H6 V18 H16 V22 H2 Z" fill="#A16E24"/>
+          <rect x="8" y="12" width="4" height="4" fill="#A16E24"/>
+        </svg>
+
+        <!-- TOP ARCADE BAR: < BACK TO LOBBY [ESC] | REALM ALBUM VAULT | [05 ONLINE] + LOG -->
+        <div class="relative z-20 flex flex-wrap items-start justify-between gap-3 pb-4">
+          <!-- Top-Left Recessed Back Notch -->
+          <button type="button" onclick="switchTab('mission')"
+            class="flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] hover:border-[#F59E0B] font-mc-ten text-xs tracking-wider uppercase text-[#B8BCC4] hover:text-white rounded-none cursor-pointer transition-colors">
+            <span class="text-[#9CA3AF]">&larr;</span>
+            <span>BACK TO LOBBY <span class="text-[#F59E0B]">[ESC]</span></span>
+          </button>
+
+          <!-- Center Monumental Arcade Title -->
+          <div class="text-center mx-auto order-3 sm:order-2 w-full sm:w-auto">
+            <h2 class="font-mc-ten text-3xl sm:text-4xl lg:text-[42px] leading-none uppercase tracking-wider text-[#F59E0B]"
+              style="text-shadow: 3px 3px 0 #09090A, 0 0 22px rgba(245, 158, 11, 0.28);">
+              REALM ALBUM VAULT
+            </h2>
+            <div class="font-mc-ten text-xs sm:text-sm uppercase tracking-[0.16em] text-[#4ADE80] mt-1">
+              MINECRAFT REALM ARCHIVE
+            </div>
+          </div>
+
+          <!-- Top-Right Online Status + Upload Button -->
+          <div class="flex items-center gap-2 order-2 sm:order-3">
+            <button type="button" onclick="openArchiveUploadModal()"
+              class="px-2.5 py-1.5 bg-[#121318] border border-[#4ADE80]/60 hover:border-[#E2FD52] hover:bg-[#192316] font-mc-ten text-[11px] uppercase tracking-wider text-[#E2FD52] rounded-none cursor-pointer transition-colors">
+              + LOG CAPTURE
+            </button>
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] font-mc-ten text-xs uppercase tracking-wider text-[#B8BCC4] tabular-nums">
+              <span id="archiveStatsBadge">[06 CAPTURES]</span>
+              <span class="text-[#6B7280]">&#9881;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN CAROUSEL ROW: PREV [A] | 3-CARD ISOMETRIC SHULKER STAGE | [D] NEXT -->
+        <div class="relative z-20 flex items-center justify-between gap-2 sm:gap-5 mt-2">
+          <!-- Floating Left Pixel Arrow -->
+          <button type="button" onclick="stepVaultCarousel(-1)" aria-label="Previous Shulker Album"
+            class="vault-arrow-btn vault-arrow-btn-prev shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
+            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block" />
+            <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
+              PREV <span class="text-[#F59E0B]">[A]</span>
+            </span>
+          </button>
+
+          <!-- 3-Slot Isometric Shulker Stage ([Prev] | [Active Center] | [Next]) -->
+          <div id="archiveVaultCarouselTrack" class="flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.16fr)_minmax(0,0.88fr)] items-center gap-4 lg:gap-6 py-3">
+          </div>
+
+          <!-- Floating Right Pixel Arrow -->
+          <button type="button" onclick="stepVaultCarousel(1)" aria-label="Next Shulker Album"
+            class="vault-arrow-btn vault-arrow-btn-next shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
+            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block scale-x-[-1]" />
+            <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
+              <span class="text-[#F59E0B]">[D]</span> NEXT
+            </span>
+          </button>
+        </div>
+
+        <!-- BOTTOM CENTERED PAGINATION DOTS + [ENTER] SELECT ALBUM -->
+        <div class="relative z-20 mt-5 flex flex-col items-center justify-center gap-3">
+          <div id="vaultPaginationDots" class="flex items-center justify-center gap-2.5"></div>
+          <button type="button" onclick="openActiveVaultAlbum()"
+            class="font-mc-ten text-sm sm:text-base uppercase tracking-[0.12em] text-[#D0D1D4] hover:text-white cursor-pointer transition-colors">
+            <span class="text-[#F59E0B]">[ENTER]</span> SELECT ALBUM
+          </button>
+        </div>
+      </div>
+
+      <!-- DOSSIER LIGHTBOX INSPECTOR MODAL (Sharp 0px Ore UI + Scale/Opacity Entrance) -->
+      <div id="archiveLightboxBackdrop" onclick="if(event.target===this) closeArchiveLightbox()"
+        class="hidden fixed inset-0 z-50 bg-[#09090A]/90 flex items-center justify-center p-3 sm:p-6">
+        <div id="archiveLightboxPanel"
+          class="w-full max-w-4xl bg-[#18181A] border-2 border-[#E2FD52] rounded-none flex flex-col overflow-hidden"
+          style="box-shadow: 0 0 24px rgba(226, 253, 82, 0.22), inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+          <!-- Lightbox Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#09090A] border-b border-white/15">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-6 h-6 bg-[#18181A] border border-[#6BC349] flex items-center justify-center shrink-0">
+                <img id="lightboxAlbumIcon" src="/assets/conduit-128.png" alt="" class="w-4 h-4 pixel-art object-contain" />
+              </div>
+              <div class="min-w-0">
+                <div id="lightboxAlbumLoc" class="font-mono text-[10px] uppercase tracking-wider text-[#E2FD52] truncate">LOC: LAKESIDE CITADEL</div>
+                <div id="lightboxPhotoCounter" class="font-mojangles text-xs text-white/70 tabular-nums">CAPTURE 01 / 02</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="lightboxVouchBtn" onclick="vouchCurrentArchiveProof()"
+                class="px-2.5 py-1.5 bg-[#121216] border border-[#6BC349]/70 hover:border-[#E2FD52] hover:bg-[#1A1A20] text-[#6BC349] hover:text-[#E2FD52] text-xs font-mono font-bold uppercase rounded-none cursor-pointer transition-colors tabular-nums">
+                ✓ VOUCH PROOF (1)
+              </button>
+              <button type="button" id="lightboxJumpRadarBtn" onclick="jumpFromLightboxToRadar()"
+                class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-none cursor-pointer">
+                <span>🧭 JUMP TO RADAR</span>
+              </button>
+              <button type="button" onclick="closeArchiveLightbox()"
+                class="ore-btn px-2.5 py-1.5 text-xs font-mono text-white/80 hover:text-white rounded-none cursor-pointer">
+                ESC ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Stage with Prev/Next Controls -->
+          <div id="lightboxStage" class="relative bg-[#09090A] flex items-center justify-center min-h-[260px] sm:min-h-[380px] max-h-[55vh] overflow-hidden select-none">
+            <img id="lightboxMainImg" alt="" class="hidden max-h-[55vh] w-full object-contain block" />
+            <button type="button" onclick="stepArchiveLightbox(-1)" title="Previous Capture (Left Arrow)"
+              class="absolute left-3 top-1/2 -translate-y-1/2 bg-[#09090A]/90 border-2 border-white/25 hover:border-[#E2FD52] hover:text-[#E2FD52] text-white px-3 py-2 font-mono text-sm font-bold rounded-none cursor-pointer">
+              &lt;
+            </button>
+            <button type="button" onclick="stepArchiveLightbox(1)" title="Next Capture (Right Arrow)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 bg-[#09090A]/90 border-2 border-white/25 hover:border-[#E2FD52] hover:text-[#E2FD52] text-white px-3 py-2 font-mono text-sm font-bold rounded-none cursor-pointer">
+              &gt;
+            </button>
+            <div id="lightboxCoordsPill" class="absolute top-3 left-3 bg-[#09090A]/92 border border-[#6BC349] px-2.5 py-1 font-mojangles text-xs text-[#6BC349] tabular-nums rounded-none">
+              XYZ: 915, 63, -295
+            </div>
+            <div id="lightboxTagPill" class="hidden absolute top-3 right-3 bg-[#09090A]/92 border border-[#E2FD52] px-2.5 py-1 font-mojangles text-xs text-[#E2FD52] uppercase rounded-none"></div>
+          </div>
+
+          <!-- Recon Lore Notes + CZ-XXX / SHA-256 Verification Seal -->
+          <div class="p-4 bg-[#18181A] border-t border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="lightboxMetaLine" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]"></div>
+              <div id="lightboxSealBadge" class="font-mono text-[10px] px-2 py-0.5 bg-[#09090A] border border-white/15 text-[#9CA3AF] tabular-nums rounded-none">
+                SEAL: CZ-001 // SHA-256: 8F2A91C4
+              </div>
+            </div>
+            <h3 id="lightboxTitle" class="font-mc-ten text-lg text-white uppercase mt-1"></h3>
+            <p id="lightboxNotes" class="text-xs text-[#A0A0A0] mt-1 leading-relaxed"></p>
+          </div>
+
+          <!-- Interactive Horizontal Filmstrip -->
+          <div id="lightboxFilmstrip" class="flex items-center gap-2 px-4 py-2.5 bg-[#0E0F12] border-t border-white/10 overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- + LOG RECON CAPTURE MODAL (Client-Side 1200px 0.82 WebP/JPEG Compression) -->
+      <div id="archiveUploadModal" onclick="if(event.target===this) closeArchiveUploadModal()"
+        class="hidden fixed inset-0 z-50 bg-[#09090A]/85 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-[#18181A] border-2 border-[#6BC349] rounded-none overflow-hidden"
+          style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-[#09090A] border-b border-white/15">
+            <span class="font-mc-ten text-base text-[#6BC349] uppercase">+ LOG RECON CAPTURE</span>
+            <button type="button" onclick="closeArchiveUploadModal()" class="ore-btn px-2 py-0.5 text-xs font-mono rounded-none cursor-pointer">✕</button>
+          </div>
+          <form onsubmit="handleAddArchiveCapture(event)" class="p-4 flex flex-col gap-3 font-mono text-xs">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="micro-label">Screenshot / Photo * (Auto-Scans In-Game Coordinates)</label>
+                <span class="text-[9px] text-[#6BC349] uppercase">DRAG · CLICK · CTRL+V</span>
+              </div>
+              <input type="file" id="archiveFileInput" accept="image/*" class="hidden" onchange="handleArchiveFilePreview(event)" />
+              <div id="archiveDropZone"
+                onclick="document.getElementById('archiveFileInput').click()"
+                ondragover="event.preventDefault(); this.classList.add('border-[#E2FD52]','bg-[#1E2218]');"
+                ondragleave="this.classList.remove('border-[#E2FD52]','bg-[#1E2218]');"
+                ondrop="handleArchiveFileDrop(event)"
+                class="ore-slot border-2 border-dashed border-white/25 hover:border-[#6BC349] p-4 text-center cursor-pointer transition-colors duration-150 rounded-none">
+                <div class="font-mc-ten text-sm text-[#EDEBE4] uppercase">DROP MINECRAFT SCREENSHOT HERE</div>
+                <div class="text-[10px] text-[#9CA3AF] mt-1">Keep <span class="text-[#6BC349]">Show Coordinates</span> ON in-game — X / Y / Z auto-fills automatically</div>
+              </div>
+              <div id="archiveUploadPreviewWrap" class="hidden mt-2 border-2 border-[#09090A] bg-[#09090A] p-1.5">
+                <img id="archiveUploadPreviewImg" alt="Preview" class="hidden h-36 w-full object-cover block" />
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5 px-1">
+                  <div id="archiveUploadSizeInfo" class="text-[10px] text-[#9CA3AF]"></div>
+                  <div id="archiveOcrStatusBadge" class="text-[10px] font-bold text-[#E2FD52]"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="micro-label block mb-1">Recon Title *</label>
+              <input type="text" id="archiveTitleInput" required placeholder="e.g. Nether Hub Ice Highway Complete"
+                class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="micro-label block mb-1">X</label>
+                <input type="number" id="archiveXInput" placeholder="915" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
+              </div>
+              <div>
+                <label class="micro-label block mb-1">Y</label>
+                <input type="number" id="archiveYInput" placeholder="63" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
+              </div>
+              <div>
+                <label class="micro-label block mb-1">Z</label>
+                <input type="number" id="archiveZInput" placeholder="-295" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="micro-label block mb-1">Theme / Category</label>
+                <select id="archiveThemeInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono rounded-none">
+                  <option value="location">Auto-Cluster by GPS (60 blk)</option>
+                  <option value="lore">Crew Rescues &amp; Lore</option>
+                  <option value="expedition">Expeditions</option>
+                </select>
+              </div>
+              <div>
+                <label class="micro-label block mb-1">Status Badge (Optional)</label>
+                <input type="text" id="archiveBadgeInput" placeholder="e.g. CO-FOUNDER CLUTCH"
+                  class="ore-slot ui-input w-full px-2.5 py-2 text-xs font-mono rounded-none" />
+              </div>
+            </div>
+            <div>
+              <label class="micro-label block mb-1">Reconnaissance Lore Notes</label>
+              <textarea id="archiveNotesInput" rows="2" placeholder="What happened here?"
+                class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none"></textarea>
+            </div>
+            <button type="submit" class="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-sm uppercase rounded-none cursor-pointer">
+              <span>Archive Recon Capture</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CHIBIZANIMUS'S "ULTIMATE BACKPACKER" 5-LEVEL ACHIEVEMENT SYSTEM ==================== -->
+
 
     <!-- ==================== TAB 6: OPERATOR & MODERATOR BACK-END COMMAND CONSOLE ==================== -->
     <section id="view-ops" class="hidden flex flex-col gap-4">
@@ -2985,7 +2977,7 @@
       RARE ACHIEVEMENT UNLOCKED
     </text>
 
-    <!-- UMI Bone-Cream 3D Keycap (+200G) -->
+    <!-- UMI Bone-Cream 3D Keycap (+200 EM) -->
     <g transform="translate(534, 13)" class="cursor-pointer" onclick="hideAchievementFanfare()">
       <rect x="0" y="0" width="84" height="16" fill="#09090A"/>
       <rect x="1" y="1" width="82" height="14" fill="#D0D1D4"/>
@@ -2993,7 +2985,7 @@
       <rect x="1" y="13" width="82" height="2" fill="#8C8D90"/>
       <rect x="4" y="3" width="7" height="10" fill="#107C10"/>
       <rect x="4" y="3" width="7" height="2" fill="#6BC349"/>
-      <text x="46" y="11.5" text-anchor="middle" fill="#141415" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="9.5" font-weight="900" letter-spacing="0.6">+200G</text>
+      <text x="46" y="11.5" text-anchor="middle" fill="#141415" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="9.5" font-weight="900" letter-spacing="0.6">+200 EM</text>
     </g>
   </g>
 
@@ -3137,7 +3129,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     // Level 5 (Hopper / Dropper Automated Pipeline: 13+ food items moving through)
     if ((block.typeId.includes("hopper") || block.typeId.includes("dropper")) &amp;&amp; totalFoodCount &gt;= 13) {
-      player.runCommandAsync(`title @a subtitle All 5 Container Levels Complete • 1000G Earned`);
+      player.runCommandAsync(`title @a subtitle All 5 Container Levels Complete • +1,000 EM Earned`);
       player.runCommandAsync(`title @a title SWOOZ_ACH|5OF5|ULTIMATE BACKPACKER (5/5)`);
       player.runCommandAsync(`playsound ui.toast.challenge_complete @a`);
     }
@@ -3735,7 +3727,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         stackSize: 64,
         totalItems: 1728,
         icon: '/assets/ach-medal-tier1-barrel.svg',
-        tag: 'LEVEL 1 · +150G',
+        tag: 'LEVEL 1 · +150 EM',
         desc: 'Compact 27-slot storage that opens even with a solid block above it, useful in tight spaces or walls. Fill all 27 slots with full 64x stacks (1,728 food items).'
       },
       {
@@ -3746,7 +3738,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         stackSize: 64,
         totalItems: 3456,
         icon: '/assets/ach-medal-tier2-doublechest.svg',
-        tag: 'LEVEL 2 · +250G',
+        tag: 'LEVEL 2 · +250 EM',
         desc: 'Basic stationary 54-slot storage for initial resources, tools, and bulk provisions. Fill all 54 slots with full 64x stacks (3,456 food items).'
       },
       {
@@ -3757,7 +3749,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         stackSize: 64,
         totalItems: 1728,
         icon: '/assets/ach-medal-tier3-ender.svg',
-        tag: 'LEVEL 3 · +200G',
+        tag: 'LEVEL 3 · +200 EM',
         desc: 'Personal 27-slot storage shared across dimensions and linked to any Ender Chest you place. Fill all 27 slots with full 64x stacks (1,728 food items).'
       },
       {
@@ -3768,7 +3760,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         stackSize: 64,
         totalItems: 1728,
         icon: '/assets/ach-medal-tier4-shulker.svg',
-        tag: 'LEVEL 4 · +200G',
+        tag: 'LEVEL 4 · +200 EM',
         desc: 'Portable 27-slot containers that retain their contents when broken, letting you pack full chests into a single inventory slot or inside Ender Chests.'
       },
       {
@@ -3779,7 +3771,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         stackSize: 64,
         totalItems: 832,
         icon: '/assets/ach-medal-tier5-hopper.svg',
-        tag: 'LEVEL 5 · +200G',
+        tag: 'LEVEL 5 · +200 EM',
         desc: 'Once you move 13 food items/stacks between containers, water streams, and processing machines automatically, you are awarded: "ULTIMATE BACKPACKER"!'
       }
     ];
@@ -4239,8 +4231,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       '/quests': 'shared',
       '/vault': 'vault',
       '/gps': 'gps',
-      '/backpacker': 'backpack',
-      '/backpack': 'backpack',
+      '/backpacker': 'shared',
+      '/backpack': 'shared',
       '/archive': 'gallery',
       '/gallery': 'gallery',
       '/ops': 'ops',
@@ -4814,7 +4806,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         opsSidebarBtn.style.display = isOperator ? 'inline-flex' : 'none';
       }
 
-      ['shared', 'vault', 'gps', 'backpack', 'gallery', 'ops'].forEach(t => {
+      if (state.activeTab === 'backpack') state.activeTab = 'shared';
+      const teleEmEl = document.getElementById('telemetryPlayerEmeralds');
+      if (teleEmEl && typeof getCasinoRosterProfile === 'function') {
+        teleEmEl.textContent = Number(getCasinoRosterProfile(state.activePlayer).emeralds || 0).toLocaleString() + ' EM';
+      }
+      ['shared', 'vault', 'gps', 'gallery', 'ops'].forEach(t => {
         const btn = document.getElementById('tab-' + t);
         const view = document.getElementById('view-' + t);
         if (!btn || !view) return;
@@ -7219,7 +7216,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!backdrop) return;
       backdrop.classList.remove('is-open');
       playUiSound('click');
-      setTimeout(() => backdrop.classList.add('hidden'), 180);
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        const lbImg = document.getElementById('lightboxMainImg');
+        if (lbImg) { lbImg.classList.add('hidden'); lbImg.removeAttribute('src'); }
+      }, 180);
     }
 
     function stepArchiveLightbox(delta) {
@@ -7241,8 +7242,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       document.getElementById('lightboxAlbumIcon').src = spriteMeta.src;
       document.getElementById('lightboxAlbumLoc').textContent = `SHULKER: ${album.label}`;
       document.getElementById('lightboxPhotoCounter').textContent = `CAPTURE ${String(archiveUiState.lightboxIndex + 1).padStart(2, '0')} / ${String(album.items.length).padStart(2, '0')}`;
-      document.getElementById('lightboxMainImg').src = item.src;
-      document.getElementById('lightboxMainImg').alt = item.title;
+      const lbImg = document.getElementById('lightboxMainImg');
+      if (lbImg) {
+        if (item.src && (item.src.startsWith('data:image/') || item.src.startsWith('/') || item.src.startsWith('http'))) {
+          lbImg.src = item.src;
+          lbImg.alt = item.title || '';
+          lbImg.classList.remove('hidden');
+        } else {
+          lbImg.removeAttribute('src');
+          lbImg.classList.add('hidden');
+        }
+      }
 
       const hasCoord = typeof item.x === 'number' && typeof item.z === 'number';
       document.getElementById('lightboxCoordsPill').textContent = hasCoord ? `XYZ: ${item.x}, ${item.y ?? 64}, ${item.z}` : 'NO COORDS LOGGED';
@@ -7304,6 +7314,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function openArchiveUploadModal() {
       archiveUiState.pendingCompressedDataUrl = null;
       document.getElementById('archiveUploadPreviewWrap')?.classList.add('hidden');
+      const prevResetImg = document.getElementById('archiveUploadPreviewImg');
+      if (prevResetImg) { prevResetImg.classList.add('hidden'); prevResetImg.removeAttribute('src'); }
       const badge = document.getElementById('archiveOcrStatusBadge');
       if (badge) badge.textContent = '';
       document.getElementById('archiveUploadModal')?.classList.remove('hidden');
@@ -7431,7 +7443,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           }
           archiveUiState.pendingCompressedDataUrl = dataUrl;
           const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
-          document.getElementById('archiveUploadPreviewImg').src = dataUrl;
+          const prevImg = document.getElementById('archiveUploadPreviewImg');
+          if (prevImg && dataUrl && dataUrl.startsWith('data:image/')) {
+            prevImg.src = dataUrl;
+            prevImg.classList.remove('hidden');
+          }
           document.getElementById('archiveUploadSizeInfo').textContent = `${cw}×${ch}px · ~${kb} KB WebP`;
           document.getElementById('archiveUploadPreviewWrap').classList.remove('hidden');
           // Kick off automatic in-screenshot coordinate OCR!
@@ -7607,6 +7623,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const bp = getPlayerBackpack(player);
         const food = getFoodMeta(bp.foodId);
         const totalCompleted = getPlayerCompletedBackpackTiers(player);
+        const tierEmMap = { 1: 150, 2: 250, 3: 200, 4: 200, 5: 200 };
+        const earnedEm = (tierEmMap[levelId] || 200) + (totalCompleted >= 5 ? 1000 : 0);
+        if (typeof getCasinoRosterProfile === 'function') {
+          const rec = getCasinoRosterProfile(player);
+          rec.emeralds = Number(rec.emeralds || 0) + earnedEm;
+          saveState();
+        }
         if (totalCompleted >= 5) {
           triggerAchievementFanfare(
             'ULTIMATE BACKPACKER (5/5)',
@@ -7667,6 +7690,22 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       bp.levels[lvl.id] = nextFilled;
       saveState();
       checkAndCelebrateTierCompletion(state.activePlayer, lvl.id, currentFilled, nextFilled);
+    }
+
+    function incrementBackpackSlots(delta = 1) {
+      const bp = getPlayerBackpack(state.activePlayer);
+      const lvl = BACKPACK_LEVELS.find(l => l.id === bp.activeLevel) || BACKPACK_LEVELS[0];
+      const currentFilled = bp.levels[lvl.id] || 0;
+      const nextFilled = Math.min(lvl.slots, Math.max(0, currentFilled + Number(delta || 1)));
+      bp.foodLocked = true;
+      bp.levels[lvl.id] = nextFilled;
+      saveState();
+      if (currentFilled < lvl.slots && nextFilled >= lvl.slots) {
+        checkAndCelebrateTierCompletion(state.activePlayer, lvl.id, currentFilled, nextFilled);
+      } else {
+        playUiSound('coin');
+        showToast(`${lvl.shortName}: ${nextFilled} / ${lvl.slots} stacks logged (+${nextFilled - currentFilled})!`);
+      }
     }
 
     function maxAllBackpackSlots() {
@@ -9224,6 +9263,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const reasonEl = document.getElementById('casinoReasonBadge');
       if (nameEl) nameEl.textContent = state.activePlayer;
       if (balEl) balEl.textContent = `${Number(profile.emeralds || 0).toLocaleString()} EM`;
+      const teleEm = document.getElementById('telemetryPlayerEmeralds');
+      if (teleEm) teleEm.textContent = `${Number(profile.emeralds || 0).toLocaleString()} EM`;
       if (reasonEl) reasonEl.textContent = casinoUiState.bannerReason || 'DAILY REALM SPIN';
     }
 
