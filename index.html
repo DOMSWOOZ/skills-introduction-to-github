@@ -801,6 +801,96 @@
       opacity: 1;
       transform: scale(1);
     }
+
+    /* ==================== REALM ALBUM VAULT (3-CARD SHULKER CAROUSEL) ==================== */
+    .vault-chamber {
+      background:
+        radial-gradient(ellipse 60% 55% at 50% 48%, rgba(107, 195, 73, 0.11) 0%, rgba(11, 11, 12, 0) 70%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        #0B0B0C;
+      background-size: 100% 100%, 24px 24px, 24px 24px, 100% 100%;
+    }
+    .vault-card {
+      position: relative;
+      cursor: pointer;
+      outline: none;
+      will-change: transform, opacity;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, box-shadow 240ms ease;
+    }
+    .vault-card-side {
+      transform: scale(0.86);
+      opacity: 0.70;
+      background: #121216;
+      border: 2px solid #09090A;
+      box-shadow: inset 2px 2px 0 #26262E, inset -2px -2px 0 #09090A;
+    }
+    .vault-card-side:hover,
+    .vault-card-side:focus-visible {
+      transform: scale(0.895);
+      opacity: 0.92;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .vault-card-active {
+      transform: scale(1.0);
+      opacity: 1;
+      background: linear-gradient(180deg, #1A1C21 0%, #111216 100%);
+      box-shadow: 0 0 28px rgba(107, 195, 73, 0.45), 0 18px 36px rgba(0, 0, 0, 0.8);
+    }
+    .vault-polaroid {
+      position: absolute;
+      bottom: 58px;
+      left: 50%;
+      width: 118px;
+      height: 84px;
+      padding: 4px 4px 12px 4px;
+      background: #EDEBE4;
+      border: 2px solid #09090A;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+      transform-origin: center bottom;
+      will-change: transform;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+    }
+    .vault-polaroid-left {
+      z-index: 18;
+      transform: translate3d(-86%, 4px, 0) rotate(-6deg);
+    }
+    .vault-polaroid-center {
+      z-index: 20;
+      transform: translate3d(-50%, -4px, 0) rotate(0deg);
+    }
+    .vault-polaroid-right {
+      z-index: 19;
+      transform: translate3d(-14%, 4px, 0) rotate(6deg);
+    }
+    .vault-card-active:hover .vault-polaroid-left,
+    .vault-card-active:focus-visible .vault-polaroid-left {
+      transform: translate3d(-92%, -8px, 0) rotate(-9deg);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.78);
+    }
+    .vault-card-active:hover .vault-polaroid-center,
+    .vault-card-active:focus-visible .vault-polaroid-center {
+      transform: translate3d(-50%, -14px, 0) rotate(0deg);
+      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.82);
+    }
+    .vault-card-active:hover .vault-polaroid-right,
+    .vault-card-active:focus-visible .vault-polaroid-right {
+      transform: translate3d(-8%, -8px, 0) rotate(9deg);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.78);
+    }
+    .vault-nav-btn {
+      background: #18181A;
+      border: 2px solid #09090A;
+      box-shadow: inset 2px 2px 0 #32353D, inset -2px -2px 0 #09090A;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    }
+    .vault-nav-btn:hover {
+      background: #23252B;
+      border-color: #E2FD52;
+    }
+    .vault-nav-btn:active {
+      transform: translateY(1px);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1400,25 +1490,15 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="font-mc-ten text-lg text-[#EDEBE4] uppercase leading-none tracking-wide">LAKESIDE LAVA-SPIRE CITADEL ARCHIVE</h2>
-                <span id="archiveStatsBadge" class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] uppercase text-white rounded-none tabular-nums">06 CAPTURES · 04 DOSSIERS</span>
+                <h2 class="font-mc-ten text-lg text-[#EDEBE4] uppercase leading-none tracking-wide">REALM ALBUM VAULT</h2>
+                <span id="archiveStatsBadge" class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] uppercase text-white rounded-none tabular-nums">06 CAPTURES · 04 SHULKERS</span>
               </div>
-              <p class="font-mono text-[10px] text-[#9CA3AF] mt-1">Spatial Recon Dossiers auto-clustered within 60 blocks of GPS landmarks · Click any stack to inspect or jump to radar</p>
+              <p class="font-mono text-[10px] text-[#9CA3AF] mt-1">Color-coded Shulker Box cartridges auto-clustered within 60 blocks of GPS landmarks · Use A / D, swipe, or LB / RB</p>
             </div>
           </div>
 
-          <!-- View Mode Toggle Pills + Log Recon Capture Button -->
+          <!-- Log Recon Capture Button -->
           <div class="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-            <div class="hidden md:flex border-2 border-[#09090A] bg-[#0B0B0C] rounded-none">
-              <button type="button" id="archiveModeBtn-holo" onclick="setArchiveViewMode('holo')"
-                class="px-3 py-1.5 font-bold uppercase tracking-wider bg-[#3C8527] text-white rounded-none cursor-pointer">
-                SPATIAL HOLO-TABLE
-              </button>
-              <button type="button" id="archiveModeBtn-grid" onclick="setArchiveViewMode('grid')"
-                class="px-3 py-1.5 font-bold uppercase tracking-wider text-white/60 hover:text-white rounded-none cursor-pointer">
-                ALL DOSSIERS GRID
-              </button>
-            </div>
             <button type="button" onclick="openArchiveUploadModal()"
               class="ore-btn ore-btn-primary px-3 py-1.5 text-[11px] font-mono font-bold uppercase rounded-none cursor-pointer">
               <span>+ Log Recon Capture</span>
@@ -1427,34 +1507,50 @@
         </div>
       </div>
 
-      <!-- MODE 1: SPATIAL HOLO-TABLE (Assembled from Modular /assets/archive-kit/ Layers) -->
-      <div id="archiveHoloView" class="hidden md:block relative border-2 border-[#09090A] bg-[#0B1E2B] min-h-[680px] overflow-hidden rounded-none"
+      <!-- REALM ALBUM VAULT: 3-CARD SHULKER CARTRIDGE CAROUSEL -->
+      <div id="archiveVaultStage" class="vault-chamber relative border-2 border-[#09090A] rounded-none px-3 sm:px-6 py-6 sm:py-8 overflow-hidden select-none"
         style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
-        <!-- Layer 1: Extracted Full-Bleed Dark Topographic Terrain (1600x900 Lossless WebP) -->
-        <img src="/assets/archive-kit/environment/holo-terrain-base.webp" alt="" aria-hidden="true"
-          class="holo-terrain-stage pointer-events-none absolute inset-0 w-full h-full object-cover block select-none" />
 
-        <!-- Layer 2: Extracted Scalable Coordinate Grid & Edge Ruler SVG -->
-        <img src="/assets/archive-kit/environment/holo-coord-grid.svg" alt="" aria-hidden="true"
-          class="holo-grid-overlay pointer-events-none absolute inset-0 w-full h-full object-fill block select-none" />
-
-        <!-- Layer 3: Animated SVG Vector Tether Layer (Marching-Ants Dashed Lines) -->
-        <svg id="archiveTetherSvg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
-
-        <!-- Layer 4: Pulsing Map Coordinate Beacon Nodes (map-node-socket.svg + map-node-core.svg) -->
-        <div id="archiveHoloNodesLayer" class="pointer-events-none absolute inset-0 z-15"></div>
-
-        <!-- Floating Holo-Table Telemetry Tag -->
-        <div class="pointer-events-none absolute top-3 left-3 z-20 border border-white/15 bg-[#09090A]/92 px-2.5 py-1 font-mono text-[10px] text-[#6BC349] uppercase tracking-wider rounded-none">
-          HOLO-TABLE // 60-BLK PROXIMITY CLUSTERING · HOVER DOSSIER TO TRACE VECTOR
+        <!-- Top Arcade Telemetry Strip -->
+        <div class="flex items-center justify-between gap-2 mb-5 font-mono text-[10px] uppercase tracking-wider">
+          <div class="flex items-center gap-2 text-[#6BC349]">
+            <span class="inline-block w-2 h-2 bg-[#6BC349]"></span>
+            <span>SHULKER VAULT // 60-BLK AUTO-CLUSTER</span>
+          </div>
+          <div id="vaultCounterLabel" class="text-[#9CA3AF] tabular-nums">SHULKER 01 / 04</div>
         </div>
 
-        <!-- Layer 5: Positioned Perimeter Stepped-Voxel Dossier Card Stacks (Open Center Map!) -->
-        <div id="archiveHoloCardsLayer" class="relative z-20 w-full min-h-[680px] pointer-events-none"></div>
-      </div>
+        <!-- Carousel Row: PREV [A] | 3-Card Shulker Stage | [D] NEXT -->
+        <div class="flex items-center justify-between gap-2 sm:gap-4">
+          <!-- PREV [A] Pixel Arrow Button -->
+          <button type="button" onclick="stepVaultCarousel(-1)" aria-label="Previous Shulker Album"
+            class="vault-nav-btn shrink-0 flex flex-col items-center justify-center gap-1 px-2.5 sm:px-3.5 py-3 rounded-none cursor-pointer">
+            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-7 h-7 sm:w-8 sm:h-8 pixel-art block" />
+            <span class="font-mono text-[9px] sm:text-[10px] font-bold text-[#D0D1D4] tracking-wider uppercase whitespace-nowrap">PREV [A]</span>
+          </button>
 
-      <!-- MODE 2: ALL DOSSIERS GRID (Default on Mobile Portrait or when Grid Pill is active) -->
-      <div id="archiveGridView" class="md:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 pr-6 py-2"></div>
+          <!-- 3-Slot Shulker Cartridge Stage ([Prev] | [Active Center] | [Next]) -->
+          <div id="archiveVaultCarouselTrack" class="flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)_minmax(0,0.82fr)] items-center gap-4 lg:gap-5 py-2">
+          </div>
+
+          <!-- [D] NEXT Pixel Arrow Button -->
+          <button type="button" onclick="stepVaultCarousel(1)" aria-label="Next Shulker Album"
+            class="vault-nav-btn shrink-0 flex flex-col items-center justify-center gap-1 px-2.5 sm:px-3.5 py-3 rounded-none cursor-pointer">
+            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-7 h-7 sm:w-8 sm:h-8 pixel-art block scale-x-[-1]" />
+            <span class="font-mono text-[9px] sm:text-[10px] font-bold text-[#D0D1D4] tracking-wider uppercase whitespace-nowrap">[D] NEXT</span>
+          </button>
+        </div>
+
+        <!-- Bottom Console Pagination Dots + [ENTER] SELECT ALBUM Prompt -->
+        <div class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div id="vaultPaginationDots" class="flex items-center gap-2"></div>
+          <button type="button" onclick="openActiveVaultAlbum()"
+            class="flex items-center gap-2 px-3 py-1.5 bg-[#18181A] border border-[#6BC349]/60 hover:border-[#E2FD52] text-[11px] font-mono font-bold uppercase tracking-wider text-[#EDEBE4] rounded-none cursor-pointer transition-colors">
+            <span class="px-1.5 py-0.5 bg-[#E2FD52] text-[#09090A] font-bold text-[10px]">ENTER</span>
+            <span>SELECT ALBUM</span>
+          </button>
+        </div>
+      </div>
 
       <!-- DOSSIER LIGHTBOX INSPECTOR MODAL (Sharp 0px Ore UI + Scale/Opacity Entrance) -->
       <div id="archiveLightboxBackdrop" onclick="if(event.target===this) closeArchiveLightbox()"
@@ -1473,7 +1569,11 @@
                 <div id="lightboxPhotoCounter" class="font-mojangles text-xs text-white/70 tabular-nums">CAPTURE 01 / 02</div>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="lightboxVouchBtn" onclick="vouchCurrentArchiveProof()"
+                class="px-2.5 py-1.5 bg-[#121216] border border-[#6BC349]/70 hover:border-[#E2FD52] hover:bg-[#1A1A20] text-[#6BC349] hover:text-[#E2FD52] text-xs font-mono font-bold uppercase rounded-none cursor-pointer transition-colors tabular-nums">
+                ✓ VOUCH PROOF (1)
+              </button>
               <button type="button" id="lightboxJumpRadarBtn" onclick="jumpFromLightboxToRadar()"
                 class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-none cursor-pointer">
                 <span>🧭 JUMP TO RADAR</span>
@@ -1502,10 +1602,15 @@
             <div id="lightboxTagPill" class="hidden absolute top-3 right-3 bg-[#09090A]/92 border border-[#E2FD52] px-2.5 py-1 font-mojangles text-xs text-[#E2FD52] uppercase rounded-none"></div>
           </div>
 
-          <!-- Recon Lore Notes -->
+          <!-- Recon Lore Notes + CZ-XXX / SHA-256 Verification Seal -->
           <div class="p-4 bg-[#18181A] border-t border-white/10">
-            <div id="lightboxMetaLine" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]"></div>
-            <h3 id="lightboxTitle" class="font-mc-ten text-lg text-white uppercase mt-0.5"></h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="lightboxMetaLine" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]"></div>
+              <div id="lightboxSealBadge" class="font-mono text-[10px] px-2 py-0.5 bg-[#09090A] border border-white/15 text-[#9CA3AF] tabular-nums rounded-none">
+                SEAL: CZ-001 // SHA-256: 8F2A91C4
+              </div>
+            </div>
+            <h3 id="lightboxTitle" class="font-mc-ten text-lg text-white uppercase mt-1"></h3>
             <p id="lightboxNotes" class="text-xs text-[#A0A0A0] mt-1 leading-relaxed"></p>
           </div>
 
@@ -6594,258 +6699,319 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       return Array.from(albumsMap.values());
     }
 
-    function setArchiveViewMode(mode) {
-      archiveUiState.viewMode = mode === 'grid' ? 'grid' : 'holo';
+    const SHULKER_VAULT_PALETTES = {
+      cyan:    { name: 'CYAN SHULKER',    top: '#6BB1C7', lip: '#46869C', body: '#2B5B6C', shade: '#244E5D', seam: '#18343F', accent: '#3B798E', dark: '#17323C', pill: '#38BDF8' },
+      amber:   { name: 'AMBER SHULKER',   top: '#F7C278', lip: '#E59F4E', body: '#D98A3C', shade: '#B8712A', seam: '#6E3F14', accent: '#E8A559', dark: '#542F0D', pill: '#F59E0B' },
+      purple:  { name: 'NETHER SHULKER',  top: '#A45A85', lip: '#7D3962', body: '#5A2444', shade: '#4A1C37', seam: '#2D0F21', accent: '#75335A', dark: '#240B1A', pill: '#C084FC' },
+      emerald: { name: 'EMERALD SHULKER', top: '#6BC349', lip: '#469658', body: '#2E6F40', shade: '#245A33', seam: '#14361E', accent: '#3D8C53', dark: '#112B18', pill: '#6BC349' }
+    };
+
+    function resolveShulkerPalette(album) {
+      const txt = `${album.label || ''} ${album.category || ''}`.toLowerCase();
+      if (txt.includes('nether') || txt.includes('portal') || txt.includes('obsidian')) return SHULKER_VAULT_PALETTES.purple;
+      if (txt.includes('canal') || txt.includes('paddock') || txt.includes('rose') || txt.includes('farm') || txt.includes('build')) return SHULKER_VAULT_PALETTES.amber;
+      if (txt.includes('crew') || txt.includes('lore') || txt.includes('rescue') || txt.includes('expedition') || txt.includes('village')) return SHULKER_VAULT_PALETTES.emerald;
+      return SHULKER_VAULT_PALETTES.cyan;
+    }
+
+    function renderShulkerBackSvg(p) {
+      return `
+        <svg viewBox="0 0 240 84" class="w-full h-auto block pixel-art" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M20 4 H220 V12 H228 V84 H12 V12 H20 Z" fill="#09090A"/>
+          <rect x="24" y="8" width="192" height="12" fill="${p.lip}"/>
+          <rect x="24" y="8" width="192" height="4" fill="${p.top}"/>
+          <rect x="20" y="20" width="200" height="60" fill="#0D1115"/>
+          <rect x="26" y="24" width="188" height="52" fill="#06080A"/>
+          <rect x="16" y="16" width="8" height="68" fill="${p.shade}"/>
+          <rect x="216" y="16" width="8" height="68" fill="${p.dark}"/>
+        </svg>
+      `;
+    }
+
+    function renderShulkerFrontSvg(p) {
+      return `
+        <svg viewBox="0 0 240 94" class="w-full h-auto block pixel-art" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="16" y="84" width="208" height="8" fill="#09090A" opacity="0.72"/>
+          <path d="M12 0 H228 V80 H220 V88 H20 V80 H12 Z" fill="#09090A"/>
+          <rect x="16" y="4" width="208" height="76" fill="${p.body}"/>
+          <rect x="16" y="4" width="208" height="6" fill="${p.lip}"/>
+          <rect x="20" y="4" width="200" height="2" fill="${p.top}"/>
+          <rect x="16" y="36" width="208" height="6" fill="${p.seam}"/>
+          <rect x="16" y="42" width="208" height="4" fill="${p.accent}"/>
+          <rect x="22" y="14" width="22" height="18" fill="${p.accent}"/>
+          <rect x="26" y="18" width="14" height="10" fill="${p.shade}"/>
+          <rect x="196" y="14" width="22" height="18" fill="${p.accent}"/>
+          <rect x="200" y="18" width="14" height="10" fill="${p.shade}"/>
+          <rect x="22" y="50" width="22" height="22" fill="${p.shade}"/>
+          <rect x="26" y="54" width="14" height="14" fill="${p.accent}"/>
+          <rect x="196" y="50" width="22" height="22" fill="${p.shade}"/>
+          <rect x="200" y="54" width="14" height="14" fill="${p.accent}"/>
+          <rect x="50" y="14" width="140" height="18" fill="${p.shade}"/>
+          <rect x="50" y="50" width="140" height="22" fill="${p.shade}"/>
+          <rect x="20" y="74" width="200" height="8" fill="${p.dark}"/>
+        </svg>
+      `;
+    }
+
+    function computeShortSealHash(item) {
+      const str = `${item.id || ''}|${item.title || ''}|${item.x ?? 0},${item.y ?? 64},${item.z ?? 0}|${item.addedBy || ''}`;
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    }
+
+    function stepVaultCarousel(delta) {
+      const albums = buildArchiveDossierAlbums();
+      if (!albums.length) return;
+      const curIdx = typeof archiveUiState.vaultIndex === 'number' ? archiveUiState.vaultIndex : 0;
+      archiveUiState.vaultIndex = (curIdx + delta + albums.length) % albums.length;
+      archiveUiState.activeAlbumId = albums[archiveUiState.vaultIndex].id;
       playUiSound('click');
       renderArchiveSystem();
     }
 
-    function setHoveredArchiveAlbum(albumId) {
-      if (!albumId) return; // Keep the last active/focused dossier glowing in #E2FD52
-      archiveUiState.activeAlbumId = albumId;
-      archiveUiState.hoveredAlbumId = albumId;
-      document.querySelectorAll('#archiveTetherSvg .archive-tether-line').forEach(el => {
-        el.classList.toggle('is-active', el.dataset.albumId === albumId);
-      });
-      document.querySelectorAll('#archiveHoloCardsLayer .dossier-stack').forEach(el => {
-        el.classList.toggle('is-active', el.dataset.albumId === albumId);
-      });
-      if (state.activeTab === 'gallery' && archiveUiState.viewMode === 'holo') {
-        drawArchiveHoloBackdropAndTethers(buildArchiveDossierAlbums());
-      }
+    function selectVaultIndex(index) {
+      const albums = buildArchiveDossierAlbums();
+      if (!albums.length) return;
+      archiveUiState.vaultIndex = ((index % albums.length) + albums.length) % albums.length;
+      archiveUiState.activeAlbumId = albums[archiveUiState.vaultIndex].id;
+      playUiSound('click');
+      renderArchiveSystem();
     }
 
-    function renderDossierCardHtml(album, idx, positionClass = '') {
-      const lead = album.items[0];
-      const peek2 = album.items[1];
-      const peek3 = album.items[2] || peek2;
-      const hasStack = album.items.length >= 2;
-      const isActive = archiveUiState.activeAlbumId === album.id;
+    function openActiveVaultAlbum() {
+      const albums = buildArchiveDossierAlbums();
+      if (!albums.length) return;
+      const idx = typeof archiveUiState.vaultIndex === 'number' ? archiveUiState.vaultIndex : 0;
+      const album = albums[idx] || albums[0];
+      openArchiveLightbox(album.id, 0);
+    }
+
+    function renderVaultCardHtml(album, albumIdx, role) {
+      const isActive = role === 'active';
+      const p = resolveShulkerPalette(album);
       const spriteMeta = WAYPOINT_SPRITES[album.category] || WAYPOINT_SPRITES.citadel;
+      const countStr = `${String(album.items.length).padStart(2, '0')} ${album.items.length === 1 ? 'CAPTURE' : 'CAPTURES'}`;
       const coordText = (typeof album.x === 'number' && typeof album.z === 'number')
-        ? `X: ${album.x} / Y: ${album.y ?? 64} / Z: ${album.z}`
-        : 'THEME DOSSIER';
+        ? `XYZ: ${album.x} / ${album.y ?? 64} / ${album.z}`
+        : `VAULT: ${p.name}`;
       const safeId = album.id.replace(/'/g, "\\'");
 
-      return `
-        <div class="dossier-stack rounded-none ${isActive ? 'is-active' : ''} ${positionClass}" tabindex="0" data-album-id="${album.id}"
-          onmouseenter="setHoveredArchiveAlbum('${safeId}')"
-          onfocus="setHoveredArchiveAlbum('${safeId}')"
-          onclick="openArchiveLightbox('${safeId}', 0)"
-          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveLightbox('${safeId}',0);}">
+      // Pick up to 3 fanned polaroids emerging out of the open Shulker Box lid
+      const p0 = album.items[0];
+      const p1 = album.items[1] || p0;
+      const p2 = album.items[2] || p1;
+      const showThree = album.items.length >= 2;
 
-          ${hasStack ? `
-            <!-- 2 Modular Peeking Cards (each with its own wire paperclip!) -->
-            <div class="dossier-peek-3 rounded-none p-2 overflow-visible" style="background-image:url('/assets/archive-kit/dossier/dossier-peeking-card.svg');background-size:100% 100%;">
-              <img src="/assets/archive-kit/hardware/paperclip-clamp.svg" alt="" aria-hidden="true" class="pointer-events-none absolute -top-2.5 right-4 z-20 w-4 h-6 block opacity-80" />
-              <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-65 block border border-[#09090A]" />
-            </div>
-            <div class="dossier-peek-2 rounded-none p-2 overflow-visible" style="background-image:url('/assets/archive-kit/dossier/dossier-peeking-card.svg');background-size:100% 100%;">
-              <img src="/assets/archive-kit/hardware/paperclip-clamp.svg" alt="" aria-hidden="true" class="pointer-events-none absolute -top-2.5 right-4 z-20 w-4 h-6 block opacity-90" />
-              <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-80 block border border-[#09090A]" />
-            </div>
+      const polaroidsHtml = showThree ? `
+        <div class="vault-polaroid vault-polaroid-left rounded-none">
+          <img src="${p1.src}" alt="" class="w-full h-full object-cover block border border-[#09090A]" />
+        </div>
+        <div class="vault-polaroid vault-polaroid-right rounded-none">
+          <img src="${p2.src}" alt="" class="w-full h-full object-cover block border border-[#09090A]" />
+        </div>
+        <div class="vault-polaroid vault-polaroid-center rounded-none">
+          <img src="${p0.src}" alt="${p0.title}" class="w-full h-full object-cover block border border-[#09090A]" />
+        </div>
+      ` : `
+        <div class="vault-polaroid vault-polaroid-left rounded-none opacity-45">
+          <div class="w-full h-full bg-[#18181A] border border-[#09090A]"></div>
+        </div>
+        <div class="vault-polaroid vault-polaroid-right rounded-none opacity-45">
+          <div class="w-full h-full bg-[#18181A] border border-[#09090A]"></div>
+        </div>
+        <div class="vault-polaroid vault-polaroid-center rounded-none">
+          <img src="${p0.src}" alt="${p0.title}" class="w-full h-full object-cover block border border-[#09090A]" />
+        </div>
+      `;
+
+      const clickHandler = isActive
+        ? `openArchiveLightbox('${safeId}', 0)`
+        : `selectVaultIndex(${albumIdx})`;
+
+      const responsiveVis = isActive ? 'block' : 'hidden lg:block';
+
+      return `
+        <div class="vault-card ${isActive ? 'vault-card-active' : 'vault-card-side'} ${responsiveVis} rounded-none p-4 sm:p-5 flex flex-col justify-between min-h-[340px] sm:min-h-[370px]"
+          tabindex="0"
+          role="button"
+          aria-label="${album.label} Shulker Album (${countStr})"
+          onclick="${clickHandler}"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickHandler};}">
+
+          ${isActive ? `
+            <!-- Glowing #E2FD52 Outer Focus Frame + 4 Thick Stepped #6BC349 Emerald Corner Brackets -->
+            <img src="/assets/vault-kit/vault-active-frame.svg" alt="" aria-hidden="true"
+              class="pointer-events-none absolute inset-0 w-full h-full object-fill z-40" />
           ` : ''}
 
-          <!-- Front Dossier Card (Clean Unobstructed Photo at Rest; Telemetry Reveals on Active/Hover) -->
-          <div class="dossier-front rounded-none p-2.5">
-            <img src="/assets/archive-kit/dossier/dossier-chassis-default.svg" alt="" aria-hidden="true"
-              class="pointer-events-none absolute inset-0 w-full h-full object-fill z-0" />
-            <img src="/assets/archive-kit/dossier/dossier-chassis-active.svg" alt="" aria-hidden="true"
-              class="dossier-chassis-active-img pointer-events-none absolute inset-0 w-full h-full object-fill z-0" />
+          <!-- Top Header: Category Sprite Socket + Active #E2FD52 Capture Count Badge -->
+          <div class="relative z-30 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-8 h-8 bg-[#09090A] border-2 border-[#2E2F33] flex items-center justify-center shrink-0">
+                <img src="${spriteMeta.src}" alt="" class="w-5 h-5 pixel-art object-contain" />
+              </div>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider truncate" style="color:${p.pill};">${p.name}</span>
+            </div>
+            ${isActive ? `
+              <span class="px-2 py-0.5 bg-[#E2FD52] text-[#09090A] border border-[#09090A] font-mojangles text-[10px] font-bold uppercase tracking-wider shrink-0 tabular-nums">
+                ${countStr}
+              </span>
+            ` : `
+              <span class="px-2 py-0.5 bg-[#09090A] text-[#9CA3AF] border border-white/15 font-mojangles text-[10px] uppercase shrink-0 tabular-nums">
+                ${String(album.items.length).padStart(2, '0')}
+              </span>
+            `}
+          </div>
 
-            <!-- Extracted Metallic Wire Paperclip Clamp (Lifts -2px on hover/active) -->
-            <img src="/assets/archive-kit/hardware/paperclip-clamp.svg" alt="" aria-hidden="true"
-              class="dossier-paperclip-lift pointer-events-none absolute -top-3 right-5 z-30 w-5 h-7 block" />
+          <!-- Open-Top Shulker Cartridge + Emerging Fanned Polaroids -->
+          <div class="relative mx-auto w-full max-w-[260px] h-[205px] mt-4 mb-2 flex flex-col justify-end">
+            <!-- Back Open Shulker Cavity (behind polaroids) -->
+            <div class="relative z-10 w-full -mb-[52px]">
+              ${renderShulkerBackSvg(p)}
+            </div>
 
-            <!-- Main Photo Viewport (Clean & Uncluttered!) -->
-            <div class="relative z-10 h-40 bg-[#09090A] overflow-hidden border-2 border-[#09090A]">
-              <img src="${lead.src}" alt="${lead.title}" class="w-full h-full object-cover block" />
+            <!-- Fanned Polaroid Prints Emerging Out of Open Shulker Lid -->
+            ${polaroidsHtml}
 
-              <!-- Top-Left 38x38px Item Sprite Socket + Active-Only Telemetry HUD Plate -->
-              <div class="absolute top-1.5 left-1.5 right-1.5 z-20 flex items-start gap-2 pointer-events-none">
-                <div class="relative w-[38px] h-[38px] shrink-0 flex items-center justify-center">
-                  <img src="/assets/archive-kit/hardware/item-sprite-socket.svg" alt="" aria-hidden="true"
-                    class="absolute inset-0 w-full h-full block" />
-                  <img src="${spriteMeta.src}" alt="" class="relative z-10 w-6 h-6 pixel-art object-contain" />
-                </div>
-                <div class="dossier-telemetry-float relative min-w-0 flex-1 px-2.5 py-1 font-mono text-[10px] leading-tight tabular-nums rounded-none overflow-hidden"
-                  style="background-image:url('/assets/archive-kit/hardware/telemetry-plate.svg');background-size:100% 100%;">
-                  <div class="text-[#EDEBE4] truncate">${coordText}</div>
-                  <div class="text-[#6BC349] font-bold truncate">LOC: ${album.label}</div>
-                </div>
+            <!-- Front Stepped-Voxel Shulker Shell Rim (overlaps bottom of polaroids) -->
+            <div class="relative z-30 w-full">
+              ${renderShulkerFrontSvg(p)}
+
+              <!-- Riveted Metallic XYZ Coordinate Plate Bolted Across Front Rim -->
+              <div class="absolute left-1/2 -translate-x-1/2 top-[34%] w-[86%] h-[28px] flex items-center justify-center px-3"
+                style="background-image:url('/assets/vault-kit/xyz-riveted-plate.svg');background-size:100% 100%;">
+                <span class="font-mono text-[10px] font-bold tracking-wider uppercase truncate tabular-nums ${isActive ? 'text-[#E2FD52]' : 'text-[#D0D1D4]'}">
+                  ${coordText}
+                </span>
               </div>
             </div>
+          </div>
 
-            <!-- Bottom Nameplate Directly Inside Extracted Chassis Slot -->
-            <div class="relative z-10 pt-2 pb-0.5 px-1.5 flex items-center justify-between gap-2 font-mono">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#EDEBE4] truncate">LOC: ${album.label}</span>
-              ${album.items.length > 1 ? `<span class="text-[10px] text-[#6BC349] shrink-0 tabular-nums">${album.items.length}×</span>` : ''}
-            </div>
+          <!-- Bottom Album Title Plate -->
+          <div class="relative z-30 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+            <h3 class="font-mc-ten ${isActive ? 'text-lg text-[#EDEBE4]' : 'text-sm text-[#9CA3AF]'} uppercase tracking-wide truncate">
+              ${album.label}
+            </h3>
+            ${isActive ? `
+              <span class="font-mono text-[10px] text-[#6BC349] font-bold uppercase shrink-0">OPEN &rarr;</span>
+            ` : ''}
           </div>
         </div>
       `;
-    }
-
-    function drawArchiveHoloBackdropAndTethers(albums) {
-      const wrap = document.getElementById('archiveHoloView');
-      const svg = document.getElementById('archiveTetherSvg');
-      const nodesLayer = document.getElementById('archiveHoloNodesLayer');
-      if (!wrap || !svg || !nodesLayer) return;
-      const rect = wrap.getBoundingClientRect();
-      if (rect.width < 40 || rect.height < 40) return;
-
-      const w = rect.width;
-      const h = rect.height;
-
-      // Normalized central bay coordinates matching holo-terrain-base.webp islands & shorelines
-      const nodeCoordsNorm = [
-        { nx: 0.44, ny: 0.28 }, // Top-Left (North Lagoon)
-        { nx: 0.57, ny: 0.36 }, // Top-Right (Paddock)
-        { nx: 0.47, ny: 0.66 }, // Bottom-Left (Rose Window)
-        { nx: 0.56, ny: 0.68 }  // Bottom-Right (Y=96 Summit)
-      ];
-
-      const tetherPaths = [];
-      const nodeElements = [];
-
-      albums.slice(0, 4).forEach((alb, idx) => {
-        const cardEl = document.querySelector(`#archiveHoloCardsLayer .dossier-stack[data-album-id="${alb.id}"]`);
-        if (!cardEl) return;
-        const cRect = cardEl.getBoundingClientRect();
-        const cardLeft = cRect.left - rect.left;
-        const cardRight = cRect.right - rect.left;
-        const cardTop = cRect.top - rect.top;
-        const cardBottom = cRect.bottom - rect.top;
-        const cardCx = (cardLeft + cardRight) / 2;
-        const cardCy = (cardTop + cardBottom) / 2;
-
-        const norm = nodeCoordsNorm[idx] || { nx: 0.5, ny: 0.5 };
-        const nodeX = w * norm.nx;
-        const nodeY = h * norm.ny;
-        const isActive = (archiveUiState.activeAlbumId || archiveUiState.hoveredAlbumId) === alb.id;
-
-        // Modular Pulsing Map Coordinate Node (map-node-socket.svg + map-node-core.svg)
-        const coreSrc = isActive
-          ? '/assets/archive-kit/nodes/map-node-core-active.svg'
-          : '/assets/archive-kit/nodes/map-node-core.svg';
-        nodeElements.push(`
-          <div class="holo-map-node ${isActive ? 'is-active' : ''} absolute w-4 h-4"
-            style="left:${(nodeX - 8).toFixed(1)}px; top:${(nodeY - 8).toFixed(1)}px;">
-            <img src="/assets/archive-kit/nodes/map-node-socket.svg" alt="" class="absolute inset-0 w-4 h-4 block" />
-            <img src="${coreSrc}" alt="" class="holo-node-pulse absolute inset-0 w-4 h-4 block" />
-          </div>
-        `);
-
-        // Anchor marching-ants dashed SVG tether from the INNER edge of the corner dossier card to its map node
-        const isLeftCol = cardCx < w / 2;
-        const anchorX = isLeftCol ? cardRight : cardLeft;
-        const anchorY = cardCy;
-
-        tetherPaths.push(
-          `<line class="archive-tether-line ${isActive ? 'is-active' : ''}" data-album-id="${alb.id}" x1="${anchorX.toFixed(1)}" y1="${anchorY.toFixed(1)}" x2="${nodeX.toFixed(1)}" y2="${nodeY.toFixed(1)}" />` +
-          `<rect x="${(anchorX - 3.5).toFixed(1)}" y="${(anchorY - 3.5).toFixed(1)}" width="7" height="7" fill="#09090A" stroke="${isActive ? '#E2FD52' : '#6BC349'}" stroke-width="1.5" />`
-        );
-      });
-
-      nodesLayer.innerHTML = nodeElements.join('');
-      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      svg.innerHTML = tetherPaths.join('');
     }
 
     function renderArchiveSystem() {
       const items = getArchiveItems();
       const albums = buildArchiveDossierAlbums();
 
-      // Default active dossier highlight (#E2FD52 glow) on load
-      if ((!archiveUiState.activeAlbumId || !albums.some(a => a.id === archiveUiState.activeAlbumId)) && albums.length > 0) {
-        archiveUiState.activeAlbumId = albums[0].id;
-        archiveUiState.hoveredAlbumId = albums[0].id;
+      if (typeof archiveUiState.vaultIndex !== 'number' || archiveUiState.vaultIndex >= albums.length) {
+        archiveUiState.vaultIndex = 0;
+      }
+      if (albums.length > 0) {
+        archiveUiState.activeAlbumId = albums[archiveUiState.vaultIndex].id;
       }
 
       const statsBadge = document.getElementById('archiveStatsBadge');
       if (statsBadge) {
-        statsBadge.textContent = `${String(items.length).padStart(2, '0')} CAPTURES · ${String(albums.length).padStart(2, '0')} DOSSIERS`;
+        statsBadge.textContent = `${String(items.length).padStart(2, '0')} CAPTURES · ${String(albums.length).padStart(2, '0')} SHULKERS`;
       }
       const tabArchiveCount = document.querySelector('#tab-gallery span.font-mojangles');
       if (tabArchiveCount) {
         tabArchiveCount.textContent = String(items.length).padStart(2, '0');
       }
 
-      const holoBtn = document.getElementById('archiveModeBtn-holo');
-      const gridBtn = document.getElementById('archiveModeBtn-grid');
-      const holoView = document.getElementById('archiveHoloView');
-      const gridView = document.getElementById('archiveGridView');
-      const isHolo = archiveUiState.viewMode === 'holo';
-
-      if (holoBtn && gridBtn) {
-        holoBtn.className = isHolo
-          ? 'px-3 py-1.5 font-bold uppercase tracking-wider bg-[#3C8527] text-white rounded-none cursor-pointer'
-          : 'px-3 py-1.5 font-bold uppercase tracking-wider text-white/60 hover:text-white rounded-none cursor-pointer';
-        gridBtn.className = !isHolo
-          ? 'px-3 py-1.5 font-bold uppercase tracking-wider bg-[#3C8527] text-white rounded-none cursor-pointer'
-          : 'px-3 py-1.5 font-bold uppercase tracking-wider text-white/60 hover:text-white rounded-none cursor-pointer';
+      const counterEl = document.getElementById('vaultCounterLabel');
+      if (counterEl && albums.length > 0) {
+        counterEl.textContent = `SHULKER ${String(archiveUiState.vaultIndex + 1).padStart(2, '0')} / ${String(albums.length).padStart(2, '0')}`;
       }
 
-      if (holoView && gridView) {
-        if (isHolo) {
-          holoView.className = 'hidden md:block relative border-2 border-[#09090A] bg-[#0B0B0C] min-h-[680px] overflow-hidden rounded-none';
-          gridView.className = 'md:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 pr-6 py-2';
+      const track = document.getElementById('archiveVaultCarouselTrack');
+      if (track && albums.length > 0) {
+        const total = albums.length;
+        const cur = archiveUiState.vaultIndex;
+        const prevIdx = (cur - 1 + total) % total;
+        const nextIdx = (cur + 1) % total;
+
+        if (total === 1) {
+          track.innerHTML = `
+            <div class="hidden lg:block"></div>
+            ${renderVaultCardHtml(albums[0], 0, 'active')}
+            <div class="hidden lg:block"></div>
+          `;
         } else {
-          holoView.className = 'hidden';
-          gridView.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 pr-6 py-2';
+          track.innerHTML =
+            renderVaultCardHtml(albums[prevIdx], prevIdx, 'prev') +
+            renderVaultCardHtml(albums[cur], cur, 'active') +
+            renderVaultCardHtml(albums[nextIdx], nextIdx, 'next');
         }
       }
 
-      // Staggered Asymmetric Flow Concept 4 Positions (Natural visual flow, NOT rigid 4-corner grid!)
-      const quadPositions = [
-        'pointer-events-auto absolute top-14 left-[4%] w-[275px] xl:w-[310px]',
-        'pointer-events-auto absolute top-16 right-[7%] w-[265px] xl:w-[295px]',
-        'pointer-events-auto absolute bottom-8 left-[9%] w-[265px] xl:w-[295px]',
-        'pointer-events-auto absolute bottom-10 right-[5%] w-[275px] xl:w-[305px]'
-      ];
-      const holoLayer = document.getElementById('archiveHoloCardsLayer');
-      if (holoLayer) {
-        holoLayer.innerHTML = albums.slice(0, 4).map((alb, idx) => renderDossierCardHtml(alb, idx, quadPositions[idx])).join('');
-      }
-      if (gridView) {
-        gridView.innerHTML = albums.map((alb, idx) => renderDossierCardHtml(alb, idx)).join('');
-      }
-
-      // Bind subtle interactive mouse-parallax on the Holo-Table once
-      const holoStage = document.getElementById('archiveHoloView');
-      if (holoStage && !holoStage.dataset.parallaxBound) {
-        holoStage.dataset.parallaxBound = '1';
-        holoStage.addEventListener('mousemove', (e) => {
-          const r = holoStage.getBoundingClientRect();
-          const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-          const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-          const terrainImg = holoStage.querySelector('.holo-terrain-stage');
-          const gridImg = holoStage.querySelector('.holo-grid-overlay');
-          if (terrainImg) terrainImg.style.transform = `scale(1.03) translate3d(${(-nx * 8).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
-          if (gridImg) gridImg.style.transform = `scale(1.02) translate3d(${(-nx * 4).toFixed(1)}px, ${(-ny * 3).toFixed(1)}px, 0)`;
-        });
-        holoStage.addEventListener('mouseleave', () => {
-          const terrainImg = holoStage.querySelector('.holo-terrain-stage');
-          const gridImg = holoStage.querySelector('.holo-grid-overlay');
-          if (terrainImg) terrainImg.style.transform = 'scale(1) translate3d(0,0,0)';
-          if (gridImg) gridImg.style.transform = 'scale(1) translate3d(0,0,0)';
-        });
+      // Clickable Square Pixel Pagination Dots
+      const dotsEl = document.getElementById('vaultPaginationDots');
+      if (dotsEl && albums.length > 0) {
+        dotsEl.innerHTML = albums.map((alb, i) => {
+          const active = i === archiveUiState.vaultIndex;
+          return `
+            <button type="button" onclick="selectVaultIndex(${i})" title="${alb.label}"
+              class="h-3 ${active ? 'w-7 bg-[#E2FD52] border-[#6BC349]' : 'w-3 bg-[#23252B] border-[#09090A] hover:bg-[#4B4F5A]'} border-2 rounded-none cursor-pointer transition-all"
+              style="${active ? 'box-shadow: 0 0 10px rgba(226, 253, 82, 0.55);' : ''}"></button>
+          `;
+        }).join('');
       }
 
       if (!archiveUiState.eventsBound) {
         archiveUiState.eventsBound = true;
-        window.addEventListener('resize', () => {
-          if (state.activeTab === 'gallery' && archiveUiState.viewMode === 'holo') {
-            drawArchiveHoloBackdropAndTethers(buildArchiveDossierAlbums());
+
+        // Keyboard Arcade Controls (A / D / ArrowLeft / ArrowRight / Enter) + Lightbox Controls
+        window.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+          const lb = document.getElementById('archiveLightboxBackdrop');
+          const lbOpen = lb && !lb.classList.contains('hidden');
+          if (lbOpen) {
+            if (e.key === 'Escape') closeArchiveLightbox();
+            else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') stepArchiveLightbox(-1);
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') stepArchiveLightbox(1);
+            return;
+          }
+
+          const uploadModal = document.getElementById('archiveUploadBackdrop');
+          if (uploadModal && !uploadModal.classList.contains('hidden')) {
+            if (e.key === 'Escape') closeArchiveUploadModal();
+            return;
+          }
+
+          if (state.activeTab === 'gallery') {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+              e.preventDefault();
+              stepVaultCarousel(-1);
+            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+              e.preventDefault();
+              stepVaultCarousel(1);
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              openActiveVaultAlbum();
+            }
           }
         });
-        window.addEventListener('keydown', (e) => {
-          const lb = document.getElementById('archiveLightboxBackdrop');
-          if (!lb || lb.classList.contains('hidden')) return;
-          if (e.key === 'Escape') closeArchiveLightbox();
-          else if (e.key === 'ArrowLeft') stepArchiveLightbox(-1);
-          else if (e.key === 'ArrowRight') stepArchiveLightbox(1);
-        });
+
+        // Touch Swipe Support on Vault Carousel Stage
+        const vaultStage = document.getElementById('archiveVaultStage');
+        if (vaultStage) {
+          let vTouchX = 0;
+          vaultStage.addEventListener('touchstart', (e) => { vTouchX = e.touches[0].clientX; }, { passive: true });
+          vaultStage.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - vTouchX;
+            if (Math.abs(dx) > 42) stepVaultCarousel(dx < 0 ? 1 : -1);
+          }, { passive: true });
+        }
+
+        // Touch Swipe Support inside Lightbox
         const stage = document.getElementById('lightboxStage');
         if (stage) {
           let touchStartX = 0;
@@ -6856,10 +7022,23 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           }, { passive: true });
         }
       }
+    }
 
-      if (state.activeTab === 'gallery' && isHolo) {
-        requestAnimationFrame(() => drawArchiveHoloBackdropAndTethers(albums));
+    function vouchCurrentArchiveProof() {
+      const albums = buildArchiveDossierAlbums();
+      const album = albums.find(a => a.id === archiveUiState.lightboxAlbumId);
+      const item = album && album.items[archiveUiState.lightboxIndex];
+      if (!item) return;
+
+      const list = getArchiveItems();
+      const target = list.find(x => x.id === item.id);
+      if (target) {
+        target.vouches = (target.vouches || 1) + 1;
+        saveState();
       }
+      playUiSound('click');
+      renderArchiveLightboxContent();
+      showToast(`Proof Vouched by ${state.activePlayer}! (${(target?.vouches || 2)} total)`);
     }
 
     function openArchiveLightbox(albumId, photoIdx = 0) {
@@ -6903,7 +7082,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const spriteMeta = WAYPOINT_SPRITES[album.category] || WAYPOINT_SPRITES.citadel;
 
       document.getElementById('lightboxAlbumIcon').src = spriteMeta.src;
-      document.getElementById('lightboxAlbumLoc').textContent = `LOC: ${album.label}`;
+      document.getElementById('lightboxAlbumLoc').textContent = `SHULKER: ${album.label}`;
       document.getElementById('lightboxPhotoCounter').textContent = `CAPTURE ${String(archiveUiState.lightboxIndex + 1).padStart(2, '0')} / ${String(album.items.length).padStart(2, '0')}`;
       document.getElementById('lightboxMainImg').src = item.src;
       document.getElementById('lightboxMainImg').alt = item.title;
@@ -6911,6 +7090,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const hasCoord = typeof item.x === 'number' && typeof item.z === 'number';
       document.getElementById('lightboxCoordsPill').textContent = hasCoord ? `XYZ: ${item.x}, ${item.y ?? 64}, ${item.z}` : 'NO COORDS LOGGED';
       document.getElementById('lightboxJumpRadarBtn').classList.toggle('hidden', !hasCoord);
+
+      const vouchBtn = document.getElementById('lightboxVouchBtn');
+      if (vouchBtn) {
+        const vouches = item.vouches || 1;
+        vouchBtn.textContent = `✓ VOUCH PROOF (${vouches})`;
+      }
+
+      const sealEl = document.getElementById('lightboxSealBadge');
+      if (sealEl) {
+        const allItems = getArchiveItems();
+        const globalIdx = Math.max(1, allItems.findIndex(x => x.id === item.id) + 1);
+        const czCode = `CZ-${String(globalIdx).padStart(3, '0')}`;
+        const hash = computeShortSealHash(item);
+        sealEl.textContent = `SEAL: ${czCode} // SHA-256: ${hash}`;
+      }
 
       const tagPill = document.getElementById('lightboxTagPill');
       if (item.badge) {

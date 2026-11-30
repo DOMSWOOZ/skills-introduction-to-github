@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 164" shape-rendering="crispEdges">
+  <!-- Open-Top Isometric Stepped-Voxel Minecraft Shulker Box Cartridge (Cyan Default) -->
+  <!-- Base shadow plinth -->
+  <rect x="20" y="150" width="200" height="8" fill="#09090A" opacity="0.65"/>
+  <!-- Outer dark pixel contour -->
+  <path d="M24 22 H216 V30 H224 V142 H216 V150 H24 V142 H16 V30 H24 Z" fill="#09090A"/>
+  <!-- Open Top Rim (Back Wall & Stepped Voxel Lid Lip) -->
+  <rect x="28" y="26" width="184" height="10" fill="#46869C"/>
+  <rect x="28" y="26" width="184" height="4" fill="#6BB1C7"/>
+  <!-- Deep Recessed Inner Cavity (Polaroids emerge from here) -->
+  <rect x="24" y="36" width="192" height="32" fill="#0E171D"/>
+  <rect x="28" y="40" width="184" height="24" fill="#070B0E"/>
+  <!-- Left & Right Inner Cavity Rim Bevels -->
+  <rect x="20" y="34" width="8" height="34" fill="#214654"/>
+  <rect x="212" y="34" width="8" height="34" fill="#1A3844"/>
+
+  <!-- Front Stepped-Voxel Shulker Shell Body -->
+  <rect x="20" y="64" width="200" height="78" fill="#2B5B6C"/>
+  <!-- Top Lip Highlight of Front Rim -->
+  <rect x="20" y="64" width="200" height="6" fill="#4E95AD"/>
+  <rect x="24" y="64" width="192" height="2" fill="#7AC7DE"/>
+  <!-- Shulker Shell Middle Groove Seam -->
+  <rect x="20" y="96" width="200" height="6" fill="#18343F"/>
+  <rect x="20" y="102" width="200" height="4" fill="#3B798E"/>
+  <!-- Authentic Shulker Pixel Corner Brackets / Spirals -->
+  <rect x="26" y="74" width="22" height="18" fill="#3B798E"/>
+  <rect x="30" y="78" width="14" height="10" fill="#224957"/>
+  <rect x="192" y="74" width="22" height="18" fill="#3B798E"/>
+  <rect x="196" y="78" width="14" height="10" fill="#224957"/>
+  <rect x="26" y="110" width="22" height="24" fill="#224957"/>
+  <rect x="30" y="114" width="14" height="16" fill="#3B798E"/>
+  <rect x="192" y="110" width="22" height="24" fill="#224957"/>
+  <rect x="196" y="114" width="14" height="16" fill="#3B798E"/>
+  <!-- Center Shell Panel Shading -->
+  <rect x="54" y="74" width="132" height="18" fill="#244E5D"/>
+  <rect x="54" y="110" width="132" height="24" fill="#244E5D"/>
+  <!-- Bottom Shadow Bevel -->
+  <rect x="24" y="138" width="192" height="8" fill="#17323C"/>
+  <!-- Stepped Pixel Corner Notches -->
+  <rect x="20" y="64" width="4" height="4" fill="#09090A"/>
+  <rect x="216" y="64" width="4" height="4" fill="#09090A"/>
+  <rect x="20" y="138" width="4" height="4" fill="#09090A"/>
+  <rect x="216" y="138" width="4" height="4" fill="#09090A"/>
+</svg>

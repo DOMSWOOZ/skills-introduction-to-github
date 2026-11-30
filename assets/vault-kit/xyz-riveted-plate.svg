@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 34" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <!-- Metallic Grey Riveted XYZ Nameplate -->
+  <rect x="0" y="0" width="220" height="34" fill="#09090A"/>
+  <rect x="2" y="2" width="216" height="30" fill="#8C8D90"/>
+  <!-- Top & Left Specular Bevel -->
+  <rect x="2" y="2" width="216" height="3" fill="#D0D1D4"/>
+  <rect x="2" y="2" width="3" height="30" fill="#B5B7BC"/>
+  <!-- Bottom & Right Shadow Bevel -->
+  <rect x="2" y="29" width="216" height="3" fill="#4B4F5A"/>
+  <rect x="215" y="2" width="3" height="30" fill="#5D616D"/>
+  <!-- Inner Recessed Plate Face -->
+  <rect x="14" y="6" width="192" height="22" fill="#18181A"/>
+  <rect x="14" y="6" width="192" height="2" fill="#09090A"/>
+  <rect x="14" y="26" width="192" height="2" fill="#32353D"/>
+  <!-- 4 Corner Pixel Rivets -->
+  <rect x="5" y="5" width="4" height="4" fill="#09090A"/>
+  <rect x="6" y="6" width="2" height="2" fill="#EDEBE4"/>
+  <rect x="211" y="5" width="4" height="4" fill="#09090A"/>
+  <rect x="212" y="6" width="2" height="2" fill="#EDEBE4"/>
+  <rect x="5" y="25" width="4" height="4" fill="#09090A"/>
+  <rect x="6" y="26" width="2" height="2" fill="#EDEBE4"/>
+  <rect x="211" y="25" width="4" height="4" fill="#09090A"/>
+  <rect x="212" y="26" width="2" height="2" fill="#EDEBE4"/>
+</svg>

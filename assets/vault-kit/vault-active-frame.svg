@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <!-- Glowing #E2FD52 Outer Focus Frame -->
+  <rect x="6" y="6" width="348" height="388" fill="none" stroke="#E2FD52" stroke-width="2"/>
+  <rect x="8" y="8" width="344" height="384" fill="none" stroke="#6BC349" stroke-width="1" opacity="0.55"/>
+
+  <!-- 4 Thick Stepped #6BC349 Emerald Corner Brackets with #09090A Outline -->
+  <!-- Top-Left Bracket -->
+  <path d="M0 0 H38 V10 H10 V38 H0 Z" fill="#09090A"/>
+  <path d="M2 2 H36 V8 H8 V36 H2 Z" fill="#6BC349"/>
+  <rect x="2" y="2" width="32" height="2" fill="#A3E4B7"/>
+  <rect x="2" y="2" width="2" height="32" fill="#A3E4B7"/>
+
+  <!-- Top-Right Bracket -->
+  <path d="M360 0 H322 V10 H350 V38 H360 Z" fill="#09090A"/>
+  <path d="M358 2 H324 V8 H352 V36 H358 Z" fill="#6BC349"/>
+  <rect x="326" y="2" width="32" height="2" fill="#A3E4B7"/>
+  <rect x="356" y="2" width="2" height="32" fill="#3C8527"/>
+
+  <!-- Bottom-Left Bracket -->
+  <path d="M0 400 H38 V390 H10 V362 H0 Z" fill="#09090A"/>
+  <path d="M2 398 H36 V392 H8 V364 H2 Z" fill="#6BC349"/>
+  <rect x="2" y="366" width="2" height="32" fill="#A3E4B7"/>
+  <rect x="2" y="396" width="32" height="2" fill="#1D4D13"/>
+
+  <!-- Bottom-Right Bracket -->
+  <path d="M360 400 H322 V390 H350 V362 H360 Z" fill="#09090A"/>
+  <path d="M358 398 H324 V392 H352 V364 H358 Z" fill="#6BC349"/>
+  <rect x="326" y="396" width="32" height="2" fill="#1D4D13"/>
+  <rect x="356" y="366" width="2" height="32" fill="#3C8527"/>
+</svg>
