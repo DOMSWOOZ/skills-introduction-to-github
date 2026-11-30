@@ -133,12 +133,12 @@ export function executeProvablyFairRoll({
     }
   } else if (reason === 'practice') {
     const usedDemo = Number(existingPlayerLedger?.demoSpinsUsed || demoSpinLedger.get(cleanPlayer) || 0);
-    if (usedDemo >= 1) {
+    if (usedDemo >= 5) {
       return {
         ok: false,
         status: 429,
         demoUsed: true,
-        error: 'Free demo already used (1 spin limit). Earn Emeralds from quests or come back tomorrow!',
+        error: 'Free spins used up. Earn Emeralds from quests or come back tomorrow!',
       };
     }
   } else if (reason === 'quest' || reason === 'backpacker') {

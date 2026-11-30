@@ -9464,10 +9464,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (Number(profile.emeralds || 0) >= 25) {
         return { mode: 'wager', cost: 25, label: '25 EM SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
-      if (Number(profile.demoSpinsUsed || 0) < 1) {
-        return { mode: 'practice', cost: 0, label: 'FREE DEMO (1 LEFT)', badge: 'REALM LOOT REEL', canSpin: true };
+      if (Number(profile.demoSpinsUsed || 0) < 5) {
+        return { mode: 'practice', cost: 0, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
-      return { mode: 'locked', cost: 0, label: 'DEMO USED (1/1)', badge: 'REALM LOOT REEL', canSpin: false };
+      return { mode: 'locked', cost: 0, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: false };
     }
 
     function getCasinoRosterProfile(playerName) {
@@ -9657,7 +9657,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const profile = getCasinoRosterProfile(state.activePlayer);
       const modeInfo = resolveActiveSpinMode();
       if (tierEl) {
-        tierEl.textContent = modeInfo.canSpin ? 'READY TO SPIN' : 'FREE DEMO USED (1/1)';
+        tierEl.textContent = modeInfo.canSpin ? 'READY TO SPIN' : 'OUT OF FREE SPINS';
         tierEl.style.color = modeInfo.canSpin ? '#6BC349' : '#DF4601';
       }
       if (textEl) {
@@ -9697,11 +9697,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const tierEl = document.getElementById('casinoResultTier');
         const textEl = document.getElementById('casinoResultText');
         if (tierEl) {
-          tierEl.textContent = 'FREE DEMO USED (1/1)';
+          tierEl.textContent = 'OUT OF FREE SPINS';
           tierEl.style.color = '#DF4601';
         }
         if (textEl) textEl.textContent = 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
-        showToast('Free demo used (1 spin limit). Earn Emeralds from quests or come back tomorrow!');
+        showToast('Out of free spins! Earn Emeralds from quests or come back tomorrow.');
         return;
       }
 
