@@ -719,7 +719,7 @@
         class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0">
         <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
         <span>Archive</span>
-        <span class="px-1.5 py-0.5 text-[11px] font-mojangles bg-black/35 border border-white/20 text-white tabular-nums">4</span>
+        <span class="px-1.5 py-0.5 text-[11px] font-mojangles bg-black/35 border border-white/20 text-white tabular-nums">6</span>
       </button>
 
       <!-- OPERATOR-ONLY BACK-END TAB (Strictly hidden with style.display = 'none' unless active player holds Operator title) -->
@@ -1121,11 +1121,44 @@
           <p class="text-xs text-[#A0A0A0] mt-1">From a 2-heart dirt hallway to a 4-story cliffside fortress with a Y=96 glass water elevator, Panama Canal boat tunnel, and cathedral rose window.</p>
         </div>
         <div class="bg-[#107C10] px-2.5 py-1 border border-white/20">
-          <span class="font-mojangles text-xs uppercase text-white">04 VERIFIED CAPTURES</span>
+          <span class="font-mojangles text-xs uppercase text-white">06 VERIFIED CAPTURES</span>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="xb-panel p-3 flex flex-col gap-3 border-[#6BC349]">
+          <div class="h-64 ore-slot overflow-hidden relative">
+            <img src="/assets/archive-chibi-sign.jpg" alt="tried to save most of it -chib" class="w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
+              <span class="font-mojangles text-xs text-white tabular-nums">XYZ: 855, 67, -340</span>
+            </div>
+            <div class="absolute top-3 right-3 bg-[#141415] px-2.5 py-1 border border-warning-border">
+              <span class="font-mojangles text-xs text-warning uppercase">CO-FOUNDER CLUTCH</span>
+            </div>
+          </div>
+          <div class="ore-slot p-3">
+            <div class="font-mono text-[11px] uppercase text-[#6BC349]">EMERGENCY GEAR RESCUE // BY CHIBIZANIMUS FOR DOMSWOOZ</div>
+            <h3 class="font-mc-ten text-base text-white uppercase mt-1">"tried to save most of it -chib"</h3>
+            <p class="text-xs text-[#A0A0A0] mt-1">When DOMSWOOZ fell near the North Lagoon approach, ChibiZANIMUS sprinted out, buried an emergency salvage chest in the turf so the dropped gear wouldn't despawn, and planted this oak sign on top.</p>
+          </div>
+        </div>
+
+        <div class="xb-panel p-3 flex flex-col gap-3 border-[#6BC349]">
+          <div class="h-64 ore-slot overflow-hidden relative">
+            <img src="/assets/archive-rob-zombie-iv.jpg" alt="Rob Zombie IV Rescued & Named by ChibiZANIMUS" class="w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
+              <span class="font-mojangles text-xs text-white tabular-nums">XYZ: 900, 69, -297</span>
+            </div>
+            <div class="absolute top-3 right-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
+              <span class="font-mojangles text-xs text-white uppercase">QUEST COMPLETED ✓</span>
+            </div>
+          </div>
+          <div class="ore-slot p-3">
+            <div class="font-mono text-[11px] uppercase text-[#6BC349]">RARE MOUNT TAMED &amp; NAME-TAGGED // BY CHIBIZANIMUS</div>
+            <h3 class="font-mc-ten text-base text-white uppercase mt-1">Rescue &amp; Anvil-Christening of "Rob Zombie IV"</h3>
+            <p class="text-xs text-[#A0A0A0] mt-1">Took out the hostile rider without harming the mount, built a shaded oak-roof paddock outside the cathedral window before sunrise, saddled him up, and officially christened him "Rob Zombie IV" with an anvil Name Tag.</p>
+          </div>
+        </div>
         <div class="xb-panel p-3 flex flex-col gap-3">
           <div class="h-64 ore-slot overflow-hidden relative">
             <img src="/assets/base-day.jpg" alt="Cathedral Rose Window Wing" class="w-full h-full object-cover" />
@@ -2633,8 +2666,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
   </div>
 
   <script>
-    // Bump to v8_clean_ui_zero so DOMSWOOZ and all 6 members load the non-redundant UI and 0/5 state immediately on every device!
-    const STORAGE_KEY = 'chibi_zone_realm_v8_clean_ui_zero';
+    // Bump to v9_immortalized_chibi so every device loads Rob Zombie IV completed & the 6-capture Citadel Archive!
+    const STORAGE_KEY = 'chibi_zone_realm_v9_immortalized_chibi';
     const DEVICE_AUTH_KEY = 'chibi_zone_device_auth_v3';
     let sfxEnabled = true;
 
@@ -3057,6 +3090,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       localStorage.removeItem('chibi_zone_realm_v5_pin_locked');
       localStorage.removeItem('chibi_zone_realm_v6_fresh_reset');
       localStorage.removeItem('chibi_zone_realm_v7_live_telemetry_zero');
+      localStorage.removeItem('chibi_zone_realm_v8_clean_ui_zero');
       if (window.location.hash && window.location.hash.startsWith('#sync=')) {
         try {
           const encoded = window.location.hash.replace('#sync=', '');
