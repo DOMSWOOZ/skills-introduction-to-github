@@ -116,10 +116,10 @@ export function executeProvablyFairRoll({
 }) {
   const cleanPlayer = String(playerId || 'DOMSWOOZ').trim().slice(0, 32);
   const cleanClientSeed = String(clientSeed || 'chibi-realm-default').trim().slice(0, 64);
-  const reason = ['daily', 'quest', 'backpacker'].includes(spinReason) ? spinReason : 'daily';
+  const reason = ['daily', 'quest', 'backpacker', 'wager', 'practice'].includes(spinReason) ? spinReason : 'daily';
   const now = Date.now();
 
-  // Eligibility check
+  // Eligibility check (daily has 24h cooldown; wager/practice always allowed for Stake-style continuous play)
   if (reason === 'daily') {
     const lastSpinAt = Number(existingPlayerLedger?.lastDailySpinAt || dailySpinLedger.get(cleanPlayer) || 0);
     if (lastSpinAt > 0 && now - lastSpinAt < DAY_MS) {
@@ -130,7 +130,7 @@ export function executeProvablyFairRoll({
         nextSpinAt: lastSpinAt + DAY_MS,
       };
     }
-  } else {
+  } else if (reason === 'quest' || reason === 'backpacker') {
     const tokenKey = `${cleanPlayer}::${String(claimToken || '').trim()}`;
     if (!claimToken || String(claimToken).trim().length < 3) {
       return {
