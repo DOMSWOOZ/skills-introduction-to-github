@@ -1032,6 +1032,11 @@
           <h2 class="font-mc-ten text-xl text-white uppercase leading-none">REALM GPS &amp; TACTICAL NAVIGATION MAP</h2>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="copyCoords('-8548472298884914117')" title="Click to copy Realm Bedrock Seed"
+            class="ore-slot px-3 py-1.5 text-left hover:border-[#E2FD52] transition-colors duration-150 cursor-pointer">
+            <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">REALM SEED (CLICK TO COPY)</span>
+            <span class="font-mojangles text-sm text-[#E2FD52] tabular-nums">-8548472298884914117</span>
+          </button>
           <div class="ore-slot px-3 py-1.5">
             <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">MAIN CITADEL (OW)</span>
             <span class="font-mojangles text-sm text-[#6BC349] tabular-nums">915, 63, -295</span>
@@ -1040,13 +1045,129 @@
             <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">NETHER HUB (÷8)</span>
             <span class="font-mojangles text-sm text-white tabular-nums">X: 114, Z: -37</span>
           </div>
+          <a href="https://www.chunkbase.com/apps/seed-map#seed=-8548472298884914117&amp;platform=bedrock_1_21_60&amp;dimension=overworld&amp;x=915&amp;z=-295&amp;zoom=0.5"
+            target="_blank" rel="noopener noreferrer"
+            class="ore-btn ore-btn-primary px-3 py-2 text-xs font-mono uppercase no-underline">
+            <span>Biome Seed Map ↗</span>
+          </a>
         </div>
       </div>
 
-      <!-- INTERACTIVE THE-ISLE-STYLE TACTICAL REALM MAP (RadarHudBar + Canvas + VectorTelemetryCard) -->
-      <div class="space-y-2">
-        <!-- File 2: RadarHudBar ("WHERE AM I?" Crew Plotter + Dimension Layer Switch + Center Citadel) -->
-        <div id="gpsRadarHudBar" class="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-[#101216] p-3 font-mono text-xs">
+      <!-- INTERACTIVE STEPPED-VOXEL ORE UI × SWOOZ TACTICAL REALM MAP -->
+      <div class="bg-[#121214] border-2 border-[#09090A] p-2.5 flex flex-col gap-2" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+        <!-- Stepped-Voxel Ore UI × SWOOZ Hardware Header Chassis (Inline SVG so UMI Bone Keycap updates live!) -->
+        <div class="w-full overflow-hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 76" class="w-full h-auto block" shape-rendering="crispEdges">
+            <defs>
+              <linearGradient id="gpsStoneCoreUi" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1E1E20"/>
+                <stop offset="22%" stop-color="#18181A"/>
+                <stop offset="82%" stop-color="#121214"/>
+                <stop offset="100%" stop-color="#0B0B0C"/>
+              </linearGradient>
+              <linearGradient id="gpsEmeraldArmorUi" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6BC349"/>
+                <stop offset="24%" stop-color="#3C8527"/>
+                <stop offset="82%" stop-color="#2A641C"/>
+                <stop offset="100%" stop-color="#1D4D13"/>
+              </linearGradient>
+              <linearGradient id="gpsHeaderWellUi" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1E4713"/>
+                <stop offset="32%" stop-color="#152E10"/>
+                <stop offset="72%" stop-color="#141415"/>
+                <stop offset="100%" stop-color="#0F0F11"/>
+              </linearGradient>
+            </defs>
+            <g id="gps_01_Voxel_Cable_And_Reg">
+              <g fill="#6BC349" opacity="0.8">
+                <path d="M 2,2 H 16 V 4 H 4 V 16 H 2 Z"/>
+                <path d="M 944,2 H 958 V 16 H 956 V 4 H 944 Z"/>
+                <path d="M 2,60 H 4 V 72 H 16 V 74 H 2 Z"/>
+                <path d="M 956,60 H 958 V 74 H 944 V 72 H 956 Z"/>
+              </g>
+              <path d="M 2,20 H 12 V 24 H 8 V 34 H 12 V 38 H 2 Z" fill="#09090A"/>
+              <rect x="4" y="24" width="2" height="10" fill="#6BC349"/>
+              <path d="M 2,42 H 12 V 46 H 8 V 56 H 12 V 60 H 2 Z" fill="#09090A"/>
+              <rect x="4" y="46" width="2" height="10" fill="#6BC349"/>
+            </g>
+            <g id="gps_02_Stepped_Chassis">
+              <path d="M 16,2 H 264 V 6 H 272 V 8 H 688 V 6 H 696 V 2 H 944 V 6 H 948 V 10 H 952 V 66 H 948 V 70 H 944 V 74 H 748 V 70 H 740 V 68 H 220 V 70 H 212 V 74 H 16 V 70 H 12 V 66 H 8 V 10 H 12 V 6 H 16 Z" fill="#09090A"/>
+              <path d="M 18,4 H 262 V 8 H 270 V 10 H 690 V 8 H 698 V 4 H 942 V 8 H 946 V 12 H 950 V 64 H 946 V 68 H 942 V 72 H 750 V 68 H 742 V 66 H 218 V 68 H 210 V 72 H 18 V 68 H 14 V 64 H 10 V 12 H 14 V 8 H 18 Z" fill="url(#gpsEmeraldArmorUi)"/>
+              <path d="M 18,4 H 262 V 6 H 18 Z M 698,4 H 942 V 6 H 698 Z M 270,10 H 690 V 12 H 270 Z" fill="#A3E4B7" opacity="0.75"/>
+              <path d="M 20,8 H 260 V 12 H 268 V 14 H 692 V 12 H 700 V 8 H 940 V 12 H 944 V 16 H 946 V 60 H 944 V 64 H 940 V 68 H 752 V 64 H 744 V 62 H 216 V 64 H 208 V 68 H 20 V 64 H 16 V 60 H 14 V 16 H 16 V 12 H 20 Z" fill="url(#gpsStoneCoreUi)"/>
+              <path d="M 20,8 H 260 V 10 H 20 Z M 700,8 H 940 V 10 H 700 Z M 14,16 H 16 V 60 H 14 Z" fill="#2E2F33"/>
+              <path d="M 20,66 H 208 V 68 H 20 Z M 216,60 H 744 V 62 H 216 Z M 752,66 H 940 V 68 H 752 Z M 944,16 H 946 V 60 H 944 Z" fill="#09090A"/>
+            </g>
+            <g id="gps_03_Louvers_And_Traces">
+              <g fill="#0D0D0E" stroke="#26272A" stroke-width="1">
+                <rect x="470" y="20" width="46" height="4"/>
+                <rect x="470" y="28" width="46" height="4"/>
+                <rect x="470" y="36" width="46" height="4"/>
+                <rect x="470" y="44" width="46" height="4"/>
+              </g>
+              <g fill="#222326">
+                <path d="M 326,26 H 398 V 30 H 458 V 32 H 396 V 28 H 326 Z"/>
+                <path d="M 526,38 H 604 V 34 H 674 V 36 H 606 V 40 H 526 Z"/>
+              </g>
+              <rect x="456" y="28" width="6" height="6" fill="#7F1D1D"/>
+              <rect x="457" y="29" width="4" height="4" fill="#EF4444"/>
+              <rect x="672" y="32" width="6" height="6" fill="#1D4D13"/>
+              <rect x="673" y="33" width="4" height="4" fill="#6BC349"/>
+            </g>
+            <g id="gps_04_Header_And_Keycap">
+              <path d="M 20,10 H 260 V 14 H 268 V 16 H 692 V 14 H 700 V 10 H 940 V 22 H 20 Z" fill="url(#gpsHeaderWellUi)" opacity="0.65"/>
+              <rect x="26" y="18" width="10" height="10" fill="#09090A"/>
+              <rect x="27" y="19" width="8" height="8" fill="#6BC349"/>
+              <rect x="27" y="19" width="8" height="2" fill="#A3E4B7"/>
+              <rect x="39" y="18" width="6" height="10" fill="#09090A"/>
+              <rect x="40" y="19" width="4" height="8" fill="#3C8527"/>
+              <rect x="48" y="18" width="6" height="10" fill="#09090A"/>
+              <rect x="49" y="19" width="4" height="8" fill="#1E4713"/>
+              <g transform="translate(716, 18)">
+                <rect x="0" y="0" width="142" height="24" fill="#09090A"/>
+                <rect x="2" y="2" width="138" height="20" fill="#EDEBE4"/>
+                <rect x="2" y="2" width="138" height="2" fill="#FFFFFF"/>
+                <rect x="2" y="20" width="138" height="2" fill="#8C8D90"/>
+                <rect id="gpsChassisModeLed" x="6" y="6" width="6" height="12" fill="#107C10"/>
+                <text id="gpsChassisModeKeycapText" x="76" y="16" text-anchor="middle" fill="#09090A" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="11" font-weight="900" letter-spacing="0.6">OVERWORLD 1:1</text>
+              </g>
+            </g>
+            <g id="gps_05_Compass_Socket" transform="translate(62, 16)">
+              <path d="M 8,0 H 32 V 4 H 36 V 8 H 40 V 32 H 36 V 36 H 32 V 40 H 8 V 36 H 4 V 32 H 0 V 8 H 4 V 4 H 8 Z" fill="#09090A"/>
+              <path d="M 10,2 H 30 V 6 H 34 V 10 H 38 V 30 H 34 V 34 H 30 V 38 H 10 V 34 H 6 V 30 H 2 V 10 H 6 V 6 H 10 Z" fill="#141416"/>
+              <path d="M 18,6 H 22 V 14 H 26 V 18 H 34 V 22 H 26 V 26 H 22 V 34 H 18 V 26 H 14 V 22 H 6 V 18 H 14 V 14 H 18 Z" fill="#6BC349"/>
+              <rect x="18" y="18" width="4" height="4" fill="#EDEBE4"/>
+              <rect x="18" y="8" width="4" height="4" fill="#A3E4B7"/>
+            </g>
+            <g id="gps_06_Title_Swoosh_AmpPlug">
+              <text x="116" y="38" fill="#09090A" font-family="'MinecraftTen', 'Mojangles', sans-serif" font-size="22" font-weight="900" letter-spacing="1.2">REALM NAVIGATION RADAR</text>
+              <text x="114" y="36" fill="#EDEBE4" font-family="'MinecraftTen', 'Mojangles', sans-serif" font-size="22" font-weight="900" letter-spacing="1.2">REALM NAVIGATION RADAR</text>
+              <path d="M 114,48 H 126 V 46 H 194 V 44 H 286 V 42 H 364 V 40 H 410 V 42 H 384 V 44 H 320 V 46 H 224 V 48 H 152 V 50 H 114 Z" fill="#09090A"/>
+              <path d="M 116,47 H 128 V 45 H 196 V 43 H 288 V 41 H 366 V 39 H 406 V 41 H 378 V 43 H 314 V 45 H 218 V 47 H 150 V 48 H 116 Z" fill="#6BC349"/>
+              <rect x="196" y="43" width="92" height="1.5" fill="#A3E4B7"/>
+              <g transform="translate(870, 20)">
+                <rect x="0" y="6" width="8" height="12" fill="#09090A"/>
+                <rect x="2" y="8" width="4" height="8" fill="#262729"/>
+                <rect x="8" y="2" width="26" height="20" fill="#09090A"/>
+                <rect x="10" y="4" width="22" height="4" fill="#FDE047"/>
+                <rect x="10" y="8" width="22" height="8" fill="#D97706"/>
+                <rect x="10" y="16" width="22" height="4" fill="#92400E"/>
+                <rect x="14" y="6" width="2" height="12" fill="#92400E"/>
+                <rect x="20" y="6" width="2" height="12" fill="#92400E"/>
+                <rect x="26" y="6" width="2" height="12" fill="#92400E"/>
+                <rect x="34" y="7" width="28" height="10" fill="#09090A"/>
+                <rect x="34" y="9" width="12" height="6" fill="#EDEBE4"/>
+                <rect x="46" y="9" width="3" height="6" fill="#09090A"/>
+                <rect x="49" y="9" width="5" height="6" fill="#D0D1D4"/>
+                <rect x="54" y="9" width="2" height="6" fill="#09090A"/>
+                <path d="M 56,8 H 62 V 10 H 64 V 14 H 62 V 16 H 56 Z" fill="#EDEBE4"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- File 2: RadarHudBar (Warm Dark-Stone Ore UI Keycaps & Recessed Slots) -->
+        <div id="gpsRadarHudBar" class="ore-slot flex flex-wrap items-center justify-between gap-3 p-3 font-mono text-xs">
           <form onsubmit="handlePlotPlayerBlip(event)" class="flex flex-wrap items-center gap-2">
             <span id="radarWhoAmIBadge" class="bg-[#E2FD52] px-2 py-1 text-[10px] font-black tracking-[0.14em] text-[#0A0A0C]">
               CHECK IN: DOMSWOOZ
@@ -1077,6 +1198,14 @@
               class="rounded-none border border-[#E2FD52] bg-[#E2FD52]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#E2FD52] hover:bg-[#E2FD52] hover:text-[#0A0A0C] transition-colors duration-150 cursor-pointer"
             >
               [X] PLOT BLIP
+            </button>
+            <button
+              type="button"
+              onclick="pasteCoordsAndCheckIn()"
+              title="Paste X, Y, Z or X Z from clipboard and check in"
+              class="rounded-none border border-white/20 bg-[#0A0A0C] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#EDEBE4] hover:border-[#10B981] hover:text-[#10B981] transition-colors duration-150 cursor-pointer"
+            >
+              PASTE
             </button>
             <button
               type="button"
@@ -1119,11 +1248,21 @@
           </div>
         </div>
 
-        <!-- Crew Check-In Blips Strip (Click any checked-in teammate to lock vector bearing & ETA) -->
-        <div id="gpsCrewBlipsBar" class="flex flex-wrap items-center gap-1.5 border border-white/15 bg-[#0E0F12] px-3 py-2 font-mono text-[10px]"></div>
+        <!-- Crew Check-In Blips Strip + IsleMaps Layer Toggles -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border border-white/15 bg-[#0E0F12] px-3 py-2 font-mono text-[10px]">
+          <div id="gpsCrewBlipsBar" class="flex flex-wrap items-center gap-1.5"></div>
+          <div id="gpsLayerTogglesBar" class="flex flex-wrap items-center gap-1">
+            <span class="text-white/45 uppercase tracking-[0.1em] mr-1">LAYERS:</span>
+            <button type="button" id="layerBtn-terrain" onclick="toggleRadarLayer('terrain')" class="border border-[#10B981] bg-[#10B981]/15 px-2 py-0.5 font-bold text-[#10B981] cursor-pointer">TERRAIN</button>
+            <button type="button" id="layerBtn-grid" onclick="toggleRadarLayer('grid')" class="border border-[#10B981] bg-[#10B981]/15 px-2 py-0.5 font-bold text-[#10B981] cursor-pointer">GRID</button>
+            <button type="button" id="layerBtn-pins" onclick="toggleRadarLayer('pins')" class="border border-[#10B981] bg-[#10B981]/15 px-2 py-0.5 font-bold text-[#10B981] cursor-pointer">PINS</button>
+            <button type="button" id="layerBtn-crew" onclick="toggleRadarLayer('crew')" class="border border-[#10B981] bg-[#10B981]/15 px-2 py-0.5 font-bold text-[#10B981] cursor-pointer">CREW</button>
+            <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="border border-[#10B981] bg-[#10B981]/15 px-2 py-0.5 font-bold text-[#10B981] cursor-pointer">VECTOR</button>
+          </div>
+        </div>
 
-        <!-- File 4: Interactive HTML5 Canvas Radar -->
-        <div class="relative border border-white/20 bg-[#0A0A0C]">
+        <!-- File 4: Interactive HTML5 Canvas Radar (Recessed Warm Dark-Stone Ore UI Bezel) -->
+        <div class="relative border-2 border-[#09090A] bg-[#0B0B0C]" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
           <canvas
             id="realmTacticalCanvas"
             class="h-[420px] w-full block cursor-crosshair touch-none"
@@ -4515,6 +4654,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     // ==================== REALM NAV MATH & TACTICAL RADAR ENGINE (FILES 1–4) ====================
     const COMPASS_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     const DEFAULT_CITADEL = { x: 915, y: 63, z: -295 };
+    const REALM_SEED_HASH = -854847229;
 
     const radarState = {
       mode: 'overworld', // 'overworld' | 'nether'
@@ -4526,8 +4666,126 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       dragging: false,
       dragMoved: false,
       lastPointer: { x: 0, y: 0 },
-      initialized: false
+      initialized: false,
+      layers: {
+        terrain: true,
+        grid: true,
+        pins: true,
+        crew: true,
+        vector: true
+      }
     };
+
+    function toggleRadarLayer(layerKey) {
+      if (!(layerKey in radarState.layers)) return;
+      radarState.layers[layerKey] = !radarState.layers[layerKey];
+      playUiSound('click');
+      renderRealmTacticalMap();
+    }
+
+    function updateRadarLayerButtons() {
+      Object.keys(radarState.layers).forEach(key => {
+        const btn = document.getElementById('layerBtn-' + key);
+        if (!btn) return;
+        const active = radarState.layers[key];
+        btn.className = active
+          ? 'border border-[#10B981] bg-[#10B981]/15 px-2 py-0.5 font-bold text-[#10B981] cursor-pointer transition-colors duration-150'
+          : 'border border-white/15 bg-[#0A0A0C] px-2 py-0.5 text-white/40 hover:text-white/70 cursor-pointer transition-colors duration-150';
+      });
+    }
+
+    async function pasteCoordsAndCheckIn() {
+      try {
+        const text = await navigator.clipboard.readText();
+        const nums = (text || '').match(/-?\d+/g);
+        if (!nums || nums.length < 2) {
+          playUiSound('deny');
+          showToast('Clipboard needs X, Z (or X, Y, Z) coordinates — e.g. 915, 63, -295');
+          return;
+        }
+        const xVal = Number(nums[0]);
+        const zVal = Number(nums.length >= 3 ? nums[2] : nums[1]);
+        const xEl = document.getElementById('radarPlayerXInput');
+        const zEl = document.getElementById('radarPlayerZInput');
+        if (xEl) xEl.value = String(xVal);
+        if (zEl) zEl.value = String(zVal);
+        dropPlayerBlipAtWorldCoord({ x: xVal, z: zVal });
+        radarState.center = { x: xVal, z: zVal };
+        renderRealmTacticalMap();
+      } catch (err) {
+        playUiSound('deny');
+        showToast('Clipboard blocked — paste directly into the X input box instead!');
+        const xEl = document.getElementById('radarPlayerXInput');
+        if (xEl) xEl.focus();
+      }
+    }
+
+    // Fast deterministic seeded value-noise for IsleMaps-style dark topographic contours
+    function hash2DSeeded(ix, iz) {
+      let n = (ix * 374761393 + iz * 668265263 + REALM_SEED_HASH) | 0;
+      n = ((n ^ (n >> 13)) * 1274126177) | 0;
+      return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+    }
+
+    function valueNoise2D(x, z) {
+      const ix = Math.floor(x);
+      const iz = Math.floor(z);
+      const fx = x - ix;
+      const fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uz = fz * fz * (3 - 2 * fz);
+      const a = hash2DSeeded(ix, iz);
+      const b = hash2DSeeded(ix + 1, iz);
+      const c = hash2DSeeded(ix, iz + 1);
+      const d = hash2DSeeded(ix + 1, iz + 1);
+      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+
+    function sampleRealmElevation(wx, wz, isNether) {
+      const scale = isNether ? 0.018 : 0.0045;
+      const n1 = valueNoise2D(wx * scale, wz * scale);
+      const n2 = valueNoise2D(wx * scale * 2.3 + 17.4, wz * scale * 2.3 - 9.2);
+      const n3 = valueNoise2D(wx * scale * 5.1 - 31.1, wz * scale * 5.1 + 14.7);
+      let e = n1 * 0.62 + n2 * 0.27 + n3 * 0.11;
+      // Anchor the Lakeside Lagoon basin just north-west of Main Citadel (915, -295) in Overworld
+      if (!isNether) {
+        const dLagoon = Math.hypot(wx - 885, wz + 335);
+        if (dLagoon < 90) e -= (1 - dLagoon / 90) * 0.28;
+        const dSpire = Math.hypot(wx - 915, wz + 295);
+        if (dSpire < 45) e += (1 - dSpire / 45) * 0.18;
+      }
+      return Math.max(0, Math.min(1, e));
+    }
+
+    function drawSeededTopographicTerrain(ctx, w, h, center, zoom, isNether) {
+      const cell = 10; // crisp stepped-voxel topographic cell size (60fps smooth)
+      for (let py = 0; py < h; py += cell) {
+        const wz = center.z + (py + cell * 0.5 - h / 2) / zoom;
+        for (let px = 0; px < w; px += cell) {
+          const wx = center.x + (px + cell * 0.5 - w / 2) / zoom;
+          const e = sampleRealmElevation(wx, wz, isNether);
+          const band = Math.floor(e * 9);
+          let fill;
+          if (isNether) {
+            if (band <= 2) fill = '#2A0B12';       // Lava sea basin
+            else if (band === 3) fill = '#3B1119'; // Shore basalt
+            else if (band <= 5) fill = '#1A1116';  // Netherrack shelf
+            else if (band <= 7) fill = '#24171E';  // Crimson ridge
+            else fill = '#331E27';                 // Basalt peak
+          } else {
+            if (band <= 2) fill = '#0B1D26';       // Deep river / lagoon water
+            else if (band === 3) fill = '#102A33'; // Shallow coastal shelf
+            else if (band === 4) fill = '#111F1B'; // Lowland meadow
+            else if (band === 5) fill = '#142620'; // Forest plateau
+            else if (band === 6) fill = '#192E25'; // Foothills
+            else if (band === 7) fill = '#22282B'; // Stone cliff / spire
+            else fill = '#2D3338';                 // High mountain summit
+          }
+          ctx.fillStyle = fill;
+          ctx.fillRect(px, py, cell, cell);
+        }
+      }
+    }
 
     function toNetherCoord(coord) {
       return {
@@ -4771,6 +5029,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       radarState.playerPos = myBlip ? { x: myBlip.x, z: myBlip.z } : null;
       const whoBadge = document.getElementById('radarWhoAmIBadge');
       if (whoBadge) whoBadge.textContent = `CHECK IN: ${state.activePlayer}`;
+      const chassisKeycap = document.getElementById('gpsChassisModeKeycapText');
+      const chassisLed = document.getElementById('gpsChassisModeLed');
+      if (chassisKeycap) {
+        chassisKeycap.textContent = radarState.mode === 'nether' ? 'NETHER ÷8' : 'OVERWORLD 1:1';
+      }
+      if (chassisLed) {
+        chassisLed.setAttribute('fill', radarState.mode === 'nether' ? '#EF4444' : '#107C10');
+      }
       if (clearBtn) {
         clearBtn.classList.toggle('hidden', !myBlip);
       }
@@ -4779,6 +5045,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         cursorHud.innerHTML = `CURSOR [${radarState.hoverCoord.x}, ${radarState.hoverCoord.z}] · ZOOM ${radarState.zoom.toFixed(2)}x · <span class="${modeColor}">${radarState.mode.toUpperCase()}</span>`;
       }
       renderCrewBlipsBar();
+      updateRadarLayerButtons();
     }
 
     function renderVectorTelemetryCard() {
@@ -4802,31 +5069,31 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const nav = computeNavTelemetry(pOrigin, pTarget);
 
       card.innerHTML = `
-        <div class="grid grid-cols-2 gap-3 border border-[#E2FD52]/40 bg-[#101216] p-3 font-mono text-xs tabular-nums sm:grid-cols-5">
-          <div>
-            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">VECTOR TARGET</div>
-            <div class="truncate font-bold text-[#E2FD52]">${target.name}</div>
-            <div class="text-[10px] text-white/60">FROM ${originLabel} (${pOrigin.x}, ${pOrigin.z})</div>
+        <div class="grid grid-cols-2 gap-2 border-2 border-[#09090A] bg-[#18181A] p-2.5 font-mono text-xs tabular-nums sm:grid-cols-5" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+          <div class="ore-slot p-2">
+            <div class="text-[10px] uppercase tracking-[0.1em] text-[#8E8E8E]">VECTOR TARGET</div>
+            <div class="truncate font-bold text-[#6BC349]">${target.name}</div>
+            <div class="text-[10px] text-[#A0A0A0]">FROM ${originLabel} (${pOrigin.x}, ${pOrigin.z})</div>
           </div>
-          <div>
-            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">TARGET COORDS</div>
-            <div class="font-bold text-[#EDEBE4]">X: ${pTarget.x} · Z: ${pTarget.z}</div>
-            <div class="text-[10px] text-white/60">ΔX ${nav.deltaX >= 0 ? `+${nav.deltaX}` : nav.deltaX} / ΔZ ${nav.deltaZ >= 0 ? `+${nav.deltaZ}` : nav.deltaZ}</div>
+          <div class="ore-slot p-2">
+            <div class="text-[10px] uppercase tracking-[0.1em] text-[#8E8E8E]">TARGET COORDS</div>
+            <div class="font-mojangles font-bold text-[#EDEBE4]">X: ${pTarget.x} · Z: ${pTarget.z}</div>
+            <div class="text-[10px] text-[#A0A0A0]">ΔX ${nav.deltaX >= 0 ? `+${nav.deltaX}` : nav.deltaX} / ΔZ ${nav.deltaZ >= 0 ? `+${nav.deltaZ}` : nav.deltaZ}</div>
           </div>
-          <div>
-            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">BEARING &amp; DIST</div>
-            <div class="font-bold text-[#10B981]">${nav.compassDir} (${nav.bearingDeg}°) · ${nav.distanceBlocks.toLocaleString()} BLK</div>
-            <div class="text-[10px] text-white/60">${radarState.mode === 'overworld' ? `NETHER LINK: ${nav.netherTunnelBlocks} BLK` : '1:8 NETHER SCALE'}</div>
+          <div class="ore-slot p-2">
+            <div class="text-[10px] uppercase tracking-[0.1em] text-[#8E8E8E]">BEARING &amp; DIST</div>
+            <div class="font-mojangles font-bold text-[#6BC349]">${nav.compassDir} (${nav.bearingDeg}°) · ${nav.distanceBlocks.toLocaleString()} BLK</div>
+            <div class="text-[10px] text-[#A0A0A0]">${radarState.mode === 'overworld' ? `NETHER LINK: ${nav.netherTunnelBlocks} BLK` : '1:8 NETHER SCALE'}</div>
           </div>
-          <div>
-            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">SPRINT ETA</div>
-            <div class="font-bold text-[#EDEBE4]">${formatNavDuration(nav.sprintSeconds)}</div>
-            <div class="text-[10px] text-white/50">5.6 BLOCKS/SEC</div>
+          <div class="ore-slot p-2">
+            <div class="text-[10px] uppercase tracking-[0.1em] text-[#8E8E8E]">SPRINT ETA</div>
+            <div class="font-mojangles font-bold text-[#EDEBE4]">${formatNavDuration(nav.sprintSeconds)}</div>
+            <div class="text-[10px] text-[#8E8E8E]">5.6 BLOCKS/SEC</div>
           </div>
-          <div>
-            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">ICE BOAT ETA</div>
-            <div class="font-bold text-[#2B72C8]">${formatNavDuration(nav.iceBoatSeconds)}</div>
-            <div class="text-[10px] text-white/50">40.0 BLOCKS/SEC</div>
+          <div class="ore-slot p-2 col-span-2 sm:col-span-1">
+            <div class="text-[10px] uppercase tracking-[0.1em] text-[#8E8E8E]">ICE BOAT ETA</div>
+            <div class="font-mojangles font-bold text-[#FDE047]">${formatNavDuration(nav.iceBoatSeconds)}</div>
+            <div class="text-[10px] text-[#8E8E8E]">40.0 BLOCKS/SEC</div>
           </div>
         </div>
       `;
@@ -4855,9 +5122,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const zoom = radarState.zoom;
       const center = radarState.center;
 
-      // Obsidian radar background
+      // Obsidian radar background + optional IsleMaps seeded topographic terrain layer
       ctx.fillStyle = '#0A0A0C';
       ctx.fillRect(0, 0, w, h);
+      if (radarState.layers.terrain) {
+        drawSeededTopographicTerrain(ctx, w, h, center, zoom, isNether);
+      }
 
       const worldToScreen = (wx, wz) => ({
         sx: w / 2 + (wx - center.x) * zoom,
@@ -4865,48 +5135,50 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       });
 
       // Dynamic chunk/sector grid
-      const gridStep = zoom >= 2.2 ? 16 : isNether ? 25 : 100;
-      const halfCols = Math.ceil(w / (2 * zoom * gridStep)) + 1;
-      const halfRows = Math.ceil(h / (2 * zoom * gridStep)) + 1;
-      const startX = Math.floor(center.x / gridStep) * gridStep - halfCols * gridStep;
-      const endX = Math.floor(center.x / gridStep) * gridStep + halfCols * gridStep;
-      const startZ = Math.floor(center.z / gridStep) * gridStep - halfRows * gridStep;
-      const endZ = Math.floor(center.z / gridStep) * gridStep + halfRows * gridStep;
+      if (radarState.layers.grid) {
+        const gridStep = zoom >= 2.2 ? 16 : isNether ? 25 : 100;
+        const halfCols = Math.ceil(w / (2 * zoom * gridStep)) + 1;
+        const halfRows = Math.ceil(h / (2 * zoom * gridStep)) + 1;
+        const startX = Math.floor(center.x / gridStep) * gridStep - halfCols * gridStep;
+        const endX = Math.floor(center.x / gridStep) * gridStep + halfCols * gridStep;
+        const startZ = Math.floor(center.z / gridStep) * gridStep - halfRows * gridStep;
+        const endZ = Math.floor(center.z / gridStep) * gridStep + halfRows * gridStep;
 
-      ctx.lineWidth = 1;
-      ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.lineWidth = 1;
+        ctx.font = '10px "JetBrains Mono", monospace';
 
-      for (let gx = startX; gx <= endX; gx += gridStep) {
-        const { sx } = worldToScreen(gx, center.z);
-        const isMajor = gx % (gridStep * 4) === 0;
-        ctx.strokeStyle = isMajor
-          ? (isNether ? 'rgba(225, 29, 72, 0.25)' : 'rgba(16, 185, 129, 0.22)')
-          : 'rgba(255, 255, 255, 0.06)';
-        ctx.beginPath();
-        ctx.moveTo(sx, 0);
-        ctx.lineTo(sx, h);
-        ctx.stroke();
+        for (let gx = startX; gx <= endX; gx += gridStep) {
+          const { sx } = worldToScreen(gx, center.z);
+          const isMajor = gx % (gridStep * 4) === 0;
+          ctx.strokeStyle = isMajor
+            ? (isNether ? 'rgba(225, 29, 72, 0.28)' : 'rgba(16, 185, 129, 0.24)')
+            : 'rgba(255, 255, 255, 0.06)';
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+          ctx.stroke();
 
-        if (isMajor) {
-          ctx.fillStyle = 'rgba(237, 235, 228, 0.4)';
-          ctx.fillText(`X:${gx}`, sx + 4, 14);
+          if (isMajor) {
+            ctx.fillStyle = 'rgba(237, 235, 228, 0.48)';
+            ctx.fillText(`X:${gx}`, sx + 4, 14);
+          }
         }
-      }
 
-      for (let gz = startZ; gz <= endZ; gz += gridStep) {
-        const { sy } = worldToScreen(center.x, gz);
-        const isMajor = gz % (gridStep * 4) === 0;
-        ctx.strokeStyle = isMajor
-          ? (isNether ? 'rgba(225, 29, 72, 0.25)' : 'rgba(16, 185, 129, 0.22)')
-          : 'rgba(255, 255, 255, 0.06)';
-        ctx.beginPath();
-        ctx.moveTo(0, sy);
-        ctx.lineTo(w, sy);
-        ctx.stroke();
+        for (let gz = startZ; gz <= endZ; gz += gridStep) {
+          const { sy } = worldToScreen(center.x, gz);
+          const isMajor = gz % (gridStep * 4) === 0;
+          ctx.strokeStyle = isMajor
+            ? (isNether ? 'rgba(225, 29, 72, 0.28)' : 'rgba(16, 185, 129, 0.24)')
+            : 'rgba(255, 255, 255, 0.06)';
+          ctx.beginPath();
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+          ctx.stroke();
 
-        if (isMajor) {
-          ctx.fillStyle = 'rgba(237, 235, 228, 0.4)';
-          ctx.fillText(`Z:${gz}`, 6, sy - 4);
+          if (isMajor) {
+            ctx.fillStyle = 'rgba(237, 235, 228, 0.48)';
+            ctx.fillText(`Z:${gz}`, 6, sy - 4);
+          }
         }
       }
 
@@ -4914,7 +5186,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const myBlip = getActivePlayerBlip();
       const activeOrigin = myBlip ? { x: myBlip.x, z: myBlip.z } : DEFAULT_CITADEL;
       const selectedTarget = getSelectedVectorTarget();
-      if (selectedTarget) {
+      if (radarState.layers.vector && selectedTarget) {
         const pStart = projectCoord(activeOrigin, radarState.mode);
         const pEnd = projectCoord(selectedTarget, radarState.mode);
         const s1 = worldToScreen(pStart.x, pStart.z);
@@ -4932,68 +5204,72 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
 
       // Plot Landmarks
-      state.landmarks.forEach(lm => {
-        const pt = projectCoord(lm, radarState.mode);
-        const { sx, sy } = worldToScreen(pt.x, pt.z);
-        const isSelected = lm.id === radarState.selectedId;
-        const dimNorm = (lm.dim || 'Overworld').toLowerCase();
-        const pinColor = dimNorm.includes('nether')
-          ? '#E11D48'
-          : dimNorm.includes('end')
-          ? '#A855F7'
-          : '#10B981';
+      if (radarState.layers.pins) {
+        state.landmarks.forEach(lm => {
+          const pt = projectCoord(lm, radarState.mode);
+          const { sx, sy } = worldToScreen(pt.x, pt.z);
+          const isSelected = lm.id === radarState.selectedId;
+          const dimNorm = (lm.dim || 'Overworld').toLowerCase();
+          const pinColor = dimNorm.includes('nether')
+            ? '#E11D48'
+            : dimNorm.includes('end')
+            ? '#A855F7'
+            : '#10B981';
 
-        if (isSelected) {
-          ctx.strokeStyle = '#E2FD52';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(sx - 9, sy - 9, 18, 18);
-        }
+          if (isSelected) {
+            ctx.strokeStyle = '#E2FD52';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(sx - 9, sy - 9, 18, 18);
+          }
 
-        ctx.fillStyle = pinColor;
-        ctx.fillRect(sx - 5, sy - 5, 10, 10);
-        ctx.strokeStyle = '#0A0A0C';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(sx - 5, sy - 5, 10, 10);
+          ctx.fillStyle = pinColor;
+          ctx.fillRect(sx - 5, sy - 5, 10, 10);
+          ctx.strokeStyle = '#0A0A0C';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(sx - 5, sy - 5, 10, 10);
 
-        ctx.fillStyle = isSelected ? '#E2FD52' : '#EDEBE4';
-        ctx.font = isSelected ? 'bold 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
-        ctx.fillText(`${lm.name} [${pt.x}, ${pt.z}]`, sx + 10, sy + 4);
-      });
+          ctx.fillStyle = isSelected ? '#E2FD52' : '#EDEBE4';
+          ctx.font = isSelected ? 'bold 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
+          ctx.fillText(`${lm.name} [${pt.x}, ${pt.z}]`, sx + 10, sy + 4);
+        });
+      }
 
       // Plot All Checked-In Crew Radar Blips
-      const crewBlips = getCrewBlipsMap();
-      Object.entries(crewBlips).forEach(([playerName, blip]) => {
-        if (!blip || typeof blip.x !== 'number' || typeof blip.z !== 'number') return;
-        const pPlayer = projectCoord(blip, radarState.mode);
-        const { sx, sy } = worldToScreen(pPlayer.x, pPlayer.z);
-        const color = getCrewBlipColor(playerName);
-        const isMe = playerName === state.activePlayer;
-        const isTarget = radarState.selectedId === ('player:' + playerName);
+      if (radarState.layers.crew) {
+        const crewBlips = getCrewBlipsMap();
+        Object.entries(crewBlips).forEach(([playerName, blip]) => {
+          if (!blip || typeof blip.x !== 'number' || typeof blip.z !== 'number') return;
+          const pPlayer = projectCoord(blip, radarState.mode);
+          const { sx, sy } = worldToScreen(pPlayer.x, pPlayer.z);
+          const color = getCrewBlipColor(playerName);
+          const isMe = playerName === state.activePlayer;
+          const isTarget = radarState.selectedId === ('player:' + playerName);
 
-        ctx.save();
-        ctx.strokeStyle = isTarget ? '#E2FD52' : color;
-        ctx.globalAlpha = isMe || isTarget ? 0.65 : 0.4;
-        ctx.lineWidth = isMe || isTarget ? 2 : 1.5;
-        ctx.beginPath();
-        ctx.arc(sx, sy, isMe ? 14 : 11, 0, Math.PI * 2);
-        ctx.stroke();
+          ctx.save();
+          ctx.strokeStyle = isTarget ? '#E2FD52' : color;
+          ctx.globalAlpha = isMe || isTarget ? 0.65 : 0.4;
+          ctx.lineWidth = isMe || isTarget ? 2 : 1.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, isMe ? 14 : 11, 0, Math.PI * 2);
+          ctx.stroke();
 
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(sx, sy, isMe ? 5.5 : 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#0A0A0C';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, isMe ? 5.5 : 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#0A0A0C';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
 
-        const age = formatBlipAge(blip.updatedAt);
-        const tag = isMe ? `YOU (${playerName})` : playerName;
-        ctx.fillStyle = color;
-        ctx.font = 'bold 11px "JetBrains Mono", monospace';
-        ctx.fillText(`${tag} [${pPlayer.x}, ${pPlayer.z}]${age ? ` · ${age}` : ''}`, sx + 12, sy - 8);
-        ctx.restore();
-      });
+          const age = formatBlipAge(blip.updatedAt);
+          const tag = isMe ? `YOU (${playerName})` : playerName;
+          ctx.fillStyle = color;
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          ctx.fillText(`${tag} [${pPlayer.x}, ${pPlayer.z}]${age ? ` · ${age}` : ''}`, sx + 12, sy - 8);
+          ctx.restore();
+        });
+      }
 
       // Center Crosshair Reticle (Always rendered: subtle cream on desktop/touch, bright #E2FD52 on Xbox Controller)
       const isGamepadActive = document.body.classList.contains('gamepad-connected');
