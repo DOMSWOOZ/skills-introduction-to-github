@@ -652,6 +652,106 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #48494A;
     }
+
+    /* ==================== SPATIAL RECON DOSSIER ALBUM SYSTEM (FLOW CONCEPT 4) ==================== */
+    @keyframes tetherPulse {
+      to { stroke-dashoffset: -24; }
+    }
+    .archive-tether-line {
+      stroke: #6BC349;
+      stroke-width: 1.5;
+      stroke-dasharray: 6 6;
+      fill: none;
+      animation: tetherPulse 1.35s linear infinite;
+      transition: stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease;
+    }
+    .archive-tether-line.is-active {
+      stroke: #E2FD52;
+      stroke-width: 2.25;
+      opacity: 1 !important;
+    }
+    .dossier-stack {
+      position: relative;
+      cursor: pointer;
+      outline: none;
+    }
+    .dossier-front {
+      position: relative;
+      z-index: 3;
+      background: #18181A;
+      border: 2px solid #09090A;
+      box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;
+      transition: border-color 180ms ease, box-shadow 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dossier-peek-2,
+    .dossier-peek-3 {
+      position: absolute;
+      inset: 0;
+      background: #141416;
+      border: 2px solid #09090A;
+      box-shadow: inset 1px 1px 0 #2E2F33;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, border-color 180ms ease;
+    }
+    .dossier-peek-2 {
+      z-index: 2;
+      opacity: 0.92;
+      transform: translate3d(14px, 4px, 0) scale(0.95);
+    }
+    .dossier-peek-3 {
+      z-index: 1;
+      opacity: 0.78;
+      transform: translate3d(26px, 8px, 0) scale(0.90);
+    }
+    .dossier-stack:hover .dossier-front,
+    .dossier-stack:focus-visible .dossier-front,
+    .dossier-stack.is-active .dossier-front {
+      border-color: #E2FD52;
+      box-shadow: 0 0 18px rgba(226, 253, 82, 0.35), inset 2px 2px 0 #2E2F33;
+      transform: translate3d(0, -2px, 0);
+    }
+    .dossier-stack:hover .dossier-peek-2,
+    .dossier-stack:focus-visible .dossier-peek-2,
+    .dossier-stack.is-active .dossier-peek-2 {
+      opacity: 1;
+      border-color: rgba(226, 253, 82, 0.55);
+      transform: translate3d(28px, -2px, 0) scale(0.97) rotate(1.5deg);
+    }
+    .dossier-stack:hover .dossier-peek-3,
+    .dossier-stack:focus-visible .dossier-peek-3,
+    .dossier-stack.is-active .dossier-peek-3 {
+      opacity: 0.95;
+      border-color: rgba(107, 195, 73, 0.55);
+      transform: translate3d(52px, 2px, 0) scale(0.94) rotate(3deg);
+    }
+    .dossier-telemetry-float {
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    .dossier-stack:hover .dossier-telemetry-float,
+    .dossier-stack:focus-visible .dossier-telemetry-float,
+    .dossier-stack.is-active .dossier-telemetry-float {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    #archiveLightboxBackdrop {
+      opacity: 0;
+      transition: opacity 180ms ease-out;
+    }
+    #archiveLightboxBackdrop.is-open {
+      opacity: 1;
+    }
+    #archiveLightboxPanel {
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 180ms ease-out, transform 180ms ease-out;
+    }
+    #archiveLightboxBackdrop.is-open #archiveLightboxPanel {
+      opacity: 1;
+      transform: scale(1);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1239,107 +1339,186 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: CITADEL ARCHIVE & GALLERY ==================== -->
-    <section id="view-gallery" class="hidden flex flex-col gap-4">
-      <div class="xb-panel p-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">ARCHITECTURAL RECONNAISSANCE // DAY 214 → DAY 537</span>
-          <h2 class="font-mc-ten text-xl text-white uppercase mt-0.5">LAKESIDE LAVA-SPIRE CITADEL ARCHIVE</h2>
-          <p class="text-xs text-[#A0A0A0] mt-1">From a 2-heart dirt hallway to a 4-story cliffside fortress with a Y=96 glass water elevator, Panama Canal boat tunnel, and cathedral rose window.</p>
-        </div>
-        <div class="bg-[#107C10] px-2.5 py-1 border border-white/20">
-          <span class="font-mojangles text-xs uppercase text-white">06 VERIFIED CAPTURES</span>
+    <!-- ==================== TAB 4: SPATIAL RECON DOSSIER ARCHIVE (FLOW CONCEPT 4) ==================== -->
+    <section id="view-gallery" class="hidden flex flex-col gap-3 pt-2">
+
+      <!-- Compact Stepped-Voxel Archive Command Bar -->
+      <div class="bg-[#121214] border-2 border-[#09090A] p-2 rounded-none" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-3 py-2 bg-[#18181A] border border-[#2E2F33] rounded-none">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-[#09090A] border-2 border-[#6BC349] flex items-center justify-center shrink-0 rounded-none">
+              <img src="/assets/workbench.png" alt="" class="w-5 h-5 pixel-art object-contain" />
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="font-mc-ten text-lg text-[#EDEBE4] uppercase leading-none tracking-wide">LAKESIDE LAVA-SPIRE CITADEL ARCHIVE</h2>
+                <span id="archiveStatsBadge" class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] uppercase text-white rounded-none tabular-nums">06 CAPTURES · 04 DOSSIERS</span>
+              </div>
+              <p class="font-mono text-[10px] text-[#9CA3AF] mt-1">Spatial Recon Dossiers auto-clustered within 60 blocks of GPS landmarks · Click any stack to inspect or jump to radar</p>
+            </div>
+          </div>
+
+          <!-- View Mode Toggle Pills + Log Recon Capture Button -->
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+            <div class="hidden md:flex border-2 border-[#09090A] bg-[#0B0B0C] rounded-none">
+              <button type="button" id="archiveModeBtn-holo" onclick="setArchiveViewMode('holo')"
+                class="px-3 py-1.5 font-bold uppercase tracking-wider bg-[#3C8527] text-white rounded-none cursor-pointer">
+                SPATIAL HOLO-TABLE
+              </button>
+              <button type="button" id="archiveModeBtn-grid" onclick="setArchiveViewMode('grid')"
+                class="px-3 py-1.5 font-bold uppercase tracking-wider text-white/60 hover:text-white rounded-none cursor-pointer">
+                ALL DOSSIERS GRID
+              </button>
+            </div>
+            <button type="button" onclick="openArchiveUploadModal()"
+              class="ore-btn ore-btn-primary px-3 py-1.5 text-[11px] font-mono font-bold uppercase rounded-none cursor-pointer">
+              <span>+ Log Recon Capture</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="xb-panel p-3 flex flex-col gap-3 border-[#6BC349]">
-          <div class="h-64 ore-slot overflow-hidden relative">
-            <img src="/assets/archive-chibi-sign.jpg" alt="tried to save most of it -chib" class="w-full h-full object-cover" />
-            <div class="absolute top-3 left-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
-              <span class="font-mojangles text-xs text-white tabular-nums">XYZ: 855, 67, -340</span>
-            </div>
-            <div class="absolute top-3 right-3 bg-[#141415] px-2.5 py-1 border border-warning-border">
-              <span class="font-mojangles text-xs text-warning uppercase">CO-FOUNDER CLUTCH</span>
-            </div>
-          </div>
-          <div class="ore-slot p-3">
-            <div class="font-mono text-[11px] uppercase text-[#6BC349]">EMERGENCY GEAR RESCUE // BY CHIBIZANIMUS FOR DOMSWOOZ</div>
-            <h3 class="font-mc-ten text-base text-white uppercase mt-1">"tried to save most of it -chib"</h3>
-            <p class="text-xs text-[#A0A0A0] mt-1">When DOMSWOOZ fell near the North Lagoon approach, ChibiZANIMUS sprinted out, buried an emergency salvage chest in the turf so the dropped gear wouldn't despawn, and planted this oak sign on top.</p>
-          </div>
+      <!-- MODE 1: SPATIAL HOLO-TABLE (Desktop/Tablet, auto-collapses to Grid on narrow mobile portrait) -->
+      <div id="archiveHoloView" class="hidden md:block relative border-2 border-[#09090A] bg-[#0B0B0C] min-h-[640px] overflow-hidden rounded-none"
+        style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+        <!-- Dark Topographic Realm Map Backdrop + Glowing Coordinate Nodes -->
+        <canvas id="archiveHoloCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+        <!-- Animated SVG Vector Tether Layer (Marching-Ants Dashed Lines) -->
+        <svg id="archiveTetherSvg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
+
+        <!-- Floating Holo-Table Telemetry Tag -->
+        <div class="pointer-events-none absolute top-3 left-3 z-20 border border-white/15 bg-[#09090A]/92 px-2.5 py-1 font-mono text-[10px] text-[#6BC349] uppercase tracking-wider rounded-none">
+          HOLO-TABLE // 60-BLK PROXIMITY CLUSTERING · HOVER DOSSIER TO TRACE VECTOR
         </div>
 
-        <div class="xb-panel p-3 flex flex-col gap-3 border-[#6BC349]">
-          <div class="h-64 ore-slot overflow-hidden relative">
-            <img src="/assets/archive-rob-zombie-iv.jpg" alt="Rob Zombie IV Rescued & Named by ChibiZANIMUS" class="w-full h-full object-cover" />
-            <div class="absolute top-3 left-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
-              <span class="font-mojangles text-xs text-white tabular-nums">XYZ: 900, 69, -297</span>
-            </div>
-            <div class="absolute top-3 right-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
-              <span class="font-mojangles text-xs text-white uppercase">QUEST COMPLETED ✓</span>
-            </div>
-          </div>
-          <div class="ore-slot p-3">
-            <div class="font-mono text-[11px] uppercase text-[#6BC349]">RARE MOUNT TAMED &amp; NAME-TAGGED // BY CHIBIZANIMUS</div>
-            <h3 class="font-mc-ten text-base text-white uppercase mt-1">Rescue &amp; Anvil-Christening of "Rob Zombie IV"</h3>
-            <p class="text-xs text-[#A0A0A0] mt-1">Took out the hostile rider without harming the mount, built a shaded oak-roof paddock outside the cathedral window before sunrise, saddled him up, and officially christened him "Rob Zombie IV" with an anvil Name Tag.</p>
-          </div>
-        </div>
-        <div class="xb-panel p-3 flex flex-col gap-3">
-          <div class="h-64 ore-slot overflow-hidden relative">
-            <img src="/assets/base-day.jpg" alt="Cathedral Rose Window Wing" class="w-full h-full object-cover" />
-            <div class="absolute top-3 left-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
-              <span class="font-mojangles text-xs text-white tabular-nums">XYZ: 895, 63, -312</span>
-            </div>
-          </div>
-          <div class="ore-slot p-3">
-            <div class="font-mono text-[11px] uppercase text-[#8E8E8E]">EAST WING FACADE // BY CHIBIZANIMUS &amp; DOMSWOOZ</div>
-            <h3 class="font-mc-ten text-base text-white uppercase mt-1">Recessed Cathedral Circular Window &amp; Stepped Gable Peak</h3>
-            <p class="text-xs text-[#A0A0A0] mt-1">Carved directly into the twin mountain spires overlooking the turquoise river lagoon and natural lava cascade.</p>
-          </div>
-        </div>
+        <!-- Positioned Stepped-Voxel Dossier Card Stacks -->
+        <div id="archiveHoloCardsLayer" class="relative z-20 p-5 pt-12 grid grid-cols-2 lg:grid-cols-3 gap-x-14 gap-y-10 min-h-[640px] items-center"></div>
+      </div>
 
-        <div class="xb-panel p-3 flex flex-col gap-3">
-          <div class="h-64 ore-slot overflow-hidden relative">
-            <img src="/assets/base-night-lava.jpg" alt="Lava Waterfall Night View" class="w-full h-full object-cover" />
-            <div class="absolute top-3 left-3 bg-[#141415] px-2.5 py-1 border border-warning-border">
-              <span class="font-mojangles text-xs text-warning tabular-nums">XYZ: 915, 63, -318</span>
-            </div>
-          </div>
-          <div class="ore-slot p-3">
-            <div class="font-mono text-[11px] uppercase text-[#8E8E8E]">NORTH LAGOON APPROACH // NIGHT RECON</div>
-            <h3 class="font-mc-ten text-base text-white uppercase mt-1">Natural Lava Cascade &amp; 4-Tier Glass Water-Level Entrance</h3>
-            <p class="text-xs text-[#A0A0A0] mt-1">The landmark lava flow that inspired the base location, paired with the oxidized copper door entrance and overhanging tree terrace.</p>
-          </div>
-        </div>
+      <!-- MODE 2: ALL DOSSIERS GRID (Default on Mobile Portrait or when Grid Pill is active) -->
+      <div id="archiveGridView" class="md:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 pr-6 py-2"></div>
 
-        <div class="xb-panel p-3 flex flex-col gap-3">
-          <div class="h-64 ore-slot overflow-hidden relative">
-            <img src="/assets/base-summit-night.jpg" alt="Summit View to Village" class="w-full h-full object-cover" />
-            <div class="absolute top-3 left-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
-              <span class="font-mojangles text-xs text-white tabular-nums">XYZ: 913, 96, -291</span>
+      <!-- DOSSIER LIGHTBOX INSPECTOR MODAL (Sharp 0px Ore UI + Scale/Opacity Entrance) -->
+      <div id="archiveLightboxBackdrop" onclick="if(event.target===this) closeArchiveLightbox()"
+        class="hidden fixed inset-0 z-50 bg-[#09090A]/90 flex items-center justify-center p-3 sm:p-6">
+        <div id="archiveLightboxPanel"
+          class="w-full max-w-4xl bg-[#18181A] border-2 border-[#E2FD52] rounded-none flex flex-col overflow-hidden"
+          style="box-shadow: 0 0 24px rgba(226, 253, 82, 0.22), inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+          <!-- Lightbox Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#09090A] border-b border-white/15">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-6 h-6 bg-[#18181A] border border-[#6BC349] flex items-center justify-center shrink-0">
+                <img id="lightboxAlbumIcon" src="/assets/conduit-128.png" alt="" class="w-4 h-4 pixel-art object-contain" />
+              </div>
+              <div class="min-w-0">
+                <div id="lightboxAlbumLoc" class="font-mono text-[10px] uppercase tracking-wider text-[#E2FD52] truncate">LOC: LAKESIDE CITADEL</div>
+                <div id="lightboxPhotoCounter" class="font-mojangles text-xs text-white/70 tabular-nums">CAPTURE 01 / 02</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="lightboxJumpRadarBtn" onclick="jumpFromLightboxToRadar()"
+                class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-none cursor-pointer">
+                <span>🧭 JUMP TO RADAR</span>
+              </button>
+              <button type="button" onclick="closeArchiveLightbox()"
+                class="ore-btn px-2.5 py-1.5 text-xs font-mono text-white/80 hover:text-white rounded-none cursor-pointer">
+                ESC ✕
+              </button>
             </div>
           </div>
-          <div class="ore-slot p-3">
-            <div class="font-mono text-[11px] uppercase text-[#8E8E8E]">Y=96 SUMMIT OVERLOOK // WATER ELEVATOR TOP</div>
-            <h3 class="font-mc-ten text-base text-white uppercase mt-1">Torch-Lit Highway to the Horizon Village</h3>
-            <p class="text-xs text-[#A0A0A0] mt-1">Looking down from the Stone Brick summit landing across the crop peninsula toward the lit village settlement in the distance.</p>
-          </div>
-        </div>
 
-        <div class="xb-panel p-3 flex flex-col gap-3">
-          <div class="h-64 ore-slot overflow-hidden relative">
-            <img src="/assets/base-vault-art.jpg" alt="Classical Ruins Gallery Wall" class="w-full h-full object-cover" />
-            <div class="absolute top-3 left-3 bg-[#107C10] px-2.5 py-1 border border-white/20">
-              <span class="font-mojangles text-xs text-white tabular-nums">LEVEL Y=75 GALLERY</span>
+          <!-- Main Stage with Prev/Next Controls -->
+          <div id="lightboxStage" class="relative bg-[#09090A] flex items-center justify-center min-h-[260px] sm:min-h-[380px] max-h-[55vh] overflow-hidden select-none">
+            <img id="lightboxMainImg" src="" alt="" class="max-h-[55vh] w-full object-contain block" />
+            <button type="button" onclick="stepArchiveLightbox(-1)" title="Previous Capture (Left Arrow)"
+              class="absolute left-3 top-1/2 -translate-y-1/2 bg-[#09090A]/90 border-2 border-white/25 hover:border-[#E2FD52] hover:text-[#E2FD52] text-white px-3 py-2 font-mono text-sm font-bold rounded-none cursor-pointer">
+              &lt;
+            </button>
+            <button type="button" onclick="stepArchiveLightbox(1)" title="Next Capture (Right Arrow)"
+              class="absolute right-3 top-1/2 -translate-y-1/2 bg-[#09090A]/90 border-2 border-white/25 hover:border-[#E2FD52] hover:text-[#E2FD52] text-white px-3 py-2 font-mono text-sm font-bold rounded-none cursor-pointer">
+              &gt;
+            </button>
+            <div id="lightboxCoordsPill" class="absolute top-3 left-3 bg-[#09090A]/92 border border-[#6BC349] px-2.5 py-1 font-mojangles text-xs text-[#6BC349] tabular-nums rounded-none">
+              XYZ: 915, 63, -295
             </div>
+            <div id="lightboxTagPill" class="hidden absolute top-3 right-3 bg-[#09090A]/92 border border-[#E2FD52] px-2.5 py-1 font-mojangles text-xs text-[#E2FD52] uppercase rounded-none"></div>
           </div>
-          <div class="ore-slot p-3">
-            <div class="font-mono text-[11px] uppercase text-[#8E8E8E]">INTERIOR ARCHITECTURE // LEVEL Y=75</div>
-            <h3 class="font-mc-ten text-base text-white uppercase mt-1">4x2 Classical Ruins Canvas with Gallery Spotlight Torches</h3>
-            <p class="text-xs text-[#A0A0A0] mt-1">Flush gallery wall installation on the Y=75 observation floor overlooking the 4x4 glass floor skylight and Deepslate rooftop terrace.</p>
+
+          <!-- Recon Lore Notes -->
+          <div class="p-4 bg-[#18181A] border-t border-white/10">
+            <div id="lightboxMetaLine" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]"></div>
+            <h3 id="lightboxTitle" class="font-mc-ten text-lg text-white uppercase mt-0.5"></h3>
+            <p id="lightboxNotes" class="text-xs text-[#A0A0A0] mt-1 leading-relaxed"></p>
           </div>
+
+          <!-- Interactive Horizontal Filmstrip -->
+          <div id="lightboxFilmstrip" class="flex items-center gap-2 px-4 py-2.5 bg-[#0E0F12] border-t border-white/10 overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- + LOG RECON CAPTURE MODAL (Client-Side 1200px 0.82 WebP/JPEG Compression) -->
+      <div id="archiveUploadModal" onclick="if(event.target===this) closeArchiveUploadModal()"
+        class="hidden fixed inset-0 z-50 bg-[#09090A]/85 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-[#18181A] border-2 border-[#6BC349] rounded-none overflow-hidden"
+          style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-[#09090A] border-b border-white/15">
+            <span class="font-mc-ten text-base text-[#6BC349] uppercase">+ LOG RECON CAPTURE</span>
+            <button type="button" onclick="closeArchiveUploadModal()" class="ore-btn px-2 py-0.5 text-xs font-mono rounded-none cursor-pointer">✕</button>
+          </div>
+          <form onsubmit="handleAddArchiveCapture(event)" class="p-4 flex flex-col gap-3 font-mono text-xs">
+            <div>
+              <label class="micro-label block mb-1">Screenshot / Photo * (Auto-compressed ≤ 1200px)</label>
+              <input type="file" id="archiveFileInput" accept="image/*" required onchange="handleArchiveFilePreview(event)"
+                class="ore-slot ui-input w-full px-2.5 py-2 text-xs font-mono rounded-none" />
+              <div id="archiveUploadPreviewWrap" class="hidden mt-2 border border-white/15 bg-[#09090A] p-1.5">
+                <img id="archiveUploadPreviewImg" src="" alt="Preview" class="h-32 w-full object-cover block" />
+                <div id="archiveUploadSizeInfo" class="text-[10px] text-[#6BC349] mt-1"></div>
+              </div>
+            </div>
+            <div>
+              <label class="micro-label block mb-1">Recon Title *</label>
+              <input type="text" id="archiveTitleInput" required placeholder="e.g. Nether Hub Ice Highway Complete"
+                class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="micro-label block mb-1">X</label>
+                <input type="number" id="archiveXInput" placeholder="915" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
+              </div>
+              <div>
+                <label class="micro-label block mb-1">Y</label>
+                <input type="number" id="archiveYInput" placeholder="63" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
+              </div>
+              <div>
+                <label class="micro-label block mb-1">Z</label>
+                <input type="number" id="archiveZInput" placeholder="-295" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums rounded-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="micro-label block mb-1">Theme / Category</label>
+                <select id="archiveThemeInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono rounded-none">
+                  <option value="location">Auto-Cluster by GPS (60 blk)</option>
+                  <option value="lore">Crew Rescues &amp; Lore</option>
+                  <option value="expedition">Expeditions</option>
+                </select>
+              </div>
+              <div>
+                <label class="micro-label block mb-1">Status Badge (Optional)</label>
+                <input type="text" id="archiveBadgeInput" placeholder="e.g. CO-FOUNDER CLUTCH"
+                  class="ore-slot ui-input w-full px-2.5 py-2 text-xs font-mono rounded-none" />
+              </div>
+            </div>
+            <div>
+              <label class="micro-label block mb-1">Reconnaissance Lore Notes</label>
+              <textarea id="archiveNotesInput" rows="2" placeholder="What happened here?"
+                class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none"></textarea>
+            </div>
+            <button type="submit" class="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-sm uppercase rounded-none cursor-pointer">
+              <span>Archive Recon Capture</span>
+            </button>
+          </form>
         </div>
       </div>
     </section>
@@ -3087,6 +3266,86 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           createdAt: 1732637000000
         }
       ],
+      archive: [
+        {
+          id: 'arc-chibi-sign',
+          title: '"tried to save most of it -chib"',
+          subtitle: 'EMERGENCY GEAR RESCUE // BY CHIBIZANIMUS FOR DOMSWOOZ',
+          notes: 'When DOMSWOOZ fell near the North Lagoon approach, ChibiZANIMUS sprinted out, buried an emergency salvage chest in the turf so the dropped gear wouldn\'t despawn, and planted this oak sign on top.',
+          src: '/assets/archive-chibi-sign.jpg',
+          x: 855, y: 67, z: -340,
+          badge: 'CO-FOUNDER CLUTCH',
+          theme: 'location',
+          zoneLabel: 'NORTH LAGOON',
+          category: 'canal',
+          addedBy: 'ChibiZANIMUS'
+        },
+        {
+          id: 'arc-night-lava',
+          title: 'Natural Lava Cascade & 4-Tier Glass Water-Level Entrance',
+          subtitle: 'NORTH LAGOON APPROACH // NIGHT RECON',
+          notes: 'The landmark lava flow that inspired the base location, paired with the oxidized copper door entrance and overhanging tree terrace.',
+          src: '/assets/base-night-lava.jpg',
+          x: 915, y: 63, z: -318,
+          badge: 'NIGHT RECON',
+          theme: 'location',
+          zoneLabel: 'NORTH LAGOON',
+          category: 'canal',
+          addedBy: 'DOMSWOOZ'
+        },
+        {
+          id: 'arc-rob-zombie-iv',
+          title: 'Rescue & Anvil-Christening of "Rob Zombie IV"',
+          subtitle: 'RARE MOUNT TAMED & NAME-TAGGED // BY CHIBIZANIMUS',
+          notes: 'Took out the hostile rider without harming the mount, built a shaded oak-roof paddock outside the cathedral window before sunrise, saddled him up, and officially christened him "Rob Zombie IV" with an anvil Name Tag.',
+          src: '/assets/archive-rob-zombie-iv.jpg',
+          x: 900, y: 69, z: -297,
+          badge: 'QUEST COMPLETED ✓',
+          theme: 'location',
+          zoneLabel: 'ROSE WINDOW & PADDOCK',
+          category: 'citadel',
+          addedBy: 'ChibiZANIMUS'
+        },
+        {
+          id: 'arc-rose-window',
+          title: 'Recessed Cathedral Circular Window & Stepped Gable Peak',
+          subtitle: 'EAST WING FACADE // BY CHIBIZANIMUS & DOMSWOOZ',
+          notes: 'Carved directly into the twin mountain spires overlooking the turquoise river lagoon and natural lava cascade.',
+          src: '/assets/base-day.jpg',
+          x: 895, y: 63, z: -312,
+          badge: 'CITADEL FACADE',
+          theme: 'location',
+          zoneLabel: 'ROSE WINDOW & PADDOCK',
+          category: 'citadel',
+          addedBy: 'DOMSWOOZ'
+        },
+        {
+          id: 'arc-summit-night',
+          title: 'Torch-Lit Highway to the Horizon Village',
+          subtitle: 'Y=96 SUMMIT OVERLOOK // WATER ELEVATOR TOP',
+          notes: 'Looking down from the Stone Brick summit landing across the crop peninsula toward the lit village settlement in the distance.',
+          src: '/assets/base-summit-night.jpg',
+          x: 913, y: 96, z: -291,
+          badge: 'Y=96 SUMMIT',
+          theme: 'location',
+          zoneLabel: 'Y=96 SUMMIT',
+          category: 'village',
+          addedBy: 'DOMSWOOZ'
+        },
+        {
+          id: 'arc-vault-art',
+          title: '4x2 Classical Ruins Canvas with Gallery Spotlight Torches',
+          subtitle: 'INTERIOR ARCHITECTURE // LEVEL Y=75',
+          notes: 'Flush gallery wall installation on the Y=75 observation floor overlooking the 4x4 glass floor skylight and Deepslate rooftop terrace.',
+          src: '/assets/base-vault-art.jpg',
+          x: 915, y: 75, z: -295,
+          badge: 'LEVEL Y=75',
+          theme: 'location',
+          zoneLabel: 'Y=96 SUMMIT',
+          category: 'cache',
+          addedBy: 'DOMSWOOZ'
+        }
+      ],
       landmarks: [
         {
           id: 'l-fortress',
@@ -3307,6 +3566,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           memberRoles: state.memberRoles,
           sharedTasks: state.sharedTasks,
           landmarks: state.landmarks,
+          archive: state.archive || DEFAULT_STATE.archive,
           crewBlips: state.crewBlips || {},
           privateVaults: state.privateVaults,
           backpackProgress: state.backpackProgress
@@ -3326,6 +3586,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           memberRoles: state.memberRoles,
           sharedTasks: state.sharedTasks,
           landmarks: state.landmarks,
+          archive: state.archive || DEFAULT_STATE.archive,
           crewBlips: state.crewBlips || {},
           privateVaults: state.privateVaults,
           backpackProgress: state.backpackProgress
@@ -4261,6 +4522,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       renderCrewStats();
       renderPrivateVault();
       renderGpsTable();
+      renderArchiveSystem();
       renderBackpackSystem();
       renderOpsBackendConsole();
       renderHeaderLogoConcept();
@@ -6158,6 +6420,521 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     }
 
+    // ==================== SPATIAL RECON DOSSIER ALBUM SYSTEM (FLOW CONCEPT 4) ====================
+    const archiveUiState = {
+      viewMode: 'holo', // 'holo' | 'grid'
+      activeAlbumId: null,
+      hoveredAlbumId: null,
+      lightboxAlbumId: null,
+      lightboxIndex: 0,
+      pendingCompressedDataUrl: null,
+      holoBounds: null,
+      eventsBound: false
+    };
+
+    function getArchiveItems() {
+      if (!Array.isArray(state.archive) || state.archive.length === 0) {
+        state.archive = JSON.parse(JSON.stringify(DEFAULT_STATE.archive));
+      }
+      return state.archive;
+    }
+
+    function buildArchiveDossierAlbums() {
+      const items = getArchiveItems();
+      const albumsMap = new Map();
+
+      const addToAlbum = (id, label, category, coord, item) => {
+        if (!albumsMap.has(id)) {
+          albumsMap.set(id, {
+            id,
+            label,
+            category: category || 'citadel',
+            x: coord ? coord.x : null,
+            y: coord ? coord.y : null,
+            z: coord ? coord.z : null,
+            items: []
+          });
+        }
+        const alb = albumsMap.get(id);
+        alb.items.push(item);
+        if (alb.x === null && typeof item.x === 'number') {
+          alb.x = item.x; alb.y = item.y ?? 64; alb.z = item.z;
+        }
+      };
+
+      items.forEach(item => {
+        const hasCoord = typeof item.x === 'number' && !Number.isNaN(item.x) && typeof item.z === 'number' && !Number.isNaN(item.z);
+
+        // Respect explicit theme dossiers when chosen
+        if (item.theme === 'lore') {
+          addToAlbum('theme-lore', 'CREW RESCUES & LORE', 'citadel', hasCoord ? item : null, item);
+          return;
+        }
+        if (item.theme === 'expedition') {
+          addToAlbum('theme-expedition', 'EXPEDITIONS', 'village', hasCoord ? item : null, item);
+          return;
+        }
+
+        // Preserve explicit Citadel sub-zone clusters so nearby captures form crisp stacked dossiers
+        if (item.zoneLabel) {
+          const slug = 'zone-' + item.zoneLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          addToAlbum(slug, item.zoneLabel.toUpperCase(), item.category || 'citadel', hasCoord ? item : null, item);
+          return;
+        }
+
+        // Auto-cluster within 60 blocks of nearest GPS landmark
+        if (hasCoord && Array.isArray(state.landmarks) && state.landmarks.length > 0) {
+          let nearest = null;
+          let bestDist = Infinity;
+          state.landmarks.forEach(lm => {
+            const d = Math.hypot(lm.x - item.x, lm.z - item.z);
+            if (d <= 60 && d < bestDist) {
+              bestDist = d;
+              nearest = lm;
+            }
+          });
+          if (nearest) {
+            const shortLoc = nearest.name.split('(')[0].trim().toUpperCase().slice(0, 26);
+            addToAlbum('lm-' + nearest.id, shortLoc, getLandmarkCategory(nearest), nearest, item);
+            return;
+          }
+        }
+
+        // Remaining captures auto-sort into theme dossiers
+        const txt = `${item.title || ''} ${item.notes || ''}`.toLowerCase();
+        if (txt.includes('rescue') || txt.includes('chib') || txt.includes('tame') || txt.includes('save')) {
+          addToAlbum('theme-lore', 'CREW RESCUES & LORE', 'citadel', hasCoord ? item : null, item);
+        } else {
+          addToAlbum('theme-expedition', 'EXPEDITIONS', 'village', hasCoord ? item : null, item);
+        }
+      });
+
+      return Array.from(albumsMap.values());
+    }
+
+    function setArchiveViewMode(mode) {
+      archiveUiState.viewMode = mode === 'grid' ? 'grid' : 'holo';
+      playUiSound('click');
+      renderArchiveSystem();
+    }
+
+    function setHoveredArchiveAlbum(albumId) {
+      archiveUiState.hoveredAlbumId = albumId;
+      document.querySelectorAll('#archiveTetherSvg .archive-tether-line').forEach(el => {
+        el.classList.toggle('is-active', el.dataset.albumId === albumId);
+      });
+      document.querySelectorAll('#archiveHoloCardsLayer .dossier-stack').forEach(el => {
+        el.classList.toggle('is-active', el.dataset.albumId === albumId);
+      });
+    }
+
+    function renderDossierCardHtml(album, idx) {
+      const lead = album.items[0];
+      const peek2 = album.items[1];
+      const peek3 = album.items[2];
+      const spriteMeta = WAYPOINT_SPRITES[album.category] || WAYPOINT_SPRITES.citadel;
+      const coordText = (typeof album.x === 'number' && typeof album.z === 'number')
+        ? `X:${album.x} Y:${album.y ?? 64} Z:${album.z}`
+        : 'THEME DOSSIER';
+      const safeId = album.id.replace(/'/g, "\\'");
+
+      return `
+        <div class="dossier-stack rounded-none" tabindex="0" data-album-id="${album.id}"
+          onmouseenter="setHoveredArchiveAlbum('${safeId}')"
+          onmouseleave="setHoveredArchiveAlbum(null)"
+          onfocus="setHoveredArchiveAlbum('${safeId}')"
+          onblur="setHoveredArchiveAlbum(null)"
+          onclick="openArchiveLightbox('${safeId}', 0)"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveLightbox('${safeId}',0);}">
+
+          <!-- Floating #09090A Telemetry Header (Reveals on Hover / Focus) -->
+          <div class="dossier-telemetry-float pointer-events-none absolute -top-7 left-0 right-0 z-20 flex items-center justify-between gap-2 bg-[#09090A] border border-[#E2FD52] px-2 py-0.5 font-mono text-[9px] text-[#E2FD52] tabular-nums rounded-none">
+            <span>${coordText}</span>
+            <span class="truncate">LOC: ${album.label}</span>
+          </div>
+
+          ${peek3 ? `
+            <div class="dossier-peek-3 rounded-none overflow-hidden">
+              <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-55" />
+            </div>
+          ` : ''}
+          ${peek2 ? `
+            <div class="dossier-peek-2 rounded-none overflow-hidden">
+              <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-70" />
+            </div>
+          ` : ''}
+
+          <!-- Front Physical Recon Dossier Card -->
+          <div class="dossier-front rounded-none overflow-hidden">
+            <!-- Metallic Paperclip Corner Accent (Top-Right) -->
+            <div class="pointer-events-none absolute top-0 right-3 z-20 w-2.5 h-6 border-x-2 border-b-2 border-[#D0D1D4] bg-[#8C8D90]/30"></div>
+
+            <!-- Main Photo Viewport -->
+            <div class="relative h-44 bg-[#09090A] overflow-hidden border-b-2 border-[#09090A]">
+              <img src="${lead.src}" alt="${lead.title}" class="w-full h-full object-cover block" />
+              <!-- Top-Left Minecraft Item Sprite Socket -->
+              <div class="absolute top-2 left-2 w-7 h-7 bg-[#09090A] border-2 flex items-center justify-center rounded-none" style="border-color:${spriteMeta.accent}">
+                <img src="${spriteMeta.src}" alt="" class="w-4 h-4 pixel-art object-contain" />
+              </div>
+              <!-- Photo Count Badge -->
+              <div class="absolute bottom-2 right-2 bg-[#09090A]/92 border border-[#6BC349] px-2 py-0.5 font-mojangles text-[10px] text-[#6BC349] tabular-nums rounded-none">
+                ${String(album.items.length).padStart(2, '0')} ${album.items.length === 1 ? 'PHOTO' : 'PHOTOS'}
+              </div>
+            </div>
+
+            <!-- Bottom Monospace Plate -->
+            <div class="p-2.5 bg-[#18181A] flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+                <span class="text-[#6BC349] font-bold uppercase truncate">LOC: ${album.label}</span>
+                <span class="text-white/45 shrink-0 tabular-nums">#${String(idx + 1).padStart(2, '0')}</span>
+              </div>
+              <div class="font-mc-ten text-sm text-[#EDEBE4] uppercase truncate leading-snug">${lead.title}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function drawArchiveHoloBackdropAndTethers(albums) {
+      const wrap = document.getElementById('archiveHoloView');
+      const canvas = document.getElementById('archiveHoloCanvas');
+      const svg = document.getElementById('archiveTetherSvg');
+      if (!wrap || !canvas || !svg) return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 40 || rect.height < 40) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      // Dark Obsidian + Subtle Real Map Backdrop centered around Lakeside Citadel (900, -310)
+      ctx.fillStyle = '#09090A';
+      ctx.fillRect(0, 0, w, h);
+
+      const holoCenter = { x: 895, z: -310 };
+      const holoZoom = 2.6;
+      const worldToHolo = (wx, wz) => ({
+        sx: w / 2 + (wx - holoCenter.x) * holoZoom,
+        sy: h / 2 + (wz - holoCenter.z) * holoZoom
+      });
+
+      const nightTex = MAP_TEXTURES.overworld && (MAP_TEXTURES.overworld.night || MAP_TEXTURES.overworld.day);
+      if (nightTex && nightTex.complete && nightTex.naturalWidth > 0) {
+        const cfg = REALM_MAP_CONFIG.overworld;
+        const sx = (cfg.bounds.minX - holoCenter.x) * holoZoom + w / 2;
+        const sy = (cfg.bounds.minZ - holoCenter.z) * holoZoom + h / 2;
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(nightTex, sx, sy, (cfg.bounds.maxX - cfg.bounds.minX) * holoZoom, (cfg.bounds.maxZ - cfg.bounds.minZ) * holoZoom);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        drawCrispTopographicTerrain(ctx, w, h, holoCenter, holoZoom, false);
+        ctx.restore();
+      }
+
+      // Subtle Holo-Table Tactical Grid
+      ctx.strokeStyle = 'rgba(107, 195, 73, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 48) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 48) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      // Draw glowing #6BC349 square coordinate nodes & animated SVG dashed tethers
+      const tetherPaths = [];
+      albums.forEach((alb, idx) => {
+        const cardEl = document.querySelector(`#archiveHoloCardsLayer .dossier-stack[data-album-id="${alb.id}"]`);
+        if (!cardEl) return;
+        const cRect = cardEl.getBoundingClientRect();
+        const cardCx = cRect.left - rect.left + cRect.width / 2;
+        const cardCy = cRect.top - rect.top + cRect.height / 2;
+
+        // Compute map node coordinate (fallback to spread central nodes for theme albums)
+        let nodePt;
+        if (typeof alb.x === 'number' && typeof alb.z === 'number') {
+          nodePt = worldToHolo(alb.x, alb.z);
+          nodePt.sx = Math.max(40, Math.min(w - 40, nodePt.sx));
+          nodePt.sy = Math.max(40, Math.min(h - 40, nodePt.sy));
+        } else {
+          nodePt = { sx: w * 0.5 + (idx - 1) * 40, sy: h * 0.5 };
+        }
+
+        // Glowing square #6BC349 coordinate node on the map
+        ctx.save();
+        ctx.fillStyle = 'rgba(107, 195, 73, 0.25)';
+        ctx.fillRect(nodePt.sx - 9, nodePt.sy - 9, 18, 18);
+        ctx.fillStyle = '#09090A';
+        ctx.fillRect(nodePt.sx - 5, nodePt.sy - 5, 10, 10);
+        ctx.fillStyle = '#6BC349';
+        ctx.fillRect(nodePt.sx - 3, nodePt.sy - 3, 6, 6);
+        ctx.restore();
+
+        // Anchor tether at the edge of the card nearest the map node
+        const anchorX = nodePt.sx > cardCx ? (cRect.right - rect.left) : (cRect.left - rect.left);
+        const anchorY = cardCy;
+        const isActive = archiveUiState.hoveredAlbumId === alb.id;
+        tetherPaths.push(
+          `<line class="archive-tether-line ${isActive ? 'is-active' : ''}" data-album-id="${alb.id}" x1="${anchorX.toFixed(1)}" y1="${anchorY.toFixed(1)}" x2="${nodePt.sx.toFixed(1)}" y2="${nodePt.sy.toFixed(1)}" />` +
+          `<rect x="${(anchorX - 3).toFixed(1)}" y="${(anchorY - 3).toFixed(1)}" width="6" height="6" fill="#09090A" stroke="${isActive ? '#E2FD52' : '#6BC349'}" stroke-width="1.5" />`
+        );
+      });
+
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.innerHTML = tetherPaths.join('');
+    }
+
+    function renderArchiveSystem() {
+      const items = getArchiveItems();
+      const albums = buildArchiveDossierAlbums();
+
+      const statsBadge = document.getElementById('archiveStatsBadge');
+      if (statsBadge) {
+        statsBadge.textContent = `${String(items.length).padStart(2, '0')} CAPTURES · ${String(albums.length).padStart(2, '0')} DOSSIERS`;
+      }
+      const tabArchiveCount = document.querySelector('#tab-gallery span.font-mojangles');
+      if (tabArchiveCount) {
+        tabArchiveCount.textContent = String(items.length).padStart(2, '0');
+      }
+
+      const holoBtn = document.getElementById('archiveModeBtn-holo');
+      const gridBtn = document.getElementById('archiveModeBtn-grid');
+      const holoView = document.getElementById('archiveHoloView');
+      const gridView = document.getElementById('archiveGridView');
+      const isHolo = archiveUiState.viewMode === 'holo';
+
+      if (holoBtn && gridBtn) {
+        holoBtn.className = isHolo
+          ? 'px-3 py-1.5 font-bold uppercase tracking-wider bg-[#3C8527] text-white rounded-none cursor-pointer'
+          : 'px-3 py-1.5 font-bold uppercase tracking-wider text-white/60 hover:text-white rounded-none cursor-pointer';
+        gridBtn.className = !isHolo
+          ? 'px-3 py-1.5 font-bold uppercase tracking-wider bg-[#3C8527] text-white rounded-none cursor-pointer'
+          : 'px-3 py-1.5 font-bold uppercase tracking-wider text-white/60 hover:text-white rounded-none cursor-pointer';
+      }
+
+      if (holoView && gridView) {
+        if (isHolo) {
+          holoView.className = 'hidden md:block relative border-2 border-[#09090A] bg-[#0B0B0C] min-h-[640px] overflow-hidden rounded-none';
+          gridView.className = 'md:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 pr-6 py-2';
+        } else {
+          holoView.className = 'hidden';
+          gridView.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8 pr-6 py-2';
+        }
+      }
+
+      const cardsHtml = albums.map((alb, idx) => renderDossierCardHtml(alb, idx)).join('');
+      const holoLayer = document.getElementById('archiveHoloCardsLayer');
+      if (holoLayer) holoLayer.innerHTML = cardsHtml;
+      if (gridView) gridView.innerHTML = cardsHtml;
+
+      if (!archiveUiState.eventsBound) {
+        archiveUiState.eventsBound = true;
+        window.addEventListener('resize', () => {
+          if (state.activeTab === 'gallery' && archiveUiState.viewMode === 'holo') {
+            drawArchiveHoloBackdropAndTethers(buildArchiveDossierAlbums());
+          }
+        });
+        window.addEventListener('keydown', (e) => {
+          const lb = document.getElementById('archiveLightboxBackdrop');
+          if (!lb || lb.classList.contains('hidden')) return;
+          if (e.key === 'Escape') closeArchiveLightbox();
+          else if (e.key === 'ArrowLeft') stepArchiveLightbox(-1);
+          else if (e.key === 'ArrowRight') stepArchiveLightbox(1);
+        });
+        const stage = document.getElementById('lightboxStage');
+        if (stage) {
+          let touchStartX = 0;
+          stage.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+          stage.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 40) stepArchiveLightbox(dx < 0 ? 1 : -1);
+          }, { passive: true });
+        }
+      }
+
+      if (state.activeTab === 'gallery' && isHolo) {
+        requestAnimationFrame(() => drawArchiveHoloBackdropAndTethers(albums));
+      }
+    }
+
+    function openArchiveLightbox(albumId, photoIdx = 0) {
+      const albums = buildArchiveDossierAlbums();
+      const album = albums.find(a => a.id === albumId);
+      if (!album || !album.items.length) return;
+      archiveUiState.lightboxAlbumId = albumId;
+      archiveUiState.lightboxIndex = Math.max(0, Math.min(photoIdx, album.items.length - 1));
+      playUiSound('drawer_open');
+
+      const backdrop = document.getElementById('archiveLightboxBackdrop');
+      if (backdrop) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => backdrop.classList.add('is-open'));
+      }
+      renderArchiveLightboxContent();
+    }
+
+    function closeArchiveLightbox() {
+      const backdrop = document.getElementById('archiveLightboxBackdrop');
+      if (!backdrop) return;
+      backdrop.classList.remove('is-open');
+      playUiSound('click');
+      setTimeout(() => backdrop.classList.add('hidden'), 180);
+    }
+
+    function stepArchiveLightbox(delta) {
+      const albums = buildArchiveDossierAlbums();
+      const album = albums.find(a => a.id === archiveUiState.lightboxAlbumId);
+      if (!album || !album.items.length) return;
+      archiveUiState.lightboxIndex = (archiveUiState.lightboxIndex + delta + album.items.length) % album.items.length;
+      playUiSound('click');
+      renderArchiveLightboxContent();
+    }
+
+    function renderArchiveLightboxContent() {
+      const albums = buildArchiveDossierAlbums();
+      const album = albums.find(a => a.id === archiveUiState.lightboxAlbumId);
+      if (!album || !album.items.length) return;
+      const item = album.items[archiveUiState.lightboxIndex] || album.items[0];
+      const spriteMeta = WAYPOINT_SPRITES[album.category] || WAYPOINT_SPRITES.citadel;
+
+      document.getElementById('lightboxAlbumIcon').src = spriteMeta.src;
+      document.getElementById('lightboxAlbumLoc').textContent = `LOC: ${album.label}`;
+      document.getElementById('lightboxPhotoCounter').textContent = `CAPTURE ${String(archiveUiState.lightboxIndex + 1).padStart(2, '0')} / ${String(album.items.length).padStart(2, '0')}`;
+      document.getElementById('lightboxMainImg').src = item.src;
+      document.getElementById('lightboxMainImg').alt = item.title;
+
+      const hasCoord = typeof item.x === 'number' && typeof item.z === 'number';
+      document.getElementById('lightboxCoordsPill').textContent = hasCoord ? `XYZ: ${item.x}, ${item.y ?? 64}, ${item.z}` : 'NO COORDS LOGGED';
+      document.getElementById('lightboxJumpRadarBtn').classList.toggle('hidden', !hasCoord);
+
+      const tagPill = document.getElementById('lightboxTagPill');
+      if (item.badge) {
+        tagPill.textContent = item.badge;
+        tagPill.classList.remove('hidden');
+      } else {
+        tagPill.classList.add('hidden');
+      }
+
+      document.getElementById('lightboxMetaLine').textContent = item.subtitle || `RECON CAPTURE // BY ${item.addedBy || state.activePlayer}`;
+      document.getElementById('lightboxTitle').textContent = item.title;
+      document.getElementById('lightboxNotes').textContent = item.notes || '';
+
+      const strip = document.getElementById('lightboxFilmstrip');
+      strip.innerHTML = album.items.map((p, i) => `
+        <button type="button" onclick="archiveUiState.lightboxIndex=${i};playUiSound('click');renderArchiveLightboxContent();"
+          class="relative shrink-0 w-20 h-14 border-2 ${i === archiveUiState.lightboxIndex ? 'border-[#E2FD52]' : 'border-white/15 opacity-65 hover:opacity-100'} bg-[#09090A] overflow-hidden rounded-none cursor-pointer">
+          <img src="${p.src}" alt="" class="w-full h-full object-cover block" />
+        </button>
+      `).join('');
+    }
+
+    function jumpFromLightboxToRadar() {
+      const albums = buildArchiveDossierAlbums();
+      const album = albums.find(a => a.id === archiveUiState.lightboxAlbumId);
+      const item = album && album.items[archiveUiState.lightboxIndex];
+      if (!item || typeof item.x !== 'number' || typeof item.z !== 'number') return;
+
+      closeArchiveLightbox();
+      radarState.mode = 'overworld';
+      radarState.center = { x: item.x, z: item.z };
+      radarState.zoom = 2.0;
+      if (typeof item.y === 'number') {
+        radarState.ySlice = item.y >= 56 ? 'surface' : item.y >= 1 ? 'y55' : 'y0';
+      }
+      switchTab('gps');
+      showToast(`Jumped to ${item.title} [${item.x}, ${item.y ?? 64}, ${item.z}] on Radar!`);
+    }
+
+    function openArchiveUploadModal() {
+      archiveUiState.pendingCompressedDataUrl = null;
+      document.getElementById('archiveUploadPreviewWrap')?.classList.add('hidden');
+      document.getElementById('archiveUploadModal')?.classList.remove('hidden');
+      playUiSound('drawer_open');
+    }
+
+    function closeArchiveUploadModal() {
+      document.getElementById('archiveUploadModal')?.classList.add('hidden');
+      playUiSound('click');
+    }
+
+    function handleArchiveFilePreview(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1200;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const cw = Math.round(img.width * scale);
+          const ch = Math.round(img.height * scale);
+          const off = document.createElement('canvas');
+          off.width = cw;
+          off.height = ch;
+          off.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          let dataUrl = off.toDataURL('image/webp', 0.82);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = off.toDataURL('image/jpeg', 0.82);
+          }
+          archiveUiState.pendingCompressedDataUrl = dataUrl;
+          const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+          document.getElementById('archiveUploadPreviewImg').src = dataUrl;
+          document.getElementById('archiveUploadSizeInfo').textContent = `Compressed to ${cw}×${ch}px (~${kb} KB WebP/JPEG)`;
+          document.getElementById('archiveUploadPreviewWrap').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddArchiveCapture(e) {
+      e.preventDefault();
+      if (!archiveUiState.pendingCompressedDataUrl) {
+        playUiSound('deny');
+        showToast('Please select an image file first.');
+        return;
+      }
+      const title = document.getElementById('archiveTitleInput').value.trim();
+      const xRaw = document.getElementById('archiveXInput').value.trim();
+      const yRaw = document.getElementById('archiveYInput').value.trim();
+      const zRaw = document.getElementById('archiveZInput').value.trim();
+      const theme = document.getElementById('archiveThemeInput').value;
+      const badge = document.getElementById('archiveBadgeInput').value.trim();
+      const notes = document.getElementById('archiveNotesInput').value.trim();
+
+      const capture = {
+        id: 'arc-' + Date.now(),
+        title,
+        subtitle: `RECON CAPTURE // BY ${state.activePlayer}`,
+        notes,
+        src: archiveUiState.pendingCompressedDataUrl,
+        x: xRaw !== '' ? Number(xRaw) : null,
+        y: yRaw !== '' ? Number(yRaw) : 64,
+        z: zRaw !== '' ? Number(zRaw) : null,
+        badge: badge || null,
+        theme,
+        addedBy: state.activePlayer,
+        createdAt: Date.now()
+      };
+
+      getArchiveItems().unshift(capture);
+      e.target.reset();
+      archiveUiState.pendingCompressedDataUrl = null;
+      closeArchiveUploadModal();
+      playUiSound('levelup');
+      saveState();
+      showToast(`Logged recon capture "${title}" to Spatial Dossier Archive!`);
+    }
+
     // ==================== CHIBIZANIMUS'S "ULTIMATE BACKPACKER" 5-LEVEL ACHIEVEMENT ENGINE ====================
     function getPlayerBackpack(player = state.activePlayer) {
       if (!state.backpackProgress) state.backpackProgress = {};
@@ -7153,6 +7930,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           }
           if (data.sharedTasks) { state.sharedTasks = data.sharedTasks; changed = true; }
           if (data.landmarks) { state.landmarks = data.landmarks; changed = true; }
+          if (Array.isArray(data.archive) && data.archive.length > 0) { state.archive = data.archive; changed = true; }
           if (data.crewBlips) {
             state.crewBlips = { ...(state.crewBlips || {}), ...data.crewBlips };
             changed = true;
