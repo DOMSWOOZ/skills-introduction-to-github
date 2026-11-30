@@ -4946,22 +4946,48 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       return POI_ICONS.default;
     }
 
-    // Collision-Free Pin Labels with Dark Recessed Tag Plates + Viewport Culling + 16x16 Minecraft PNG POI Icons
+    function isLandmarkOnActiveFloor(lm, mode, ySlice) {
+      if (typeof lm.y !== 'number' || Number.isNaN(lm.y)) return true;
+      const y = lm.y;
+      if (mode === 'nether') {
+        if (ySlice === 'y122') return y >= 90;
+        if (ySlice === 'y75')  return y >= 45 && y < 90;
+        if (ySlice === 'y35')  return y < 45;
+        return true;
+      }
+      if (ySlice === 'surface') return y >= 56;
+      if (ySlice === 'y55')     return y >= 1 && y <= 55;
+      if (ySlice === 'y0')      return y <= 0;
+      return true;
+    }
+
+    // Collision-Free Pin Labels with Dark Recessed Tag Plates + Viewport Culling + 16x16 Minecraft PNG POI Icons + Y-Floor Filtering
     function drawCollisionFreeLandmarks(ctx, landmarks, mode, selectedId, worldToScreen, canvasW, canvasH) {
       const placedBoxes = [];
       const overlaps = (box) => placedBoxes.some(b =>
         box.x < b.x + b.w && box.x + box.w > b.x && box.y < b.y + b.h && box.y + box.h > b.y
       );
 
-      const sorted = [...landmarks].sort((a, b) => (a.id === selectedId ? 1 : b.id === selectedId ? -1 : 0));
+      // Draw off-floor ghosted pins first, on-floor pins next, and selected pin last on top
+      const sorted = [...landmarks].sort((a, b) => {
+        if (a.id === selectedId) return 1;
+        if (b.id === selectedId) return -1;
+        const aOn = isLandmarkOnActiveFloor(a, mode, radarState.ySlice) ? 1 : 0;
+        const bOn = isLandmarkOnActiveFloor(b, mode, radarState.ySlice) ? 1 : 0;
+        return aOn - bOn;
+      });
 
       sorted.forEach(lm => {
         const pt = projectCoord(lm, mode);
         const { sx, sy } = worldToScreen(pt.x, pt.z);
         if (sx < -60 || sx > canvasW + 60 || sy < -40 || sy > canvasH + 40) return;
         const isSelected = lm.id === selectedId;
+        const onFloor = isLandmarkOnActiveFloor(lm, mode, radarState.ySlice);
         const dimNorm = (lm.dim || 'Overworld').toLowerCase();
         const pinColor = dimNorm.includes('nether') ? '#EF4444' : dimNorm.includes('end') ? '#A855F7' : '#6BC349';
+
+        ctx.save();
+        ctx.globalAlpha = (onFloor || isSelected) ? 1.0 : 0.28;
 
         // Recessed pixel socket + 16x16 Minecraft POI sprite
         ctx.fillStyle = '#09090A';
@@ -4972,17 +4998,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
         const iconImg = getLandmarkPoiIcon(lm);
         if (iconImg && iconImg.complete && iconImg.naturalWidth > 0) {
-          ctx.save();
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(iconImg, sx - 8, sy - 8, 16, 16);
-          ctx.restore();
         } else {
           ctx.fillStyle = pinColor;
           ctx.fillRect(sx - 4, sy - 4, 8, 8);
         }
 
         const shortName = lm.name.length > 26 ? lm.name.slice(0, 24) + '…' : lm.name;
-        const label = `${shortName} [${pt.x}, ${pt.z}]`;
+        const yTag = (!onFloor && typeof lm.y === 'number') ? ` Y:${lm.y}` : '';
+        const label = `${shortName} [${pt.x}, ${pt.z}]${yTag}`;
         ctx.font = isSelected ? 'bold 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
         const tw = ctx.measureText(label).width + 10;
         const th = 18;
@@ -5009,6 +5034,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
         ctx.fillStyle = isSelected ? '#E2FD52' : '#EDEBE4';
         ctx.fillText(label, box.x + 5, box.y + 12.5);
+        ctx.restore();
       });
     }
 
