@@ -4637,8 +4637,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         drawCrispTopographicTerrain(ctx, w, h, center, zoom, dimKey === 'nether');
       }
 
-      // 3. Optional Water/Canal Overlay Layer
-      if (layers.water && tex.water && tex.water.complete && tex.water.naturalWidth > 0) {
+      // 3. Surface Water/Canal Overlay Layer (Only on Overworld Surface slice)
+      if (dimKey === 'overworld' && radarState.ySlice === 'surface' && layers.water && tex.water && tex.water.complete && tex.water.naturalWidth > 0) {
         ctx.globalAlpha = 0.65;
         ctx.drawImage(tex.water, sx, sy, sw, sh);
         ctx.globalAlpha = 1;
