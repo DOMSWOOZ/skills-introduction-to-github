@@ -1089,6 +1089,7 @@
 
                 <div class="pointer-events-auto flex items-center gap-1 border-2 border-[#09090A] bg-[#121214]/95 p-1 font-mono text-[10px]">
                   <button type="button" id="layerBtn-grid" onclick="toggleRadarLayer('grid')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CHUNK GRID</button>
+                  <button type="button" id="layerBtn-water" onclick="toggleRadarLayer('water')" class="px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-[#38BDF8] cursor-pointer">WATER</button>
                   <button type="button" id="layerBtn-pins" onclick="toggleRadarLayer('pins')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">PINS</button>
                   <button type="button" id="layerBtn-crew" onclick="toggleRadarLayer('crew')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CREW</button>
                   <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">VECTOR</button>
@@ -4512,6 +4513,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       layers: {
         terrain: true,
         night: false,
+        water: false,
         slime: false,
         grid: true,
         pins: true,
@@ -4679,6 +4681,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           ? 'px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer'
           : 'px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-white/70 cursor-pointer';
       });
+      const waterBtn = document.getElementById('layerBtn-water');
+      if (waterBtn) {
+        waterBtn.className = radarState.layers.water
+          ? 'px-1.5 py-0.5 bg-[#38BDF8]/25 text-[#38BDF8] border border-[#38BDF8]/60 font-bold cursor-pointer'
+          : 'px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-[#38BDF8] cursor-pointer';
+      }
       const slimeBtn = document.getElementById('layerBtn-slime');
       if (slimeBtn) {
         slimeBtn.className = radarState.layers.slime
