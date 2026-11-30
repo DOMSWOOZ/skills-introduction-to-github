@@ -1166,8 +1166,16 @@
               </button>
             </div>
 
-            <!-- Drawer View 1: Compact Waypoints List -->
+            <!-- Drawer View 1: Compact Waypoints List + Quick Exploration Filter Chips -->
             <div id="gpsDrawer-pins" class="p-2.5 flex flex-col gap-2 max-h-[460px] overflow-y-auto">
+              <div id="gpsCategoryFilterBar" class="flex flex-wrap items-center gap-1 pb-1.5 border-b border-white/10 font-mono text-[9px] uppercase">
+                <button type="button" id="gpsCatFilter-all" onclick="setGpsCategoryFilter('all')" class="px-2 py-0.5 border border-[#6BC349] bg-[#3C8527]/35 text-[#6BC349] font-bold rounded-none cursor-pointer">ALL</button>
+                <button type="button" id="gpsCatFilter-citadel" onclick="setGpsCategoryFilter('citadel')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">BASE</button>
+                <button type="button" id="gpsCatFilter-portal" onclick="setGpsCategoryFilter('portal')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">PORTAL</button>
+                <button type="button" id="gpsCatFilter-canal" onclick="setGpsCategoryFilter('canal')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">CANAL</button>
+                <button type="button" id="gpsCatFilter-farm" onclick="setGpsCategoryFilter('farm')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">FARM</button>
+                <button type="button" id="gpsCatFilter-poi" onclick="setGpsCategoryFilter('poi')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">POI</button>
+              </div>
               <div id="gpsTableBody" class="flex flex-col gap-2"></div>
             </div>
 
@@ -1193,13 +1201,26 @@
                     <input type="number" id="gpsZInput" required placeholder="-295" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mojangles tabular-nums" />
                   </div>
                 </div>
-                <div>
-                  <label class="micro-label block mb-1">Dimension</label>
-                  <select id="gpsDimInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
-                    <option value="Overworld">Overworld</option>
-                    <option value="Nether">The Nether</option>
-                    <option value="End">The End</option>
-                  </select>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="micro-label block mb-1">Dimension</label>
+                    <select id="gpsDimInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
+                      <option value="Overworld">Overworld</option>
+                      <option value="Nether">The Nether</option>
+                      <option value="End">The End</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="micro-label block mb-1">Category / Icon</label>
+                    <select id="gpsCategoryInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono">
+                      <option value="citadel">Base / Citadel</option>
+                      <option value="portal">Nether Portal / Hub</option>
+                      <option value="canal">Canal / Dock / Boatway</option>
+                      <option value="farm">Farm / Grinder / Mob</option>
+                      <option value="village">Village / Outpost / POI</option>
+                      <option value="cache">Loot Cache / Mine</option>
+                    </select>
+                  </div>
                 </div>
                 <div>
                   <label class="micro-label block mb-1">Notes</label>
@@ -4059,12 +4080,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const y = parseInt(document.getElementById('gpsYInput').value, 10);
       const z = parseInt(document.getElementById('gpsZInput').value, 10);
       const dim = document.getElementById('gpsDimInput').value;
+      const category = document.getElementById('gpsCategoryInput')?.value || 'village';
       const notes = document.getElementById('gpsNotesInput').value.trim();
 
       state.landmarks.unshift({
         id: 'l-' + Date.now(),
         name,
         dim,
+        category,
         x, y, z,
         notes,
         addedBy: state.activePlayer
@@ -4514,6 +4537,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       tool: 'pan',       // 'pan' | 'measure' | 'zone'
       ySlice: 'surface', // Overworld: 'surface' | 'y55' | 'y0' ; Nether: 'y122' | 'y75' | 'y35'
       showAllFloorsPins: false,
+      categoryFilter: 'all', // 'all' | 'citadel' | 'portal' | 'canal' | 'farm' | 'poi'
       measurePts: [],    // [{ x, z }, ...] in current mode coords
       zonePts: [],       // [{ x, z }, ...] in current mode coords
       zoneClosed: false,
@@ -4941,36 +4965,60 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     }
 
-    // Preload 16x16 Minecraft POI & Crew Avatar Sprites for IsleMaps-style Canvas Icons
-    const POI_ICON_SRCS = {
-      citadel: '/assets/star-golden.png',
-      water: '/assets/water-block.png',
-      mine: '/assets/first-diamond.png',
-      farm: '/assets/golden-apple.png',
-      nether: '/assets/wither-skull.png',
-      end: '/assets/ender-eye.png',
-      vault: '/assets/ender-chest.png',
-      default: '/assets/conduit-128.png'
+    // Preload 6 Official 16x16 Minecraft POI Sprites into PIN_ICON_CACHE
+    const PIN_ICON_SRCS = {
+      citadel: '/assets/conduit-128.png',
+      portal:  '/assets/ender-chest.png',
+      canal:   '/assets/container-barrel.png',
+      farm:    '/assets/enchanted-book.png',
+      village: '/assets/workbench.png',
+      cache:   '/assets/first-diamond.png'
     };
-    const POI_ICONS = {};
-    Object.entries(POI_ICON_SRCS).forEach(([k, src]) => {
+    const PIN_ICON_CACHE = {};
+    Object.entries(PIN_ICON_SRCS).forEach(([k, src]) => {
       const img = new Image();
       img.onload = () => { if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap(); };
       img.src = src;
-      POI_ICONS[k] = img;
+      PIN_ICON_CACHE[k] = img;
     });
 
-    function getLandmarkPoiIcon(lm) {
+    function getLandmarkCategory(lm) {
+      if (lm.category && PIN_ICON_SRCS[lm.category]) return lm.category;
       const text = `${lm.name || ''} ${lm.notes || ''}`.toLowerCase();
       const dim = (lm.dim || 'overworld').toLowerCase();
-      if (dim.includes('nether') || text.includes('nether') || text.includes('portal')) return POI_ICONS.nether;
-      if (dim.includes('end') || text.includes('stronghold') || text.includes('dragon')) return POI_ICONS.end;
-      if (text.includes('citadel') || text.includes('fortress') || text.includes('base') || text.includes('summit')) return POI_ICONS.citadel;
-      if (text.includes('canal') || text.includes('water') || text.includes('lagoon') || text.includes('dock') || text.includes('boat')) return POI_ICONS.water;
-      if (text.includes('mine') || text.includes('outpost') || text.includes('cave') || text.includes('diamond')) return POI_ICONS.mine;
-      if (text.includes('bee') || text.includes('apiary') || text.includes('farm') || text.includes('village')) return POI_ICONS.farm;
-      if (text.includes('vault') || text.includes('chest') || text.includes('stash')) return POI_ICONS.vault;
-      return POI_ICONS.default;
+      if (dim.includes('nether') || text.includes('portal') || text.includes('nether') || text.includes('hub')) return 'portal';
+      if (text.includes('canal') || text.includes('dock') || text.includes('boat') || text.includes('lagoon')) return 'canal';
+      if (text.includes('citadel') || text.includes('fortress') || text.includes('base') || text.includes('summit')) return 'citadel';
+      if (text.includes('bee') || text.includes('apiary') || text.includes('farm') || text.includes('grinder') || text.includes('mob')) return 'farm';
+      if (text.includes('mine') || text.includes('cache') || text.includes('loot') || text.includes('diamond') || text.includes('vault')) return 'cache';
+      return 'village';
+    }
+
+    function getLandmarkPoiIcon(lm) {
+      const cat = getLandmarkCategory(lm);
+      return PIN_ICON_CACHE[cat] || PIN_ICON_CACHE.village;
+    }
+
+    function matchesGpsCategoryFilter(lm) {
+      const f = radarState.categoryFilter || 'all';
+      if (f === 'all') return true;
+      const cat = getLandmarkCategory(lm);
+      if (f === 'poi') return cat === 'village' || cat === 'cache';
+      return cat === f;
+    }
+
+    function setGpsCategoryFilter(filterKey) {
+      radarState.categoryFilter = filterKey;
+      playUiSound('click');
+      ['all', 'citadel', 'portal', 'canal', 'farm', 'poi'].forEach(k => {
+        const btn = document.getElementById('gpsCatFilter-' + k);
+        if (!btn) return;
+        const active = k === filterKey;
+        btn.className = active
+          ? 'px-2 py-0.5 border border-[#6BC349] bg-[#3C8527]/35 text-[#6BC349] font-bold rounded-none cursor-pointer'
+          : 'px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer';
+      });
+      renderGpsTable();
     }
 
     function isLandmarkOnActiveFloor(lm, mode, ySlice) {
@@ -5685,9 +5733,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ctx.restore();
       }
 
-      // Plot Landmarks with Collision-Free Tag Plates
+      // Plot Landmarks with Collision-Free Tag Plates (Respects Category Filter)
       if (radarState.layers.pins) {
-        drawCollisionFreeLandmarks(ctx, state.landmarks, radarState.mode, radarState.selectedId, worldToScreen, w, h);
+        const visibleLandmarks = state.landmarks.filter(matchesGpsCategoryFilter);
+        drawCollisionFreeLandmarks(ctx, visibleLandmarks, radarState.mode, radarState.selectedId, worldToScreen, w, h);
       }
 
       // Draw Distance Measure & Territory Polygon Overlays
@@ -6054,17 +6103,27 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         radarState.selectedId = state.landmarks[0].id;
       }
       const tbody = document.getElementById('gpsTableBody');
-      tbody.innerHTML = state.landmarks.map(l => {
+      const filteredLandmarks = state.landmarks.filter(matchesGpsCategoryFilter);
+      tbody.innerHTML = filteredLandmarks.length === 0
+        ? `<div class="ore-slot p-3 text-center font-mono text-[11px] text-[#8E8E8E]">No waypoints in this category yet. Click <strong>+ Log New Pin</strong> to add one!</div>`
+        : filteredLandmarks.map(l => {
         const netherX = l.dim === 'Overworld' ? Math.round(l.x / 8) : l.x * 8;
         const netherZ = l.dim === 'Overworld' ? Math.round(l.z / 8) : l.z * 8;
         const coordStr = `${l.x}, ${l.y}, ${l.z}`;
         const isTracked = l.id === radarState.selectedId;
+        const cat = getLandmarkCategory(l);
+        const iconSrc = PIN_ICON_SRCS[cat] || PIN_ICON_SRCS.village;
         return `
           <div class="ore-slot p-2.5 flex flex-col gap-2 ${isTracked ? 'border-[#E2FD52]' : ''}">
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-mc-ten text-sm ${isTracked ? 'text-[#E2FD52]' : 'text-white'} uppercase leading-snug truncate">${l.name}</div>
-                <div class="font-mono text-[10px] text-[#8E8E8E] mt-0.5">${l.dim} · BY ${l.addedBy}</div>
+              <div class="flex items-start gap-2 min-w-0">
+                <div class="w-6 h-6 bg-[#09090A] border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
+                  <img src="${iconSrc}" alt="" class="w-4 h-4 pixel-art object-contain" />
+                </div>
+                <div class="min-w-0">
+                  <div class="font-mc-ten text-sm ${isTracked ? 'text-[#E2FD52]' : 'text-white'} uppercase leading-snug truncate">${l.name}</div>
+                  <div class="font-mono text-[10px] text-[#8E8E8E] mt-0.5 uppercase">${cat} · ${l.dim} · BY ${l.addedBy}</div>
+                </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button onclick="trackLandmarkOnRadar('${l.id}')" class="ore-btn ${isTracked ? 'ore-btn-primary' : ''} px-2 py-1 text-[10px] font-mono font-semibold uppercase">
