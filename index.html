@@ -1154,6 +1154,11 @@
           <div id="radarCursorHud" class="pointer-events-none absolute bottom-3 left-3 border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[10px] text-[#EDEBE4] tabular-nums">
             CURSOR [915, -295] · ZOOM 1.20x · <span class="text-[#10B981]">OVERWORLD</span>
           </div>
+
+          <!-- Bottom-Right Gamepad / Touch Hint Pill -->
+          <div id="radarInputHintHud" class="pointer-events-none absolute bottom-3 right-3 hidden sm:block border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[10px] text-white/60">
+            HOLD 450ms / SHIFT+CLICK: DROP BLIP
+          </div>
         </div>
 
         <!-- File 3: VectorTelemetryCard (Live Bearing, Distance & ETA Bar) -->
@@ -4861,6 +4866,132 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
         ctx.fillText(`YOU [${pPlayer.x}, ${pPlayer.z}]`, sx + 12, sy - 8);
       }
+
+      // Center Crosshair Reticle (Rendered when Xbox Controller or Touch/Mobile is active)
+      const isGamepadActive = document.body.classList.contains('gamepad-connected');
+      const isTouchDevice = radarState.touchActive || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const hintHud = document.getElementById('radarInputHintHud');
+      if (hintHud) {
+        if (isGamepadActive) {
+          hintHud.innerHTML = '<span class="text-[#E2FD52] font-bold">PAD:</span> [LS] PAN · [RS/LT/RT] ZOOM · [A] LOCK/BLIP · [X] LOG · [Y] NETHER · [LB/RB] CYCLE';
+        } else if (isTouchDevice) {
+          hintHud.textContent = '1-FINGER PAN · 2-FINGER PINCH ZOOM · HOLD 450ms: DROP BLIP';
+        } else {
+          hintHud.textContent = 'HOLD 450ms / SHIFT+CLICK: DROP BLIP · WHEEL: ZOOM';
+        }
+      }
+
+      if (isGamepadActive || isTouchDevice) {
+        const cx = w / 2;
+        const cy = h / 2;
+        ctx.save();
+        ctx.strokeStyle = '#E2FD52';
+        ctx.lineWidth = 1.5;
+
+        // Crosshair ticks
+        ctx.beginPath();
+        ctx.moveTo(cx - 16, cy); ctx.lineTo(cx - 6, cy);
+        ctx.moveTo(cx + 6, cy);  ctx.lineTo(cx + 16, cy);
+        ctx.moveTo(cx, cy - 16); ctx.lineTo(cx, cy - 6);
+        ctx.moveTo(cx, cy + 6);  ctx.lineTo(cx, cy + 16);
+        ctx.stroke();
+
+        // Corner brackets around center target
+        ctx.strokeStyle = 'rgba(226, 253, 82, 0.55)';
+        ctx.strokeRect(cx - 10, cy - 10, 20, 20);
+
+        // Center pixel dot
+        ctx.fillStyle = '#E2FD52';
+        ctx.fillRect(cx - 1.5, cy - 1.5, 3, 3);
+
+        // Center coordinate tag
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#E2FD52';
+        ctx.fillText(`RETICLE [${Math.round(center.x)}, ${Math.round(center.z)}]`, cx + 18, cy - 10);
+        ctx.restore();
+      }
+    }
+
+    // Shared Radar Actions (used by Touch, Mouse, AND Xbox Controller)
+    function dropPlayerBlipAtWorldCoord(worldCoord) {
+      const owCoord = radarState.mode === 'nether'
+        ? { x: Math.round(worldCoord.x * 8), z: Math.round(worldCoord.z * 8) }
+        : { x: Math.round(worldCoord.x), z: Math.round(worldCoord.z) };
+      radarState.playerPos = owCoord;
+      const xEl = document.getElementById('radarPlayerXInput');
+      const zEl = document.getElementById('radarPlayerZInput');
+      if (xEl) xEl.value = String(Math.round(worldCoord.x));
+      if (zEl) zEl.value = String(Math.round(worldCoord.z));
+      playUiSound('drawmap');
+      renderRealmTacticalMap();
+      showToast(`Player blip dropped at [${Math.round(worldCoord.x)}, ${Math.round(worldCoord.z)}]`);
+    }
+
+    function sendWorldCoordToLandmarkForm(worldCoord, focusName = true) {
+      const owCoord = radarState.mode === 'nether'
+        ? { x: Math.round(worldCoord.x * 8), z: Math.round(worldCoord.z * 8) }
+        : { x: Math.round(worldCoord.x), z: Math.round(worldCoord.z) };
+      const xIn = document.getElementById('gpsXInput');
+      const yIn = document.getElementById('gpsYInput');
+      const zIn = document.getElementById('gpsZInput');
+      const nameIn = document.getElementById('gpsNameInput');
+      if (xIn) xIn.value = String(owCoord.x);
+      if (zIn) zIn.value = String(owCoord.z);
+      if (yIn && !yIn.value) yIn.value = '64';
+      if (focusName && nameIn) nameIn.focus();
+      playUiSound('click');
+      showToast(`Loaded [${owCoord.x}, ${owCoord.z}] into Log Landmark form!`);
+    }
+
+    function handleRadarTapWorld(worldCoord) {
+      const hitRadiusBlocks = 14 / radarState.zoom;
+      const hit = state.landmarks.find(lm => {
+        const pt = projectCoord(lm, radarState.mode);
+        return Math.hypot(pt.x - worldCoord.x, pt.z - worldCoord.z) <= hitRadiusBlocks;
+      });
+      if (hit) {
+        radarState.selectedId = hit.id;
+        playUiSound('click');
+        renderGpsTable();
+      } else {
+        sendWorldCoordToLandmarkForm(worldCoord, true);
+      }
+    }
+
+    function handleRadarGamepadA() {
+      const centerWorld = { x: Math.round(radarState.center.x), z: Math.round(radarState.center.z) };
+      const hitRadiusBlocks = 18 / radarState.zoom;
+      const hit = state.landmarks.find(lm => {
+        const pt = projectCoord(lm, radarState.mode);
+        return Math.hypot(pt.x - centerWorld.x, pt.z - centerWorld.z) <= hitRadiusBlocks;
+      });
+      if (hit) {
+        radarState.selectedId = hit.id;
+        playUiSound('click');
+        renderGpsTable();
+        showToast(`Vector locked onto ${hit.name}`);
+      } else {
+        dropPlayerBlipAtWorldCoord(centerWorld);
+      }
+    }
+
+    function handleRadarGamepadX() {
+      const centerWorld = { x: Math.round(radarState.center.x), z: Math.round(radarState.center.z) };
+      sendWorldCoordToLandmarkForm(centerWorld, false);
+    }
+
+    function cycleRadarLandmark(dir) {
+      if (!state.landmarks.length) return;
+      const currIdx = state.landmarks.findIndex(l => l.id === radarState.selectedId);
+      const nextIdx = currIdx < 0
+        ? 0
+        : (currIdx + dir + state.landmarks.length) % state.landmarks.length;
+      const target = state.landmarks[nextIdx];
+      radarState.selectedId = target.id;
+      radarState.center = projectCoord(target, radarState.mode);
+      radarState.hoverCoord = { x: radarState.center.x, z: radarState.center.z };
+      playUiSound('click');
+      renderGpsTable();
     }
 
     function bindRadarCanvasEvents() {
@@ -4871,6 +5002,18 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!radarState.selectedId && state.landmarks.length > 0) {
         radarState.selectedId = state.landmarks[0].id;
       }
+
+      const pointers = new Map();
+      let moved = false;
+      let lastPinchDist = 0;
+      let longPressTimer = null;
+
+      const clearLongPress = () => {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      };
 
       const screenToWorld = (clientX, clientY) => {
         const rect = canvas.getBoundingClientRect();
@@ -4883,81 +5026,88 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       };
 
       canvas.addEventListener('pointerdown', (e) => {
-        radarState.dragging = true;
-        radarState.dragMoved = false;
-        radarState.lastPointer = { x: e.clientX, y: e.clientY };
+        if (e.pointerType === 'touch') radarState.touchActive = true;
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        moved = false;
+
+        if (pointers.size === 1) {
+          const startX = e.clientX;
+          const startY = e.clientY;
+          longPressTimer = setTimeout(() => {
+            if (!moved && pointers.size === 1) {
+              if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+                try { navigator.vibrate(15); } catch (_) {}
+              }
+              dropPlayerBlipAtWorldCoord(screenToWorld(startX, startY));
+              moved = true; // prevent tap on release
+            }
+          }, 450);
+        } else if (pointers.size === 2) {
+          clearLongPress();
+          const pts = Array.from(pointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        }
       });
 
       canvas.addEventListener('pointermove', (e) => {
         radarState.hoverCoord = screenToWorld(e.clientX, e.clientY);
-        if (radarState.dragging) {
-          const dx = e.clientX - radarState.lastPointer.x;
-          const dy = e.clientY - radarState.lastPointer.y;
-          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) radarState.dragMoved = true;
-          radarState.lastPointer = { x: e.clientX, y: e.clientY };
-          radarState.center = {
-            x: radarState.center.x - dx / radarState.zoom,
-            z: radarState.center.z - dy / radarState.zoom
-          };
-          renderRealmTacticalMap();
-        } else {
+        const prev = pointers.get(e.pointerId);
+        if (!prev) {
           updateRadarHudControls();
-        }
-      });
-
-      canvas.addEventListener('pointerup', (e) => {
-        const wasDragging = radarState.dragging;
-        const didMove = radarState.dragMoved;
-        radarState.dragging = false;
-        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-        if (!wasDragging || didMove) return;
-
-        const clickedWorld = screenToWorld(e.clientX, e.clientY);
-
-        // Shift+Click drops Player Radar Blip directly
-        if (e.shiftKey) {
-          const owCoord = radarState.mode === 'nether'
-            ? { x: clickedWorld.x * 8, z: clickedWorld.z * 8 }
-            : clickedWorld;
-          radarState.playerPos = owCoord;
-          const xEl = document.getElementById('radarPlayerXInput');
-          const zEl = document.getElementById('radarPlayerZInput');
-          if (xEl) xEl.value = String(clickedWorld.x);
-          if (zEl) zEl.value = String(clickedWorld.z);
-          playUiSound('drawmap');
-          renderRealmTacticalMap();
-          showToast(`Player blip dropped at [${clickedWorld.x}, ${clickedWorld.z}]`);
           return;
         }
 
-        // Hit-test existing landmark pins
-        const hitRadiusBlocks = 14 / radarState.zoom;
-        const hit = state.landmarks.find(lm => {
-          const pt = projectCoord(lm, radarState.mode);
-          return Math.hypot(pt.x - clickedWorld.x, pt.z - clickedWorld.z) <= hitRadiusBlocks;
-        });
+        const curr = { x: e.clientX, y: e.clientY };
+        pointers.set(e.pointerId, curr);
 
-        if (hit) {
-          radarState.selectedId = hit.id;
-          playUiSound('click');
-          renderGpsTable();
-        } else {
-          const owCoord = radarState.mode === 'nether'
-            ? { x: clickedWorld.x * 8, z: clickedWorld.z * 8 }
-            : clickedWorld;
-          const xIn = document.getElementById('gpsXInput');
-          const yIn = document.getElementById('gpsYInput');
-          const zIn = document.getElementById('gpsZInput');
-          const nameIn = document.getElementById('gpsNameInput');
-          if (xIn) xIn.value = String(owCoord.x);
-          if (zIn) zIn.value = String(owCoord.z);
-          if (yIn && !yIn.value) yIn.value = '64';
-          if (nameIn) nameIn.focus();
-          playUiSound('click');
-          showToast(`Loaded [${owCoord.x}, ${owCoord.z}] into Log Landmark form!`);
+        if (pointers.size === 1) {
+          const dx = curr.x - prev.x;
+          const dy = curr.y - prev.y;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            moved = true;
+            clearLongPress();
+          }
+          if (moved) {
+            radarState.center = {
+              x: radarState.center.x - dx / radarState.zoom,
+              z: radarState.center.z - dy / radarState.zoom
+            };
+            renderRealmTacticalMap();
+          }
+        } else if (pointers.size === 2) {
+          moved = true;
+          clearLongPress();
+          const pts = Array.from(pointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (lastPinchDist > 0 && dist > 0) {
+            const scale = dist / lastPinchDist;
+            radarState.zoom = Math.min(Math.max(radarState.zoom * scale, 0.25), 6);
+            renderRealmTacticalMap();
+          }
+          lastPinchDist = dist;
         }
       });
+
+      const onPointerEnd = (e) => {
+        clearLongPress();
+        const wasSingle = pointers.size === 1;
+        pointers.delete(e.pointerId);
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (pointers.size < 2) lastPinchDist = 0;
+
+        if (wasSingle && !moved) {
+          const worldCoord = screenToWorld(e.clientX, e.clientY);
+          if (e.shiftKey) {
+            dropPlayerBlipAtWorldCoord(worldCoord);
+          } else {
+            handleRadarTapWorld(worldCoord);
+          }
+        }
+      };
+
+      canvas.addEventListener('pointerup', onPointerEnd);
+      canvas.addEventListener('pointercancel', onPointerEnd);
 
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
@@ -6267,6 +6417,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       } else {
         document.body.classList.remove('gamepad-connected');
       }
+      if (typeof state !== 'undefined' && state.activeTab === 'gps' && typeof renderRealmTacticalMap === 'function') {
+        renderRealmTacticalMap();
+      }
     }
 
     window.addEventListener('gamepadconnected', (e) => {
@@ -6302,55 +6455,104 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const btn = (idx) => !!(gp.buttons[idx] && gp.buttons[idx].pressed);
         const justPressed = (idx) => btn(idx) && !lastGamepadBtnState[idx];
 
-        // D-Pad (12=Up, 13=Down, 14=Left, 15=Right)
-        if (justPressed(12)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('up'); }
-        if (justPressed(13)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('down'); }
-        if (justPressed(14)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('left'); }
-        if (justPressed(15)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('right'); }
+        const modalSignIn = document.getElementById('nodeSignInModal');
+        const modalShare = document.getElementById('shareModal');
+        const modalBedrock = document.getElementById('bedrockScriptModal');
+        const anyModalOpen =
+          (modalSignIn && !modalSignIn.classList.contains('hidden')) ||
+          (modalShare && !modalShare.classList.contains('hidden')) ||
+          (modalBedrock && !modalBedrock.classList.contains('hidden'));
+        const isTypingFocused = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
 
-        // Left Analog Stick (axes[0], axes[1]) with 190ms repeat debounce
-        const ax0 = gp.axes[0] || 0;
-        const ax1 = gp.axes[1] || 0;
-        if (now - lastAxisMoveTime > 190) {
-          if (ax1 < -0.55) { moveSpatialFocus('up'); lastAxisMoveTime = now; }
-          else if (ax1 > 0.55) { moveSpatialFocus('down'); lastAxisMoveTime = now; }
-          else if (ax0 < -0.55) { moveSpatialFocus('left'); lastAxisMoveTime = now; }
-          else if (ax0 > 0.55) { moveSpatialFocus('right'); lastAxisMoveTime = now; }
-        }
+        // Tactical Radar Gamepad Mode when on /gps with no modal or text input focused
+        if (state.activeTab === 'gps' && !anyModalOpen && !isTypingFocused) {
+          let radarChanged = false;
 
-        // A Button (0) -> Click focused control
-        if (justPressed(0)) {
-          if (document.activeElement && document.activeElement !== document.body) {
-            document.activeElement.click();
-          } else {
-            const items = getVisibleFocusableElements();
-            if (items[0]) items[0].focus();
+          // Left Stick: Smooth 60fps Pan (0.18 deadzone)
+          const lx = Math.abs(gp.axes[0] || 0) > 0.18 ? gp.axes[0] : 0;
+          const ly = Math.abs(gp.axes[1] || 0) > 0.18 ? gp.axes[1] : 0;
+          if (lx !== 0 || ly !== 0) {
+            const speedPx = 9;
+            radarState.center = {
+              x: radarState.center.x + (lx * speedPx) / radarState.zoom,
+              z: radarState.center.z + (ly * speedPx) / radarState.zoom
+            };
+            radarState.hoverCoord = { x: Math.round(radarState.center.x), z: Math.round(radarState.center.z) };
+            radarChanged = true;
           }
-        }
-        // B Button (1) -> Close modal or blur input
-        if (justPressed(1)) {
-          const modalSignIn = document.getElementById('nodeSignInModal');
-          const modalShare = document.getElementById('shareModal');
-          const modalBedrock = document.getElementById('bedrockScriptModal');
-          if (modalSignIn && !modalSignIn.classList.contains('hidden')) closeNodeSignInModal();
-          else if (modalShare && !modalShare.classList.contains('hidden')) closeShareModal();
-          else if (modalBedrock && !modalBedrock.classList.contains('hidden')) closeBedrockScriptModal();
-          else if (document.activeElement) document.activeElement.blur();
-        }
-        // X Button (2) -> Open Sync / Discord Modal
-        if (justPressed(2)) {
-          openShareModal();
-        }
-        // Y Button (3) -> Open Crew Node Sign-In Modal
-        if (justPressed(3)) {
-          openNodeSignInModal();
-        }
-        // LB (4) / RB (5) -> Cycle Xbox Horizontal Guide Tabs
-        if (justPressed(4)) {
-          cycleMainTab(-1);
-        }
-        if (justPressed(5)) {
-          cycleMainTab(1);
+
+          // Right Stick Y or LT/RT Triggers: Smooth Zoom
+          const ry = Math.abs(gp.axes[3] || 0) > 0.2 ? gp.axes[3] : 0;
+          const lt = (gp.buttons[6] && gp.buttons[6].value) || 0;
+          const rt = (gp.buttons[7] && gp.buttons[7].value) || 0;
+          const zoomDelta = -ry * 0.03 + (rt - lt) * 0.03;
+          if (Math.abs(zoomDelta) > 0.002) {
+            radarState.zoom = Math.min(Math.max(radarState.zoom * (1 + zoomDelta), 0.25), 6);
+            radarChanged = true;
+          }
+
+          if (radarChanged) renderRealmTacticalMap();
+
+          if (justPressed(0)) handleRadarGamepadA(); // [A] Lock pin or drop Player Blip at crosshair
+          if (justPressed(2)) handleRadarGamepadX(); // [X] Send crosshair coord to New Landmark form
+          if (justPressed(3)) setRadarMode(radarState.mode === 'overworld' ? 'nether' : 'overworld'); // [Y] Toggle Overworld / Nether
+          if (justPressed(4)) cycleRadarLandmark(-1); // [LB] Previous landmark
+          if (justPressed(5)) cycleRadarLandmark(1);  // [RB] Next landmark
+
+          // D-Pad still moves spatial focus cleanly on /gps
+          if (justPressed(12)) moveSpatialFocus('up');
+          if (justPressed(13)) moveSpatialFocus('down');
+          if (justPressed(14)) moveSpatialFocus('left');
+          if (justPressed(15)) moveSpatialFocus('right');
+        } else {
+          // Standard Global UI Navigation Mode
+          // D-Pad (12=Up, 13=Down, 14=Left, 15=Right)
+          if (justPressed(12)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('up'); }
+          if (justPressed(13)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('down'); }
+          if (justPressed(14)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('left'); }
+          if (justPressed(15)) { setHardwareStatusBadge('gamepad', 'PAD: XBOX / BT ACTIVE', '#107C10'); moveSpatialFocus('right'); }
+
+          // Left Analog Stick (axes[0], axes[1]) with 190ms repeat debounce
+          const ax0 = gp.axes[0] || 0;
+          const ax1 = gp.axes[1] || 0;
+          if (now - lastAxisMoveTime > 190) {
+            if (ax1 < -0.55) { moveSpatialFocus('up'); lastAxisMoveTime = now; }
+            else if (ax1 > 0.55) { moveSpatialFocus('down'); lastAxisMoveTime = now; }
+            else if (ax0 < -0.55) { moveSpatialFocus('left'); lastAxisMoveTime = now; }
+            else if (ax0 > 0.55) { moveSpatialFocus('right'); lastAxisMoveTime = now; }
+          }
+
+          // A Button (0) -> Click focused control
+          if (justPressed(0)) {
+            if (document.activeElement && document.activeElement !== document.body) {
+              document.activeElement.click();
+            } else {
+              const items = getVisibleFocusableElements();
+              if (items[0]) items[0].focus();
+            }
+          }
+          // B Button (1) -> Close modal or blur input
+          if (justPressed(1)) {
+            if (modalSignIn && !modalSignIn.classList.contains('hidden')) closeNodeSignInModal();
+            else if (modalShare && !modalShare.classList.contains('hidden')) closeShareModal();
+            else if (modalBedrock && !modalBedrock.classList.contains('hidden')) closeBedrockScriptModal();
+            else if (document.activeElement) document.activeElement.blur();
+          }
+          // X Button (2) -> Open Sync / Discord Modal
+          if (justPressed(2)) {
+            openShareModal();
+          }
+          // Y Button (3) -> Open Crew Node Sign-In Modal
+          if (justPressed(3)) {
+            openNodeSignInModal();
+          }
+          // LB (4) / RB (5) -> Cycle Xbox Horizontal Guide Tabs
+          if (justPressed(4)) {
+            cycleMainTab(-1);
+          }
+          if (justPressed(5)) {
+            cycleMainTab(1);
+          }
         }
 
         for (let i = 0; i < gp.buttons.length; i++) {
