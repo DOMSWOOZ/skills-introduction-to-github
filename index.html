@@ -4519,26 +4519,84 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     };
 
-    // Real 1:1 Block-Aligned uNmINeD World Map Layers (Origin X: 0, Z: -512, Size: 1536 x 2048 blocks)
-    const REALM_MAP_BOUNDS = { minX: 0, minZ: -512, width: 1536, height: 2048 };
-    const realmMapImages = { day: null, night: null, dayReady: false, nightReady: false };
-    (function preloadRealmMapLayers() {
-      const dayImg = new Image();
-      dayImg.onload = () => {
-        realmMapImages.dayReady = true;
-        if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap();
-      };
-      dayImg.src = '/assets/map/overworld-day.png';
-      realmMapImages.day = dayImg;
+    // Exact world block bounds of exported uNmINeD PNGs (1px = 1 block, SWOOZY WORLD ORDER - Copy)
+    const REALM_MAP_CONFIG = {
+      overworld: {
+        bounds: { minX: 0, minZ: -512, maxX: 1536, maxZ: 1536 },
+        layers: {
+          day: '/assets/map/overworld-day.png',
+          night: '/assets/map/overworld-night.png',
+          water: '/assets/map/overworld-water.png'
+        }
+      },
+      nether: {
+        bounds: { minX: -512, minZ: -512, maxX: 512, maxZ: 512 },
+        layers: {
+          day: '/assets/map/nether-roof.png',
+          night: '/assets/map/nether-roof.png',
+          water: null
+        }
+      }
+    };
 
-      const nightImg = new Image();
-      nightImg.onload = () => {
-        realmMapImages.nightReady = true;
-        if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap();
-      };
-      nightImg.src = '/assets/map/overworld-night.png';
-      realmMapImages.night = nightImg;
-    })();
+    const MAP_TEXTURES = {};
+    Object.entries(REALM_MAP_CONFIG).forEach(([dim, cfg]) => {
+      MAP_TEXTURES[dim] = {};
+      Object.entries(cfg.layers).forEach(([key, src]) => {
+        if (!src) return;
+        const img = new Image();
+        img.onload = () => {
+          if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap();
+        };
+        img.src = src;
+        MAP_TEXTURES[dim][key] = img;
+      });
+    });
+
+    function drawStackedRealmMap(ctx, w, h, center, zoom, mode, layers, isNightMode) {
+      const dimKey = mode === 'nether' ? 'nether' : 'overworld';
+      const cfg = REALM_MAP_CONFIG[dimKey];
+      const tex = MAP_TEXTURES[dimKey];
+
+      // 1. Base ocean/void backdrop for unexplored outer chunks
+      ctx.fillStyle = dimKey === 'nether' ? '#12080C' : (isNightMode ? '#070709' : '#081219');
+      ctx.fillRect(0, 0, w, h);
+
+      const sx = (cfg.bounds.minX - center.x) * zoom + w / 2;
+      const sy = (cfg.bounds.minZ - center.z) * zoom + h / 2;
+      const sw = (cfg.bounds.maxX - cfg.bounds.minX) * zoom;
+      const sh = (cfg.bounds.maxZ - cfg.bounds.minZ) * zoom;
+
+      // Keep voxel edges razor-sharp when zoomed in
+      ctx.save();
+      ctx.imageSmoothingEnabled = zoom < 1.0;
+
+      // 2. Primary Terrain Layer (Day vs. Night PNG)
+      const baseImg = isNightMode && tex.night && tex.night.complete && tex.night.naturalWidth > 0
+        ? tex.night
+        : tex.day;
+
+      if (baseImg && baseImg.complete && baseImg.naturalWidth > 0) {
+        ctx.drawImage(baseImg, sx, sy, sw, sh);
+      } else {
+        drawCrispTopographicTerrain(ctx, w, h, center, zoom, dimKey === 'nether');
+      }
+
+      // 3. Optional Water/Canal Overlay Layer
+      if (layers.water && tex.water && tex.water.complete && tex.water.naturalWidth > 0) {
+        ctx.globalAlpha = 0.65;
+        ctx.drawImage(tex.water, sx, sy, sw, sh);
+        ctx.globalAlpha = 1;
+      }
+
+      // 4. Subtle emerald perimeter border around explored world bounds
+      if (baseImg && baseImg.complete && baseImg.naturalWidth > 0) {
+        ctx.strokeStyle = 'rgba(107, 195, 73, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx, sy, sw, sh);
+      }
+      ctx.restore();
+    }
 
     function setGpsDrawerTab(tab) {
       const isPins = tab === 'pins';
@@ -5361,38 +5419,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const zoom = radarState.zoom;
       const center = radarState.center;
 
-      // Obsidian radar background + Real 1:1 uNmINeD Overworld Day/Night PNG Layer (with Topo fallback)
-      ctx.fillStyle = radarState.layers.night ? '#070709' : '#0A0A0C';
-      ctx.fillRect(0, 0, w, h);
-
       const worldToScreen = (wx, wz) => ({
         sx: w / 2 + (wx - center.x) * zoom,
         sy: h / 2 + (wz - center.z) * zoom
       });
 
+      // Stacked PNG Realm Map Renderer (Day/Night + Optional Water + Explored Bounds Frame)
       if (radarState.layers.terrain) {
-        if (!isNether) {
-          const useNight = radarState.layers.night;
-          const img = useNight ? realmMapImages.night : realmMapImages.day;
-          const ready = useNight ? realmMapImages.nightReady : realmMapImages.dayReady;
-          if (img && ready) {
-            const tl = worldToScreen(REALM_MAP_BOUNDS.minX, REALM_MAP_BOUNDS.minZ);
-            ctx.save();
-            ctx.imageSmoothingEnabled = zoom < 1.5;
-            ctx.drawImage(
-              img,
-              tl.sx,
-              tl.sy,
-              REALM_MAP_BOUNDS.width * zoom,
-              REALM_MAP_BOUNDS.height * zoom
-            );
-            ctx.restore();
-          } else {
-            drawCrispTopographicTerrain(ctx, w, h, center, zoom, false);
-          }
-        } else {
-          drawCrispTopographicTerrain(ctx, w, h, center, zoom, true);
-        }
+        drawStackedRealmMap(ctx, w, h, center, zoom, radarState.mode, radarState.layers, radarState.layers.night);
+      } else {
+        ctx.fillStyle = radarState.layers.night ? '#070709' : '#0A0A0C';
+        ctx.fillRect(0, 0, w, h);
       }
 
       // Exact Bedrock Slime Chunks Overlay (Overworld)
