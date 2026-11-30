@@ -4513,6 +4513,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       initialized: false,
       tool: 'pan',       // 'pan' | 'measure' | 'zone'
       ySlice: 'surface', // Overworld: 'surface' | 'y55' | 'y0' ; Nether: 'y122' | 'y75' | 'y35'
+      showAllFloorsPins: false,
       measurePts: [],    // [{ x, z }, ...] in current mode coords
       zonePts: [],       // [{ x, z }, ...] in current mode coords
       zoneClosed: false,
@@ -4569,6 +4570,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       renderRealmTacticalMap();
     }
 
+    function toggleAllFloorsPins() {
+      radarState.showAllFloorsPins = !radarState.showAllFloorsPins;
+      playUiSound('click');
+      renderRealmTacticalMap();
+    }
+
     function renderRadarYFloorSwitcher() {
       const el = document.getElementById('radarYFloorSwitcher');
       if (!el) return;
@@ -4577,15 +4584,18 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!floors.some(f => f.id === radarState.ySlice)) {
         radarState.ySlice = floors[0].id;
       }
-      el.innerHTML = `<div class="px-1.5 py-0.5 bg-[#09090A] text-white/45 border-b border-white/15 font-bold">FLOOR</div>` +
-        floors.map((f, idx) => {
+      const allBtnClass = radarState.showAllFloorsPins
+        ? 'bg-[#E2FD52] text-[#09090A] font-bold'
+        : 'text-[#EDEBE4]/50 hover:text-white hover:bg-white/10';
+      el.innerHTML = `<div class="px-1.5 py-0.5 bg-[#09090A] text-white/45 border-b border-white/15 font-bold">Y-LVL</div>` +
+        floors.map((f) => {
           const active = radarState.ySlice === f.id;
-          const borderCls = idx < floors.length - 1 ? 'border-b border-white/15' : '';
           const activeCls = active
             ? (dimKey === 'nether' ? 'bg-[#E11D48] text-white font-bold' : 'bg-[#3C8527] text-white font-bold')
             : 'text-[#EDEBE4]/70 hover:bg-white/10 hover:text-white';
-          return `<button type="button" onclick="setRadarYSlice('${f.id}')" title="${f.title}" class="px-1.5 py-1 ${borderCls} ${activeCls} cursor-pointer">${f.label}</button>`;
-        }).join('');
+          return `<button type="button" onclick="setRadarYSlice('${f.id}')" title="${f.title}" class="px-1.5 py-1 border-b border-white/15 ${activeCls} cursor-pointer">${f.label}</button>`;
+        }).join('') +
+        `<button type="button" onclick="toggleAllFloorsPins()" title="Show waypoint labels for all Y-levels simultaneously" class="px-1.5 py-1 text-[9px] font-bold tracking-wider cursor-pointer ${allBtnClass}">ALL</button>`;
     }
 
     const MAP_TEXTURES = {};
@@ -4947,7 +4957,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function isLandmarkOnActiveFloor(lm, mode, ySlice) {
-      if (typeof lm.y !== 'number' || Number.isNaN(lm.y)) return true;
+      if (radarState.showAllFloorsPins || typeof lm.y !== 'number' || Number.isNaN(lm.y)) return true;
       const y = lm.y;
       if (mode === 'nether') {
         if (ySlice === 'y122') return y >= 90;
