@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <rect x="0" y="0" width="320" height="220" fill="#E2FD52"/>
+  <rect x="2" y="2" width="316" height="216" fill="#09090A"/>
+  <rect x="4" y="4" width="312" height="212" fill="#262930"/>
+  <!-- Top & Left Stepped Inner Highlight -->
+  <rect x="4" y="4" width="312" height="3" fill="#5A606E"/>
+  <rect x="4" y="4" width="3" height="212" fill="#5A606E"/>
+  <!-- Bottom & Right Recess -->
+  <rect x="4" y="213" width="312" height="3" fill="#121317"/>
+  <rect x="313" y="4" width="3" height="212" fill="#121317"/>
+  <!-- Stepped Electric-Lime Corner Brackets -->
+  <path d="M0,0H16V3H3V16H0Z M304,0H320V16H317V3H304Z M0,204H3V217H16V220H0Z M317,204H320V220H304V217H317Z" fill="#E2FD52"/>
+  <!-- Bottom Nameplate Recess -->
+  <rect x="10" y="180" width="300" height="30" fill="#141518" stroke="#09090A" stroke-width="2"/>
+</svg>
