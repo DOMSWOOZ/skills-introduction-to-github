@@ -1083,6 +1083,7 @@
                 <div class="pointer-events-auto flex items-center border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px]">
                   <button type="button" id="radarModeOverworldBtn" onclick="setRadarMode('overworld')" class="px-2.5 py-1 font-bold tracking-wider bg-[#3C8527] text-white cursor-pointer">OVERWORLD 1:1</button>
                   <button type="button" id="radarModeNetherBtn" onclick="setRadarMode('nether')" class="px-2.5 py-1 font-bold tracking-wider text-white/60 hover:text-white cursor-pointer">[Y] NETHER ÷8</button>
+                  <button type="button" id="radarNightToggleBtn" onclick="toggleRadarNightMode()" class="border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#E2FD52] cursor-pointer" title="Toggle Day / Night Light Map">☀ DAY</button>
                   <button type="button" onclick="resetRadarViewToCitadel()" class="border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#6BC349] cursor-pointer">CITADEL</button>
                 </div>
 
@@ -4658,6 +4659,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     }
 
+    function toggleRadarNightMode() {
+      toggleRadarLayer('night');
+    }
+
     function toggleRadarLayer(layerKey) {
       if (!(layerKey in radarState.layers)) return;
       radarState.layers[layerKey] = !radarState.layers[layerKey];
@@ -4691,6 +4696,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         nightBtn.className = radarState.layers.night
           ? 'p-2 bg-[#E2FD52]/25 text-[#E2FD52] cursor-pointer'
           : 'p-2 text-white/50 hover:text-[#E2FD52] cursor-pointer';
+      }
+      const hudNightBtn = document.getElementById('radarNightToggleBtn');
+      if (hudNightBtn) {
+        hudNightBtn.textContent = radarState.layers.night ? '🌙 NIGHT' : '☀ DAY';
+        hudNightBtn.className = radarState.layers.night
+          ? 'border-l border-white/15 px-2.5 py-1 font-bold bg-[#E2FD52]/20 text-[#E2FD52] cursor-pointer'
+          : 'border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#E2FD52] cursor-pointer';
       }
       updateRadarToolButtons();
     }
