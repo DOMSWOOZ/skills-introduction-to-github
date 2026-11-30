@@ -2099,12 +2099,17 @@
                   <button type="button" onclick="resetRadarViewToCitadel()" class="border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#6BC349] cursor-pointer">CITADEL</button>
                 </div>
 
-                <div class="pointer-events-auto flex items-center gap-1 border-2 border-[#09090A] bg-[#121214]/95 p-1 font-mono text-[10px]">
-                  <button type="button" id="layerBtn-grid" onclick="toggleRadarLayer('grid')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CHUNK GRID</button>
-                  <button type="button" id="layerBtn-water" onclick="toggleRadarLayer('water')" class="px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-[#38BDF8] cursor-pointer">WATER</button>
+                <div class="pointer-events-auto relative flex items-center gap-1 border-2 border-[#09090A] bg-[#121214]/95 p-1 font-mono text-[10px]">
                   <button type="button" id="layerBtn-pins" onclick="toggleRadarLayer('pins')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">PINS</button>
-                  <button type="button" id="layerBtn-crew" onclick="toggleRadarLayer('crew')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">CREW</button>
-                  <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer">VECTOR</button>
+                  <!-- Compact LAYERS toggle for narrow viewports (<768px / split DevTools) -->
+                  <button type="button" id="radarLayersDropdownBtn" onclick="document.getElementById('radarExtraLayersGroup').classList.toggle('hidden')"
+                    class="md:hidden px-1.5 py-0.5 bg-[#18181A] text-[#E2FD52] border border-[#E2FD52]/60 font-bold cursor-pointer">LAYERS ▾</button>
+                  <div id="radarExtraLayersGroup" class="hidden md:flex flex-col md:flex-row items-stretch md:items-center gap-1 absolute md:static top-full right-0 mt-1 md:mt-0 p-1.5 md:p-0 bg-[#121214]/98 md:bg-transparent border-2 md:border-0 border-[#09090A] z-30 min-w-[116px] md:min-w-0">
+                    <button type="button" id="layerBtn-grid" onclick="toggleRadarLayer('grid')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer whitespace-nowrap">CHUNK GRID</button>
+                    <button type="button" id="layerBtn-water" onclick="toggleRadarLayer('water')" class="px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-[#38BDF8] cursor-pointer whitespace-nowrap">WATER</button>
+                    <button type="button" id="layerBtn-crew" onclick="toggleRadarLayer('crew')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer whitespace-nowrap">CREW</button>
+                    <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer whitespace-nowrap">VECTOR</button>
+                  </div>
                 </div>
               </div>
 
@@ -2115,7 +2120,7 @@
               </div>
 
               <!-- RIGHT-SIDE VERTICAL Y-LEVEL ELEVATION SLICE GAUGE -->
-              <div id="radarYSliceRail" class="absolute top-20 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px] select-none rounded-none">
+              <div id="radarYSliceRail" class="absolute top-24 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px] select-none rounded-none">
                 <div class="px-1.5 py-1 text-center font-bold text-white/40 border-b border-white/15 tracking-tighter">Y-LVL</div>
                 <div id="radarYSliceButtons" class="flex flex-col"></div>
               </div>
@@ -3884,20 +3889,28 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      fetch('/api/state', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          crew: state.crew,
-          memberRoles: state.memberRoles,
-          sharedTasks: state.sharedTasks,
-          landmarks: state.landmarks,
-          archive: state.archive || DEFAULT_STATE.archive,
-          crewBlips: state.crewBlips || {},
-          privateVaults: state.privateVaults,
-          backpackProgress: state.backpackProgress
-        })
-      }).catch(() => {});
+      if (!window.__chibiServerStateDisabled) {
+        fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            crew: state.crew,
+            memberRoles: state.memberRoles,
+            roster: state.roster || {},
+            sharedTasks: state.sharedTasks,
+            landmarks: state.landmarks,
+            archive: state.archive || DEFAULT_STATE.archive,
+            crewBlips: state.crewBlips || {},
+            privateVaults: state.privateVaults,
+            backpackProgress: state.backpackProgress
+          })
+        }).then(r => {
+          if (r && (r.status === 404 || r.status === 501)) {
+            window.__chibiServerStateDisabled = true;
+            if (window.__chibiStatePollTimer) clearInterval(window.__chibiStatePollTimer);
+          }
+        }).catch(() => {});
+      }
       renderAll();
     }
 
@@ -8538,13 +8551,26 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     let lastProcessedBridgeTimestamp = 0;
 
     async function syncFromServer() {
+      if (window.__chibiServerStateDisabled) return;
       try {
         const res = await fetch('/api/state');
+        if (res.status === 404 || res.status === 501) {
+          window.__chibiServerStateDisabled = true;
+          if (window.__chibiStatePollTimer) {
+            clearInterval(window.__chibiStatePollTimer);
+            window.__chibiStatePollTimer = null;
+          }
+          return;
+        }
         if (!res.ok) return;
         const data = await res.json();
         if (data && !data.empty) {
           let changed = false;
           if (data.crew) { state.crew = data.crew; changed = true; }
+          if (data.roster && typeof data.roster === 'object') {
+            state.roster = { ...(state.roster || {}), ...data.roster };
+            changed = true;
+          }
           if (data.memberRoles) {
             state.memberRoles = { ...DEFAULT_STATE.memberRoles, ...data.memberRoles };
             changed = true;
@@ -8601,7 +8627,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         }
       } catch (e) {}
     }
-    setInterval(syncFromServer, 2500);
+    window.__chibiStatePollTimer = setInterval(syncFromServer, 2500);
     // Initialize active page from URL path (/quests, /vault, /gps, /backpacker, /archive, /ops/*) if deep-linked
     if (typeof window !== 'undefined' && window.location.pathname && window.location.pathname !== '/') {
       const pathLower = window.location.pathname.toLowerCase();
