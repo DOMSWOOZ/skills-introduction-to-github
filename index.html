@@ -1284,6 +1284,19 @@
     #cockpitLeverArmBtn.is-pulled {
       transform: rotate(42deg) scaleY(0.94);
     }
+    #cockpitDrumViewport .voxel-drum-slat {
+      height: 62px;
+      flex: 0 0 62px;
+      padding: 4px;
+    }
+    #cockpitDrumViewport .voxel-drum-socket {
+      width: 50px;
+      height: 50px;
+    }
+    #cockpitDrumViewport .voxel-drum-socket img {
+      width: 34px;
+      height: 34px;
+    }
     .cockpit-rail-panel {
       background: linear-gradient(180deg, #18191D 0%, #111216 100%);
       border: 2px solid #09090A;
@@ -9317,6 +9330,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 <span class="w-2 h-2 bg-[#6BC349] border border-[#09090A] inline-block"></span>
                 <strong id="casinoBalanceLabel" class="text-[#6BC349] font-bold">0 EM</strong>
               </span>
+              <span class="voxel-ore-socket px-2.5 py-1 flex items-center gap-1.5" title="Super Rare Space Woolong (Cowboy Bebop Prestige Currency)">
+                <img src="/assets/casino-kit/loot-woolong.svg" alt="₩" class="w-3.5 h-3.5 pixel-art inline-block" />
+                <strong id="casinoWoolongLabel" class="text-[#FDE047] font-bold">0 ₩</strong>
+              </span>
             </div>
           </div>
 
@@ -9488,7 +9505,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   <span class="font-mono text-[9px] uppercase text-[#6BC349]">TRIPLE = 2X</span>
                 </div>
                 <div id="cockpitRarityLadder" class="flex flex-col gap-1.5 font-mono text-[10px] tabular-nums">
-                  <div class="cockpit-ladder-row px-2.5 py-2 flex items-center justify-between gap-2" data-cockpit-tier="LEGENDARY">
+                  <div class="cockpit-ladder-row px-2.5 py-1.5 flex items-center justify-between gap-2 border-[#FDE047]/60" data-cockpit-tier="MYTHIC">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <img src="/assets/casino-kit/loot-woolong.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
+                      <div class="min-w-0">
+                        <div class="font-bold text-[#FDE047] leading-tight">MYTHIC · WOOLONG</div>
+                        <div class="text-[9px] text-[#EDEBE4] truncate">1 ₩ + 2,500 EM</div>
+                      </div>
+                    </div>
+                    <span class="px-1.5 py-0.5 bg-[#2A1E05] border border-[#FDE047]/80 text-[#FDE047] font-bold text-[9px] shrink-0">0.5%</span>
+                  </div>
+                  <div class="cockpit-ladder-row px-2.5 py-1.5 flex items-center justify-between gap-2" data-cockpit-tier="LEGENDARY">
                     <div class="flex items-center gap-2 min-w-0">
                       <img src="/assets/casino-kit/loot-nether-star.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
                       <div class="min-w-0">
@@ -9496,7 +9523,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                         <div class="text-[9px] text-[#EDEBE4] truncate">1,250 EM + Decree</div>
                       </div>
                     </div>
-                    <span class="px-1.5 py-0.5 bg-[#1B210B] border border-[#E2FD52]/70 text-[#E2FD52] font-bold text-[9px] shrink-0">2%</span>
+                    <span class="px-1.5 py-0.5 bg-[#1B210B] border border-[#E2FD52]/70 text-[#E2FD52] font-bold text-[9px] shrink-0">1.5%</span>
                   </div>
                   <div class="cockpit-ladder-row px-2.5 py-2 flex items-center justify-between gap-2" data-cockpit-tier="EPIC">
                     <div class="flex items-center gap-2 min-w-0">
@@ -9727,11 +9754,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
   <script>
     // ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER ENGINE ====================
     const CASINO_CLIENT_LOOT_TABLE = [
-      { id: 'common_emerald_stack',  tier: 'COMMON',    label: '+75 EM',                          itemTitle: 'Emerald Stack',          odds: 50, min: 0.00, max: 0.50, emeralds: 75,   multiplier: 1, badge: null,           accent: '#6BC349', sprite: '/assets/casino-kit/loot-emerald.svg' },
-      { id: 'uncommon_lapis_gold',   tier: 'UNCOMMON',  label: '+175 EM',                         itemTitle: 'Lapis & Gold Cache',     odds: 25, min: 0.50, max: 0.75, emeralds: 175,  multiplier: 1, badge: null,           accent: '#38BDF8', sprite: '/assets/casino-kit/loot-lapis-gold.svg' },
-      { id: 'rare_quest_multiplier', tier: 'RARE',      label: '2x Next Quest Multiplier',        itemTitle: 'Diamond Multiplier',     odds: 15, min: 0.75, max: 0.90, emeralds: 0,    multiplier: 2, badge: '2X_MULT',      accent: '#22D3EE', sprite: '/assets/casino-kit/loot-diamond.svg' },
-      { id: 'epic_golden_apple',     tier: 'EPIC',      label: '+500 EM + Gold Roster Frame',     itemTitle: 'Enchanted Golden Apple', odds: 8,  min: 0.90, max: 0.98, emeralds: 500,  multiplier: 1, badge: 'GOLD_FRAME',   accent: '#C084FC', sprite: '/assets/casino-kit/loot-golden-apple.svg' },
-      { id: 'legendary_nether_star', tier: 'LEGENDARY', label: '+1,250 EM + Realm Decree Token',  itemTitle: 'Nether Star',            odds: 2,  min: 0.98, max: 1.01, emeralds: 1250, multiplier: 1, badge: 'DECREE_TOKEN', accent: '#E2FD52', sprite: '/assets/casino-kit/loot-nether-star.svg' }
+      { id: 'common_emerald_stack',  tier: 'COMMON',    label: '+75 EM',                          itemTitle: 'Emerald Stack',          odds: 50,  min: 0.00,  max: 0.50,  emeralds: 75,   woolongs: 0, multiplier: 1, badge: null,           accent: '#6BC349', sprite: '/assets/casino-kit/loot-emerald.svg' },
+      { id: 'uncommon_lapis_gold',   tier: 'UNCOMMON',  label: '+175 EM',                         itemTitle: 'Lapis & Gold Cache',     odds: 25,  min: 0.50,  max: 0.75,  emeralds: 175,  woolongs: 0, multiplier: 1, badge: null,           accent: '#38BDF8', sprite: '/assets/casino-kit/loot-lapis-gold.svg' },
+      { id: 'rare_quest_multiplier', tier: 'RARE',      label: '2x Next Quest Multiplier',        itemTitle: 'Diamond Multiplier',     odds: 15,  min: 0.75,  max: 0.90,  emeralds: 0,    woolongs: 0, multiplier: 2, badge: '2X_MULT',      accent: '#22D3EE', sprite: '/assets/casino-kit/loot-diamond.svg' },
+      { id: 'epic_golden_apple',     tier: 'EPIC',      label: '+500 EM + Gold Roster Frame',     itemTitle: 'Enchanted Golden Apple', odds: 8,   min: 0.90,  max: 0.98,  emeralds: 500,  woolongs: 0, multiplier: 1, badge: 'GOLD_FRAME',   accent: '#C084FC', sprite: '/assets/casino-kit/loot-golden-apple.svg' },
+      { id: 'legendary_nether_star', tier: 'LEGENDARY', label: '+1,250 EM + Realm Decree Token',  itemTitle: 'Nether Star',            odds: 1.5, min: 0.98,  max: 0.995, emeralds: 1250, woolongs: 0, multiplier: 1, badge: 'DECREE_TOKEN', accent: '#E2FD52', sprite: '/assets/casino-kit/loot-nether-star.svg' },
+      { id: 'mythic_woolong',        tier: 'MYTHIC',    label: '+1 WOOLONG (₩) + 2,500 EM',       itemTitle: 'Space Woolong Coin',     odds: 0.5, min: 0.995, max: 1.01,  emeralds: 2500, woolongs: 1, multiplier: 1, badge: 'WOOLONG_VIP',  accent: '#FDE047', sprite: '/assets/casino-kit/loot-woolong.svg' }
     ];
 
     const casinoUiState = {
@@ -9786,6 +9814,20 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       requestAnimationFrame(() => buildThreeVoxelDrums(null));
       updateCasinoModalHeader();
+      if (target === 'cockpit') {
+        const modeInfo = resolveActiveSpinMode();
+        const tEl = document.getElementById('cockpitResultTier');
+        const bEl = document.getElementById('cockpitResultText');
+        if (tEl) {
+          tEl.textContent = modeInfo.canSpin ? 'READY TO SPIN' : (modeInfo.cost >= 100 ? 'NEED 100 EM' : 'OUT OF FREE SPINS');
+          tEl.style.color = modeInfo.canSpin ? '#6BC349' : '#DF4601';
+        }
+        if (bEl) {
+          bEl.textContent = modeInfo.canSpin
+            ? 'PRESS SPACE, PULL LEVER, OR CLICK SPIN'
+            : (modeInfo.cost >= 100 ? 'CLICK 100 EM ROLL TO SWITCH BACK TO FREE SPIN' : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW');
+        }
+      }
       playUiSound('click');
     }
 
@@ -9807,11 +9849,29 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (casinoUiState.spinning) return;
       casinoUiState.cockpitHighRoller = !casinoUiState.cockpitHighRoller;
       updateCasinoModalHeader();
+      const modeInfo = resolveActiveSpinMode();
+      const tEl = document.getElementById('cockpitResultTier');
+      const bEl = document.getElementById('cockpitResultText');
+      if (tEl) {
+        tEl.textContent = casinoUiState.cockpitHighRoller
+          ? (modeInfo.canSpin ? '100 EM ROLL READY (2X EMERALDS)' : 'NEED 100 EM FOR HIGH ROLLER')
+          : (modeInfo.canSpin ? 'FREE SPIN MODE READY' : 'OUT OF FREE SPINS');
+        tEl.style.color = modeInfo.canSpin ? '#E2FD52' : '#DF4601';
+      }
+      if (bEl) {
+        bEl.textContent = modeInfo.canSpin
+          ? 'PRESS SPACE, PULL LEVER, OR CLICK SPIN'
+          : (casinoUiState.cockpitHighRoller ? 'CLICK 100 EM ROLL TO SWITCH BACK TO FREE SPIN' : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW');
+      }
       playUiSound('click');
     }
 
     function toggleCockpitAutoSpin(forceState) {
       const next = typeof forceState === 'boolean' ? forceState : !casinoUiState.autoSpin;
+      if (next && casinoUiState.cockpitHighRoller && Number(getCasinoRosterProfile(state.activePlayer).emeralds || 0) < 100) {
+        casinoUiState.cockpitHighRoller = false;
+        updateCasinoModalHeader();
+      }
       casinoUiState.autoSpin = next;
       if (casinoUiState.autoSpinTimer) {
         clearTimeout(casinoUiState.autoSpinTimer);
@@ -9923,7 +9983,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (Number(profile.emeralds || 0) >= 25) {
         return { mode: 'wager', cost: 25, payoutBoost: 1, label: '25 EM SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
-      if (Number(profile.demoSpinsUsed || 0) < 5) {
+      const freeCount = casinoUiState.activeView === 'cockpit'
+        ? Number(profile.cockpitDemoSpinsUsed || 0)
+        : Number(profile.demoSpinsUsed || 0);
+      if (freeCount < 5) {
         return { mode: 'practice', cost: 0, payoutBoost: 1, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
       return { mode: 'locked', cost: 0, payoutBoost: 1, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: false };
@@ -9933,11 +9996,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!state.roster || typeof state.roster !== 'object') state.roster = {};
       const key = String(playerName || state.activePlayer || 'DOMSWOOZ').trim();
       if (!state.roster[key]) {
-        state.roster[key] = { emeralds: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, demoSpinsUsed: 0, usedClaimTokens: [] };
+        state.roster[key] = { emeralds: 0, woolongs: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, demoSpinsUsed: 0, cockpitDemoSpinsUsed: 0, usedClaimTokens: [] };
       }
-      if (typeof state.roster[key].demoSpinsUsed !== 'number') {
-        state.roster[key].demoSpinsUsed = 0;
-      }
+      if (typeof state.roster[key].demoSpinsUsed !== 'number') state.roster[key].demoSpinsUsed = 0;
+      if (typeof state.roster[key].cockpitDemoSpinsUsed !== 'number') state.roster[key].cockpitDemoSpinsUsed = 0;
+      if (typeof state.roster[key].woolongs !== 'number') state.roster[key].woolongs = 0;
       return state.roster[key];
     }
 
@@ -10023,11 +10086,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       return CASINO_CLIENT_LOOT_TABLE[0];
     }
 
+    function getActiveSlatHeight(viewMode = casinoUiState.activeView) {
+      return viewMode === 'cockpit' ? 62 : casinoUiState.slatHeight;
+    }
+
     function getDrumRestOffset(slatIdx, viewMode = casinoUiState.activeView) {
       const vpId = viewMode === 'cockpit' ? 'cockpitDrumViewport' : 'casinoDrumViewport';
       const vp = document.getElementById(vpId);
-      const vpH = vp ? vp.getBoundingClientRect().height : 200;
-      return (vpH / 2) - (casinoUiState.slatHeight / 2) - (slatIdx * casinoUiState.slatHeight);
+      const slatH = getActiveSlatHeight(viewMode);
+      const vpH = vp ? vp.getBoundingClientRect().height : (slatH * 3);
+      return (vpH / 2) - (slatH / 2) - (slatIdx * slatH);
     }
 
     function buildThreeVoxelDrums(winningPrize = null) {
@@ -10088,6 +10156,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const modePill = document.getElementById('casinoModePill');
       if (nameEl) nameEl.textContent = state.activePlayer;
       if (balEl) balEl.textContent = `${Number(profile.emeralds || 0).toLocaleString()} EM`;
+      const woolongEl = document.getElementById('casinoWoolongLabel');
+      if (woolongEl) woolongEl.textContent = `${Number(profile.woolongs || 0).toLocaleString()} ₩`;
       const teleEm = document.getElementById('telemetryPlayerEmeralds');
       if (teleEm) teleEm.textContent = `${Number(profile.emeralds || 0).toLocaleString()} EM`;
       if (reasonEl) reasonEl.textContent = (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') ? casinoUiState.bannerReason : modeInfo.badge;
@@ -10189,7 +10259,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       // Reserve the free spin immediately so rapid clicks cannot bypass the 5-spin limit
       if (modeInfo.mode === 'practice') {
-        profile.demoSpinsUsed = Number(profile.demoSpinsUsed || 0) + 1;
+        if (isCockpit) {
+          profile.cockpitDemoSpinsUsed = Number(profile.cockpitDemoSpinsUsed || 0) + 1;
+        } else {
+          profile.demoSpinsUsed = Number(profile.demoSpinsUsed || 0) + 1;
+        }
         saveState();
       }
 
@@ -10291,8 +10365,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
 
       const tracks = [0, 1, 2].map(d => document.getElementById(`${trackPrefix}${d}`));
+      const activeSlatH = getActiveSlatHeight(casinoUiState.activeView);
       const exactWinY = getDrumRestOffset(casinoUiState.winSlatIndex, casinoUiState.activeView);
-      const jitterY = exactWinY + ((Math.random() * 0.56 - 0.28) * casinoUiState.slatHeight);
+      const jitterY = exactWinY + ((Math.random() * 0.56 - 0.28) * activeSlatH);
       const speedScale = casinoUiState.turbo ? 0.5 : 1.0;
       const teaseExtra = isTwoMatchTease && !casinoUiState.turbo ? 550 : 0;
       const dur0 = Math.round(1350 * speedScale);
@@ -10303,7 +10378,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const monitorRightDrumTicks = () => {
         if (!casinoUiState.spinning || !tracks[2]) return;
         const m = new DOMMatrixReadOnly(getComputedStyle(tracks[2]).transform);
-        const curSlat = Math.floor(-m.m42 / casinoUiState.slatHeight);
+        const curSlat = Math.floor(-m.m42 / activeSlatH);
         if (curSlat !== casinoUiState.lastTickSlat) {
           casinoUiState.lastTickSlat = curSlat;
           const teaseBoost = isTwoMatchTease && curSlat > 18 ? 0.35 : 0;
@@ -10366,8 +10441,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const rec = getCasinoRosterProfile(state.activePlayer);
         const boost = (modeInfo.payoutBoost || 1) * (isTripleMatch ? 2 : 1);
         const finalEm = Number(prize.emeralds || 0) * boost;
+        const finalWoolongs = Number(prize.woolongs || 0);
         if (modeInfo.mode !== 'practice') {
           rec.emeralds = Number(rec.emeralds || 0) + finalEm;
+          if (finalWoolongs > 0) rec.woolongs = Number(rec.woolongs || 0) + finalWoolongs;
           if (prize.multiplier && prize.multiplier > 1) {
             rec.multiplier = Math.max(Number(rec.multiplier || 1), prize.multiplier);
           }

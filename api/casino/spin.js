@@ -77,15 +77,32 @@ export const CASINO_LOOT_TABLE = [
     tier: 'LEGENDARY',
     label: '+1,250 EM + Realm Decree Token',
     itemTitle: 'Nether Star',
-    odds: 2,
+    odds: 1.5,
     min: 0.98,
-    max: 1.01,
+    max: 0.995,
     emeralds: 1250,
+    woolongs: 0,
     multiplier: 1,
     badge: 'DECREE_TOKEN',
     accent: '#E2FD52',
     icon: '/assets/casino-kit/socket-legendary.svg',
-    sprite: '/assets/ender-chest.png',
+    sprite: '/assets/casino-kit/loot-nether-star.svg',
+  },
+  {
+    id: 'mythic_woolong',
+    tier: 'MYTHIC',
+    label: '+1 WOOLONG (₩) + 2,500 EM',
+    itemTitle: 'Space Woolong Coin',
+    odds: 0.5,
+    min: 0.995,
+    max: 1.01,
+    emeralds: 2500,
+    woolongs: 1,
+    multiplier: 1,
+    badge: 'WOOLONG_VIP',
+    accent: '#FDE047',
+    icon: '/assets/casino-kit/loot-woolong.svg',
+    sprite: '/assets/casino-kit/loot-woolong.svg',
   },
 ];
 
@@ -133,7 +150,7 @@ export function executeProvablyFairRoll({
     }
   } else if (reason === 'practice') {
     const usedDemo = Number(existingPlayerLedger?.demoSpinsUsed || demoSpinLedger.get(cleanPlayer) || 0);
-    if (usedDemo >= 5) {
+    if (usedDemo >= 10) {
       return {
         ok: false,
         status: 429,

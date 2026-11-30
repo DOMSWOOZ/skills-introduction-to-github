@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- 16x16 Pixel-Art Cowboy Bebop Super-Rare Woolong Coin (Single-Barred W Stamp) -->
+  <!-- Outer dark ink contour -->
+  <path fill="#09090A" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2V1z"/>
+  <!-- Outer brushed melchior/gold rim -->
+  <path fill="#D97706" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z"/>
+  <!-- Upper-left specular gold rim highlight -->
+  <path fill="#FEF08A" d="M5 2h5v1H4v2H3v4H2V5h1V3h2V2z"/>
+  <!-- Lower-right deep bronze rim shadow -->
+  <path fill="#78350F" d="M13 6h1v5h-1v2h-2v1H6v-1h5v-1h1v-2h1V6z"/>
+  <!-- Inner coin face (industrial silver-gold melchior) -->
+  <path fill="#F59E0B" d="M5 3h6v1h1v1h1v6h-1v1h-1v1H5v-1H4v-1H3V5h1V4h1V3z"/>
+  <path fill="#FDE047" d="M5 4h5v1H4v5H3V5h1V4h1z" opacity="0.45"/>
+  <!-- Iconic Cowboy Bebop Single-Barred Woolong 'W' Emblem -->
+  <!-- Dark engraved shadow -->
+  <path fill="#451A03" d="M4 5h1v6h1v1h1v-2h1v-1h1v1h1v2h1v-1h1V5h-1v5h-1V8H9V7H7v1H6v2H5V5H4z"/>
+  <!-- Bright bone-white/gold raised W -->
+  <path fill="#FFFBEB" d="M4 4h1v5h1V7h1V6h2v1h1v2h1V4h1v6h-1v1h-1V9H9V8H7v1H6v2H5v-1H4V4z"/>
+  <!-- Signature Cowboy Bebop SINGLE horizontal bar across the W -->
+  <rect x="3" y="7" width="10" height="1" fill="#FFFBEB"/>
+  <rect x="3" y="8" width="10" height="1" fill="#78350F" opacity="0.65"/>
+</svg>
