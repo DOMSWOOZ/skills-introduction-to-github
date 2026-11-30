@@ -91,6 +91,7 @@ export const CASINO_LOOT_TABLE = [
 
 // Ephemeral in-memory ledger for warm Vercel serverless instances
 const dailySpinLedger = new Map();
+const demoSpinLedger = new Map();
 const usedClaimTokens = new Set();
 const playerNonces = new Map();
 
@@ -119,15 +120,25 @@ export function executeProvablyFairRoll({
   const reason = ['daily', 'quest', 'backpacker', 'wager', 'practice'].includes(spinReason) ? spinReason : 'daily';
   const now = Date.now();
 
-  // Eligibility check (daily has 24h cooldown; wager/practice always allowed for Stake-style continuous play)
+  // Eligibility check (daily: 24h cooldown; practice/free demo: strictly 1 spin per player)
   if (reason === 'daily') {
     const lastSpinAt = Number(existingPlayerLedger?.lastDailySpinAt || dailySpinLedger.get(cleanPlayer) || 0);
     if (lastSpinAt > 0 && now - lastSpinAt < DAY_MS) {
       return {
         ok: false,
         status: 429,
-        error: 'Daily Realm Spin already claimed in the last 24 hours.',
+        error: 'Daily spin already used today. Come back tomorrow!',
         nextSpinAt: lastSpinAt + DAY_MS,
+      };
+    }
+  } else if (reason === 'practice') {
+    const usedDemo = Number(existingPlayerLedger?.demoSpinsUsed || demoSpinLedger.get(cleanPlayer) || 0);
+    if (usedDemo >= 1) {
+      return {
+        ok: false,
+        status: 429,
+        demoUsed: true,
+        error: 'Free demo already used (1 spin limit). Earn Emeralds from quests or come back tomorrow!',
       };
     }
   } else if (reason === 'quest' || reason === 'backpacker') {
@@ -161,6 +172,8 @@ export function executeProvablyFairRoll({
 
   if (reason === 'daily') {
     dailySpinLedger.set(cleanPlayer, now);
+  } else if (reason === 'practice') {
+    demoSpinLedger.set(cleanPlayer, Number(demoSpinLedger.get(cleanPlayer) || 0) + 1);
   }
 
   // Stake-style HMAC-SHA256 provably fair roll

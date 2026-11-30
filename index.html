@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CHIBI~ZONE // REALMS COMMAND CENTER</title>
+  <title>CHIBI~ZONE — Realms Board</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1276,7 +1276,7 @@
         <img src="/assets/anim-pickaxe.gif" alt="" class="w-8 h-8 pixel-art" />
         <img src="/assets/anim-diamond.gif" alt="" class="w-8 h-8 pixel-art" />
       </div>
-      <div id="transitionLabel" class="font-mc-ten text-sm text-[#6BC349] tracking-wider uppercase">LOADING SECTOR...</div>
+      <div id="transitionLabel" class="font-mc-ten text-sm text-[#6BC349] tracking-wider uppercase">LOADING...</div>
       <div class="w-full h-2 ore-slot overflow-hidden">
         <div class="h-full bg-[#107C10] w-full"></div>
       </div>
@@ -1358,7 +1358,7 @@
     <aside class="md:col-span-4 flex flex-col gap-3">
       <div class="xb-panel p-3 flex flex-col gap-2">
         <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Server &amp; Operator Controls</span>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Server &amp; Player Controls</span>
           <span class="font-mono text-[11px] text-[#6BC349]">READY</span>
         </div>
 
@@ -1367,7 +1367,7 @@
           <div class="flex items-center gap-2.5">
             <img id="activePlayerAvatarImg" src="/assets/avatar-domswooz.png" alt="" class="w-6 h-6 object-cover bg-[#141415] border border-white/25 pixel-art" />
             <div class="text-left">
-              <div id="headerOperatorBadge" class="font-mono text-[10px] uppercase text-white/80 leading-none">OPERATOR</div>
+              <div id="headerOperatorBadge" class="font-mono text-[10px] uppercase text-white/80 leading-none">PLAYER</div>
               <div id="headerActivePlayerName" class="font-mc-ten text-base uppercase text-white leading-tight">DOMSWOOZ</div>
             </div>
           </div>
@@ -1389,8 +1389,8 @@
       <div class="xb-panel p-4 flex flex-col justify-between h-full">
         <div class="flex flex-wrap items-center justify-between border-b border-white/10 pb-3 mb-3 gap-2">
           <div>
-            <h2 class="font-mc-ten text-xl uppercase text-white leading-none">Realm Telemetry // Lakeside Citadel</h2>
-            <p class="font-mono text-xs text-[#8E8E8E] mt-1">NODE: US-WEST-01 // BEDROCK DEDICATED · SEED COORDS: 915, 63, -295</p>
+            <h2 class="font-mc-ten text-xl uppercase text-white leading-none">Lakeside Citadel</h2>
+            <p class="font-mono text-xs text-[#8E8E8E] mt-1">Bedrock Realm · Spawn: 915, 63, -295</p>
           </div>
           <!-- Solid Xbox Status Tag + Live EM Balance + DAILY REALM SPIN Pill -->
           <div class="flex flex-wrap items-center gap-2">
@@ -1403,7 +1403,7 @@
               <span>🎰 DAILY REALM SPIN</span>
             </button>
             <div class="bg-[#107C10] px-2.5 py-1 border border-white/20 flex items-center gap-2">
-              <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> // 20.0 TPS</span>
+              <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> · 20 TPS</span>
             </div>
           </div>
         </div>
@@ -1456,7 +1456,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="bg-[#E2FD52] px-2 py-0.5 border border-[#09090A] font-mojangles text-[10px] text-[#09090A] font-bold uppercase">GRAND CAMPAIGN QUEST</span>
                 <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">DESIGNED BY CHIBIZANIMUS</span>
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">5-TIER FOOD SELF-SUFFICIENCY PROTOCOL</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">5-Tier Food Challenge</span>
               </div>
               <h2 class="font-mc-ten text-2xl text-white uppercase mt-1">ULTIMATE BACKPACKER ACHIEVEMENT SYSTEM</h2>
               <p class="text-xs text-[#A0A0A0] mt-1 max-w-3xl leading-relaxed">
@@ -1465,7 +1465,7 @@
             </div>
           </div>
           <div id="backpackHeroMasterBadge" class="ore-slot px-4 py-3 text-right shrink-0">
-            <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">OPERATOR RANK (<span id="backpackHeroPlayerName">DOMSWOOZ</span>)</span>
+            <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">PLAYER RANK (<span id="backpackHeroPlayerName">DOMSWOOZ</span>)</span>
             <span id="backpackHeroRankTitle" class="font-mc-ten text-lg text-warning uppercase">NOVICE FORAGER (0 / 5)</span>
           </div>
         </div>
@@ -2205,7 +2205,7 @@
             <div>
               <div class="flex items-center gap-2 mb-2">
                 <img src="/assets/ender-chest.png" alt="" class="w-5 h-5 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-warning">AES-256-GCM ENCRYPTED ENDER STASH // EYES ONLY</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-warning">Private Ender Stash</span>
               </div>
               <h2 class="font-mc-ten text-xl text-white uppercase">
                 <span id="vaultHeaderPlayerName">DOMSWOOZ</span>'S PRIVATE TREASURY &amp; SECRET VAULT
@@ -2270,7 +2270,7 @@
                   <div>
                     <div class="flex items-center gap-2 mb-1">
                       <img src="/assets/first-diamond.png" alt="" class="w-4 h-4 pixel-art" />
-                      <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">VERIFIED VAULT CAM // AES-256 DECRYPTED</span>
+                      <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Realm Album Vault</span>
                     </div>
                     <h3 id="swoozVaultPreviewTitle" class="font-mc-ten text-base text-white uppercase"></h3>
                     <p id="swoozVaultPreviewNotes" class="text-xs text-[#A0A0A0] mt-1 leading-relaxed"></p>
@@ -2366,7 +2366,7 @@
                     <button type="button" id="layerBtn-grid" onclick="toggleRadarLayer('grid')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer whitespace-nowrap">CHUNK GRID</button>
                     <button type="button" id="layerBtn-water" onclick="toggleRadarLayer('water')" class="px-1.5 py-0.5 bg-[#0A0A0C] text-white/40 border border-white/10 hover:text-[#38BDF8] cursor-pointer whitespace-nowrap">WATER</button>
                     <button type="button" id="layerBtn-crew" onclick="toggleRadarLayer('crew')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer whitespace-nowrap">CREW</button>
-                    <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer whitespace-nowrap">VECTOR</button>
+                    <button type="button" id="layerBtn-vector" onclick="toggleRadarLayer('vector')" class="px-1.5 py-0.5 bg-[#3C8527]/30 text-[#6BC349] border border-[#6BC349]/50 font-bold cursor-pointer whitespace-nowrap">WAYPOINTS</button>
                   </div>
                 </div>
               </div>
@@ -2761,10 +2761,10 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">RESTRICTED // REALM OPERATORS &amp; MODS ONLY</span>
+                <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">Realm Admins Only</span>
                 <span class="font-mono text-[11px] uppercase tracking-wider text-warning">COMMUNITY OPERATIONS &amp; DEV INFRASTRUCTURE</span>
               </div>
-              <h2 class="font-mc-ten text-2xl text-white uppercase mt-1">OPERATOR BACK-END COMMAND CONSOLE</h2>
+              <h2 class="font-mc-ten text-2xl text-white uppercase mt-1">Realm Admin Panel</h2>
               <p class="text-xs text-[#A0A0A0] mt-1 max-w-3xl leading-relaxed">
                 Dedicated back-end workspace for <strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong> to manage Realm Add-Ons (<code class="text-white">.mcpack</code>), inspect the PC <code class="text-white">ContentLog</code> auto-watcher, generate or audit player verification codes, and administer community roster permissions without cluttering the public player tabs.
               </p>
@@ -2772,7 +2772,7 @@
           </div>
           <div class="ore-slot px-4 py-3 text-right shrink-0">
             <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">ACTIVE SESSION CLEARANCE</span>
-            <span id="opsClearanceBadge" class="font-mc-ten text-lg text-[#6BC349] uppercase">OPERATOR: DOMSWOOZ</span>
+            <span id="opsClearanceBadge" class="font-mc-ten text-lg text-[#6BC349] uppercase">ADMIN: DOMSWOOZ</span>
           </div>
         </div>
       </div>
@@ -2788,7 +2788,7 @@
           This back-end section is reserved for Realm Operators (<strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong>) to manage server behavior packs, webhooks, and community administration.
         </p>
         <button onclick="openNodeSignInModal()" class="ore-btn ore-btn-primary px-5 py-2.5 font-mc-ten text-sm uppercase">
-          <span>Authenticate as Realm Operator</span>
+          <span>Sign in as Realm Admin</span>
           <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
         </button>
       </div>
@@ -2801,19 +2801,19 @@
           <div class="flex flex-wrap items-center gap-1.5">
             <a href="/ops/addons" onclick="navigateToOpsSubPage(event, 'addons')" id="opsSubTab-addons"
               class="ore-btn ore-btn-primary px-3 py-2 text-xs font-mono uppercase no-underline">
-              <span>01 // Add-Ons &amp; Guides</span>
+              <span>Add-Ons &amp; Guides</span>
             </a>
             <a href="/ops/sync" onclick="navigateToOpsSubPage(event, 'sync')" id="opsSubTab-sync"
               class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
-              <span>02 // Sync &amp; Webhook</span>
+              <span>Sync &amp; Webhook</span>
             </a>
             <a href="/ops/roster" onclick="navigateToOpsSubPage(event, 'roster')" id="opsSubTab-roster"
               class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
-              <span>03 // Roster &amp; Oaths</span>
+              <span>Roster &amp; Oaths</span>
             </a>
             <a href="/ops/brand" onclick="navigateToOpsSubPage(event, 'brand')" id="opsSubTab-brand"
               class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
-              <span>04 // Security &amp; Brand</span>
+              <span>Security &amp; Brand</span>
             </a>
           </div>
           <span id="opsSubPageRouteBadge" class="ore-slot px-2.5 py-1 font-mono text-[10px] uppercase text-[#6BC349]">ROUTE: /ops/addons</span>
@@ -2877,7 +2877,7 @@
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">2. Bridge #1 // PC ContentLog Watcher &amp; Webhook</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">2. PC Log Watcher &amp; Sync</span>
               </div>
               <span class="font-mojangles text-[10px] text-[#6BC349]">POLLING: 2.5s</span>
             </div>
@@ -2892,7 +2892,7 @@
                 </div>
                 <div class="flex items-center justify-between">
                   <span class="text-[#8E8E8E]">LAST BRIDGE PACKET:</span>
-                  <span id="opsLastBridgeEventLabel" class="text-[#6BC349] font-mojangles">READY // LISTENING</span>
+                  <span id="opsLastBridgeEventLabel" class="text-[#6BC349] font-mojangles">READY</span>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2917,7 +2917,7 @@
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/star-golden.png" alt="" class="w-4 h-4 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">3. Operator Claim Code Issuer &amp; Oath Admin</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">3. Claim Code Issuer &amp; Oaths</span>
               </div>
               <span class="font-mojangles text-[10px] text-warning">FNV-1A SIGNED</span>
             </div>
@@ -3031,7 +3031,7 @@
               <div class="ore-slot p-3.5 flex flex-col justify-between gap-3">
                 <div class="flex flex-col gap-3">
                   <div class="flex items-center justify-between">
-                    <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">CONCEPT 01 // PIXEL GUITAR</span>
+                    <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">CONCEPT 01 · PIXEL GUITAR</span>
                     <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
                   </div>
                   <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
@@ -3063,7 +3063,7 @@
               <div class="ore-slot p-3.5 flex flex-col justify-between gap-3">
                 <div class="flex flex-col gap-3">
                   <div class="flex items-center justify-between">
-                    <span class="bg-[#1C1C22] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-warning uppercase">CONCEPT 02 // MINECRAFT TITLE</span>
+                    <span class="bg-[#1C1C22] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-warning uppercase">CONCEPT 02 · MINECRAFT TITLE</span>
                     <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
                   </div>
                   <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
@@ -3095,7 +3095,7 @@
               <div class="ore-slot p-3.5 flex flex-col justify-between gap-3">
                 <div class="flex flex-col gap-3">
                   <div class="flex items-center justify-between">
-                    <span class="bg-[#1C1C22] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-[#6BC349] uppercase">CONCEPT 03 // ЧИБИ CREST</span>
+                    <span class="bg-[#1C1C22] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-[#6BC349] uppercase">CONCEPT 03 · CREST</span>
                     <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
                   </div>
                   <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
@@ -3341,7 +3341,7 @@
       <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
         <div class="flex items-center gap-2">
           <img src="/assets/container-shulker.png" alt="" class="w-5 h-5 pixel-art" />
-          <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">BEDROCK SCRIPT API (@minecraft/server) // LIVE CONTAINER WATCHER</span>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Bedrock Add-On Container Watcher</span>
         </div>
         <button onclick="closeBedrockScriptModal()" class="ore-btn px-2 py-1 text-xs font-mono">
           <span>CLOSE</span>
@@ -5284,7 +5284,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!isUnlocked) {
         contentEl.classList.add('hidden');
         gateEl.classList.remove('hidden');
-        controlsEl.innerHTML = `<span class="ore-slot px-2.5 py-1 text-xs font-mojangles text-warning">STATUS: AES-256-GCM ENCRYPTED // OPERATOR PIN REQUIRED</span>`;
+        controlsEl.innerHTML = `<span class="ore-slot px-2.5 py-1 text-xs font-mojangles text-warning">Locked — Enter PIN to View</span>`;
 
         if (!vault.pinHash) {
           gateEl.innerHTML = `
@@ -6475,7 +6475,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       card.innerHTML = `
         <div class="grid grid-cols-2 gap-2 border-2 border-[#09090A] bg-[#18181A] p-2.5 font-mono text-xs tabular-nums sm:grid-cols-5" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
           <div class="ore-slot p-2">
-            <div class="text-[10px] uppercase tracking-[0.1em] text-[#8E8E8E]">VECTOR TARGET</div>
+            <div class="text-[10px] uppercase tracking-[0.1em] text-[#8E8E8E]">WAYPOINT TARGET</div>
             <div class="truncate font-bold text-[#6BC349]">${target.name}</div>
             <div class="text-[10px] text-[#A0A0A0]">FROM ${originLabel} (${pOrigin.x}, ${pOrigin.z})</div>
           </div>
@@ -6658,9 +6658,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         if (isGamepadActive) {
           hintHud.innerHTML = '<span class="bg-[#E2FD52] text-[#0A0A0C] px-1.5 py-0.5 font-black mr-1.5">XBOX PAD ACTIVE</span>[LS] PAN · [RS/RT] ZOOM · [LB/RB] CYCLE PINS · [A] LOCK/BLIP · [X] LOG PIN · [Y] NETHER ÷8';
         } else if (isTouchDevice) {
-          hintHud.textContent = '1-FINGER DRAG · PINCH ZOOM · TAP PIN · HOLD (0.5s) DROP BLIP';
+          hintHud.textContent = 'DRAG TO PAN · PINCH TO ZOOM · TAP PIN · HOLD TO MARK';
         } else {
-          hintHud.textContent = 'DRAG PAN · SCROLL ZOOM · CLICK PIN · SHIFT+CLICK DROP BLIP';
+          hintHud.textContent = 'DRAG TO PAN · SCROLL TO ZOOM · CLICK PIN · SHIFT+CLICK TO MARK';
         }
       }
 
@@ -7541,7 +7541,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const globalIdx = Math.max(1, allItems.findIndex(x => x.id === item.id) + 1);
         const czCode = `CZ-${String(globalIdx).padStart(3, '0')}`;
         const hash = computeShortSealHash(item);
-        sealEl.textContent = `SEAL: ${czCode} // SHA-256: ${hash}`;
+        sealEl.textContent = `Photo #${czCode}`;
       }
 
       const tagPill = document.getElementById('lightboxTagPill');
@@ -7552,7 +7552,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         tagPill.classList.add('hidden');
       }
 
-      document.getElementById('lightboxMetaLine').textContent = item.subtitle || `RECON CAPTURE // BY ${item.addedBy || state.activePlayer}`;
+      document.getElementById('lightboxMetaLine').textContent = item.subtitle || `Captured by ${item.addedBy || state.activePlayer}`;
       document.getElementById('lightboxTitle').textContent = item.title;
       document.getElementById('lightboxNotes').textContent = item.notes || '';
 
@@ -7649,7 +7649,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       if (badge) {
         badge.className = 'text-[10px] font-bold text-[#E2FD52]';
-        badge.textContent = '🔍 SCANNING MINECRAFT HUD FOR COORDINATES...';
+        badge.textContent = 'Reading coordinates from screenshot...';
       }
 
       try {
@@ -7684,7 +7684,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           applyFound(parsed, 'HUD OCR');
         } else if (badge) {
           badge.className = 'text-[10px] text-[#9CA3AF]';
-          badge.textContent = 'ℹ NO HUD COORDS FOUND — ENTER X / Y / Z BELOW';
+          badge.textContent = 'No coordinates found — enter X / Y / Z below';
         }
       } catch (err) {
         if (badge) {
@@ -8513,7 +8513,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           : 'ore-progress-fill-amber';
       }
       if (inspectorPctEl) {
-        inspectorPctEl.textContent = isTierComplete ? `100% // VERIFIED MAX 64x ✓` : `${inspectorPct}% (${filledSlots}/${activeLvl.slots} SLOTS)`;
+        inspectorPctEl.textContent = isTierComplete ? `100% Complete ✓` : `${inspectorPct}% (${filledSlots}/${activeLvl.slots} SLOTS)`;
         inspectorPctEl.className = isTierComplete ? 'text-[#6BC349] tabular-nums' : 'text-warning tabular-nums';
       }
 
@@ -8613,7 +8613,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       dashEl.classList.remove('hidden');
       renderOpsSubPages();
       if (badgeEl) {
-        badgeEl.textContent = `OPERATOR: ${state.activePlayer}`;
+        badgeEl.textContent = `ADMIN: ${state.activePlayer}`;
         badgeEl.className = 'font-mc-ten text-lg text-[#6BC349] uppercase';
       }
 
@@ -8662,7 +8662,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 <!-- Toggle 1: Operator Title (OPs ONLY Access) -->
                 <div class="flex items-center gap-2">
                   <div class="text-right">
-                    <span class="block font-mono text-[9px] uppercase text-[#8E8E8E] leading-none">OPERATOR</span>
+                    <span class="block font-mono text-[9px] uppercase text-[#8E8E8E] leading-none">PLAYER</span>
                     <span class="font-mojangles text-[10px] ${isOp ? 'text-[#6BC349]' : 'text-[#8E8E8E]'}">${isFounder ? 'LOCKED ON' : (isOp ? 'ON' : 'OFF')}</span>
                   </div>
                   <button type="button" role="switch" aria-checked="${isOp}"
@@ -9259,15 +9259,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         <!-- Voxel Confetti Burst Layer -->
         <div id="casinoConfettiLayer" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
 
-        <!-- Sculpted Liquid-Chrome Top Telemetry Bar (Stepped-Voxel Ore UI x Inflatable Casino Keycap Controls) -->
+        <!-- Top Bar -->
         <div class="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-5 sm:px-7 py-3 bg-[#0D0E12]/90">
           <div class="flex items-center gap-3 min-w-0 flex-wrap">
             <span id="casinoReasonBadge"
               class="voxel-keycap-base voxel-keycap-emerald px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase">
-              DAILY REALM SPIN
+              REALM LOOT REEL
             </span>
             <div class="flex items-center gap-2 font-mono text-[11px] tabular-nums min-w-0">
-              <span class="text-[#6B7280] uppercase tracking-widest text-[9px]">OPERATOR</span>
               <strong id="casinoPlayerName" class="text-[#F8FAFC] tracking-wide truncate">DOMSWOOZ</strong>
               <span class="text-white/20">·</span>
               <span class="voxel-ore-socket px-2.5 py-1 flex items-center gap-1.5">
@@ -9319,16 +9318,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               style="width: 79.62%;" />
 
             <!-- LAYER 3 (z-30): PRESSABLE BONE-CREAM "SPIN" KEYCAP HOTSPOT OVER LOWER CHIN -->
-            <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or Pull Pneumatic Lever"
+            <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
               class="absolute z-30 bg-transparent border-none outline-none focus:outline-none cursor-pointer"
               style="left: 55.2%; top: 77.6%; width: 10.6%; height: 11.4%;"
               aria-label="Spin Realm Loot Reel"></button>
 
             <!-- LAYER 4 (z-30): SEPARATED ANIMATED PNEUMATIC PULL-LEVER (Right Side) -->
-            <button type="button" id="casinoLeverArmBtn" onclick="triggerCasinoSpin()" title="Pull Pneumatic Lever to Spin"
+            <button type="button" id="casinoLeverArmBtn" onclick="triggerCasinoSpin()" title="Pull the lever to spin"
               class="absolute z-30 bg-transparent border-none p-0 cursor-pointer"
               style="left: 76.0%; top: 20.4%; width: 20.4%; height: 56.2%;"
-              aria-label="Pull Inflatable Lever">
+              aria-label="Pull lever">
               <img src="/assets/casino-kit/lever-puffer-arm.webp" alt="" class="w-full h-full object-contain block pointer-events-none" />
             </button>
           </div>
@@ -9337,22 +9336,22 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           <img src="/assets/casino-kit/chrome-swoosh-rail.svg" alt="" aria-hidden="true"
             class="pointer-events-none w-full max-w-[650px] h-4 sm:h-5 -mt-1 mb-1.5 select-none block opacity-95" />
 
-          <!-- Sculpted Liquid-Chrome Result Telemetry Console (Single Spin Control on Cabinet — No Duplicate Button!) -->
+          <!-- Result Console -->
           <div class="casino-chrome-console-wrap w-full max-w-[660px]">
             <div class="casino-chrome-console-inner px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
               <div class="min-w-0 flex-1">
                 <div id="casinoResultTier" class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6BC349]">
-                  READY TO ROLL // RIGHT-DRUM MAGNETIC PAYLINE
+                  READY TO SPIN
                 </div>
                 <div id="casinoResultText" class="font-mc-ten text-sm sm:text-base text-[#F8FAFC] uppercase truncate mt-0.5">
-                  PULL PNEUMATIC LEVER OR HIT SPIN KEYCAP
+                  PULL THE LEVER OR CLICK SPIN
                 </div>
               </div>
               <div class="flex items-center gap-2.5 shrink-0 pb-1">
-                <span id="casinoModePill"
-                  class="voxel-keycap-base voxel-keycap-volt px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase tabular-nums">
+                <button type="button" id="casinoModePill" onclick="triggerCasinoSpin()"
+                  class="voxel-keycap-base voxel-keycap-volt px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase tabular-nums cursor-pointer">
                   FREE DAILY
-                </span>
+                </button>
                 <button type="button" id="casinoTurboBtn" onclick="toggleCasinoTurbo()"
                   class="voxel-keycap-base voxel-keycap-obsidian px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                   ⚡ TURBO: OFF
@@ -9364,20 +9363,18 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
         <div class="casino-chrome-hairline"></div>
 
-        <!-- Sculpted Provably Fair Verification Deck + Collapsible Drop Odds Drawer -->
+        <!-- Fair Play Footer + Drop Odds -->
         <div class="px-5 sm:px-7 py-3 bg-[#0D0E12]/92">
           <div class="flex flex-wrap items-center justify-between gap-2.5 font-mono text-[10px] tabular-nums">
             <div class="flex items-center gap-2.5 min-w-0 flex-wrap pb-0.5">
               <span class="voxel-keycap-base voxel-keycap-emerald px-2.5 py-0.5 font-mojangles text-[10px] font-bold tracking-wider uppercase">
                 <span class="w-1.5 h-1.5 bg-[#E2FD52] border border-[#09090A] inline-block"></span>
-                VERIFIED
+                FAIR PLAY
               </span>
-              <span id="casinoProofStrip" class="text-[#9CA3AF] truncate tracking-wide">HASH: AWAITING SPIN · NONCE #0 · VERIFIED</span>
+              <span id="casinoProofStrip" class="text-[#9CA3AF] truncate tracking-wide">SPIN #0 · FAIR RESULT</span>
             </div>
             <div class="flex items-center gap-2.5 shrink-0 pb-1">
-              <label for="casinoClientSeedInput" class="text-[#6B7280] uppercase tracking-widest text-[9px]">SEED</label>
-              <input id="casinoClientSeedInput" type="text" value="chibi-realm-v1" maxlength="32"
-                class="voxel-ore-socket w-28 px-2.5 py-1 text-[#F8FAFC] font-mono text-[10px] outline-none" />
+              <input id="casinoClientSeedInput" type="hidden" value="chibi-realm-v1" />
               <button type="button" onclick="toggleCasinoOddsTable()"
                 class="voxel-keycap-base voxel-keycap-bone px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                 DROP ODDS ▾
@@ -9457,24 +9454,30 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function resolveActiveSpinMode() {
       const profile = getCasinoRosterProfile(state.activePlayer);
       if (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') {
-        return { mode: casinoUiState.spinReason, cost: 0, label: 'FREE REWARD SPIN', badge: 'REWARD SPIN' };
+        return { mode: casinoUiState.spinReason, cost: 0, label: 'FREE REWARD', badge: 'REWARD SPIN', canSpin: true };
       }
       const DAY_MS = 24 * 60 * 60 * 1000;
       const dailyReady = !profile.lastDailySpinAt || (Date.now() - profile.lastDailySpinAt >= DAY_MS);
       if (dailyReady) {
-        return { mode: 'daily', cost: 0, label: 'FREE DAILY', badge: 'DAILY REALM SPIN' };
+        return { mode: 'daily', cost: 0, label: 'FREE DAILY', badge: 'REALM LOOT REEL', canSpin: true };
       }
       if (Number(profile.emeralds || 0) >= 25) {
-        return { mode: 'wager', cost: 25, label: '25 EM SPIN', badge: 'STAKE WAGER (25 EM)' };
+        return { mode: 'wager', cost: 25, label: '25 EM SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
-      return { mode: 'practice', cost: 0, label: 'FREE DEMO', badge: 'DEMO SPIN (0 EM)' };
+      if (Number(profile.demoSpinsUsed || 0) < 1) {
+        return { mode: 'practice', cost: 0, label: 'FREE DEMO (1 LEFT)', badge: 'REALM LOOT REEL', canSpin: true };
+      }
+      return { mode: 'locked', cost: 0, label: 'DEMO USED (1/1)', badge: 'REALM LOOT REEL', canSpin: false };
     }
 
     function getCasinoRosterProfile(playerName) {
       if (!state.roster || typeof state.roster !== 'object') state.roster = {};
       const key = String(playerName || state.activePlayer || 'DOMSWOOZ').trim();
       if (!state.roster[key]) {
-        state.roster[key] = { emeralds: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, usedClaimTokens: [] };
+        state.roster[key] = { emeralds: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, demoSpinsUsed: 0, usedClaimTokens: [] };
+      }
+      if (typeof state.roster[key].demoSpinsUsed !== 'number') {
+        state.roster[key].demoSpinsUsed = 0;
       }
       return state.roster[key];
     }
@@ -9627,13 +9630,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const teleEm = document.getElementById('telemetryPlayerEmeralds');
       if (teleEm) teleEm.textContent = `${Number(profile.emeralds || 0).toLocaleString()} EM`;
       if (reasonEl) reasonEl.textContent = (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') ? casinoUiState.bannerReason : modeInfo.badge;
-      if (modePill) modePill.textContent = modeInfo.label;
+      if (modePill) {
+        modePill.textContent = modeInfo.label;
+        modePill.disabled = !modeInfo.canSpin;
+        modePill.classList.toggle('opacity-50', !modeInfo.canSpin);
+        modePill.classList.toggle('cursor-not-allowed', !modeInfo.canSpin);
+        modePill.classList.toggle('cursor-pointer', modeInfo.canSpin);
+      }
     }
 
     function openQuestSlotCasinoModal(reason = 'daily', claimToken = '', customLabel = '') {
       casinoUiState.spinReason = reason;
       casinoUiState.claimToken = claimToken;
-      casinoUiState.bannerReason = customLabel || (reason === 'daily' ? 'DAILY REALM SPIN' : reason === 'quest' ? 'QUEST COMPLETION REWARD' : 'BACKPACKER TIER REWARD');
+      casinoUiState.bannerReason = customLabel || (reason === 'daily' ? 'REALM LOOT REEL' : reason === 'quest' ? 'QUEST REWARD' : 'BACKPACKER REWARD');
       casinoUiState.spinning = false;
 
       const modal = document.getElementById('questSlotCasinoModal');
@@ -9646,13 +9655,18 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const tierEl = document.getElementById('casinoResultTier');
       const textEl = document.getElementById('casinoResultText');
       const profile = getCasinoRosterProfile(state.activePlayer);
+      const modeInfo = resolveActiveSpinMode();
       if (tierEl) {
-        tierEl.textContent = 'READY TO ROLL // RIGHT-DRUM MAGNETIC PAYLINE';
-        tierEl.style.color = '#6BC349';
+        tierEl.textContent = modeInfo.canSpin ? 'READY TO SPIN' : 'FREE DEMO USED (1/1)';
+        tierEl.style.color = modeInfo.canSpin ? '#6BC349' : '#DF4601';
       }
-      if (textEl) textEl.textContent = 'PULL PNEUMATIC LEVER OR HIT SPIN KEYCAP';
+      if (textEl) {
+        textEl.textContent = modeInfo.canSpin
+          ? 'PULL THE LEVER OR CLICK SPIN'
+          : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
+      }
       const proofEl = document.getElementById('casinoProofStrip');
-      if (proofEl) proofEl.textContent = `HASH: READY · NONCE #${profile.nonce || 0} · VERIFIED`;
+      if (proofEl) proofEl.textContent = `SPIN #${profile.nonce || 0} · FAIR RESULT`;
       playUiSound('drawer_open');
     }
 
@@ -9677,10 +9691,30 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (casinoUiState.spinning) return;
       const profile = getCasinoRosterProfile(state.activePlayer);
       const modeInfo = resolveActiveSpinMode();
+
+      if (!modeInfo.canSpin) {
+        playUiSound('deny');
+        const tierEl = document.getElementById('casinoResultTier');
+        const textEl = document.getElementById('casinoResultText');
+        if (tierEl) {
+          tierEl.textContent = 'FREE DEMO USED (1/1)';
+          tierEl.style.color = '#DF4601';
+        }
+        if (textEl) textEl.textContent = 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
+        showToast('Free demo used (1 spin limit). Earn Emeralds from quests or come back tomorrow!');
+        return;
+      }
+
       const clientSeed = (document.getElementById('casinoClientSeedInput')?.value || 'chibi-realm-v1').trim();
       const nextNonce = Number(profile.nonce || 0) + 1;
 
-      // Deduct 25 EM wager upfront if spinning in Stake Wager mode
+      // Reserve the 1 free demo spin immediately so rapid clicks cannot bypass the limit
+      if (modeInfo.mode === 'practice') {
+        profile.demoSpinsUsed = Number(profile.demoSpinsUsed || 0) + 1;
+        saveState();
+      }
+
+      // Deduct 25 EM wager upfront if spinning in 25 EM mode
       if (modeInfo.mode === 'wager' && modeInfo.cost > 0) {
         profile.emeralds = Math.max(0, Number(profile.emeralds || 0) - modeInfo.cost);
         saveState();
@@ -9694,10 +9728,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const textEl = document.getElementById('casinoResultText');
       if (ptr) ptr.classList.remove('is-locked');
       if (tierEl) {
-        tierEl.textContent = casinoUiState.turbo ? 'TURBO SPINNING // 3-DRUM CYLINDER ACTIVE' : 'SPINNING // LEFT → CENTER → RIGHT MAGNETIC LOCK';
+        tierEl.textContent = casinoUiState.turbo ? 'TURBO SPINNING...' : 'SPINNING...';
         tierEl.style.color = '#E2FD52';
       }
-      if (textEl) textEl.textContent = 'DRUMS IN MOTION...';
+      if (textEl) textEl.textContent = 'GOOD LUCK!';
 
       // Phase 1 (220ms): Pneumatic Lever Pull + Squash
       if (leverEl) {
@@ -9810,9 +9844,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         tracks[1]?.classList.remove('is-spinning');
         playCasinoPegTick(0.65);
         if (isTwoMatchTease && tierEl && textEl) {
-          tierEl.textContent = '🔥 2-OF-A-KIND MATCH // RIGHT DRUM TEASE!';
+          tierEl.textContent = '🔥 TWO MATCHING — ONE MORE FOR 2X!';
           tierEl.style.color = '#DF4601';
-          textEl.textContent = `LOCKING FOR ${drum0Target.itemTitle.toUpperCase()} TRIPLE...`;
+          textEl.textContent = `ALMOST A ${drum0Target.itemTitle.toUpperCase()} TRIPLE...`;
         }
       }, 220 + dur1);
 
@@ -9852,9 +9886,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
         const proofEl = document.getElementById('casinoProofStrip');
         if (tierEl) {
-          const tripleTag = isTripleMatch ? ' · ⚡ TRIPLE MATCH 2X!' : '';
-          const demoTag = modeInfo.mode === 'practice' ? ' (DEMO)' : '';
-          tierEl.textContent = `${prize.tier} DROP (${prize.odds}% ODDS)${tripleTag}${demoTag} · ROLL ${Number(spinData.rollValue || 0).toFixed(4)}`;
+          const tripleTag = isTripleMatch ? ' · ⚡ TRIPLE 2X!' : '';
+          const demoTag = modeInfo.mode === 'practice' ? ' · DEMO' : '';
+          tierEl.textContent = `${prize.tier} DROP · ${prize.odds}% CHANCE${tripleTag}${demoTag}`;
           tierEl.style.color = prize.accent;
         }
         if (textEl) {
@@ -9862,13 +9896,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           textEl.textContent = `${prize.itemTitle.toUpperCase()} — ${winDesc}`;
         }
         if (proofEl) {
-          const shortHash = String(spinData.proofHash || '').slice(0, 14).toUpperCase();
-          proofEl.textContent = `HASH: ${shortHash}... · NONCE #${rec.nonce} · ${spinData.offlineFallback ? 'LOCAL SHA-256' : 'VERIFIED'}`;
+          proofEl.textContent = `SPIN #${rec.nonce} · FAIR RESULT`;
         }
 
         showToast(
           modeInfo.mode === 'practice'
-            ? `🎰 Demo Roll: ${prize.itemTitle} (${prize.tier}) — Complete a Quest or Tier for live EM!`
+            ? `🎰 Demo Spin: ${prize.itemTitle} (${prize.tier}) — Complete a Quest for live Emeralds!`
             : `🎰 ${state.activePlayer} won ${isTripleMatch && finalEm > 0 ? '+' + finalEm.toLocaleString() + ' EM (2X TRIPLE!)' : prize.label} (${prize.tier})!`
         );
         casinoUiState.spinning = false;
