@@ -1,4 +1,14 @@
 {
+  "rewrites": [
+    { "source": "/quests", "destination": "/index.html" },
+    { "source": "/vault", "destination": "/index.html" },
+    { "source": "/gps", "destination": "/index.html" },
+    { "source": "/backpacker", "destination": "/index.html" },
+    { "source": "/backpack", "destination": "/index.html" },
+    { "source": "/archive", "destination": "/index.html" },
+    { "source": "/gallery", "destination": "/index.html" },
+    { "source": "/ops", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

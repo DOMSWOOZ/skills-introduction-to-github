@@ -290,18 +290,19 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Serve static files from /assets/
-  if (cleanUrl.startsWith('/assets/')) {
+  // Serve static files from /assets/ and /downloads/
+  if (cleanUrl.startsWith('/assets/') || cleanUrl.startsWith('/downloads/')) {
+    const folder = cleanUrl.startsWith('/downloads/') ? 'downloads' : 'assets';
     const safeName = path.basename(cleanUrl);
-    const assetPath = path.join(__dirname, 'assets', safeName);
+    const assetPath = path.join(__dirname, folder, safeName);
     if (fs.existsSync(assetPath)) {
       const ext = path.extname(assetPath).toLowerCase();
-      const mime = MIME_TYPES[ext] || 'application/octet-stream';
+      const mime = MIME_TYPES[ext] || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream');
       const headers = {
         'Content-Type': mime,
-        'Cache-Control': 'public, max-age=86400',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
       };
-      if (ext === '.mcpack' || ext === '.ai') {
+      if (ext === '.mcpack' || ext === '.mcaddon' || ext === '.ai') {
         headers['Content-Disposition'] = `attachment; filename="${safeName}"`;
       }
       res.writeHead(200, headers);

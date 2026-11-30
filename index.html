@@ -206,60 +206,59 @@
       border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    /* High-Contrast Ore UI Emerald Green Navigation Tab Buttons */
+    /* Full-Website Multi-Page Navigation Links (No Horizontal Slider Scrollbar) */
     .xb-tab {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      background-color: var(--ore-green-face);
-      color: #FFFFFF;
+      gap: 7px;
+      background-color: #16181D;
+      color: #D1D5DB;
       font-weight: 700;
-      padding: 6px 12px 8px 12px;
-      border: 2px solid var(--ore-chassis-border);
+      padding: 6px 11px 7px 11px;
+      border: 2px solid #0B0B0C;
       box-shadow:
-        inset 2px 2px 0px var(--ore-green-light),
-        inset -2px -4px 0px var(--ore-green-dark);
-      text-shadow: 0px 2px 0px #1E4713;
+        inset 1px 1px 0px #2C2F36,
+        inset -1px -2px 0px #09090A;
+      text-decoration: none;
       cursor: pointer;
       user-select: none;
+      transition: background-color 120ms ease, color 120ms ease;
     }
 
     .xb-tab:hover {
-      background-color: var(--ore-green-hover);
+      background-color: #22262E;
       color: #FFFFFF;
+      border-color: #3C8527;
       box-shadow:
-        inset 2px 2px 0px #85D865,
-        inset -2px -4px 0px var(--ore-green-dark);
+        inset 1px 1px 0px #4B5563,
+        inset -1px -2px 0px #09090A;
     }
 
     .xb-tab:active {
-      padding-top: 8px;
-      padding-bottom: 6px;
-      box-shadow:
-        inset 2px 2px 0px var(--ore-green-dark),
-        inset -2px -2px 0px var(--ore-green-light);
+      transform: translateY(1px);
     }
 
-    /* Active Selected Tab: Crisp White Console Focus Rim + Bright Emerald Face */
+    /* Active Page Route: Mojang Emerald 3D Keycap + Crisp Bottom Indicator Bar */
     .xb-tab[aria-selected="true"] {
       color: #FFFFFF;
-      background-color: #469B2D;
-      border-color: #FFFFFF;
+      background-color: var(--ore-green-face);
+      border-color: #0B0B0C;
       box-shadow:
-        inset 2px 2px 0px #8CE06D,
-        inset -2px -4px 0px #1E4713;
+        inset 2px 2px 0px var(--ore-green-light),
+        inset -2px -3px 0px var(--ore-green-dark);
+      text-shadow: 0px 1px 0px #1E4713;
     }
 
     .xb-tab[aria-selected="true"]::after {
       content: "";
       position: absolute;
-      bottom: -6px;
+      bottom: -8px;
       left: 0;
       right: 0;
       height: 3px;
-      background-color: #FFFFFF;
+      background-color: #6BC349;
     }
 
     /* =========================================================
@@ -671,70 +670,83 @@
     </div>
   </div>
 
-  <!-- ==================== AUTHENTIC XBOX SHELL HEADER ==================== -->
-  <header class="bg-[#181818] border-b border-white/10 px-3 sm:px-6 flex items-center justify-between h-14 sticky top-0 z-30 gap-0">
-    <!-- Left Pinned Brand / Home Anchor (Custom 3D Minecraft Cracked-Stone + Realms Portal "CHiBi ZONE" Wordmark) -->
-    <div onclick="switchTab('shared')" title="Return to Shared Quest Board (Home)"
-      class="flex items-center gap-2.5 shrink-0 pr-3 sm:pr-5 border-r border-white/15 h-11 cursor-pointer select-none group">
-      <!-- Custom CHiBi & CZ Emblem Badge -->
-      <div class="w-10 h-10 bg-[#121216] group-hover:border-[#6BC349] flex items-center justify-center border border-white/25 shrink-0 overflow-hidden">
-        <img id="headerBrandLogoImg" src="/assets/logo-concept-1-guitar.svg" alt="CZ // CHiBi" class="w-full h-full object-cover" />
+  <!-- ==================== MULTI-PAGE WEBSITE HEADER & NAVIGATION BAR ==================== -->
+  <header class="bg-[#121317] border-b border-white/10 sticky top-0 z-30">
+    <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left Pinned Brand / Home Anchor (Custom 3D Minecraft Cracked-Stone + Realms Portal "CHiBi ZONE" Wordmark) -->
+      <a href="/quests" onclick="navigateToPage(event, 'shared')" title="CHiBi~Zone Home (Quests &amp; Overview)"
+        class="flex items-center gap-2.5 shrink-0 pr-3 sm:pr-4 border-r border-white/15 cursor-pointer select-none group no-underline">
+        <div class="w-10 h-10 bg-[#121216] group-hover:border-[#6BC349] flex items-center justify-center border border-white/25 shrink-0 overflow-hidden">
+          <img id="headerBrandLogoImg" src="/assets/logo-concept-1-guitar.svg" alt="CZ // CHiBi" class="w-full h-full object-cover" />
+        </div>
+        <img src="/assets/chibi-zone-wordmark.svg" alt="CHiBi ZONE" class="h-10 sm:h-11 w-auto object-contain block select-none" />
+      </a>
+
+      <!-- Center Multi-Page Website Navigation Bar (Zero Horizontal Scrollbar) -->
+      <nav class="flex items-center gap-1.5 flex-wrap" aria-label="Primary Page Navigation">
+        <img src="/assets/xbox-bumper-lb.svg" alt="LB" class="xb-bumper-glyph hidden 2xl:inline-block mr-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(-1)" title="Previous Page (Gamepad LB)" />
+
+        <a href="/quests" onclick="navigateToPage(event, 'shared')" id="tab-shared" aria-selected="true"
+          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
+          <img src="/assets/enchanted-book.png" alt="" class="w-4 h-4 pixel-art" />
+          <span>Quests</span>
+          <span id="sharedCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">05</span>
+        </a>
+
+        <a href="/vault" onclick="navigateToPage(event, 'vault')" id="tab-vault" aria-selected="false"
+          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
+          <img src="/assets/ender-chest.png" alt="" class="w-4 h-4 pixel-art" />
+          <span><span id="vaultOwnerLabel">DOMSWOOZ</span> Vault</span>
+          <span id="vaultLockBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-[#141415] text-warning border border-warning-border tabular-nums">LOCKED</span>
+        </a>
+
+        <a href="/gps" onclick="navigateToPage(event, 'gps')" id="tab-gps" aria-selected="false"
+          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
+          <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
+          <span>Realm GPS</span>
+          <span id="gpsCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">05</span>
+        </a>
+
+        <a href="/backpacker" onclick="navigateToPage(event, 'backpack')" id="tab-backpack" aria-selected="false"
+          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
+          <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
+          <span>Backpacker</span>
+          <span id="backpackTierBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">0/5</span>
+        </a>
+
+        <a href="/archive" onclick="navigateToPage(event, 'gallery')" id="tab-gallery" aria-selected="false"
+          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
+          <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
+          <span>Archive</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">06</span>
+        </a>
+
+        <!-- OPERATOR-ONLY BACK-END PAGE (Strictly hidden unless active player holds Operator title) -->
+        <a href="/ops" onclick="navigateToPage(event, 'ops')" id="tab-ops" aria-selected="false" style="display: none;"
+          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
+          <img src="/assets/anvil.png" alt="" class="w-4 h-4 pixel-art" />
+          <span>OPs ONLY</span>
+          <span id="opsTabLockBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-[#141415] text-warning border border-warning-border uppercase">ADMIN</span>
+        </a>
+
+        <img src="/assets/xbox-bumper-rb.svg" alt="RB" class="xb-bumper-glyph hidden 2xl:inline-block ml-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(1)" title="Next Page (Gamepad RB)" />
+      </nav>
+
+      <!-- Right Global Player Profile & Audio Controls (Visible on Every Page) -->
+      <div class="flex items-center gap-2 shrink-0 ml-auto lg:ml-0">
+        <button onclick="openNodeSignInModal()" class="ore-btn ore-btn-primary py-1.5 px-2.5 flex items-center gap-2" title="Switch Player Profile or Sign In">
+          <img id="headerNavAvatarImg" src="/assets/avatar-domswooz.png" alt="" class="w-5 h-5 object-cover bg-[#141415] border border-white/25 pixel-art" />
+          <span id="headerNavPlayerName" class="font-mc-ten text-xs uppercase text-white leading-none">DOMSWOOZ</span>
+        </button>
+        <button onclick="toggleSound()" class="ore-btn py-1.5 px-2.5 text-[11px] font-mono text-[#E0E0E0] uppercase" title="Toggle Minecraft UI Sound Effects">
+          <span id="headerNavSfxLabel">SFX: ON</span>
+        </button>
       </div>
-      <!-- Full-Space 3D Minecraft Cracked-Stone + Realms Portal "CHiBi ZONE" Typography Wordmark -->
-      <img src="/assets/chibi-zone-wordmark.svg" alt="CHiBi ZONE" class="h-10 sm:h-11 w-auto object-contain block select-none" />
     </div>
-
-    <!-- Right Scrolling Navigation Viewport (Direct overflow-x-auto on nav with ml-auto on first tab so scroll works on all mobile/desktop screens) -->
-    <nav class="flex-1 min-w-0 flex items-center gap-1.5 h-full overflow-x-auto pl-3 pr-2 py-1.5" style="-webkit-overflow-scrolling: touch; touch-action: pan-x;" role="tablist">
-      <img src="/assets/xbox-bumper-lb.svg" alt="LB" class="xb-bumper-glyph hidden xl:inline-block ml-auto mr-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(-1)" title="Previous Tab (Gamepad LB)" />
-      <button onclick="switchTab('shared')" id="tab-shared" role="tab" aria-selected="true"
-        class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0 xl:ml-0 ml-auto">
-        <img src="/assets/enchanted-book.png" alt="" class="w-4 h-4 pixel-art" />
-        <span>Quests</span>
-        <span id="sharedCountBadge" class="px-1.5 py-0.5 text-[11px] font-mojangles bg-black/35 border border-white/20 text-white tabular-nums">6</span>
-      </button>
-
-      <button onclick="switchTab('vault')" id="tab-vault" role="tab" aria-selected="false"
-        class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0">
-        <img src="/assets/ender-chest.png" alt="" class="w-4 h-4 pixel-art" />
-        <span><span id="vaultOwnerLabel">DOMSWOOZ</span> Vault</span>
-        <span id="vaultLockBadge" class="px-1.5 py-0.5 text-[11px] font-mojangles bg-[#141415] text-warning border border-warning-border tabular-nums">LOCKED</span>
-      </button>
-
-      <button onclick="switchTab('gps')" id="tab-gps" role="tab" aria-selected="false"
-        class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0">
-        <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
-        <span>Realm GPS</span>
-        <span id="gpsCountBadge" class="px-1.5 py-0.5 text-[11px] font-mojangles bg-black/35 border border-white/20 text-white tabular-nums">5</span>
-      </button>
-
-      <button onclick="switchTab('backpack')" id="tab-backpack" role="tab" aria-selected="false"
-        class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0">
-        <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
-        <span>Backpacker</span>
-        <span id="backpackTierBadge" class="px-1.5 py-0.5 text-[11px] font-mojangles bg-black/35 border border-white/20 text-white tabular-nums">0/5</span>
-      </button>
-
-      <button onclick="switchTab('gallery')" id="tab-gallery" role="tab" aria-selected="false"
-        class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0">
-        <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
-        <span>Archive</span>
-        <span class="px-1.5 py-0.5 text-[11px] font-mojangles bg-black/35 border border-white/20 text-white tabular-nums">6</span>
-      </button>
-
-      <!-- OPERATOR-ONLY BACK-END TAB (Strictly hidden with style.display = 'none' unless active player holds Operator title) -->
-      <button onclick="switchTab('ops')" id="tab-ops" role="tab" aria-selected="false" style="display: none;"
-        class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap items-center gap-2 shrink-0">
-        <img src="/assets/anvil.png" alt="" class="w-4 h-4 pixel-art" />
-        <span>OPs ONLY</span>
-        <span id="opsTabLockBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-[#141415] text-warning border border-warning-border uppercase">ADMIN</span>
-      </button>
-      <img src="/assets/xbox-bumper-rb.svg" alt="RB" class="xb-bumper-glyph hidden xl:inline-block ml-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(1)" title="Next Tab (Gamepad RB)" />
-    </nav>
   </header>
 
-  <!-- ==================== PERSISTENT TWO-COLUMN XBOX DASHBOARD + ORE UI INSPECTOR DECK ==================== -->
-  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+  <!-- ==================== HOME / QUESTS OVERVIEW TELEMETRY DECK (SHOWN ONLY ON HOME / QUESTS PAGE) ==================== -->
+  <div id="homeTelemetryDeck" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 grid grid-cols-1 md:grid-cols-12 gap-4">
 
     <!-- LEFT COLUMN (4 COLS): Ore UI Stacked Mechanical Buttons & Active Operator Inspector -->
     <aside class="md:col-span-4 flex flex-col gap-3">
@@ -2713,7 +2725,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function toggleSound() {
       sfxEnabled = !sfxEnabled;
-      document.getElementById('soundToggleBtn').textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      const label = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      const btn1 = document.getElementById('soundToggleBtn');
+      const btn2 = document.getElementById('headerNavSfxLabel');
+      if (btn1) btn1.textContent = label;
+      if (btn2) btn2.textContent = label;
       if (sfxEnabled) playUiSound('amethyst');
     }
 
@@ -3479,8 +3495,57 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       showToast('Operator registered new Realm Member: ' + clean);
     }
 
-    function switchTab(tab) {
-      if (state.activeTab === tab) return;
+    // ==================== MULTI-PAGE WEBSITE ROUTER (/quests, /vault, /gps, /backpacker, /archive, /ops) ====================
+    const PAGE_ROUTES = {
+      shared:   { path: '/quests',     title: 'CHIBI~ZONE // Quests & Realm Board' },
+      vault:    { path: '/vault',      title: 'CHIBI~ZONE // Private Ender Vault' },
+      gps:      { path: '/gps',        title: 'CHIBI~ZONE // Realm GPS & Nether Portal Calculator' },
+      backpack: { path: '/backpacker', title: 'CHIBI~ZONE // Ultimate Backpacker Challenge' },
+      gallery:  { path: '/archive',    title: 'CHIBI~ZONE // Lakeside Citadel Archive' },
+      ops:      { path: '/ops',        title: 'CHIBI~ZONE // Operator Back-End Command Console' }
+    };
+
+    const PATH_TO_TAB = {
+      '/': 'shared',
+      '/quests': 'shared',
+      '/vault': 'vault',
+      '/gps': 'gps',
+      '/backpacker': 'backpack',
+      '/backpack': 'backpack',
+      '/archive': 'gallery',
+      '/gallery': 'gallery',
+      '/ops': 'ops'
+    };
+
+    function syncUrlToActiveTab(tab, replace = false) {
+      if (typeof window === 'undefined' || !window.history) return;
+      const route = PAGE_ROUTES[tab] || PAGE_ROUTES.shared;
+      document.title = route.title;
+      try {
+        if (window.location.pathname !== route.path) {
+          if (replace) {
+            window.history.replaceState({ tab }, route.title, route.path + window.location.search + window.location.hash);
+          } else {
+            window.history.pushState({ tab }, route.title, route.path);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function navigateToPage(e, tab) {
+      if (e && typeof e.preventDefault === 'function') {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+      }
+      switchTab(tab);
+    }
+
+    function switchTab(tab, fromHistory = false) {
+      if (!PAGE_ROUTES[tab]) tab = 'shared';
+      if (state.activeTab === tab && !fromHistory) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       if (tab === 'ops' && getMemberRole(state.activePlayer) !== 'Operator') {
         playUiSound('deny');
         showToast('Access Restricted: Only Realm Operators (DOMSWOOZ & ChibiZANIMUS) can open Ops Back-End!');
@@ -3497,18 +3562,29 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       };
       playUiSound(tabSounds[tab] || 'drawer_open');
       const labels = {
-        shared: 'LOADING SHARED QUEST BOARD...',
-        vault: 'ACCESSING ENDER TREASURY...',
-        gps: 'CALIBRATING REALM GPS...',
-        backpack: 'OPENING ULTIMATE BACKPACKER PROTOCOL...',
-        gallery: 'OPENING CITADEL ARCHIVE...',
-        ops: 'AUTHENTICATING OPERATOR BACK-END CONSOLE...'
+        shared: 'LOADING QUESTS PAGE...',
+        vault: 'OPENING PRIVATE ENDER VAULT PAGE...',
+        gps: 'OPENING REALM GPS PAGE...',
+        backpack: 'OPENING ULTIMATE BACKPACKER PAGE...',
+        gallery: 'OPENING CITADEL ARCHIVE PAGE...',
+        ops: 'OPENING OPERATOR CONSOLE PAGE...'
       };
-      triggerScreenTransition(labels[tab] || 'SWITCHING SECTOR...', () => {
+      triggerScreenTransition(labels[tab] || 'LOADING PAGE...', () => {
         state.activeTab = tab;
+        if (!fromHistory) syncUrlToActiveTab(tab, false);
+        window.scrollTo({ top: 0, behavior: 'auto' });
         saveState();
       }, true);
     }
+
+    window.addEventListener('popstate', (e) => {
+      const targetTab = (e.state && e.state.tab) || PATH_TO_TAB[window.location.pathname.toLowerCase()] || 'shared';
+      if (targetTab !== state.activeTab) {
+        state.activeTab = targetTab;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    });
 
     function setFilter(f) {
       playUiSound('click');
@@ -3865,8 +3941,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function renderAll() {
-      document.getElementById('activePlayerAvatarImg').src = getAvatar(state.activePlayer);
+      const avatarSrc = getAvatar(state.activePlayer);
+      document.getElementById('activePlayerAvatarImg').src = avatarSrc;
       document.getElementById('headerActivePlayerName').textContent = state.activePlayer;
+      const navAvatar = document.getElementById('headerNavAvatarImg');
+      const navName = document.getElementById('headerNavPlayerName');
+      if (navAvatar) navAvatar.src = avatarSrc;
+      if (navName) navName.textContent = state.activePlayer;
       const roleBadge = document.getElementById('headerOperatorBadge');
       if (roleBadge) {
         const verified = deviceAuth.verifiedAccounts[state.activePlayer];
@@ -3935,17 +4016,29 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           view.classList.add('hidden');
           return;
         }
-        const firstItemMargin = t === 'shared' ? ' xl:ml-0 ml-auto' : '';
         if (state.activeTab === t) {
           btn.setAttribute('aria-selected', 'true');
-          btn.className = 'xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0' + firstItemMargin;
+          btn.className = 'xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap';
           view.classList.remove('hidden');
         } else {
           btn.setAttribute('aria-selected', 'false');
-          btn.className = 'xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 shrink-0' + firstItemMargin;
+          btn.className = 'xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap';
           view.classList.add('hidden');
         }
       });
+
+      // Scope the Home Telemetry Deck solely to the Home / Quests page ('shared') so every other page opens directly to its own hero layout!
+      const homeDeck = document.getElementById('homeTelemetryDeck');
+      if (homeDeck) {
+        if (state.activeTab === 'shared') {
+          homeDeck.classList.remove('hidden');
+        } else {
+          homeDeck.classList.add('hidden');
+        }
+      }
+      if (typeof PAGE_ROUTES !== 'undefined' && PAGE_ROUTES[state.activeTab]) {
+        document.title = PAGE_ROUTES[state.activeTab].title;
+      }
 
       renderSharedTasks();
       renderCrewStats();
@@ -5284,6 +5377,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       } catch (e) {}
     }
     setInterval(syncFromServer, 2500);
+    // Initialize active page from URL path (/quests, /vault, /gps, /backpacker, /archive, /ops) if deep-linked
+    if (typeof window !== 'undefined' && window.location.pathname && window.location.pathname !== '/') {
+      const pathTab = PATH_TO_TAB[window.location.pathname.toLowerCase()];
+      if (pathTab) {
+        state.activeTab = pathTab;
+      }
+    }
     syncFromServer();
     checkServerAuthSession();
 
