@@ -1120,6 +1120,151 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.24),
         0 4px 12px rgba(0, 0, 0, 0.48);
     }
+
+    /* ==================== STEPPED-VOXEL ORE UI x INFLATABLE CASINO 3D KEYCAP BUTTONS (Except SPIN) ==================== */
+    .voxel-keycap-base {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 0px !important;
+      border: 2px solid #09090A !important;
+      image-rendering: pixelated;
+      transition: transform 80ms steps(2), box-shadow 80ms steps(2), filter 120ms ease;
+      user-select: none;
+    }
+    button.voxel-keycap-base:hover {
+      filter: brightness(1.09);
+    }
+    button.voxel-keycap-base:active {
+      transform: translateY(2px);
+    }
+
+    /* 1. Mojang / Xbox Emerald Armor Stepped Keycap (Reason Badge, Verified Seal, Emerald Counter) */
+    .voxel-keycap-emerald {
+      background: linear-gradient(180deg, #4A9E32 0%, #3C8527 42%, #2A641C 100%);
+      color: #F8FAFC;
+      text-shadow: 0 2px 0 #14360E;
+      box-shadow:
+        inset 0 2px 0 #A3E4B7,
+        inset 2px 0 0 #6BC349,
+        inset -2px 0 0 #1D4D13,
+        inset 0 -2px 0 #1D4D13,
+        0 3px 0 #10320B,
+        0 5px 0 #09090A;
+    }
+    button.voxel-keycap-emerald:active {
+      box-shadow:
+        inset 0 2px 0 #6BC349,
+        inset 0 -1px 0 #1D4D13,
+        0 1px 0 #10320B,
+        0 3px 0 #09090A;
+    }
+
+    /* 2. UMI Bone-Cream 3D Mechanical Keycap (ESC, DROP ODDS — matches cabinet SPIN keycap family) */
+    .voxel-keycap-bone {
+      background: linear-gradient(180deg, #F3F1EA 0%, #EDEBE4 52%, #D5D6D9 100%);
+      color: #121316;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+      box-shadow:
+        inset 0 2px 0 #FFFFFF,
+        inset 2px 0 0 #F8F7F2,
+        inset -2px 0 0 #9E9FA3,
+        inset 0 -2px 0 #8C8D90,
+        0 3px 0 #6E7074,
+        0 5px 0 #09090A;
+    }
+    button.voxel-keycap-bone:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4F3EC 55%, #E0E1E4 100%);
+      box-shadow:
+        inset 0 2px 0 #FFFFFF,
+        inset 2px 0 0 #FFFFFF,
+        inset -2px 0 0 #9E9FA3,
+        inset 0 -2px 0 #8C8D90,
+        0 3px 0 #6E7074,
+        0 5px 0 #09090A,
+        0 0 0 1px rgba(226, 253, 82, 0.55);
+    }
+    button.voxel-keycap-bone:active {
+      box-shadow:
+        inset 0 2px 0 #FFFFFF,
+        inset 0 -1px 0 #8C8D90,
+        0 1px 0 #6E7074,
+        0 3px 0 #09090A;
+    }
+
+    /* 3. Electric Volt TPU × Stepped Dark-Stone Keycap (Active Mode Badge: FREE DAILY / 25 EM / FREE DEMO) */
+    .voxel-keycap-volt {
+      background: linear-gradient(180deg, #252E0D 0%, #192009 55%, #121707 100%);
+      color: #E2FD52;
+      text-shadow: 0 1px 0 #09090A;
+      box-shadow:
+        inset 0 2px 0 #E2FD52,
+        inset 2px 0 0 #9BB827,
+        inset -2px 0 0 #5C6F13,
+        inset 0 -2px 0 #5C6F13,
+        0 3px 0 #39450A,
+        0 5px 0 #09090A;
+    }
+
+    /* 4. Warm Dark-Stone Ore UI × Orioles Orange TPU Keycap (TURBO Toggle & Secondary Controls) */
+    .voxel-keycap-obsidian {
+      background: linear-gradient(180deg, #2A2B30 0%, #1E1F23 48%, #151619 100%);
+      color: #EDEBE4;
+      text-shadow: 0 2px 0 #09090A;
+      box-shadow:
+        inset 0 2px 0 #4A4C54,
+        inset 2px 0 0 #383A40,
+        inset -2px 0 0 #121316,
+        inset 0 -2px 0 #0E0F12,
+        0 3px 0 #18191D,
+        0 5px 0 #09090A;
+    }
+    button.voxel-keycap-obsidian:hover {
+      box-shadow:
+        inset 0 2px 0 #DF4601,
+        inset 2px 0 0 #50525B,
+        inset -2px 0 0 #121316,
+        inset 0 -2px 0 #0E0F12,
+        0 3px 0 #6E2301,
+        0 5px 0 #09090A;
+    }
+    button.voxel-keycap-obsidian:active {
+      box-shadow:
+        inset 0 2px 0 #383A40,
+        inset 0 -1px 0 #0E0F12,
+        0 1px 0 #18191D,
+        0 3px 0 #09090A;
+    }
+    button.voxel-keycap-obsidian.is-turbo-on {
+      background: linear-gradient(180deg, #DF4601 0%, #B83800 50%, #8C2A00 100%);
+      color: #FFFDF7;
+      text-shadow: 0 2px 0 #4A1400;
+      box-shadow:
+        inset 0 2px 0 #FDBA74,
+        inset 2px 0 0 #F97316,
+        inset -2px 0 0 #7C2200,
+        inset 0 -2px 0 #7C2200,
+        0 3px 0 #521600,
+        0 5px 0 #09090A;
+    }
+
+    /* 5. Recessed Ore-Slot Dark-Stone Input & Emerald Telemetry Socket */
+    .voxel-ore-socket {
+      border-radius: 0px !important;
+      background: linear-gradient(180deg, #0D0E10 0%, #141518 100%);
+      border: 2px solid #09090A !important;
+      box-shadow:
+        inset 2px 2px 0 #070809,
+        inset -2px -2px 0 #2E3036;
+    }
+    .voxel-ore-socket:focus {
+      box-shadow:
+        inset 2px 2px 0 #070809,
+        inset -2px -2px 0 #E2FD52,
+        0 0 0 1px #E2FD52;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -9114,25 +9259,25 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         <!-- Voxel Confetti Burst Layer -->
         <div id="casinoConfettiLayer" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
 
-        <!-- Sculpted Liquid-Chrome Top Telemetry Bar -->
+        <!-- Sculpted Liquid-Chrome Top Telemetry Bar (Stepped-Voxel Ore UI x Inflatable Casino Keycap Controls) -->
         <div class="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-5 sm:px-7 py-3 bg-[#0D0E12]/90">
           <div class="flex items-center gap-3 min-w-0 flex-wrap">
             <span id="casinoReasonBadge"
-              class="casino-chrome-pill px-3 py-1 font-mojangles text-[10px] tracking-wider uppercase text-[#E2FD52] border-[#E2FD52]/55">
+              class="voxel-keycap-base voxel-keycap-emerald px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase">
               DAILY REALM SPIN
             </span>
             <div class="flex items-center gap-2 font-mono text-[11px] tabular-nums min-w-0">
               <span class="text-[#6B7280] uppercase tracking-widest text-[9px]">OPERATOR</span>
               <strong id="casinoPlayerName" class="text-[#F8FAFC] tracking-wide truncate">DOMSWOOZ</strong>
               <span class="text-white/20">·</span>
-              <span class="casino-chrome-pill px-2.5 py-0.5 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#6BC349]"></span>
+              <span class="voxel-ore-socket px-2.5 py-1 flex items-center gap-1.5">
+                <span class="w-2 h-2 bg-[#6BC349] border border-[#09090A] inline-block"></span>
                 <strong id="casinoBalanceLabel" class="text-[#6BC349] font-bold">0 EM</strong>
               </span>
             </div>
           </div>
           <button type="button" onclick="closeQuestSlotCasinoModal()"
-            class="casino-chrome-btn px-3.5 py-1 font-mono text-[10px] font-bold tracking-widest uppercase text-[#E2E8F0] hover:text-[#E2FD52] cursor-pointer">
+            class="voxel-keycap-base voxel-keycap-bone px-3.5 py-1 font-mojangles text-[10px] font-bold tracking-widest uppercase cursor-pointer">
             ESC ✕
           </button>
         </div>
@@ -9203,13 +9348,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   PULL PNEUMATIC LEVER OR HIT SPIN KEYCAP
                 </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-2.5 shrink-0 pb-1">
                 <span id="casinoModePill"
-                  class="casino-chrome-pill px-3 py-1 font-mono text-[10px] font-bold tracking-wider uppercase text-[#E2FD52] border-[#E2FD52]/55 tabular-nums">
+                  class="voxel-keycap-base voxel-keycap-volt px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase tabular-nums">
                   FREE DAILY
                 </span>
                 <button type="button" id="casinoTurboBtn" onclick="toggleCasinoTurbo()"
-                  class="casino-chrome-btn px-3 py-1 font-mono text-[10px] font-bold tracking-wider uppercase text-[#CBD5E1] hover:text-[#E2FD52] cursor-pointer">
+                  class="voxel-keycap-base voxel-keycap-obsidian px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                   ⚡ TURBO: OFF
                 </button>
               </div>
@@ -9222,19 +9367,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         <!-- Sculpted Provably Fair Verification Deck + Collapsible Drop Odds Drawer -->
         <div class="px-5 sm:px-7 py-3 bg-[#0D0E12]/92">
           <div class="flex flex-wrap items-center justify-between gap-2.5 font-mono text-[10px] tabular-nums">
-            <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
-              <span class="casino-chrome-pill px-2.5 py-0.5 flex items-center gap-1.5 border-[#6BC349]/50 text-[#6BC349] font-bold tracking-wider uppercase">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#6BC349]"></span>
+            <div class="flex items-center gap-2.5 min-w-0 flex-wrap pb-0.5">
+              <span class="voxel-keycap-base voxel-keycap-emerald px-2.5 py-0.5 font-mojangles text-[10px] font-bold tracking-wider uppercase">
+                <span class="w-1.5 h-1.5 bg-[#E2FD52] border border-[#09090A] inline-block"></span>
                 VERIFIED
               </span>
               <span id="casinoProofStrip" class="text-[#9CA3AF] truncate tracking-wide">HASH: AWAITING SPIN · NONCE #0 · VERIFIED</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 shrink-0 pb-1">
               <label for="casinoClientSeedInput" class="text-[#6B7280] uppercase tracking-widest text-[9px]">SEED</label>
               <input id="casinoClientSeedInput" type="text" value="chibi-realm-v1" maxlength="32"
-                class="w-28 px-2.5 py-1 bg-[#090A0D] border border-white/20 text-[#F8FAFC] font-mono text-[10px] rounded-full focus:border-[#E2FD52] outline-none transition-colors" />
+                class="voxel-ore-socket w-28 px-2.5 py-1 text-[#F8FAFC] font-mono text-[10px] outline-none" />
               <button type="button" onclick="toggleCasinoOddsTable()"
-                class="casino-chrome-btn px-3 py-1 text-[#E2E8F0] hover:text-[#E2FD52] font-bold tracking-wider uppercase cursor-pointer">
+                class="voxel-keycap-base voxel-keycap-bone px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                 DROP ODDS ▾
               </button>
             </div>
@@ -9304,9 +9449,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const btn = document.getElementById('casinoTurboBtn');
       if (btn) {
         btn.textContent = casinoUiState.turbo ? '⚡ TURBO: ON' : '⚡ TURBO: OFF';
-        btn.classList.toggle('text-[#E2FD52]', casinoUiState.turbo);
-        btn.classList.toggle('border-[#E2FD52]', casinoUiState.turbo);
-        btn.classList.toggle('text-[#9CA3AF]', !casinoUiState.turbo);
+        btn.classList.toggle('is-turbo-on', casinoUiState.turbo);
       }
       playUiSound('click');
     }
