@@ -4841,7 +4841,39 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     }
 
-    // Collision-Free Pin Labels with Dark Recessed Tag Plates + Viewport Culling
+    // Preload 16x16 Minecraft POI & Crew Avatar Sprites for IsleMaps-style Canvas Icons
+    const POI_ICON_SRCS = {
+      citadel: '/assets/star-golden.png',
+      water: '/assets/water-block.png',
+      mine: '/assets/first-diamond.png',
+      farm: '/assets/golden-apple.png',
+      nether: '/assets/wither-skull.png',
+      end: '/assets/ender-eye.png',
+      vault: '/assets/ender-chest.png',
+      default: '/assets/conduit-128.png'
+    };
+    const POI_ICONS = {};
+    Object.entries(POI_ICON_SRCS).forEach(([k, src]) => {
+      const img = new Image();
+      img.onload = () => { if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap(); };
+      img.src = src;
+      POI_ICONS[k] = img;
+    });
+
+    function getLandmarkPoiIcon(lm) {
+      const text = `${lm.name || ''} ${lm.notes || ''}`.toLowerCase();
+      const dim = (lm.dim || 'overworld').toLowerCase();
+      if (dim.includes('nether') || text.includes('nether') || text.includes('portal')) return POI_ICONS.nether;
+      if (dim.includes('end') || text.includes('stronghold') || text.includes('dragon')) return POI_ICONS.end;
+      if (text.includes('citadel') || text.includes('fortress') || text.includes('base') || text.includes('summit')) return POI_ICONS.citadel;
+      if (text.includes('canal') || text.includes('water') || text.includes('lagoon') || text.includes('dock') || text.includes('boat')) return POI_ICONS.water;
+      if (text.includes('mine') || text.includes('outpost') || text.includes('cave') || text.includes('diamond')) return POI_ICONS.mine;
+      if (text.includes('bee') || text.includes('apiary') || text.includes('farm') || text.includes('village')) return POI_ICONS.farm;
+      if (text.includes('vault') || text.includes('chest') || text.includes('stash')) return POI_ICONS.vault;
+      return POI_ICONS.default;
+    }
+
+    // Collision-Free Pin Labels with Dark Recessed Tag Plates + Viewport Culling + 16x16 Minecraft PNG POI Icons
     function drawCollisionFreeLandmarks(ctx, landmarks, mode, selectedId, worldToScreen, canvasW, canvasH) {
       const placedBoxes = [];
       const overlaps = (box) => placedBoxes.some(b =>
@@ -4858,15 +4890,23 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const dimNorm = (lm.dim || 'Overworld').toLowerCase();
         const pinColor = dimNorm.includes('nether') ? '#EF4444' : dimNorm.includes('end') ? '#A855F7' : '#6BC349';
 
-        if (isSelected) {
-          ctx.strokeStyle = '#E2FD52';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(sx - 9, sy - 9, 18, 18);
-        }
+        // Recessed pixel socket + 16x16 Minecraft POI sprite
         ctx.fillStyle = '#09090A';
-        ctx.fillRect(sx - 6, sy - 6, 12, 12);
-        ctx.fillStyle = pinColor;
-        ctx.fillRect(sx - 4, sy - 4, 8, 8);
+        ctx.fillRect(sx - 10, sy - 10, 20, 20);
+        ctx.strokeStyle = isSelected ? '#E2FD52' : pinColor;
+        ctx.lineWidth = isSelected ? 2 : 1;
+        ctx.strokeRect(sx - 10, sy - 10, 20, 20);
+
+        const iconImg = getLandmarkPoiIcon(lm);
+        if (iconImg && iconImg.complete && iconImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(iconImg, sx - 8, sy - 8, 16, 16);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = pinColor;
+          ctx.fillRect(sx - 4, sy - 4, 8, 8);
+        }
 
         const shortName = lm.name.length > 26 ? lm.name.slice(0, 24) + '…' : lm.name;
         const label = `${shortName} [${pt.x}, ${pt.z}]`;
