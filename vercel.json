@@ -7,7 +7,8 @@
     { "source": "/backpack", "destination": "/index.html" },
     { "source": "/archive", "destination": "/index.html" },
     { "source": "/gallery", "destination": "/index.html" },
-    { "source": "/ops", "destination": "/index.html" }
+    { "source": "/ops", "destination": "/index.html" },
+    { "source": "/ops/:subpage", "destination": "/index.html" }
   ],
   "headers": [
     {

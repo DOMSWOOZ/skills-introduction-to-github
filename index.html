@@ -1019,41 +1019,145 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: REALM GPS & SEED MAP (Unified Xbox + Ore UI Inspector) ==================== -->
+    <!-- ==================== TAB 3: REALM GPS & INTERACTIVE TACTICAL MAP ==================== -->
     <section id="view-gps" class="hidden flex flex-col gap-4">
-      
-      <!-- GPS Hero Banner with User Selection #4 + Recessed Coordinate Slots -->
-      <div class="xb-panel overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        <div class="lg:col-span-7 p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <img src="/assets/conduit-128.png" alt="" class="w-5 h-5 object-contain" />
-              <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">CARTOGRAPHY &amp; NETHER PORTAL CALCULATOR</span>
-            </div>
-            <h2 class="font-mc-ten text-xl text-white uppercase">REALM GPS &amp; LANDMARK TELEMETRY</h2>
-            <p class="text-xs text-[#A0A0A0] mt-2 leading-relaxed">
-              Every Overworld coordinate logged below automatically computes its exact <span class="font-mojangles text-[#6BC349]">÷ 8</span> Nether Portal link coordinate in recessed inventory slots so your portals never cross-link.
-            </p>
+
+      <!-- Compact GPS Header Strip -->
+      <div class="xb-panel p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
+            <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">LIVE TACTICAL RADAR &amp; NETHER PORTAL ALIGNMENT</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 pt-3 border-t border-white/10">
-            <div class="ore-slot p-2.5">
-              <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">MAIN CITADEL (OW)</span>
-              <span class="font-mojangles text-lg text-[#6BC349] tabular-nums">915, 63, -295</span>
-            </div>
-            <div class="ore-slot p-2.5">
-              <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">NETHER HUB TARGET</span>
-              <span class="font-mojangles text-lg text-white tabular-nums">X: 114, Z: -37</span>
-            </div>
-            <div class="ore-slot p-2.5 col-span-2 sm:col-span-1">
-              <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">RATIO SCALE</span>
-              <span class="font-mojangles text-lg text-warning tabular-nums">1 : 8 BLOCKS</span>
-            </div>
+          <h2 class="font-mc-ten text-xl text-white uppercase leading-none">REALM GPS &amp; TACTICAL NAVIGATION MAP</h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="ore-slot px-3 py-1.5">
+            <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">MAIN CITADEL (OW)</span>
+            <span class="font-mojangles text-sm text-[#6BC349] tabular-nums">915, 63, -295</span>
+          </div>
+          <div class="ore-slot px-3 py-1.5">
+            <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">NETHER HUB (÷8)</span>
+            <span class="font-mojangles text-sm text-white tabular-nums">X: 114, Z: -37</span>
           </div>
         </div>
-        <div class="lg:col-span-5 relative min-h-[160px] bg-[#141415] border-t lg:border-t-0 lg:border-l border-white/10 overflow-hidden">
-          <img src="/assets/seed-map-hero.jpg" alt="Alex World Map & Seed Coordinates" class="w-full h-full object-cover object-center opacity-95" />
-          <div class="absolute inset-0 bg-gradient-to-r from-[#1C1C1C] via-[#1C1C1C]/25 to-transparent"></div>
+      </div>
+
+      <!-- INTERACTIVE THE-ISLE-STYLE TACTICAL REALM MAP (RadarHudBar + Canvas + VectorTelemetryCard) -->
+      <div class="space-y-2">
+        <!-- File 2: RadarHudBar ("WHERE AM I?" Crew Plotter + Dimension Layer Switch + Center Citadel) -->
+        <div id="gpsRadarHudBar" class="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-[#101216] p-3 font-mono text-xs">
+          <form onsubmit="handlePlotPlayerBlip(event)" class="flex flex-wrap items-center gap-2">
+            <span class="bg-[#E2FD52] px-2 py-1 text-[10px] font-black tracking-[0.14em] text-[#0A0A0C]">
+              WHERE AM I?
+            </span>
+            <label class="flex items-center gap-1 border border-white/15 bg-[#0A0A0C] px-2 py-1">
+              <span class="text-white/50">X</span>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="radarPlayerXInput"
+                placeholder="915"
+                onpaste="handleRadarCoordPaste(event)"
+                class="w-16 bg-transparent text-[#EDEBE4] tabular-nums focus:outline-none"
+              />
+            </label>
+            <label class="flex items-center gap-1 border border-white/15 bg-[#0A0A0C] px-2 py-1">
+              <span class="text-white/50">Z</span>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="radarPlayerZInput"
+                placeholder="-295"
+                class="w-16 bg-transparent text-[#EDEBE4] tabular-nums focus:outline-none"
+              />
+            </label>
+            <button
+              type="submit"
+              class="rounded-none border border-[#E2FD52] bg-[#E2FD52]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#E2FD52] hover:bg-[#E2FD52] hover:text-[#0A0A0C] transition-colors duration-150 cursor-pointer"
+            >
+              [X] PLOT BLIP
+            </button>
+            <button
+              type="button"
+              id="radarClearPlayerBtn"
+              onclick="clearRadarPlayerBlip()"
+              class="hidden rounded-none border border-white/20 px-2 py-1 text-[10px] text-white/60 hover:border-[#E11D48] hover:text-[#E11D48] transition-colors duration-150 cursor-pointer"
+            >
+              CLEAR
+            </button>
+          </form>
+
+          <!-- Dimension Layer Switch + Center Citadel -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex border border-white/20 bg-[#0A0A0C]">
+              <button
+                type="button"
+                id="radarModeOverworldBtn"
+                onclick="setRadarMode('overworld')"
+                class="rounded-none px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] bg-[#10B981] text-[#0A0A0C] transition-colors duration-150 cursor-pointer"
+              >
+                OVERWORLD 1:1
+              </button>
+              <button
+                type="button"
+                id="radarModeNetherBtn"
+                onclick="setRadarMode('nether')"
+                class="rounded-none px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-white/60 hover:text-[#EDEBE4] transition-colors duration-150 cursor-pointer"
+              >
+                [Y] NETHER ÷8
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="resetRadarViewToCitadel()"
+              class="rounded-none border border-white/20 bg-[#0A0A0C] px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-[#EDEBE4] hover:border-[#2B72C8] hover:text-[#2B72C8] transition-colors duration-150 cursor-pointer"
+            >
+              CENTER CITADEL
+            </button>
+          </div>
         </div>
+
+        <!-- File 4: Interactive HTML5 Canvas Radar -->
+        <div class="relative border border-white/20 bg-[#0A0A0C]">
+          <canvas
+            id="realmTacticalCanvas"
+            class="h-[420px] w-full block cursor-crosshair touch-none"
+          ></canvas>
+
+          <!-- Top-Right Zoom Controls -->
+          <div class="absolute top-3 right-3 flex flex-col border border-white/15 bg-[#101216]/95 font-mono text-xs select-none">
+            <button
+              type="button"
+              onclick="zoomRadarMap(1.3)"
+              title="Zoom In"
+              class="border-b border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#E2FD52] hover:text-[#0A0A0C] transition-colors duration-150 cursor-pointer"
+            >+</button>
+            <button
+              type="button"
+              onclick="zoomRadarMap(1 / 1.3)"
+              title="Zoom Out"
+              class="px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#E2FD52] hover:text-[#0A0A0C] transition-colors duration-150 cursor-pointer"
+            >-</button>
+          </div>
+
+          <!-- Top-Left Legend Strip -->
+          <div class="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[10px] text-[#EDEBE4]/80">
+            <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 bg-[#10B981]"></span>OW</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 bg-[#E11D48]"></span>NETHER</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 bg-[#A855F7]"></span>END</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 bg-[#E2FD52]"></span>BLIP</span>
+          </div>
+
+          <!-- Bottom-Left Live Cursor Coordinate HUD -->
+          <div id="radarCursorHud" class="pointer-events-none absolute bottom-3 left-3 border border-white/15 bg-[#101216]/90 px-2.5 py-1 font-mono text-[10px] text-[#EDEBE4] tabular-nums">
+            CURSOR [915, -295] · ZOOM 1.20x · <span class="text-[#10B981]">OVERWORLD</span>
+          </div>
+        </div>
+
+        <!-- File 3: VectorTelemetryCard (Live Bearing, Distance & ETA Bar) -->
+        <div id="gpsVectorTelemetryCard"></div>
       </div>
 
       <!-- 2-Column Xbox Dashboard Split: Left 4 Cols Form + Right 8 Cols Coordinate Inspector -->
@@ -1930,18 +2034,41 @@
         </button>
       </div>
 
-      <!-- Unlocked Operator Back-End Dashboard Grid -->
-      <div id="opsUnlockedDashboard" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <!-- Unlocked Operator Back-End Multi-Page Workspace (/ops/addons, /ops/sync, /ops/roster, /ops/brand) -->
+      <div id="opsUnlockedDashboard" class="flex flex-col gap-4">
 
-        <!-- LEFT 6 COLS: Behavior Pack (.mcpack) Deployment & Bridge #1 PC ContentLog Watcher -->
-        <div class="md:col-span-6 flex flex-col gap-4">
+        <!-- Operator Sub-Page Navigation Bar -->
+        <nav aria-label="Operator Sub-Pages" class="xb-panel p-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <a href="/ops/addons" onclick="navigateToOpsSubPage(event, 'addons')" id="opsSubTab-addons"
+              class="ore-btn ore-btn-primary px-3 py-2 text-xs font-mono uppercase no-underline">
+              <span>01 // Add-Ons &amp; Guides</span>
+            </a>
+            <a href="/ops/sync" onclick="navigateToOpsSubPage(event, 'sync')" id="opsSubTab-sync"
+              class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
+              <span>02 // Sync &amp; Webhook</span>
+            </a>
+            <a href="/ops/roster" onclick="navigateToOpsSubPage(event, 'roster')" id="opsSubTab-roster"
+              class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
+              <span>03 // Roster &amp; Oaths</span>
+            </a>
+            <a href="/ops/brand" onclick="navigateToOpsSubPage(event, 'brand')" id="opsSubTab-brand"
+              class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
+              <span>04 // Security &amp; Brand</span>
+            </a>
+          </div>
+          <span id="opsSubPageRouteBadge" class="ore-slot px-2.5 py-1 font-mono text-[10px] uppercase text-[#6BC349]">ROUTE: /ops/addons</span>
+        </nav>
+
+        <!-- OPS SUB-PAGE 1: /ops/addons (Resource Pack .mcpack + Player & Operator Guides) -->
+        <div id="ops-subpage-addons" class="flex flex-col gap-4">
 
           <!-- 1. Realm Behavior Pack (.MCPACK) & Script API Deployment -->
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">1. Realm Add-On &amp; Behavior Pack (.MCPACK)</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">1. Realm Add-On &amp; Resource Pack (.MCPACK)</span>
               </div>
               <span class="bg-[#107C10] px-1.5 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">v1.0.0 READY</span>
             </div>
@@ -1952,7 +2079,7 @@
               <div class="ore-slot p-3 flex flex-col gap-2 font-mono text-[11px] text-[#E0E0E0]">
                 <div>1. Click <strong>Download Resource Pack (.MCPACK · Xbox Achievements ON)</strong> below.</div>
                 <div>2. In Minecraft → <strong>CHIBI~Zone Realm Settings (Pencil Icon) → Edit World → Resource Packs</strong> → Activate <strong>CHIBI~Zone: Ultimate Backpacker RP</strong> (leave <em>Behavior Packs</em> empty so Xbox Achievements stay 100% ON!).</div>
-                <div>3. Type <code class="text-[#6BC349]">!ubc1</code>..<code class="text-[#6BC349]">!ubc5</code> or <code class="text-[#6BC349]">!ubcmax</code> (or paste a signed <code class="text-white">BP1-...</code> claim code from Card #3) in normal Survival chat to trigger the custom achievement banner for everyone online!</div>
+                <div>3. Type <code class="text-[#6BC349]">!ubc1</code>..<code class="text-[#6BC349]">!ubc5</code> or <code class="text-[#6BC349]">!ubcmax</code> (or paste a signed <code class="text-white">BP1-...</code> claim code from Roster &amp; Oaths) in normal Survival chat to trigger the custom achievement banner for everyone online!</div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <a href="/downloads/chibi-ultimate-backpacker-rp.mcpack" download="chibi-ultimate-backpacker-rp.mcpack"
@@ -1980,6 +2107,11 @@
               </div>
             </div>
           </div>
+
+        </div>
+
+        <!-- OPS SUB-PAGE 2: /ops/sync (PC ContentLog Watcher & Webhook Diagnostics) -->
+        <div id="ops-subpage-sync" class="hidden flex flex-col gap-4">
 
           <!-- 2. Bridge #1: Local PC ContentLog Auto-Watcher & Webhook Simulator -->
           <div class="xb-panel overflow-hidden">
@@ -2018,8 +2150,8 @@
 
         </div>
 
-        <!-- RIGHT 6 COLS: Operator Roster Override, Claim Code Generator & Auth/Database Maintenance -->
-        <div class="md:col-span-6 flex flex-col gap-4">
+        <!-- OPS SUB-PAGE 3: /ops/roster (Claim Code Issuer, Oath Admin & Member Roster) -->
+        <div id="ops-subpage-roster" class="hidden flex flex-col gap-4">
 
           <!-- 3. Operator Claim Code Generator & Player Oath Manager -->
           <div class="xb-panel overflow-hidden">
@@ -2064,7 +2196,7 @@
                   <button type="button" onclick="applyOpsGeneratedClaimCodeNow()" class="ore-btn ore-btn-primary px-2.5 py-1.5 text-[11px] font-mono uppercase">Apply Now ✓</button>
                 </div>
               </div>
-              <div id="opsRosterAdminList" class="flex flex-col gap-2 max-h-64 overflow-y-auto pt-1"></div>
+              <div id="opsRosterAdminList" class="flex flex-col gap-2 max-h-80 overflow-y-auto pt-1"></div>
 
               <!-- Operator-Only New Realm Member Registration (Moved out of public sign-in modal) -->
               <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
@@ -2075,6 +2207,11 @@
               </div>
             </div>
           </div>
+
+        </div>
+
+        <!-- OPS SUB-PAGE 4: /ops/brand (Security, State Snapshot & Brand Identity Studio) -->
+        <div id="ops-subpage-brand" class="hidden flex flex-col gap-4">
 
           <!-- 4. Security, State Snapshot & Auth Maintenance -->
           <div class="xb-panel overflow-hidden">
@@ -2120,10 +2257,7 @@
             </div>
           </div>
 
-        </div>
-
-        <!-- FULL-WIDTH ROW 5: CHiBi & CZ BRAND IDENTITY STUDIO (3 CONCEPTS + ADOBE ILLUSTRATOR .AI & 1024px SOCIAL MEDIA PNG DOWNLOADS) -->
-        <div class="md:col-span-12">
+          <!-- 5. CHiBi & CZ BRAND IDENTITY STUDIO (3 CONCEPTS + ADOBE ILLUSTRATOR .AI & 1024px SOCIAL MEDIA PNG DOWNLOADS) -->
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -3495,14 +3629,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       showToast('Operator registered new Realm Member: ' + clean);
     }
 
-    // ==================== MULTI-PAGE WEBSITE ROUTER (/quests, /vault, /gps, /backpacker, /archive, /ops) ====================
+    // ==================== MULTI-PAGE WEBSITE ROUTER (/quests, /vault, /gps, /backpacker, /archive, /ops/*) ====================
     const PAGE_ROUTES = {
       shared:   { path: '/quests',     title: 'CHIBI~ZONE // Quests & Realm Board' },
       vault:    { path: '/vault',      title: 'CHIBI~ZONE // Private Ender Vault' },
-      gps:      { path: '/gps',        title: 'CHIBI~ZONE // Realm GPS & Nether Portal Calculator' },
+      gps:      { path: '/gps',        title: 'CHIBI~ZONE // Realm GPS & Tactical Radar' },
       backpack: { path: '/backpacker', title: 'CHIBI~ZONE // Ultimate Backpacker Challenge' },
       gallery:  { path: '/archive',    title: 'CHIBI~ZONE // Lakeside Citadel Archive' },
-      ops:      { path: '/ops',        title: 'CHIBI~ZONE // Operator Back-End Command Console' }
+      ops:      { path: '/ops/addons', title: 'CHIBI~ZONE // Operator Console — Add-Ons & Guides' }
+    };
+
+    const OPS_SUB_ROUTES = {
+      addons: { path: '/ops/addons', title: 'CHIBI~ZONE // Ops — Add-Ons & Guides' },
+      sync:   { path: '/ops/sync',   title: 'CHIBI~ZONE // Ops — Sync & Webhook' },
+      roster: { path: '/ops/roster', title: 'CHIBI~ZONE // Ops — Roster & Oaths' },
+      brand:  { path: '/ops/brand',  title: 'CHIBI~ZONE // Ops — Security & Brand' }
     };
 
     const PATH_TO_TAB = {
@@ -3514,22 +3655,79 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       '/backpack': 'backpack',
       '/archive': 'gallery',
       '/gallery': 'gallery',
-      '/ops': 'ops'
+      '/ops': 'ops',
+      '/ops/addons': 'ops',
+      '/ops/sync': 'ops',
+      '/ops/roster': 'ops',
+      '/ops/brand': 'ops'
     };
+
+    const PATH_TO_OPS_SUB = {
+      '/ops': 'addons',
+      '/ops/addons': 'addons',
+      '/ops/sync': 'sync',
+      '/ops/roster': 'roster',
+      '/ops/brand': 'brand'
+    };
+
+    function getActiveOpsSubPage() {
+      return OPS_SUB_ROUTES[state.opsSubPage] ? state.opsSubPage : 'addons';
+    }
 
     function syncUrlToActiveTab(tab, replace = false) {
       if (typeof window === 'undefined' || !window.history) return;
-      const route = PAGE_ROUTES[tab] || PAGE_ROUTES.shared;
+      const route = tab === 'ops'
+        ? OPS_SUB_ROUTES[getActiveOpsSubPage()]
+        : (PAGE_ROUTES[tab] || PAGE_ROUTES.shared);
       document.title = route.title;
       try {
         if (window.location.pathname !== route.path) {
           if (replace) {
-            window.history.replaceState({ tab }, route.title, route.path + window.location.search + window.location.hash);
+            window.history.replaceState({ tab, opsSubPage: getActiveOpsSubPage() }, route.title, route.path + window.location.search + window.location.hash);
           } else {
-            window.history.pushState({ tab }, route.title, route.path);
+            window.history.pushState({ tab, opsSubPage: getActiveOpsSubPage() }, route.title, route.path);
           }
         }
       } catch (e) {}
+    }
+
+    function navigateToOpsSubPage(e, subPage) {
+      if (e && typeof e.preventDefault === 'function') {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+      }
+      switchOpsSubPage(subPage);
+    }
+
+    function switchOpsSubPage(subPage, fromHistory = false) {
+      if (!OPS_SUB_ROUTES[subPage]) subPage = 'addons';
+      state.opsSubPage = subPage;
+      state.activeTab = 'ops';
+      playUiSound('click');
+      if (!fromHistory) syncUrlToActiveTab('ops', false);
+      renderOpsSubPages();
+      saveState();
+    }
+
+    function renderOpsSubPages() {
+      const activeSub = getActiveOpsSubPage();
+      ['addons', 'sync', 'roster', 'brand'].forEach(sub => {
+        const panel = document.getElementById('ops-subpage-' + sub);
+        const tabBtn = document.getElementById('opsSubTab-' + sub);
+        if (panel) panel.classList.toggle('hidden', sub !== activeSub);
+        if (tabBtn) {
+          tabBtn.className = sub === activeSub
+            ? 'ore-btn ore-btn-primary px-3 py-2 text-xs font-mono uppercase no-underline'
+            : 'ore-btn px-3 py-2 text-xs font-mono uppercase no-underline';
+        }
+      });
+      const routeBadge = document.getElementById('opsSubPageRouteBadge');
+      if (routeBadge) {
+        routeBadge.textContent = `ROUTE: ${OPS_SUB_ROUTES[activeSub].path}`;
+      }
+      if (state.activeTab === 'ops') {
+        document.title = OPS_SUB_ROUTES[activeSub].title;
+      }
     }
 
     function navigateToPage(e, tab) {
@@ -3578,8 +3776,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     window.addEventListener('popstate', (e) => {
-      const targetTab = (e.state && e.state.tab) || PATH_TO_TAB[window.location.pathname.toLowerCase()] || 'shared';
-      if (targetTab !== state.activeTab) {
+      const pathLower = window.location.pathname.toLowerCase();
+      const targetTab = (e.state && e.state.tab) || PATH_TO_TAB[pathLower] || 'shared';
+      const targetOpsSub = (e.state && e.state.opsSubPage) || PATH_TO_OPS_SUB[pathLower];
+      if (targetOpsSub) state.opsSubPage = targetOpsSub;
+      if (targetTab !== state.activeTab || targetOpsSub) {
         state.activeTab = targetTab;
         renderAll();
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -4301,18 +4502,500 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       `).join('');
     }
 
+    // ==================== REALM NAV MATH & TACTICAL RADAR ENGINE (FILES 1–4) ====================
+    const COMPASS_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    const DEFAULT_CITADEL = { x: 915, y: 63, z: -295 };
+
+    const radarState = {
+      mode: 'overworld', // 'overworld' | 'nether'
+      zoom: 1.2,         // pixels per block
+      center: { x: DEFAULT_CITADEL.x, z: DEFAULT_CITADEL.z },
+      playerPos: null,   // stored in Overworld coords { x, z }
+      selectedId: null,
+      hoverCoord: { x: DEFAULT_CITADEL.x, z: DEFAULT_CITADEL.z },
+      dragging: false,
+      dragMoved: false,
+      lastPointer: { x: 0, y: 0 },
+      initialized: false
+    };
+
+    function toNetherCoord(coord) {
+      return {
+        x: Math.round(coord.x / 8),
+        y: coord.y,
+        z: Math.round(coord.z / 8)
+      };
+    }
+
+    function projectCoord(coord, mode) {
+      return mode === 'nether'
+        ? toNetherCoord(coord)
+        : { x: Math.round(coord.x), y: coord.y, z: Math.round(coord.z) };
+    }
+
+    function computeNavTelemetry(from, to) {
+      const deltaX = Math.round(to.x - from.x);
+      const deltaZ = Math.round(to.z - from.z);
+      const distanceBlocks = Math.round(Math.hypot(deltaX, deltaZ));
+      // Minecraft compass: -Z is North (0°), +X is East (90°), +Z is South (180°), -X is West (270°)
+      const rad = Math.atan2(deltaX, -deltaZ);
+      const bearingDeg = (Math.round((rad * 180) / Math.PI) + 360) % 360;
+      const idx = Math.round(bearingDeg / 45) % 8;
+      const compassDir = COMPASS_POINTS[idx];
+      return {
+        distanceBlocks,
+        deltaX,
+        deltaZ,
+        bearingDeg,
+        compassDir,
+        sprintSeconds: Math.round(distanceBlocks / 5.6),
+        iceBoatSeconds: Math.round(distanceBlocks / 40),
+        netherTunnelBlocks: Math.round(distanceBlocks / 8)
+      };
+    }
+
+    function formatNavDuration(totalSeconds) {
+      if (totalSeconds < 60) return `${totalSeconds}s`;
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${mins}m ${String(secs).padStart(2, '0')}s`;
+    }
+
+    function handleRadarCoordPaste(e) {
+      const raw = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+      const nums = raw.match(/-?\d+/g);
+      if (nums && nums.length >= 2) {
+        e.preventDefault();
+        const xVal = nums[0];
+        const zVal = nums.length >= 3 ? nums[2] : nums[1];
+        document.getElementById('radarPlayerXInput').value = xVal;
+        document.getElementById('radarPlayerZInput').value = zVal;
+      }
+    }
+
+    function handlePlotPlayerBlip(e) {
+      e.preventDefault();
+      const xRaw = document.getElementById('radarPlayerXInput').value.trim();
+      const zRaw = document.getElementById('radarPlayerZInput').value.trim();
+      const x = Number(xRaw);
+      const z = Number(zRaw);
+      if (xRaw === '' || zRaw === '' || Number.isNaN(x) || Number.isNaN(z)) {
+        playUiSound('deny');
+        showToast('Enter valid X and Z coordinates to plot your blip.');
+        return;
+      }
+      const owCoord = radarState.mode === 'nether'
+        ? { x: Math.round(x * 8), z: Math.round(z * 8) }
+        : { x: Math.round(x), z: Math.round(z) };
+      radarState.playerPos = owCoord;
+      radarState.center = projectCoord(owCoord, radarState.mode);
+      playUiSound('drawmap');
+      renderRealmTacticalMap();
+      showToast(`Player radar blip plotted at [${Math.round(x)}, ${Math.round(z)}]`);
+    }
+
+    function clearRadarPlayerBlip() {
+      radarState.playerPos = null;
+      const xEl = document.getElementById('radarPlayerXInput');
+      const zEl = document.getElementById('radarPlayerZInput');
+      if (xEl) xEl.value = '';
+      if (zEl) zEl.value = '';
+      playUiSound('click');
+      renderRealmTacticalMap();
+    }
+
+    function setRadarMode(nextMode) {
+      if (nextMode === radarState.mode) return;
+      radarState.mode = nextMode;
+      radarState.center = nextMode === 'nether'
+        ? { x: Math.round(radarState.center.x / 8), z: Math.round(radarState.center.z / 8) }
+        : { x: Math.round(radarState.center.x * 8), z: Math.round(radarState.center.z * 8) };
+      radarState.zoom = nextMode === 'nether'
+        ? Math.min(radarState.zoom * 4, 8)
+        : Math.max(radarState.zoom / 4, 0.35);
+      playUiSound('click');
+      renderRealmTacticalMap();
+    }
+
+    function resetRadarViewToCitadel() {
+      radarState.center = projectCoord(DEFAULT_CITADEL, radarState.mode);
+      radarState.zoom = radarState.mode === 'nether' ? 3.2 : 1.2;
+      playUiSound('drawmap');
+      renderRealmTacticalMap();
+    }
+
+    function zoomRadarMap(factor) {
+      radarState.zoom = Math.min(Math.max(radarState.zoom * factor, 0.25), 8);
+      renderRealmTacticalMap();
+    }
+
+    function trackLandmarkOnRadar(id) {
+      const lm = state.landmarks.find(l => l.id === id);
+      if (!lm) return;
+      radarState.selectedId = lm.id;
+      radarState.center = projectCoord(lm, radarState.mode);
+      playUiSound('drawmap');
+      renderGpsTable();
+      const canvas = document.getElementById('realmTacticalCanvas');
+      if (canvas) canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function updateRadarHudControls() {
+      const owBtn = document.getElementById('radarModeOverworldBtn');
+      const netherBtn = document.getElementById('radarModeNetherBtn');
+      const clearBtn = document.getElementById('radarClearPlayerBtn');
+      const cursorHud = document.getElementById('radarCursorHud');
+
+      if (owBtn && netherBtn) {
+        if (radarState.mode === 'overworld') {
+          owBtn.className = 'rounded-none px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] bg-[#10B981] text-[#0A0A0C] transition-colors duration-150 cursor-pointer';
+          netherBtn.className = 'rounded-none px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-white/60 hover:text-[#EDEBE4] transition-colors duration-150 cursor-pointer';
+        } else {
+          owBtn.className = 'rounded-none px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] text-white/60 hover:text-[#EDEBE4] transition-colors duration-150 cursor-pointer';
+          netherBtn.className = 'rounded-none px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] bg-[#E11D48] text-[#EDEBE4] transition-colors duration-150 cursor-pointer';
+        }
+      }
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !radarState.playerPos);
+      }
+      if (cursorHud) {
+        const modeColor = radarState.mode === 'nether' ? 'text-[#E11D48]' : 'text-[#10B981]';
+        cursorHud.innerHTML = `CURSOR [${radarState.hoverCoord.x}, ${radarState.hoverCoord.z}] · ZOOM ${radarState.zoom.toFixed(2)}x · <span class="${modeColor}">${radarState.mode.toUpperCase()}</span>`;
+      }
+    }
+
+    function renderVectorTelemetryCard() {
+      const card = document.getElementById('gpsVectorTelemetryCard');
+      if (!card) return;
+      const target = state.landmarks.find(l => l.id === radarState.selectedId) || null;
+      if (!target) {
+        card.innerHTML = `
+          <div class="border border-white/15 bg-[#0A0A0C] px-4 py-2.5 font-mono text-[11px] text-white/50">
+            [A] CLICK ANY LANDMARK PIN TO LOCK VECTOR BEARING · SHIFT+CLICK CANVAS TO DROP PLAYER BLIP · CLICK EMPTY GRID TO LOG NEW PIN
+          </div>
+        `;
+        return;
+      }
+
+      const origin = radarState.playerPos || DEFAULT_CITADEL;
+      const originLabel = radarState.playerPos ? 'PLAYER BLIP' : 'CITADEL';
+      const pOrigin = projectCoord(origin, radarState.mode);
+      const pTarget = projectCoord(target, radarState.mode);
+      const nav = computeNavTelemetry(pOrigin, pTarget);
+
+      card.innerHTML = `
+        <div class="grid grid-cols-2 gap-3 border border-[#E2FD52]/40 bg-[#101216] p-3 font-mono text-xs tabular-nums sm:grid-cols-5">
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">VECTOR TARGET</div>
+            <div class="truncate font-bold text-[#E2FD52]">${target.name}</div>
+            <div class="text-[10px] text-white/60">FROM ${originLabel} (${pOrigin.x}, ${pOrigin.z})</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">TARGET COORDS</div>
+            <div class="font-bold text-[#EDEBE4]">X: ${pTarget.x} · Z: ${pTarget.z}</div>
+            <div class="text-[10px] text-white/60">ΔX ${nav.deltaX >= 0 ? `+${nav.deltaX}` : nav.deltaX} / ΔZ ${nav.deltaZ >= 0 ? `+${nav.deltaZ}` : nav.deltaZ}</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">BEARING &amp; DIST</div>
+            <div class="font-bold text-[#10B981]">${nav.compassDir} (${nav.bearingDeg}°) · ${nav.distanceBlocks.toLocaleString()} BLK</div>
+            <div class="text-[10px] text-white/60">${radarState.mode === 'overworld' ? `NETHER LINK: ${nav.netherTunnelBlocks} BLK` : '1:8 NETHER SCALE'}</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">SPRINT ETA</div>
+            <div class="font-bold text-[#EDEBE4]">${formatNavDuration(nav.sprintSeconds)}</div>
+            <div class="text-[10px] text-white/50">5.6 BLOCKS/SEC</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-[0.12em] text-white/50">ICE BOAT ETA</div>
+            <div class="font-bold text-[#2B72C8]">${formatNavDuration(nav.iceBoatSeconds)}</div>
+            <div class="text-[10px] text-white/50">40.0 BLOCKS/SEC</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRealmTacticalMap() {
+      updateRadarHudControls();
+      renderVectorTelemetryCard();
+
+      const canvas = document.getElementById('realmTacticalCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const isNether = radarState.mode === 'nether';
+      const zoom = radarState.zoom;
+      const center = radarState.center;
+
+      // Obsidian radar background
+      ctx.fillStyle = '#0A0A0C';
+      ctx.fillRect(0, 0, w, h);
+
+      const worldToScreen = (wx, wz) => ({
+        sx: w / 2 + (wx - center.x) * zoom,
+        sy: h / 2 + (wz - center.z) * zoom
+      });
+
+      // Dynamic chunk/sector grid
+      const gridStep = zoom >= 2.2 ? 16 : isNether ? 25 : 100;
+      const halfCols = Math.ceil(w / (2 * zoom * gridStep)) + 1;
+      const halfRows = Math.ceil(h / (2 * zoom * gridStep)) + 1;
+      const startX = Math.floor(center.x / gridStep) * gridStep - halfCols * gridStep;
+      const endX = Math.floor(center.x / gridStep) * gridStep + halfCols * gridStep;
+      const startZ = Math.floor(center.z / gridStep) * gridStep - halfRows * gridStep;
+      const endZ = Math.floor(center.z / gridStep) * gridStep + halfRows * gridStep;
+
+      ctx.lineWidth = 1;
+      ctx.font = '10px "JetBrains Mono", monospace';
+
+      for (let gx = startX; gx <= endX; gx += gridStep) {
+        const { sx } = worldToScreen(gx, center.z);
+        const isMajor = gx % (gridStep * 4) === 0;
+        ctx.strokeStyle = isMajor
+          ? (isNether ? 'rgba(225, 29, 72, 0.25)' : 'rgba(16, 185, 129, 0.22)')
+          : 'rgba(255, 255, 255, 0.06)';
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+        ctx.stroke();
+
+        if (isMajor) {
+          ctx.fillStyle = 'rgba(237, 235, 228, 0.4)';
+          ctx.fillText(`X:${gx}`, sx + 4, 14);
+        }
+      }
+
+      for (let gz = startZ; gz <= endZ; gz += gridStep) {
+        const { sy } = worldToScreen(center.x, gz);
+        const isMajor = gz % (gridStep * 4) === 0;
+        ctx.strokeStyle = isMajor
+          ? (isNether ? 'rgba(225, 29, 72, 0.25)' : 'rgba(16, 185, 129, 0.22)')
+          : 'rgba(255, 255, 255, 0.06)';
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+        ctx.stroke();
+
+        if (isMajor) {
+          ctx.fillStyle = 'rgba(237, 235, 228, 0.4)';
+          ctx.fillText(`Z:${gz}`, 6, sy - 4);
+        }
+      }
+
+      // Vector line from Active Origin -> Selected Landmark
+      const activeOrigin = radarState.playerPos || DEFAULT_CITADEL;
+      const selectedLandmark = state.landmarks.find(l => l.id === radarState.selectedId) || null;
+      if (selectedLandmark) {
+        const pStart = projectCoord(activeOrigin, radarState.mode);
+        const pEnd = projectCoord(selectedLandmark, radarState.mode);
+        const s1 = worldToScreen(pStart.x, pStart.z);
+        const s2 = worldToScreen(pEnd.x, pEnd.z);
+
+        ctx.save();
+        ctx.strokeStyle = '#E2FD52';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(s1.sx, s1.sy);
+        ctx.lineTo(s2.sx, s2.sy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Plot Landmarks
+      state.landmarks.forEach(lm => {
+        const pt = projectCoord(lm, radarState.mode);
+        const { sx, sy } = worldToScreen(pt.x, pt.z);
+        const isSelected = lm.id === radarState.selectedId;
+        const dimNorm = (lm.dim || 'Overworld').toLowerCase();
+        const pinColor = dimNorm.includes('nether')
+          ? '#E11D48'
+          : dimNorm.includes('end')
+          ? '#A855F7'
+          : '#10B981';
+
+        if (isSelected) {
+          ctx.strokeStyle = '#E2FD52';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx - 9, sy - 9, 18, 18);
+        }
+
+        ctx.fillStyle = pinColor;
+        ctx.fillRect(sx - 5, sy - 5, 10, 10);
+        ctx.strokeStyle = '#0A0A0C';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx - 5, sy - 5, 10, 10);
+
+        ctx.fillStyle = isSelected ? '#E2FD52' : '#EDEBE4';
+        ctx.font = isSelected ? 'bold 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
+        ctx.fillText(`${lm.name} [${pt.x}, ${pt.z}]`, sx + 10, sy + 4);
+      });
+
+      // Plot Live Player Radar Blip
+      if (radarState.playerPos) {
+        const pPlayer = projectCoord(radarState.playerPos, radarState.mode);
+        const { sx, sy } = worldToScreen(pPlayer.x, pPlayer.z);
+
+        ctx.strokeStyle = 'rgba(226, 253, 82, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#E2FD52';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#E2FD52';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText(`YOU [${pPlayer.x}, ${pPlayer.z}]`, sx + 12, sy - 8);
+      }
+    }
+
+    function bindRadarCanvasEvents() {
+      const canvas = document.getElementById('realmTacticalCanvas');
+      if (!canvas || radarState.initialized) return;
+      radarState.initialized = true;
+
+      if (!radarState.selectedId && state.landmarks.length > 0) {
+        radarState.selectedId = state.landmarks[0].id;
+      }
+
+      const screenToWorld = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = clientX - rect.left;
+        const sy = clientY - rect.top;
+        return {
+          x: Math.round(radarState.center.x + (sx - rect.width / 2) / radarState.zoom),
+          z: Math.round(radarState.center.z + (sy - rect.height / 2) / radarState.zoom)
+        };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        radarState.dragging = true;
+        radarState.dragMoved = false;
+        radarState.lastPointer = { x: e.clientX, y: e.clientY };
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        radarState.hoverCoord = screenToWorld(e.clientX, e.clientY);
+        if (radarState.dragging) {
+          const dx = e.clientX - radarState.lastPointer.x;
+          const dy = e.clientY - radarState.lastPointer.y;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) radarState.dragMoved = true;
+          radarState.lastPointer = { x: e.clientX, y: e.clientY };
+          radarState.center = {
+            x: radarState.center.x - dx / radarState.zoom,
+            z: radarState.center.z - dy / radarState.zoom
+          };
+          renderRealmTacticalMap();
+        } else {
+          updateRadarHudControls();
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        const wasDragging = radarState.dragging;
+        const didMove = radarState.dragMoved;
+        radarState.dragging = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (!wasDragging || didMove) return;
+
+        const clickedWorld = screenToWorld(e.clientX, e.clientY);
+
+        // Shift+Click drops Player Radar Blip directly
+        if (e.shiftKey) {
+          const owCoord = radarState.mode === 'nether'
+            ? { x: clickedWorld.x * 8, z: clickedWorld.z * 8 }
+            : clickedWorld;
+          radarState.playerPos = owCoord;
+          const xEl = document.getElementById('radarPlayerXInput');
+          const zEl = document.getElementById('radarPlayerZInput');
+          if (xEl) xEl.value = String(clickedWorld.x);
+          if (zEl) zEl.value = String(clickedWorld.z);
+          playUiSound('drawmap');
+          renderRealmTacticalMap();
+          showToast(`Player blip dropped at [${clickedWorld.x}, ${clickedWorld.z}]`);
+          return;
+        }
+
+        // Hit-test existing landmark pins
+        const hitRadiusBlocks = 14 / radarState.zoom;
+        const hit = state.landmarks.find(lm => {
+          const pt = projectCoord(lm, radarState.mode);
+          return Math.hypot(pt.x - clickedWorld.x, pt.z - clickedWorld.z) <= hitRadiusBlocks;
+        });
+
+        if (hit) {
+          radarState.selectedId = hit.id;
+          playUiSound('click');
+          renderGpsTable();
+        } else {
+          const owCoord = radarState.mode === 'nether'
+            ? { x: clickedWorld.x * 8, z: clickedWorld.z * 8 }
+            : clickedWorld;
+          const xIn = document.getElementById('gpsXInput');
+          const yIn = document.getElementById('gpsYInput');
+          const zIn = document.getElementById('gpsZInput');
+          const nameIn = document.getElementById('gpsNameInput');
+          if (xIn) xIn.value = String(owCoord.x);
+          if (zIn) zIn.value = String(owCoord.z);
+          if (yIn && !yIn.value) yIn.value = '64';
+          if (nameIn) nameIn.focus();
+          playUiSound('click');
+          showToast(`Loaded [${owCoord.x}, ${owCoord.z}] into Log Landmark form!`);
+        }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.18 : 0.85;
+        zoomRadarMap(factor);
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'gps') renderRealmTacticalMap();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.activeTab !== 'gps') return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+        if (e.key.toLowerCase() === 'y') {
+          setRadarMode(radarState.mode === 'overworld' ? 'nether' : 'overworld');
+        }
+      });
+    }
+
     function renderGpsTable() {
+      bindRadarCanvasEvents();
+      if (!radarState.selectedId && state.landmarks.length > 0) {
+        radarState.selectedId = state.landmarks[0].id;
+      }
       const tbody = document.getElementById('gpsTableBody');
       tbody.innerHTML = state.landmarks.map(l => {
         const netherX = l.dim === 'Overworld' ? Math.round(l.x / 8) : l.x * 8;
         const netherZ = l.dim === 'Overworld' ? Math.round(l.z / 8) : l.z * 8;
         const coordStr = `${l.x}, ${l.y}, ${l.z}`;
+        const isTracked = l.id === radarState.selectedId;
         return `
-          <div class="ore-slot p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="ore-slot p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isTracked ? 'border-[#E2FD52]' : ''}">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
-                <span class="font-mc-ten text-base text-white uppercase">${l.name}</span>
+                <span class="font-mc-ten text-base ${isTracked ? 'text-[#E2FD52]' : 'text-white'} uppercase">${l.name}</span>
                 <span class="bg-[#1C1C1C] px-2 py-0.5 border border-white/10 font-mono text-[10px] uppercase text-[#A0A0A0]">${l.dim}</span>
                 <span class="font-mono text-[10px] text-[#8E8E8E]">BY ${l.addedBy}</span>
               </div>
@@ -4327,6 +5010,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">NETHER LINK</span>
                 <span class="font-mojangles text-sm text-white tabular-nums">X: ${netherX}, Z: ${netherZ}</span>
               </div>
+              <button onclick="trackLandmarkOnRadar('${l.id}')" class="ore-btn ${isTracked ? 'ore-btn-primary' : ''} px-2.5 py-2 text-xs font-mono font-semibold uppercase" title="Lock Vector Bearing on Tactical Map">
+                <span>${isTracked ? 'Locked' : 'Track'}</span>
+              </button>
               <button onclick="copyCoords('${coordStr}')" class="ore-btn ore-btn-stone px-3 py-2 text-xs font-mono font-semibold uppercase">
                 <span>Copy</span>
                 <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
@@ -4335,6 +5021,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           </div>
         `;
       }).join('');
+      if (state.activeTab === 'gps') {
+        requestAnimationFrame(() => renderRealmTacticalMap());
+      }
     }
 
     // ==================== CHIBIZANIMUS'S "ULTIMATE BACKPACKER" 5-LEVEL ACHIEVEMENT ENGINE ====================
@@ -5121,6 +5810,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       gateEl.classList.add('hidden');
       dashEl.classList.remove('hidden');
+      renderOpsSubPages();
       if (badgeEl) {
         badgeEl.textContent = `OPERATOR: ${state.activePlayer}`;
         badgeEl.className = 'font-mc-ten text-lg text-[#6BC349] uppercase';
@@ -5377,11 +6067,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       } catch (e) {}
     }
     setInterval(syncFromServer, 2500);
-    // Initialize active page from URL path (/quests, /vault, /gps, /backpacker, /archive, /ops) if deep-linked
+    // Initialize active page from URL path (/quests, /vault, /gps, /backpacker, /archive, /ops/*) if deep-linked
     if (typeof window !== 'undefined' && window.location.pathname && window.location.pathname !== '/') {
-      const pathTab = PATH_TO_TAB[window.location.pathname.toLowerCase()];
+      const pathLower = window.location.pathname.toLowerCase();
+      const pathTab = PATH_TO_TAB[pathLower];
+      const pathOpsSub = PATH_TO_OPS_SUB[pathLower];
       if (pathTab) {
         state.activeTab = pathTab;
+      }
+      if (pathOpsSub) {
+        state.opsSubPage = pathOpsSub;
       }
     }
     syncFromServer();
