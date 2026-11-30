@@ -5437,10 +5437,25 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       renderRealmTacticalMap();
     }
 
+    function autoSelectSliceForLandmark(lm) {
+      if (!lm || typeof lm.y !== 'number' || Number.isNaN(lm.y)) return;
+      const isNetherLm = (lm.dim || '').toLowerCase().includes('nether');
+      const targetMode = isNetherLm ? 'nether' : 'overworld';
+      if (radarState.mode !== targetMode) {
+        radarState.mode = targetMode;
+      }
+      if (targetMode === 'nether') {
+        radarState.ySlice = lm.y >= 90 ? 'y122' : lm.y >= 45 ? 'y75' : 'y35';
+      } else {
+        radarState.ySlice = lm.y >= 56 ? 'surface' : lm.y >= 1 ? 'y55' : 'y0';
+      }
+    }
+
     function trackLandmarkOnRadar(id) {
       const lm = state.landmarks.find(l => l.id === id);
       if (!lm) return;
       radarState.selectedId = lm.id;
+      autoSelectSliceForLandmark(lm);
       radarState.center = projectCoord(lm, radarState.mode);
       playUiSound('drawmap');
       renderGpsTable();
