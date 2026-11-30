@@ -1048,8 +1048,8 @@
         <!-- File 2: RadarHudBar ("WHERE AM I?" Crew Plotter + Dimension Layer Switch + Center Citadel) -->
         <div id="gpsRadarHudBar" class="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-[#101216] p-3 font-mono text-xs">
           <form onsubmit="handlePlotPlayerBlip(event)" class="flex flex-wrap items-center gap-2">
-            <span class="bg-[#E2FD52] px-2 py-1 text-[10px] font-black tracking-[0.14em] text-[#0A0A0C]">
-              WHERE AM I?
+            <span id="radarWhoAmIBadge" class="bg-[#E2FD52] px-2 py-1 text-[10px] font-black tracking-[0.14em] text-[#0A0A0C]">
+              CHECK IN: DOMSWOOZ
             </span>
             <label class="flex items-center gap-1 border border-white/15 bg-[#0A0A0C] px-2 py-1">
               <span class="text-white/50">X</span>
@@ -1118,6 +1118,9 @@
             </button>
           </div>
         </div>
+
+        <!-- Crew Check-In Blips Strip (Click any checked-in teammate to lock vector bearing & ETA) -->
+        <div id="gpsCrewBlipsBar" class="flex flex-wrap items-center gap-1.5 border border-white/15 bg-[#0E0F12] px-3 py-2 font-mono text-[10px]"></div>
 
         <!-- File 4: Interactive HTML5 Canvas Radar -->
         <div class="relative border border-white/20 bg-[#0A0A0C]">
@@ -3301,6 +3304,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           memberRoles: state.memberRoles,
           sharedTasks: state.sharedTasks,
           landmarks: state.landmarks,
+          crewBlips: state.crewBlips || {},
           privateVaults: state.privateVaults,
           backpackProgress: state.backpackProgress
         })
@@ -3319,6 +3323,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           memberRoles: state.memberRoles,
           sharedTasks: state.sharedTasks,
           landmarks: state.landmarks,
+          crewBlips: state.crewBlips || {},
           privateVaults: state.privateVaults,
           backpackProgress: state.backpackProgress
         })
@@ -4578,6 +4583,53 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     }
 
+    const CREW_BLIP_COLORS = {
+      DOMSWOOZ: '#E2FD52',
+      ChibiZANIMUS: '#38BDF8',
+      BruthaManD: '#F97316',
+      JacobParties: '#A855F7',
+      SallyManDuur: '#EC4899',
+      GoodScroll6570: '#10B981'
+    };
+
+    function getCrewBlipColor(player) {
+      return CREW_BLIP_COLORS[player] || '#EDEBE4';
+    }
+
+    function formatBlipAge(ts) {
+      if (!ts) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return 'JUST NOW';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m AGO`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h AGO`;
+      return `${Math.floor(hrs / 24)}d AGO`;
+    }
+
+    function getCrewBlipsMap() {
+      if (!state.crewBlips || typeof state.crewBlips !== 'object') {
+        state.crewBlips = {};
+      }
+      return state.crewBlips;
+    }
+
+    function getActivePlayerBlip() {
+      const blips = getCrewBlipsMap();
+      return blips[state.activePlayer] || null;
+    }
+
+    function getSelectedVectorTarget() {
+      if (!radarState.selectedId) return null;
+      if (radarState.selectedId.startsWith('player:')) {
+        const pName = radarState.selectedId.slice(7);
+        const blip = getCrewBlipsMap()[pName];
+        if (!blip) return null;
+        return { id: radarState.selectedId, name: `${pName} (CREW)`, x: blip.x, z: blip.z, isCrew: true, playerName: pName };
+      }
+      return state.landmarks.find(l => l.id === radarState.selectedId) || null;
+    }
+
     function handlePlotPlayerBlip(e) {
       e.preventDefault();
       const xRaw = document.getElementById('radarPlayerXInput').value.trim();
@@ -4586,27 +4638,82 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const z = Number(zRaw);
       if (xRaw === '' || zRaw === '' || Number.isNaN(x) || Number.isNaN(z)) {
         playUiSound('deny');
-        showToast('Enter valid X and Z coordinates to plot your blip.');
+        showToast('Enter valid X and Z coordinates to check in your blip.');
         return;
       }
       const owCoord = radarState.mode === 'nether'
         ? { x: Math.round(x * 8), z: Math.round(z * 8) }
         : { x: Math.round(x), z: Math.round(z) };
+      const blips = getCrewBlipsMap();
+      blips[state.activePlayer] = { x: owCoord.x, z: owCoord.z, updatedAt: Date.now() };
       radarState.playerPos = owCoord;
       radarState.center = projectCoord(owCoord, radarState.mode);
       playUiSound('drawmap');
-      renderRealmTacticalMap();
-      showToast(`Player radar blip plotted at [${Math.round(x)}, ${Math.round(z)}]`);
+      saveState();
+      showToast(`${state.activePlayer} checked in at [${Math.round(x)}, ${Math.round(z)}]`);
     }
 
     function clearRadarPlayerBlip() {
+      const blips = getCrewBlipsMap();
+      delete blips[state.activePlayer];
       radarState.playerPos = null;
       const xEl = document.getElementById('radarPlayerXInput');
       const zEl = document.getElementById('radarPlayerZInput');
       if (xEl) xEl.value = '';
       if (zEl) zEl.value = '';
       playUiSound('click');
+      saveState();
+      showToast(`Cleared ${state.activePlayer}'s check-in blip.`);
+    }
+
+    function trackCrewMemberOnRadar(playerName) {
+      const blip = getCrewBlipsMap()[playerName];
+      if (!blip) {
+        playUiSound('deny');
+        showToast(`${playerName} hasn't checked in on /gps yet.`);
+        return;
+      }
+      if (playerName !== state.activePlayer) {
+        radarState.selectedId = 'player:' + playerName;
+      }
+      radarState.center = projectCoord(blip, radarState.mode);
+      playUiSound('drawmap');
       renderRealmTacticalMap();
+      showToast(`Centered on ${playerName} [${blip.x}, ${blip.z}]`);
+    }
+
+    function renderCrewBlipsBar() {
+      const bar = document.getElementById('gpsCrewBlipsBar');
+      if (!bar) return;
+      const blips = getCrewBlipsMap();
+      const chips = state.crew.map(name => {
+        const blip = blips[name];
+        const color = getCrewBlipColor(name);
+        const isMe = name === state.activePlayer;
+        const isTarget = radarState.selectedId === ('player:' + name);
+        const safeName = name.replace(/'/g, "\\'");
+        if (blip) {
+          const pt = projectCoord(blip, radarState.mode);
+          const age = formatBlipAge(blip.updatedAt);
+          return `
+            <button type="button" onclick="trackCrewMemberOnRadar('${safeName}')"
+              class="flex items-center gap-1.5 border ${isTarget ? 'border-[#E2FD52] bg-[#E2FD52]/15 text-[#E2FD52]' : isMe ? 'border-white/30 bg-[#1A1A20] text-white' : 'border-white/15 bg-[#121216] text-[#EDEBE4] hover:border-white/35'} px-2 py-1 transition-colors duration-150 cursor-pointer">
+              <span class="inline-block w-2 h-2 shrink-0" style="background:${color}"></span>
+              <span class="font-bold">${name}</span>
+              <span class="text-white/60 tabular-nums">[${pt.x}, ${pt.z}]</span>
+              <span class="text-[#10B981]">${age}</span>
+            </button>
+          `;
+        }
+        return `
+          <span class="flex items-center gap-1.5 border border-white/10 bg-[#0A0A0C] px-2 py-1 text-white/35">
+            <span class="inline-block w-2 h-2 shrink-0 opacity-35" style="background:${color}"></span>
+            <span>${name}</span>
+            <span>· NO BLIP</span>
+          </span>
+        `;
+      }).join('');
+      bar.innerHTML = `<span class="text-white/45 uppercase tracking-[0.1em] mr-1">CREW BLIPS:</span>${chips}`;
     }
 
     function setRadarMode(nextMode) {
@@ -4660,30 +4767,36 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           netherBtn.className = 'rounded-none px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] bg-[#E11D48] text-[#EDEBE4] transition-colors duration-150 cursor-pointer';
         }
       }
+      const myBlip = getActivePlayerBlip();
+      radarState.playerPos = myBlip ? { x: myBlip.x, z: myBlip.z } : null;
+      const whoBadge = document.getElementById('radarWhoAmIBadge');
+      if (whoBadge) whoBadge.textContent = `CHECK IN: ${state.activePlayer}`;
       if (clearBtn) {
-        clearBtn.classList.toggle('hidden', !radarState.playerPos);
+        clearBtn.classList.toggle('hidden', !myBlip);
       }
       if (cursorHud) {
         const modeColor = radarState.mode === 'nether' ? 'text-[#E11D48]' : 'text-[#10B981]';
         cursorHud.innerHTML = `CURSOR [${radarState.hoverCoord.x}, ${radarState.hoverCoord.z}] · ZOOM ${radarState.zoom.toFixed(2)}x · <span class="${modeColor}">${radarState.mode.toUpperCase()}</span>`;
       }
+      renderCrewBlipsBar();
     }
 
     function renderVectorTelemetryCard() {
       const card = document.getElementById('gpsVectorTelemetryCard');
       if (!card) return;
-      const target = state.landmarks.find(l => l.id === radarState.selectedId) || null;
+      const target = getSelectedVectorTarget();
       if (!target) {
         card.innerHTML = `
           <div class="border border-white/15 bg-[#0A0A0C] px-4 py-2.5 font-mono text-[11px] text-white/50">
-            [A] CLICK ANY LANDMARK PIN TO LOCK VECTOR BEARING · SHIFT+CLICK CANVAS TO DROP PLAYER BLIP · CLICK EMPTY GRID TO LOG NEW PIN
+            [A] CLICK ANY LANDMARK OR CREW BLIP TO LOCK VECTOR BEARING · SHIFT+CLICK OR HOLD (0.5s) TO CHECK IN YOUR BLIP · CLICK EMPTY GRID TO LOG NEW PIN
           </div>
         `;
         return;
       }
 
-      const origin = radarState.playerPos || DEFAULT_CITADEL;
-      const originLabel = radarState.playerPos ? 'PLAYER BLIP' : 'CITADEL';
+      const myBlip = getActivePlayerBlip();
+      const origin = myBlip ? { x: myBlip.x, z: myBlip.z } : DEFAULT_CITADEL;
+      const originLabel = myBlip ? state.activePlayer : 'CITADEL';
       const pOrigin = projectCoord(origin, radarState.mode);
       const pTarget = projectCoord(target, radarState.mode);
       const nav = computeNavTelemetry(pOrigin, pTarget);
@@ -4797,12 +4910,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         }
       }
 
-      // Vector line from Active Origin -> Selected Landmark
-      const activeOrigin = radarState.playerPos || DEFAULT_CITADEL;
-      const selectedLandmark = state.landmarks.find(l => l.id === radarState.selectedId) || null;
-      if (selectedLandmark) {
+      // Vector line from Active Origin -> Selected Landmark or Crew Blip
+      const myBlip = getActivePlayerBlip();
+      const activeOrigin = myBlip ? { x: myBlip.x, z: myBlip.z } : DEFAULT_CITADEL;
+      const selectedTarget = getSelectedVectorTarget();
+      if (selectedTarget) {
         const pStart = projectCoord(activeOrigin, radarState.mode);
-        const pEnd = projectCoord(selectedLandmark, radarState.mode);
+        const pEnd = projectCoord(selectedTarget, radarState.mode);
         const s1 = worldToScreen(pStart.x, pStart.z);
         const s2 = worldToScreen(pEnd.x, pEnd.z);
 
@@ -4846,26 +4960,40 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ctx.fillText(`${lm.name} [${pt.x}, ${pt.z}]`, sx + 10, sy + 4);
       });
 
-      // Plot Live Player Radar Blip
-      if (radarState.playerPos) {
-        const pPlayer = projectCoord(radarState.playerPos, radarState.mode);
+      // Plot All Checked-In Crew Radar Blips
+      const crewBlips = getCrewBlipsMap();
+      Object.entries(crewBlips).forEach(([playerName, blip]) => {
+        if (!blip || typeof blip.x !== 'number' || typeof blip.z !== 'number') return;
+        const pPlayer = projectCoord(blip, radarState.mode);
         const { sx, sy } = worldToScreen(pPlayer.x, pPlayer.z);
+        const color = getCrewBlipColor(playerName);
+        const isMe = playerName === state.activePlayer;
+        const isTarget = radarState.selectedId === ('player:' + playerName);
 
-        ctx.strokeStyle = 'rgba(226, 253, 82, 0.45)';
-        ctx.lineWidth = 2;
+        ctx.save();
+        ctx.strokeStyle = isTarget ? '#E2FD52' : color;
+        ctx.globalAlpha = isMe || isTarget ? 0.65 : 0.4;
+        ctx.lineWidth = isMe || isTarget ? 2 : 1.5;
         ctx.beginPath();
-        ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+        ctx.arc(sx, sy, isMe ? 14 : 11, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = '#E2FD52';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+        ctx.arc(sx, sy, isMe ? 5.5 : 4.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#0A0A0C';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
-        ctx.fillStyle = '#E2FD52';
+        const age = formatBlipAge(blip.updatedAt);
+        const tag = isMe ? `YOU (${playerName})` : playerName;
+        ctx.fillStyle = color;
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
-        ctx.fillText(`YOU [${pPlayer.x}, ${pPlayer.z}]`, sx + 12, sy - 8);
-      }
+        ctx.fillText(`${tag} [${pPlayer.x}, ${pPlayer.z}]${age ? ` · ${age}` : ''}`, sx + 12, sy - 8);
+        ctx.restore();
+      });
 
       // Center Crosshair Reticle (Always rendered: subtle cream on desktop/touch, bright #E2FD52 on Xbox Controller)
       const isGamepadActive = document.body.classList.contains('gamepad-connected');
@@ -4909,14 +5037,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const owCoord = radarState.mode === 'nether'
         ? { x: Math.round(worldCoord.x * 8), z: Math.round(worldCoord.z * 8) }
         : { x: Math.round(worldCoord.x), z: Math.round(worldCoord.z) };
+      const blips = getCrewBlipsMap();
+      blips[state.activePlayer] = { x: owCoord.x, z: owCoord.z, updatedAt: Date.now() };
       radarState.playerPos = owCoord;
       const xEl = document.getElementById('radarPlayerXInput');
       const zEl = document.getElementById('radarPlayerZInput');
       if (xEl) xEl.value = String(Math.round(worldCoord.x));
       if (zEl) zEl.value = String(Math.round(worldCoord.z));
       playUiSound('drawmap');
-      renderRealmTacticalMap();
-      showToast(`Player blip dropped at [${Math.round(worldCoord.x)}, ${Math.round(worldCoord.z)}]`);
+      saveState();
+      showToast(`${state.activePlayer} checked in at [${Math.round(worldCoord.x)}, ${Math.round(worldCoord.z)}]`);
     }
 
     function sendWorldCoordToLandmarkForm(worldCoord, focusName = true) {
@@ -4935,8 +5065,28 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       showToast(`Loaded [${owCoord.x}, ${owCoord.z}] into Log Landmark form!`);
     }
 
+    function findCrewBlipHit(worldCoord, hitRadiusBlocks) {
+      const blips = getCrewBlipsMap();
+      for (const [playerName, blip] of Object.entries(blips)) {
+        if (!blip || playerName === state.activePlayer) continue;
+        const pt = projectCoord(blip, radarState.mode);
+        if (Math.hypot(pt.x - worldCoord.x, pt.z - worldCoord.z) <= hitRadiusBlocks) {
+          return playerName;
+        }
+      }
+      return null;
+    }
+
     function handleRadarTapWorld(worldCoord) {
       const hitRadiusBlocks = 18 / radarState.zoom; // generous touch target radius
+      const hitCrew = findCrewBlipHit(worldCoord, hitRadiusBlocks);
+      if (hitCrew) {
+        radarState.selectedId = 'player:' + hitCrew;
+        playUiSound('click');
+        renderRealmTacticalMap();
+        showToast(`Vector locked onto ${hitCrew}`);
+        return;
+      }
       const hit = state.landmarks.find(lm => {
         const pt = projectCoord(lm, radarState.mode);
         return Math.hypot(pt.x - worldCoord.x, pt.z - worldCoord.z) <= hitRadiusBlocks;
@@ -4953,6 +5103,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function handleRadarGamepadA() {
       const centerWorld = { x: Math.round(radarState.center.x), z: Math.round(radarState.center.z) };
       const hitRadiusBlocks = 22 / radarState.zoom;
+      const hitCrew = findCrewBlipHit(centerWorld, hitRadiusBlocks);
+      if (hitCrew) {
+        radarState.selectedId = 'player:' + hitCrew;
+        playUiSound('click');
+        renderRealmTacticalMap();
+        showToast(`Vector locked onto ${hitCrew}`);
+        return;
+      }
       const hit = state.landmarks.find(lm => {
         const pt = projectCoord(lm, radarState.mode);
         return Math.hypot(pt.x - centerWorld.x, pt.z - centerWorld.z) <= hitRadiusBlocks;
@@ -6163,6 +6321,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           }
           if (data.sharedTasks) { state.sharedTasks = data.sharedTasks; changed = true; }
           if (data.landmarks) { state.landmarks = data.landmarks; changed = true; }
+          if (data.crewBlips) {
+            state.crewBlips = { ...(state.crewBlips || {}), ...data.crewBlips };
+            changed = true;
+          }
           if (data.privateVaults) {
             state.privateVaults = { ...state.privateVaults, ...data.privateVaults };
             changed = true;
