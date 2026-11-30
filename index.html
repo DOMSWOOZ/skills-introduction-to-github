@@ -678,18 +678,18 @@
     .dossier-front {
       position: relative;
       z-index: 3;
-      background: #2A2C32;
+      background: #23252B;
       border: 2px solid #09090A;
-      box-shadow: inset 2px 2px 0 #484B54, inset -2px -2px 0 #141518;
+      box-shadow: inset 3px 3px 0 #4B4F5A, inset -3px -3px 0 #111215;
       transition: border-color 180ms ease, box-shadow 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .dossier-peek-2,
     .dossier-peek-3 {
       position: absolute;
       inset: 0;
-      background: #1F2126;
+      background: #1B1D22;
       border: 2px solid #09090A;
-      box-shadow: inset 2px 2px 0 #3C3F47, inset -2px -2px 0 #111215;
+      box-shadow: inset 2px 2px 0 #393C44, inset -2px -2px 0 #0E0F12;
       pointer-events: none;
       will-change: transform, opacity;
       transform-origin: center left;
@@ -698,44 +698,42 @@
     .dossier-peek-2 {
       z-index: 2;
       opacity: 0.96;
-      transform: translate3d(16px, 6px, 0) scale(0.96) rotate(2deg);
+      transform: translate3d(14px, 4px, 0) rotate(2deg);
     }
     .dossier-peek-3 {
       z-index: 1;
-      opacity: 0.88;
-      transform: translate3d(30px, 12px, 0) scale(0.92) rotate(4deg);
+      opacity: 0.9;
+      transform: translate3d(26px, 8px, 0) rotate(4deg);
     }
     .dossier-stack:hover .dossier-front,
     .dossier-stack:focus-visible .dossier-front,
     .dossier-stack.is-active .dossier-front {
       border-color: #E2FD52;
-      box-shadow: 0 0 22px rgba(226, 253, 82, 0.55), inset 2px 2px 0 #484B54, inset -2px -2px 0 #141518;
+      box-shadow: 0 0 24px rgba(226, 253, 82, 0.55), inset 3px 3px 0 #4B4F5A, inset -3px -3px 0 #111215;
       transform: translate3d(0, -2px, 0);
     }
     .dossier-stack:hover .dossier-peek-2,
     .dossier-stack:focus-visible .dossier-peek-2,
     .dossier-stack.is-active .dossier-peek-2 {
       opacity: 1;
-      border-color: rgba(226, 253, 82, 0.7);
-      transform: translate3d(26px, 4px, 0) scale(0.97) rotate(3deg);
+      border-color: rgba(226, 253, 82, 0.72);
+      transform: translate3d(28px, -2px, 0) rotate(3deg);
     }
     .dossier-stack:hover .dossier-peek-3,
     .dossier-stack:focus-visible .dossier-peek-3,
     .dossier-stack.is-active .dossier-peek-3 {
       opacity: 0.96;
-      border-color: rgba(107, 195, 73, 0.7);
-      transform: translate3d(48px, 10px, 0) scale(0.94) rotate(5.5deg);
+      border-color: rgba(107, 195, 73, 0.72);
+      transform: translate3d(48px, 2px, 0) rotate(6deg);
     }
     .dossier-telemetry-float {
-      opacity: 0;
-      transform: translate3d(0, -4px, 0);
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+      opacity: 1;
+      transition: border-color 180ms ease;
     }
     .dossier-stack:hover .dossier-telemetry-float,
     .dossier-stack:focus-visible .dossier-telemetry-float,
     .dossier-stack.is-active .dossier-telemetry-float {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
+      border-color: #E2FD52;
     }
     #archiveLightboxBackdrop {
       opacity: 0;
@@ -1344,7 +1342,7 @@
     <section id="view-gallery" class="hidden flex flex-col gap-3 pt-4">
 
       <!-- Compact Stepped-Voxel Archive Command Bar -->
-      <div class="bg-[#121214] border-2 border-[#09090A] p-2 rounded-none" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+      <div class="mt-3 bg-[#121214] border-2 border-[#09090A] p-2 rounded-none" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
         <div class="flex flex-wrap items-center justify-between gap-3 px-3 py-2 bg-[#18181A] border border-[#2E2F33] rounded-none">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 bg-[#09090A] border-2 border-[#6BC349] flex items-center justify-center shrink-0 rounded-none">
@@ -6531,6 +6529,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function setHoveredArchiveAlbum(albumId) {
+      if (!albumId) return; // Keep the last active/focused dossier glowing in #E2FD52
+      archiveUiState.activeAlbumId = albumId;
       archiveUiState.hoveredAlbumId = albumId;
       document.querySelectorAll('#archiveTetherSvg .archive-tether-line').forEach(el => {
         el.classList.toggle('is-active', el.dataset.albumId === albumId);
@@ -6545,8 +6545,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function renderDossierCardHtml(album, idx, positionClass = '') {
       const lead = album.items[0];
-      const peek2 = album.items[1] || lead;
+      const peek2 = album.items[1];
       const peek3 = album.items[2] || peek2;
+      const hasStack = album.items.length >= 2;
+      const isActive = archiveUiState.activeAlbumId === album.id;
       const spriteMeta = WAYPOINT_SPRITES[album.category] || WAYPOINT_SPRITES.citadel;
       const coordText = (typeof album.x === 'number' && typeof album.z === 'number')
         ? `X: ${album.x} / Y: ${album.y ?? 64} / Z: ${album.z}`
@@ -6554,43 +6556,43 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const safeId = album.id.replace(/'/g, "\\'");
 
       return `
-        <div class="dossier-stack rounded-none ${positionClass}" tabindex="0" data-album-id="${album.id}"
+        <div class="dossier-stack rounded-none ${isActive ? 'is-active' : ''} ${positionClass}" tabindex="0" data-album-id="${album.id}"
           onmouseenter="setHoveredArchiveAlbum('${safeId}')"
-          onmouseleave="setHoveredArchiveAlbum(null)"
           onfocus="setHoveredArchiveAlbum('${safeId}')"
-          onblur="setHoveredArchiveAlbum(null)"
           onclick="openArchiveLightbox('${safeId}', 0)"
           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveLightbox('${safeId}',0);}">
 
-          <!-- 2 Clearly Visible Angled Peeking Background Photo Frames -->
-          <div class="dossier-peek-3 rounded-none p-1.5 overflow-hidden">
-            <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-50 block border border-[#09090A]" />
-          </div>
-          <div class="dossier-peek-2 rounded-none p-1.5 overflow-hidden">
-            <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-70 block border border-[#09090A]" />
-          </div>
+          ${hasStack ? `
+            <!-- 2 Clearly Visible Angled Peeking Background Photo Frames at Rest -->
+            <div class="dossier-peek-3 rounded-none p-1.5 overflow-hidden">
+              <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-55 block border border-[#09090A]" />
+            </div>
+            <div class="dossier-peek-2 rounded-none p-1.5 overflow-hidden">
+              <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-75 block border border-[#09090A]" />
+            </div>
+          ` : ''}
 
-          <!-- Front Physical Recon Dossier Card (Thick Beveled Metallic-Slate Frame) -->
+          <!-- Front Physical Recon Dossier Card (Stepped-Voxel Ore UI × SWOOZ 3px Beveled Frame) -->
           <div class="dossier-front rounded-none p-2">
-            <!-- Solid Metallic Paperclip Tabs Clipping the Top Edge -->
-            <div class="pointer-events-none absolute -top-2 right-6 z-30 flex items-center gap-2">
-              <div class="w-3 h-6 bg-[#7A7E87] border border-[#09090A]" style="box-shadow: inset 1px 1px 0 #B0B4BD, inset -1px -1px 0 #484B54;"></div>
-              <div class="w-2.5 h-5 bg-[#7A7E87] border border-[#09090A]" style="box-shadow: inset 1px 1px 0 #B0B4BD, inset -1px -1px 0 #484B54;"></div>
+            <!-- Solid Metallic Paperclip Clamps Overlapping the Top Frame -->
+            <div class="pointer-events-none absolute -top-2.5 right-6 z-30 flex items-center gap-2">
+              <div class="w-3.5 h-6 bg-[#8E939E] border-2 border-[#09090A]" style="box-shadow: inset 1px 1px 0 #C7CBD4, inset -1px -1px 0 #4B4F5A;"></div>
+              <div class="w-3 h-5 bg-[#8E939E] border-2 border-[#09090A]" style="box-shadow: inset 1px 1px 0 #C7CBD4, inset -1px -1px 0 #4B4F5A;"></div>
             </div>
 
             <!-- Main Photo Viewport -->
             <div class="relative h-36 bg-[#09090A] overflow-hidden border-2 border-[#09090A]">
               <img src="${lead.src}" alt="${lead.title}" class="w-full h-full object-cover block" />
 
-              <!-- Top-Left 38x38px Recessed Minecraft Item Sprite Box + Floating Dark Telemetry Plate Beside It -->
+              <!-- Top-Left 38x38px Recessed Minecraft Sprite Box + Permanent Floating X / Y / Z Telemetry Plate -->
               <div class="absolute top-1.5 left-1.5 right-1.5 z-20 flex items-start gap-1.5 pointer-events-none">
                 <div class="w-[38px] h-[38px] shrink-0 rounded-none border-2 border-[#09090A] bg-[#141518] flex items-center justify-center"
-                  style="box-shadow: inset 1px 1px 0 #3E4046, inset -1px -1px 0 #09090A;">
+                  style="box-shadow: inset 1px 1px 0 #4B4F5A, inset -1px -1px 0 #09090A;">
                   <img src="${spriteMeta.src}" alt="" class="w-6 h-6 pixel-art object-contain" />
                 </div>
-                <div class="dossier-telemetry-float min-w-0 flex-1 bg-[#09090A]/90 border border-white/25 px-2.5 py-1 font-mono text-[11px] leading-tight text-[#EDEBE4] tabular-nums rounded-none">
-                  <div class="text-[#E2FD52] font-bold truncate">${coordText}</div>
-                  <div class="truncate">LOC: ${album.label}</div>
+                <div class="dossier-telemetry-float min-w-0 flex-1 bg-[#09090A]/90 border border-white/25 px-2.5 py-1 font-mono text-[11px] leading-tight tabular-nums rounded-none">
+                  <div class="text-[#EDEBE4] truncate">${coordText}</div>
+                  <div class="text-[#6BC349] font-bold truncate">LOC: ${album.label}</div>
                 </div>
               </div>
 
@@ -6665,14 +6667,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           const isCoast = (e < 0.38) !== (eR < 0.38) || (e < 0.38) !== (eD < 0.38);
           const isContour = b !== Math.floor(eR * 10) || b !== Math.floor(eD * 10);
 
-          ctx.fillStyle = e < 0.38 ? '#0D2430' : e < 0.62 ? '#16221E' : '#1E2824';
+          ctx.fillStyle = e < 0.34 ? '#0E2938' : e < 0.42 ? '#183D4E' : e < 0.64 ? '#15241E' : '#1E2C26';
           ctx.fillRect(c * step, r * step, step, step);
 
           if (isCoast) {
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
             ctx.fillRect(c * step, r * step, step, 1.5);
           } else if (isContour) {
-            ctx.fillStyle = 'rgba(107, 195, 73, 0.22)';
+            ctx.fillStyle = 'rgba(107, 195, 73, 0.35)';
             ctx.fillRect(c * step, r * step, step, 1);
           }
         }
@@ -6753,7 +6755,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           nodePt = { sx: w / 2 + off.dx, sy: h / 2 + off.dy };
         }
 
-        const isActive = archiveUiState.hoveredAlbumId === alb.id;
+        const isActive = (archiveUiState.activeAlbumId || archiveUiState.hoveredAlbumId) === alb.id;
 
         // Glowing 14x14px square #6BC349 map node (dark border + bright inner square + 12px glow)
         ctx.save();
@@ -6786,6 +6788,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function renderArchiveSystem() {
       const items = getArchiveItems();
       const albums = buildArchiveDossierAlbums();
+
+      // Default active dossier highlight (#E2FD52 glow) on load
+      if ((!archiveUiState.activeAlbumId || !albums.some(a => a.id === archiveUiState.activeAlbumId)) && albums.length > 0) {
+        archiveUiState.activeAlbumId = albums[0].id;
+        archiveUiState.hoveredAlbumId = albums[0].id;
+      }
 
       const statsBadge = document.getElementById('archiveStatsBadge');
       if (statsBadge) {
