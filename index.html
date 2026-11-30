@@ -1074,7 +1074,8 @@
                 <button type="button" id="toolBtn-measure" onclick="setRadarTool('measure')" title="Measure Distance & Taxicab Steps" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">📏</button>
                 <button type="button" id="toolBtn-zone" onclick="setRadarTool('zone')" title="Draw Territory Polygon (Dbl-Click to Finish)" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">⬡</button>
                 <button type="button" id="layerBtn-slime" onclick="toggleRadarLayer('slime')" title="Toggle Bedrock Slime Chunks" class="p-2 text-white/60 hover:text-[#6BC349] border-b border-white/15 cursor-pointer">🟩</button>
-                <button type="button" id="layerBtn-terrain" onclick="toggleRadarLayer('terrain')" title="Toggle Topographic Biome Contours" class="p-2 text-[#6BC349] bg-[#3C8527]/30 cursor-pointer">🗺️</button>
+                <button type="button" id="layerBtn-terrain" onclick="toggleRadarLayer('terrain')" title="Toggle Real World Overhead Map" class="p-2 text-[#6BC349] bg-[#3C8527]/30 border-b border-white/15 cursor-pointer">🗺️</button>
+                <button type="button" id="layerBtn-night" onclick="toggleRadarLayer('night')" title="Toggle Night Map Mode" class="p-2 text-white/60 hover:text-[#E2FD52] cursor-pointer">🌙</button>
               </div>
 
               <!-- TOP FLOATING DIMENSION & LAYER HUD -->
@@ -4509,6 +4510,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       zoneClosed: false,
       layers: {
         terrain: true,
+        night: false,
         slime: false,
         grid: true,
         pins: true,
@@ -4516,6 +4518,27 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         vector: true
       }
     };
+
+    // Real 1:1 Block-Aligned uNmINeD World Map Layers (Origin X: 0, Z: -512, Size: 1536 x 2048 blocks)
+    const REALM_MAP_BOUNDS = { minX: 0, minZ: -512, width: 1536, height: 2048 };
+    const realmMapImages = { day: null, night: null, dayReady: false, nightReady: false };
+    (function preloadRealmMapLayers() {
+      const dayImg = new Image();
+      dayImg.onload = () => {
+        realmMapImages.dayReady = true;
+        if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap();
+      };
+      dayImg.src = '/assets/map/overworld-day.png';
+      realmMapImages.day = dayImg;
+
+      const nightImg = new Image();
+      nightImg.onload = () => {
+        realmMapImages.nightReady = true;
+        if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap();
+      };
+      nightImg.src = '/assets/map/overworld-night.png';
+      realmMapImages.night = nightImg;
+    })();
 
     function setGpsDrawerTab(tab) {
       const isPins = tab === 'pins';
@@ -4602,8 +4625,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const terrainBtn = document.getElementById('layerBtn-terrain');
       if (terrainBtn) {
         terrainBtn.className = radarState.layers.terrain
-          ? 'p-2 bg-[#3C8527]/40 text-[#6BC349] cursor-pointer'
-          : 'p-2 text-white/50 hover:text-[#6BC349] cursor-pointer';
+          ? 'p-2 bg-[#3C8527]/40 text-[#6BC349] border-b border-white/15 cursor-pointer'
+          : 'p-2 text-white/50 hover:text-[#6BC349] border-b border-white/15 cursor-pointer';
+      }
+      const nightBtn = document.getElementById('layerBtn-night');
+      if (nightBtn) {
+        nightBtn.className = radarState.layers.night
+          ? 'p-2 bg-[#E2FD52]/25 text-[#E2FD52] cursor-pointer'
+          : 'p-2 text-white/50 hover:text-[#E2FD52] cursor-pointer';
       }
       updateRadarToolButtons();
     }
@@ -5332,17 +5361,39 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const zoom = radarState.zoom;
       const center = radarState.center;
 
-      // Obsidian radar background + Crisp Topographic Isoline Terrain
-      ctx.fillStyle = '#0A0A0C';
+      // Obsidian radar background + Real 1:1 uNmINeD Overworld Day/Night PNG Layer (with Topo fallback)
+      ctx.fillStyle = radarState.layers.night ? '#070709' : '#0A0A0C';
       ctx.fillRect(0, 0, w, h);
-      if (radarState.layers.terrain) {
-        drawCrispTopographicTerrain(ctx, w, h, center, zoom, isNether);
-      }
 
       const worldToScreen = (wx, wz) => ({
         sx: w / 2 + (wx - center.x) * zoom,
         sy: h / 2 + (wz - center.z) * zoom
       });
+
+      if (radarState.layers.terrain) {
+        if (!isNether) {
+          const useNight = radarState.layers.night;
+          const img = useNight ? realmMapImages.night : realmMapImages.day;
+          const ready = useNight ? realmMapImages.nightReady : realmMapImages.dayReady;
+          if (img && ready) {
+            const tl = worldToScreen(REALM_MAP_BOUNDS.minX, REALM_MAP_BOUNDS.minZ);
+            ctx.save();
+            ctx.imageSmoothingEnabled = zoom < 1.5;
+            ctx.drawImage(
+              img,
+              tl.sx,
+              tl.sy,
+              REALM_MAP_BOUNDS.width * zoom,
+              REALM_MAP_BOUNDS.height * zoom
+            );
+            ctx.restore();
+          } else {
+            drawCrispTopographicTerrain(ctx, w, h, center, zoom, false);
+          }
+        } else {
+          drawCrispTopographicTerrain(ctx, w, h, center, zoom, true);
+        }
+      }
 
       // Exact Bedrock Slime Chunks Overlay (Overworld)
       if (radarState.layers.slime && !isNether) {
