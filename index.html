@@ -1007,6 +1007,119 @@
       pointer-events: none;
       animation: casinoConfettiFall 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* ==================== SWOOZ-LIQUID-CHROME MODAL FRAME & INSTRUMENTATION (Slot Machine Untouched) ==================== */
+    .casino-chrome-shell {
+      position: relative;
+      padding: 3px;
+      border-radius: 26px;
+      /* 95%+ pure achromatic mirror silver + obsidian studio horizon bands, with <=5% grazing Volt/Orange Fresnel rims */
+      background:
+        radial-gradient(ellipse 38% 14% at 18% 0%, rgba(226, 253, 82, 0.52) 0%, rgba(226, 253, 82, 0) 75%),
+        radial-gradient(ellipse 34% 14% at 86% 100%, rgba(223, 70, 1, 0.50) 0%, rgba(223, 70, 1, 0) 75%),
+        linear-gradient(132deg,
+          #FFFFFF 0%,
+          #CBD5E1 11%,
+          #050507 24%,
+          #161920 31%,
+          #F8FAFC 42%,
+          #94A3B8 51%,
+          #050507 62%,
+          #E2E8F0 73%,
+          #FFFFFF 82%,
+          #0E1015 92%,
+          #E2E8F0 100%
+        );
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.88),
+        0 6px 18px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(5, 5, 7, 0.9);
+    }
+    .casino-chrome-chamber {
+      position: relative;
+      border-radius: 23px;
+      background:
+        radial-gradient(ellipse 74% 38% at 50% 10%, rgba(255, 255, 255, 0.045) 0%, rgba(11, 12, 14, 0) 68%),
+        linear-gradient(180deg, #0E0F13 0%, #0B0C0E 18%, #0B0C0E 78%, #0E1014 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 2px 10px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+    .casino-chrome-hairline {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(90deg,
+        rgba(226, 232, 240, 0) 0%,
+        rgba(226, 253, 82, 0.35) 14%,
+        rgba(255, 255, 255, 0.72) 32%,
+        rgba(17, 19, 24, 0.9) 48%,
+        rgba(255, 255, 255, 0.85) 64%,
+        rgba(223, 70, 1, 0.35) 86%,
+        rgba(226, 232, 240, 0) 100%
+      );
+    }
+    .casino-chrome-console-wrap {
+      padding: 1.5px;
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse 28% 55% at 8% 0%, rgba(226, 253, 82, 0.48) 0%, rgba(226, 253, 82, 0) 75%),
+        radial-gradient(ellipse 28% 55% at 92% 100%, rgba(223, 70, 1, 0.45) 0%, rgba(223, 70, 1, 0) 75%),
+        linear-gradient(125deg,
+          #FFFFFF 0%,
+          #94A3B8 16%,
+          #07080A 34%,
+          #E2E8F0 52%,
+          #0D0E12 70%,
+          #FFFFFF 88%,
+          #64748B 100%
+        );
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.62),
+        0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .casino-chrome-console-inner {
+      border-radius: 12.5px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(16, 18, 22, 0.96) 28%, #0B0C0F 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .casino-chrome-btn {
+      position: relative;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #1E2027 0%, #101216 52%, #181A20 100%);
+      border: 1px solid rgba(226, 232, 240, 0.34);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.85),
+        0 3px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 140ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+    .casino-chrome-btn:hover {
+      border-color: rgba(255, 255, 255, 0.78);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 0 12px rgba(226, 253, 82, 0.22),
+        0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+    .casino-chrome-btn:active {
+      transform: translateY(1px);
+    }
+    .casino-chrome-pill {
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #1A1C22 0%, #0C0D10 60%, #15171C 100%);
+      border: 1px solid rgba(226, 232, 240, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .casino-chrome-odds-card {
+      position: relative;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(14, 15, 19, 0.96) 35%, #0B0C0E 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 4px 12px rgba(0, 0, 0, 0.48);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -8977,139 +9090,184 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
   <!-- ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER MODAL (#questSlotCasinoModal) ==================== -->
   <div id="questSlotCasinoModal" onclick="if(event.target===this) closeQuestSlotCasinoModal()"
-    class="hidden fixed inset-0 z-50 bg-[#0A0A0C]/95 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="relative w-full max-w-3xl bg-[#0A0A0C] border border-white/15 rounded-none overflow-hidden my-auto">
+    class="hidden fixed inset-0 z-50 bg-[#050507]/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
 
-      <!-- Voxel Confetti Burst Layer -->
-      <div id="casinoConfettiLayer" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
+    <!-- SWOOZ-LIQUID-CHROME SCULPTURAL MOLTEN BEZEL SHELL -->
+    <div class="casino-chrome-shell w-full max-w-[780px] my-auto">
 
-      <!-- Minimal Top Telemetry Header -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#0E0F12] border-b border-white/10">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="casinoReasonBadge" class="px-2 py-0.5 bg-[#107C10] border border-[#6BC349] font-mojangles text-[10px] uppercase text-white rounded-none">DAILY REALM SPIN</span>
-          <span class="font-mono text-[11px] text-[#9CA3AF] tabular-nums truncate">
-            PLAYER: <strong id="casinoPlayerName" class="text-[#EDEBE4]">DOMSWOOZ</strong> · <strong id="casinoBalanceLabel" class="text-[#6BC349]">0 EM</strong>
-          </span>
-        </div>
-        <button type="button" onclick="closeQuestSlotCasinoModal()"
-          class="px-2.5 py-1 bg-[#18181A] border border-white/20 hover:border-[#E2FD52] font-mono text-[11px] uppercase text-white/80 hover:text-[#E2FD52] rounded-none cursor-pointer">
-          ESC ✕
-        </button>
-      </div>
+      <!-- 4 Sculptural Molten-Chrome Corner Crests (with 4-Point Optical Starburst Glints & Subtle Volt/Orange Fresnel Rims) -->
+      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
+        class="pointer-events-none absolute -top-2.5 -left-2.5 w-14 sm:w-16 h-14 sm:h-16 z-40 select-none" />
+      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
+        class="pointer-events-none absolute -top-2.5 -right-2.5 w-14 sm:w-16 h-14 sm:h-16 z-40 select-none"
+        style="transform: scaleX(-1);" />
+      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
+        class="pointer-events-none absolute -bottom-2.5 -left-2.5 w-12 sm:w-14 h-12 sm:h-14 z-40 select-none opacity-85"
+        style="transform: scaleY(-1);" />
+      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
+        class="pointer-events-none absolute -bottom-2.5 -right-2.5 w-12 sm:w-14 h-12 sm:h-14 z-40 select-none opacity-85"
+        style="transform: scale(-1, -1);" />
 
-      <!-- HERO HYBRID STAGE: INFLATABLE PUFFER CABINET + LIVE 3-DRUM VOXEL CYLINDER + ANIMATED PNEUMATIC LEVER -->
-      <div class="relative px-2 sm:px-6 pt-3 pb-2 bg-[#0B0C0E] flex flex-col items-center">
-        <div id="casinoHybridStage" class="relative w-full max-w-[660px] select-none" style="aspect-ratio: 1099 / 729;">
+      <!-- Recessed Obsidian Studio Chamber -->
+      <div class="casino-chrome-chamber">
 
-          <!-- LAYER 1 (z-10): LIVE 3-COLUMN ROTATING STEPPED-VOXEL CYLINDER DRUMS (Inside Bone Cream Cutout) -->
-          <div id="casinoDrumViewport"
-            class="absolute z-10 overflow-hidden bg-[#060709] flex items-stretch gap-0.5"
-            style="left: 24.05%; top: 22.2%; width: 42.75%; height: 46.6%;">
-            <!-- Drum 1 (Left) -->
-            <div class="voxel-drum-col">
-              <div id="casinoDrumTrack0" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
+        <!-- Voxel Confetti Burst Layer -->
+        <div id="casinoConfettiLayer" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
+
+        <!-- Sculpted Liquid-Chrome Top Telemetry Bar -->
+        <div class="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-5 sm:px-7 py-3 bg-[#0D0E12]/90">
+          <div class="flex items-center gap-3 min-w-0 flex-wrap">
+            <span id="casinoReasonBadge"
+              class="casino-chrome-pill px-3 py-1 font-mojangles text-[10px] tracking-wider uppercase text-[#E2FD52] border-[#E2FD52]/55">
+              DAILY REALM SPIN
+            </span>
+            <div class="flex items-center gap-2 font-mono text-[11px] tabular-nums min-w-0">
+              <span class="text-[#6B7280] uppercase tracking-widest text-[9px]">OPERATOR</span>
+              <strong id="casinoPlayerName" class="text-[#F8FAFC] tracking-wide truncate">DOMSWOOZ</strong>
+              <span class="text-white/20">·</span>
+              <span class="casino-chrome-pill px-2.5 py-0.5 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#6BC349]"></span>
+                <strong id="casinoBalanceLabel" class="text-[#6BC349] font-bold">0 EM</strong>
+              </span>
             </div>
-            <!-- Drum 2 (Center) -->
-            <div class="voxel-drum-col">
-              <div id="casinoDrumTrack1" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
-            </div>
-            <!-- Drum 3 (Right — Final Magnetic Lock Column!) -->
-            <div class="voxel-drum-col">
-              <div id="casinoDrumTrack2" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
-            </div>
-
-            <!-- Cylindrical Top & Bottom Interior Drum Shadow Vignette -->
-            <div class="pointer-events-none absolute inset-0 z-20"
-              style="background: linear-gradient(180deg, rgba(5,6,8,0.92) 0%, rgba(5,6,8,0.36) 20%, rgba(5,6,8,0) 36%, rgba(5,6,8,0) 64%, rgba(5,6,8,0.40) 80%, rgba(5,6,8,0.94) 100%);"></div>
-
-            <!-- RIGHT-EDGE STEPPED-PIXEL #E2FD52 PAYLINE POINTER (Locks onto Drum 3!) -->
-            <img id="casinoRightPaylinePointer" src="/assets/casino-kit/payline-right-pointer.svg" alt="" aria-hidden="true"
-              class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-30 w-5 sm:w-6 h-7 sm:h-8 pixel-art block" />
           </div>
-
-          <!-- LAYER 2 (z-20): STUDIO-LIT INFLATABLE COUTURE PUFFER CABINET SHELL (Alpha Viewport Cutout) -->
-          <img src="/assets/casino-kit/cabinet-puffer-shell.webp" alt="Realm Loot Reel Inflatable Couture Cabinet"
-            class="pointer-events-none absolute left-0 top-0 h-full object-fill z-20 block"
-            style="width: 79.62%;" />
-
-          <!-- LAYER 3 (z-30): PRESSABLE BONE-CREAM "SPIN" KEYCAP HOTSPOT OVER LOWER CHIN -->
-          <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or Pull Pneumatic Lever"
-            class="absolute z-30 bg-transparent hover:bg-[#E2FD52]/12 active:translate-y-[2px] border border-transparent hover:border-[#E2FD52]/70 rounded-none cursor-pointer transition-all"
-            style="left: 55.2%; top: 77.6%; width: 10.6%; height: 11.4%;"
-            aria-label="Spin Realm Loot Reel"></button>
-
-          <!-- LAYER 4 (z-30): SEPARATED ANIMATED PNEUMATIC PULL-LEVER (Right Side) -->
-          <button type="button" id="casinoLeverArmBtn" onclick="triggerCasinoSpin()" title="Pull Pneumatic Lever to Spin"
-            class="absolute z-30 bg-transparent border-none p-0 cursor-pointer"
-            style="left: 76.0%; top: 20.4%; width: 20.4%; height: 56.2%;"
-            aria-label="Pull Inflatable Lever">
-            <img src="/assets/casino-kit/lever-puffer-arm.webp" alt="" class="w-full h-full object-contain block pointer-events-none" />
+          <button type="button" onclick="closeQuestSlotCasinoModal()"
+            class="casino-chrome-btn px-3.5 py-1 font-mono text-[10px] font-bold tracking-widest uppercase text-[#E2E8F0] hover:text-[#E2FD52] cursor-pointer">
+            ESC ✕
           </button>
         </div>
+        <div class="casino-chrome-hairline"></div>
 
-        <!-- Compact Result Telemetry Readout Directly Beneath Cabinet (Single Spin Control on Cabinet — No Duplicate Button!) -->
-        <div class="w-full max-w-[660px] mt-2 px-3 py-2 bg-[#121216] border border-white/15 flex flex-wrap items-center justify-between gap-2 rounded-none">
-          <div class="min-w-0 flex-1">
-            <div id="casinoResultTier" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">READY TO ROLL // RIGHT-DRUM MAGNETIC PAYLINE</div>
-            <div id="casinoResultText" class="font-mc-ten text-sm sm:text-base text-[#EDEBE4] uppercase truncate">
-              PULL PNEUMATIC LEVER OR HIT SPIN KEYCAP
+        <!-- HERO HYBRID STAGE: INFLATABLE PUFFER CABINET + LIVE 3-DRUM VOXEL CYLINDER + ANIMATED PNEUMATIC LEVER (100% UNTOUCHED) -->
+        <div class="relative px-3 sm:px-7 pt-3 pb-3 bg-[#0B0C0E] flex flex-col items-center">
+          <div id="casinoHybridStage" class="relative w-full max-w-[660px] select-none" style="aspect-ratio: 1099 / 729;">
+
+            <!-- LAYER 1 (z-10): LIVE 3-COLUMN ROTATING STEPPED-VOXEL CYLINDER DRUMS (Inside Bone Cream Cutout) -->
+            <div id="casinoDrumViewport"
+              class="absolute z-10 overflow-hidden bg-[#060709] flex items-stretch gap-0.5"
+              style="left: 24.05%; top: 22.2%; width: 42.75%; height: 46.6%;">
+              <!-- Drum 1 (Left) -->
+              <div class="voxel-drum-col">
+                <div id="casinoDrumTrack0" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
+              </div>
+              <!-- Drum 2 (Center) -->
+              <div class="voxel-drum-col">
+                <div id="casinoDrumTrack1" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
+              </div>
+              <!-- Drum 3 (Right — Final Magnetic Lock Column!) -->
+              <div class="voxel-drum-col">
+                <div id="casinoDrumTrack2" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
+              </div>
+
+              <!-- Cylindrical Top & Bottom Interior Drum Shadow Vignette -->
+              <div class="pointer-events-none absolute inset-0 z-20"
+                style="background: linear-gradient(180deg, rgba(5,6,8,0.92) 0%, rgba(5,6,8,0.36) 20%, rgba(5,6,8,0) 36%, rgba(5,6,8,0) 64%, rgba(5,6,8,0.40) 80%, rgba(5,6,8,0.94) 100%);"></div>
+
+              <!-- RIGHT-EDGE STEPPED-PIXEL #E2FD52 PAYLINE POINTER (Locks onto Drum 3!) -->
+              <img id="casinoRightPaylinePointer" src="/assets/casino-kit/payline-right-pointer.svg" alt="" aria-hidden="true"
+                class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-30 w-5 sm:w-6 h-7 sm:h-8 pixel-art block" />
             </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="casinoModePill" class="px-2 py-1 bg-[#14170D] border border-[#E2FD52]/70 font-mono text-[10px] font-bold uppercase text-[#E2FD52] tabular-nums">FREE DAILY</span>
-            <button type="button" id="casinoTurboBtn" onclick="toggleCasinoTurbo()"
-              class="px-2 py-1 bg-[#18181A] border border-white/20 hover:border-[#E2FD52] font-mono text-[10px] font-bold uppercase text-[#9CA3AF] hover:text-[#E2FD52] rounded-none cursor-pointer transition-colors">
-              ⚡ TURBO: OFF
+
+            <!-- LAYER 2 (z-20): STUDIO-LIT INFLATABLE COUTURE PUFFER CABINET SHELL (Alpha Viewport Cutout) -->
+            <img src="/assets/casino-kit/cabinet-puffer-shell.webp" alt="Realm Loot Reel Inflatable Couture Cabinet"
+              class="pointer-events-none absolute left-0 top-0 h-full object-fill z-20 block"
+              style="width: 79.62%;" />
+
+            <!-- LAYER 3 (z-30): PRESSABLE BONE-CREAM "SPIN" KEYCAP HOTSPOT OVER LOWER CHIN -->
+            <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or Pull Pneumatic Lever"
+              class="absolute z-30 bg-transparent hover:bg-[#E2FD52]/12 active:translate-y-[2px] border border-transparent hover:border-[#E2FD52]/70 rounded-none cursor-pointer transition-all"
+              style="left: 55.2%; top: 77.6%; width: 10.6%; height: 11.4%;"
+              aria-label="Spin Realm Loot Reel"></button>
+
+            <!-- LAYER 4 (z-30): SEPARATED ANIMATED PNEUMATIC PULL-LEVER (Right Side) -->
+            <button type="button" id="casinoLeverArmBtn" onclick="triggerCasinoSpin()" title="Pull Pneumatic Lever to Spin"
+              class="absolute z-30 bg-transparent border-none p-0 cursor-pointer"
+              style="left: 76.0%; top: 20.4%; width: 20.4%; height: 56.2%;"
+              aria-label="Pull Inflatable Lever">
+              <img src="/assets/casino-kit/lever-puffer-arm.webp" alt="" class="w-full h-full object-contain block pointer-events-none" />
             </button>
           </div>
-        </div>
-      </div>
 
-      <!-- Uncluttered Provably Fair Strip + Collapsible Drop Odds Drawer -->
-      <div class="px-4 py-2.5 bg-[#0E0F12] border-t border-white/10">
-        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tabular-nums">
-          <div class="flex items-center gap-2 min-w-0 flex-wrap">
-            <span class="px-1.5 py-0.5 bg-[#142014] border border-[#6BC349]/60 text-[#6BC349] font-bold uppercase">VERIFIED</span>
-            <span id="casinoProofStrip" class="text-[#9CA3AF] truncate">HASH: AWAITING SPIN · NONCE #0 · VERIFIED</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <label for="casinoClientSeedInput" class="text-[#6B7280] uppercase">SEED:</label>
-            <input id="casinoClientSeedInput" type="text" value="chibi-realm-v1" maxlength="32"
-              class="w-24 px-1.5 py-0.5 bg-[#121216] border border-white/15 text-[#EDEBE4] font-mono text-[10px] rounded-none focus:border-[#E2FD52] outline-none" />
-            <button type="button" onclick="toggleCasinoOddsTable()"
-              class="px-2 py-0.5 bg-[#18181A] border border-white/20 hover:border-[#E2FD52] text-[#D0D1D4] hover:text-[#E2FD52] uppercase cursor-pointer rounded-none">
-              DROP ODDS ▾
-            </button>
+          <!-- Sweeping Liquid-Chrome Baseline Swoosh Rail Bridging Cabinet to Console -->
+          <img src="/assets/casino-kit/chrome-swoosh-rail.svg" alt="" aria-hidden="true"
+            class="pointer-events-none w-full max-w-[650px] h-4 sm:h-5 -mt-1 mb-1.5 select-none block opacity-95" />
+
+          <!-- Sculpted Liquid-Chrome Result Telemetry Console (Single Spin Control on Cabinet — No Duplicate Button!) -->
+          <div class="casino-chrome-console-wrap w-full max-w-[660px]">
+            <div class="casino-chrome-console-inner px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div id="casinoResultTier" class="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6BC349]">
+                  READY TO ROLL // RIGHT-DRUM MAGNETIC PAYLINE
+                </div>
+                <div id="casinoResultText" class="font-mc-ten text-sm sm:text-base text-[#F8FAFC] uppercase truncate mt-0.5">
+                  PULL PNEUMATIC LEVER OR HIT SPIN KEYCAP
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="casinoModePill"
+                  class="casino-chrome-pill px-3 py-1 font-mono text-[10px] font-bold tracking-wider uppercase text-[#E2FD52] border-[#E2FD52]/55 tabular-nums">
+                  FREE DAILY
+                </span>
+                <button type="button" id="casinoTurboBtn" onclick="toggleCasinoTurbo()"
+                  class="casino-chrome-btn px-3 py-1 font-mono text-[10px] font-bold tracking-wider uppercase text-[#CBD5E1] hover:text-[#E2FD52] cursor-pointer">
+                  ⚡ TURBO: OFF
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Collapsible Drop Odds Table (50% / 25% / 15% / 8% / 2%) -->
-        <div id="casinoOddsDrawer" class="hidden mt-2.5 pt-2.5 border-t border-white/10">
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-[10px] tabular-nums">
-            <div class="p-2 bg-[#111612] border border-[#6BC349]/60">
-              <div class="flex justify-between font-bold text-[#6BC349]"><span>COMMON</span><span>50%</span></div>
-              <div class="text-[#EDEBE4] mt-1">+75 EM</div>
-              <div class="text-[#9CA3AF] text-[9px]">Emerald Stack</div>
+        <div class="casino-chrome-hairline"></div>
+
+        <!-- Sculpted Provably Fair Verification Deck + Collapsible Drop Odds Drawer -->
+        <div class="px-5 sm:px-7 py-3 bg-[#0D0E12]/92">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 font-mono text-[10px] tabular-nums">
+            <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
+              <span class="casino-chrome-pill px-2.5 py-0.5 flex items-center gap-1.5 border-[#6BC349]/50 text-[#6BC349] font-bold tracking-wider uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#6BC349]"></span>
+                VERIFIED
+              </span>
+              <span id="casinoProofStrip" class="text-[#9CA3AF] truncate tracking-wide">HASH: AWAITING SPIN · NONCE #0 · VERIFIED</span>
             </div>
-            <div class="p-2 bg-[#0D141A] border border-[#38BDF8]/60">
-              <div class="flex justify-between font-bold text-[#38BDF8]"><span>UNCOMMON</span><span>25%</span></div>
-              <div class="text-[#EDEBE4] mt-1">+175 EM</div>
-              <div class="text-[#9CA3AF] text-[9px]">Lapis &amp; Gold Cache</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label for="casinoClientSeedInput" class="text-[#6B7280] uppercase tracking-widest text-[9px]">SEED</label>
+              <input id="casinoClientSeedInput" type="text" value="chibi-realm-v1" maxlength="32"
+                class="w-28 px-2.5 py-1 bg-[#090A0D] border border-white/20 text-[#F8FAFC] font-mono text-[10px] rounded-full focus:border-[#E2FD52] outline-none transition-colors" />
+              <button type="button" onclick="toggleCasinoOddsTable()"
+                class="casino-chrome-btn px-3 py-1 text-[#E2E8F0] hover:text-[#E2FD52] font-bold tracking-wider uppercase cursor-pointer">
+                DROP ODDS ▾
+              </button>
             </div>
-            <div class="p-2 bg-[#0B181C] border border-[#22D3EE]/60">
-              <div class="flex justify-between font-bold text-[#22D3EE]"><span>RARE</span><span>15%</span></div>
-              <div class="text-[#EDEBE4] mt-1">2x Next Quest</div>
-              <div class="text-[#9CA3AF] text-[9px]">Diamond Multiplier</div>
-            </div>
-            <div class="p-2 bg-[#170E1F] border border-[#C084FC]/60">
-              <div class="flex justify-between font-bold text-[#C084FC]"><span>EPIC</span><span>8%</span></div>
-              <div class="text-[#EDEBE4] mt-1">+500 EM + Frame</div>
-              <div class="text-[#9CA3AF] text-[9px]">Enchanted Golden Apple</div>
-            </div>
-            <div class="p-2 bg-[#18190A] border border-[#E2FD52]/80 col-span-2 sm:col-span-1">
-              <div class="flex justify-between font-bold text-[#E2FD52]"><span>LEGENDARY</span><span>2%</span></div>
-              <div class="text-[#EDEBE4] mt-1">+1,250 EM + Decree</div>
-              <div class="text-[#9CA3AF] text-[9px]">Nether Star</div>
+          </div>
+
+          <!-- Collapsible Drop Odds Table (50% / 25% / 15% / 8% / 2%) -->
+          <div id="casinoOddsDrawer" class="hidden mt-3 pt-3 border-t border-white/10">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-[10px] tabular-nums">
+              <div class="casino-chrome-odds-card p-2.5 border border-[#6BC349]/45">
+                <div class="flex justify-between font-bold text-[#6BC349]"><span>COMMON</span><span>50%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1">+75 EM</div>
+                <div class="text-[#9CA3AF] text-[9px]">Emerald Stack</div>
+              </div>
+              <div class="casino-chrome-odds-card p-2.5 border border-[#38BDF8]/45">
+                <div class="flex justify-between font-bold text-[#38BDF8]"><span>UNCOMMON</span><span>25%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1">+175 EM</div>
+                <div class="text-[#9CA3AF] text-[9px]">Lapis &amp; Gold Cache</div>
+              </div>
+              <div class="casino-chrome-odds-card p-2.5 border border-[#22D3EE]/45">
+                <div class="flex justify-between font-bold text-[#22D3EE]"><span>RARE</span><span>15%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1">2x Next Quest</div>
+                <div class="text-[#9CA3AF] text-[9px]">Diamond Multiplier</div>
+              </div>
+              <div class="casino-chrome-odds-card p-2.5 border border-[#C084FC]/45">
+                <div class="flex justify-between font-bold text-[#C084FC]"><span>EPIC</span><span>8%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1">+500 EM + Frame</div>
+                <div class="text-[#9CA3AF] text-[9px]">Enchanted Golden Apple</div>
+              </div>
+              <div class="casino-chrome-odds-card p-2.5 border border-[#E2FD52]/70 col-span-2 sm:col-span-1">
+                <div class="flex justify-between font-bold text-[#E2FD52]"><span>LEGENDARY</span><span>2%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1">+1,250 EM + Decree</div>
+                <div class="text-[#9CA3AF] text-[9px]">Nether Star</div>
+              </div>
             </div>
           </div>
         </div>
