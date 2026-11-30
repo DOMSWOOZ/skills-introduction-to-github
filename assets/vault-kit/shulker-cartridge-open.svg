@@ -1,44 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 164" shape-rendering="crispEdges">
-  <!-- Open-Top Isometric Stepped-Voxel Minecraft Shulker Box Cartridge (Cyan Default) -->
-  <!-- Base shadow plinth -->
-  <rect x="20" y="150" width="200" height="8" fill="#09090A" opacity="0.65"/>
-  <!-- Outer dark pixel contour -->
-  <path d="M24 22 H216 V30 H224 V142 H216 V150 H24 V142 H16 V30 H24 Z" fill="#09090A"/>
-  <!-- Open Top Rim (Back Wall & Stepped Voxel Lid Lip) -->
-  <rect x="28" y="26" width="184" height="10" fill="#46869C"/>
-  <rect x="28" y="26" width="184" height="4" fill="#6BB1C7"/>
-  <!-- Deep Recessed Inner Cavity (Polaroids emerge from here) -->
-  <rect x="24" y="36" width="192" height="32" fill="#0E171D"/>
-  <rect x="28" y="40" width="184" height="24" fill="#070B0E"/>
-  <!-- Left & Right Inner Cavity Rim Bevels -->
-  <rect x="20" y="34" width="8" height="34" fill="#214654"/>
-  <rect x="212" y="34" width="8" height="34" fill="#1A3844"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200" shape-rendering="crispEdges">
+  <!-- TRUE 3/4 ISOMETRIC OPEN-TOP MINECRAFT SHULKER BOX (Master Cyan Reference) -->
+  <!-- Ground Isometric Shadow -->
+  <polygon points="130,196 22,152 130,118 238,152" fill="#060709" opacity="0.72"/>
 
-  <!-- Front Stepped-Voxel Shulker Shell Body -->
-  <rect x="20" y="64" width="200" height="78" fill="#2B5B6C"/>
-  <!-- Top Lip Highlight of Front Rim -->
-  <rect x="20" y="64" width="200" height="6" fill="#4E95AD"/>
-  <rect x="24" y="64" width="192" height="2" fill="#7AC7DE"/>
-  <!-- Shulker Shell Middle Groove Seam -->
-  <rect x="20" y="96" width="200" height="6" fill="#18343F"/>
-  <rect x="20" y="102" width="200" height="4" fill="#3B798E"/>
-  <!-- Authentic Shulker Pixel Corner Brackets / Spirals -->
-  <rect x="26" y="74" width="22" height="18" fill="#3B798E"/>
-  <rect x="30" y="78" width="14" height="10" fill="#224957"/>
-  <rect x="192" y="74" width="22" height="18" fill="#3B798E"/>
-  <rect x="196" y="78" width="14" height="10" fill="#224957"/>
-  <rect x="26" y="110" width="22" height="24" fill="#224957"/>
-  <rect x="30" y="114" width="14" height="16" fill="#3B798E"/>
-  <rect x="192" y="110" width="22" height="24" fill="#224957"/>
-  <rect x="196" y="114" width="14" height="16" fill="#3B798E"/>
-  <!-- Center Shell Panel Shading -->
-  <rect x="54" y="74" width="132" height="18" fill="#244E5D"/>
-  <rect x="54" y="110" width="132" height="24" fill="#244E5D"/>
-  <!-- Bottom Shadow Bevel -->
-  <rect x="24" y="138" width="192" height="8" fill="#17323C"/>
-  <!-- Stepped Pixel Corner Notches -->
-  <rect x="20" y="64" width="4" height="4" fill="#09090A"/>
-  <rect x="216" y="64" width="4" height="4" fill="#09090A"/>
-  <rect x="20" y="138" width="4" height="4" fill="#09090A"/>
-  <rect x="216" y="138" width="4" height="4" fill="#09090A"/>
+  <!-- Back Isometric Open Top Rim (Left-Back & Right-Back Walls) -->
+  <polygon points="130,22 24,58 34,64 130,32 226,64 236,58" fill="#46869C" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
+  <!-- Deep Dark Isometric Cavity -->
+  <polygon points="130,32 34,64 130,96 226,64" fill="#0B1318"/>
+  <polygon points="130,40 44,68 130,96 216,68" fill="#060A0D"/>
+
+  <!-- FRONT-LEFT ISOMETRIC FACE (Lighter Lit Side) -->
+  <polygon points="24,58 142,92 142,190 24,154" fill="#2B5B6C" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
+  <!-- Top Lip Highlight on Front-Left Face -->
+  <polygon points="26,60 140,93 140,101 26,68" fill="#4E95AD"/>
+  <!-- Authentic Minecraft Shulker Stepped U-Notch Seam on Front-Left Face -->
+  <path d="M26,116 L58,126 L58,104 L106,118 L106,140 L140,150 L140,160 L98,147 L98,125 L66,116 L66,138 L26,126 Z" fill="#18343F"/>
+  <path d="M26,126 L66,138 L66,116 L98,125 L98,147 L140,160 L140,165 L94,151 L94,129 L70,122 L70,144 L26,131 Z" fill="#3B798E"/>
+  <!-- Lower Inner Panel Subtle Shade -->
+  <polygon points="28,136 138,169 138,186 28,152" fill="#224957"/>
+
+  <!-- FRONT-RIGHT ISOMETRIC FACE (Shaded Side) -->
+  <polygon points="142,92 236,58 236,150 142,190" fill="#1F4350" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
+  <!-- Top Lip Highlight on Front-Right Face -->
+  <polygon points="144,93 234,60 234,68 144,101" fill="#376F82"/>
+  <!-- Authentic Minecraft Shulker Stepped U-Notch Seam on Front-Right Face -->
+  <path d="M144,150 L172,139 L172,116 L208,102 L208,125 L234,115 L234,124 L202,137 L202,114 L178,123 L178,146 L144,159 Z" fill="#122730"/>
+  <path d="M144,159 L178,146 L178,123 L202,114 L202,137 L234,124 L234,129 L198,143 L198,120 L182,126 L182,149 L144,164 Z" fill="#2B5B6C"/>
+  <!-- Lower Inner Panel Shade -->
+  <polygon points="145,168 233,133 233,148 145,186" fill="#17333E"/>
 </svg>
