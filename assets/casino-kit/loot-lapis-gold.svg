@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Pixel-Art Lapis Lazuli + Gold Ingot Cache -->
+  <!-- Lapis Gem (Upper Left) -->
+  <path d="M3 1 H8 V2 H10 V6 H9 V9 H6 V10 H2 V8 H1 V4 H2 V2 H3 Z" fill="#09090A"/>
+  <rect x="3" y="2" width="5" height="7" fill="#1D4ED8"/>
+  <rect x="2" y="4" width="7" height="4" fill="#2563EB"/>
+  <rect x="4" y="3" width="3" height="3" fill="#60A5FA"/>
+  <rect x="4" y="3" width="1" height="1" fill="#DBEAFE"/>
+  <!-- Gold Ingot (Lower Right) -->
+  <path d="M7 9 H13 V10 H15 V14 H14 V15 H7 V14 H6 V10 H7 Z" fill="#09090A"/>
+  <rect x="7" y="10" width="7" height="4" fill="#D97706"/>
+  <rect x="8" y="10" width="5" height="2" fill="#FACC15"/>
+  <rect x="8" y="10" width="3" height="1" fill="#FEF08A"/>
+</svg>
