@@ -4754,8 +4754,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     }
 
-    // Collision-Free Pin Labels with Dark Recessed Tag Plates
-    function drawCollisionFreeLandmarks(ctx, landmarks, mode, selectedId, worldToScreen) {
+    // Collision-Free Pin Labels with Dark Recessed Tag Plates + Viewport Culling
+    function drawCollisionFreeLandmarks(ctx, landmarks, mode, selectedId, worldToScreen, canvasW, canvasH) {
       const placedBoxes = [];
       const overlaps = (box) => placedBoxes.some(b =>
         box.x < b.x + b.w && box.x + box.w > b.x && box.y < b.y + b.h && box.y + box.h > b.y
@@ -4766,6 +4766,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       sorted.forEach(lm => {
         const pt = projectCoord(lm, mode);
         const { sx, sy } = worldToScreen(pt.x, pt.z);
+        if (sx < -60 || sx > canvasW + 60 || sy < -40 || sy > canvasH + 40) return;
         const isSelected = lm.id === selectedId;
         const dimNorm = (lm.dim || 'Overworld').toLowerCase();
         const pinColor = dimNorm.includes('nether') ? '#EF4444' : dimNorm.includes('end') ? '#A855F7' : '#6BC349';
@@ -5410,7 +5411,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       // Plot Landmarks with Collision-Free Tag Plates
       if (radarState.layers.pins) {
-        drawCollisionFreeLandmarks(ctx, state.landmarks, radarState.mode, radarState.selectedId, worldToScreen);
+        drawCollisionFreeLandmarks(ctx, state.landmarks, radarState.mode, radarState.selectedId, worldToScreen, w, h);
       }
 
       // Draw Distance Measure & Territory Polygon Overlays
