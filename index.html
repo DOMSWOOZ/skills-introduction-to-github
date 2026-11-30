@@ -674,14 +674,23 @@
       position: relative;
       cursor: pointer;
       outline: none;
+      transform-origin: center center;
+      transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 220ms ease;
+      will-change: transform;
+    }
+    .dossier-stack:hover,
+    .dossier-stack:focus-visible,
+    .dossier-stack.is-active {
+      z-index: 35 !important;
+      transform: scale(1.09) translate3d(0, -4px, 0);
     }
     .dossier-front {
       position: relative;
       z-index: 3;
       background: #23252B;
       border: 2px solid #09090A;
-      box-shadow: inset 3px 3px 0 #4B4F5A, inset -3px -3px 0 #111215;
-      transition: border-color 180ms ease, box-shadow 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72), inset 3px 3px 0 #4B4F5A, inset -3px -3px 0 #111215;
+      transition: border-color 180ms ease, box-shadow 240ms ease, transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .dossier-peek-2,
     .dossier-peek-3 {
@@ -689,42 +698,44 @@
       inset: 0;
       background: #1B1D22;
       border: 2px solid #09090A;
-      box-shadow: inset 2px 2px 0 #393C44, inset -2px -2px 0 #0E0F12;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65), inset 2px 2px 0 #393C44, inset -2px -2px 0 #0E0F12;
       pointer-events: none;
       will-change: transform, opacity;
       transform-origin: center left;
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, border-color 180ms ease;
+      transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease, border-color 180ms ease, box-shadow 220ms ease;
     }
     .dossier-peek-2 {
       z-index: 2;
       opacity: 0.96;
-      transform: translate3d(14px, 4px, 0) rotate(2deg);
+      transform: translate3d(16px, 5px, 0) rotate(1.8deg);
     }
     .dossier-peek-3 {
       z-index: 1;
       opacity: 0.9;
-      transform: translate3d(26px, 8px, 0) rotate(4deg);
+      transform: translate3d(30px, 10px, 0) rotate(3.6deg);
     }
     .dossier-stack:hover .dossier-front,
     .dossier-stack:focus-visible .dossier-front,
     .dossier-stack.is-active .dossier-front {
       border-color: #E2FD52;
-      box-shadow: 0 0 24px rgba(226, 253, 82, 0.55), inset 3px 3px 0 #4B4F5A, inset -3px -3px 0 #111215;
+      box-shadow: 0 0 34px rgba(226, 253, 82, 0.68), 0 18px 36px rgba(0, 0, 0, 0.85), inset 3px 3px 0 #5C6270, inset -3px -3px 0 #111215;
       transform: translate3d(0, -2px, 0);
     }
     .dossier-stack:hover .dossier-peek-2,
     .dossier-stack:focus-visible .dossier-peek-2,
     .dossier-stack.is-active .dossier-peek-2 {
       opacity: 1;
-      border-color: rgba(226, 253, 82, 0.72);
-      transform: translate3d(28px, -2px, 0) rotate(3deg);
+      border-color: rgba(226, 253, 82, 0.78);
+      box-shadow: 0 0 18px rgba(226, 253, 82, 0.35), 0 12px 24px rgba(0, 0, 0, 0.75);
+      transform: translate3d(32px, -2px, 0) rotate(3.4deg);
     }
     .dossier-stack:hover .dossier-peek-3,
     .dossier-stack:focus-visible .dossier-peek-3,
     .dossier-stack.is-active .dossier-peek-3 {
       opacity: 0.96;
-      border-color: rgba(107, 195, 73, 0.72);
-      transform: translate3d(48px, 2px, 0) rotate(6deg);
+      border-color: rgba(107, 195, 73, 0.78);
+      box-shadow: 0 0 14px rgba(107, 195, 73, 0.3), 0 10px 20px rgba(0, 0, 0, 0.7);
+      transform: translate3d(56px, 3px, 0) rotate(6.2deg);
     }
     @keyframes holoNodePulse {
       0%, 100% { transform: scale(1); opacity: 0.92; }
@@ -739,17 +750,17 @@
       filter: drop-shadow(0 0 10px rgba(226, 253, 82, 0.95));
     }
     .dossier-paperclip-lift {
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
       will-change: transform;
     }
     .dossier-stack:hover .dossier-paperclip-lift,
     .dossier-stack:focus-visible .dossier-paperclip-lift,
     .dossier-stack.is-active .dossier-paperclip-lift {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
     }
     .dossier-chassis-active-img {
       opacity: 0;
-      transition: opacity 180ms ease;
+      transition: opacity 200ms ease;
     }
     .dossier-stack:hover .dossier-chassis-active-img,
     .dossier-stack:focus-visible .dossier-chassis-active-img,
@@ -757,13 +768,22 @@
       opacity: 1;
     }
     .dossier-telemetry-float {
-      opacity: 1;
-      transition: border-color 180ms ease;
+      opacity: 0;
+      transform: translate3d(-6px, 0, 0);
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
     }
     .dossier-stack:hover .dossier-telemetry-float,
     .dossier-stack:focus-visible .dossier-telemetry-float,
     .dossier-stack.is-active .dossier-telemetry-float {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
       border-color: #E2FD52;
+    }
+    .holo-terrain-stage,
+    .holo-grid-overlay {
+      transition: transform 220ms ease-out;
+      will-change: transform;
     }
     #archiveLightboxBackdrop {
       opacity: 0;
@@ -1505,12 +1525,26 @@
           </div>
           <form onsubmit="handleAddArchiveCapture(event)" class="p-4 flex flex-col gap-3 font-mono text-xs">
             <div>
-              <label class="micro-label block mb-1">Screenshot / Photo * (Auto-compressed ≤ 1200px)</label>
-              <input type="file" id="archiveFileInput" accept="image/*" required onchange="handleArchiveFilePreview(event)"
-                class="ore-slot ui-input w-full px-2.5 py-2 text-xs font-mono rounded-none" />
-              <div id="archiveUploadPreviewWrap" class="hidden mt-2 border border-white/15 bg-[#09090A] p-1.5">
-                <img id="archiveUploadPreviewImg" src="" alt="Preview" class="h-32 w-full object-cover block" />
-                <div id="archiveUploadSizeInfo" class="text-[10px] text-[#6BC349] mt-1"></div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="micro-label">Screenshot / Photo * (Auto-Scans In-Game Coordinates)</label>
+                <span class="text-[9px] text-[#6BC349] uppercase">DRAG · CLICK · CTRL+V</span>
+              </div>
+              <input type="file" id="archiveFileInput" accept="image/*" class="hidden" onchange="handleArchiveFilePreview(event)" />
+              <div id="archiveDropZone"
+                onclick="document.getElementById('archiveFileInput').click()"
+                ondragover="event.preventDefault(); this.classList.add('border-[#E2FD52]','bg-[#1E2218]');"
+                ondragleave="this.classList.remove('border-[#E2FD52]','bg-[#1E2218]');"
+                ondrop="handleArchiveFileDrop(event)"
+                class="ore-slot border-2 border-dashed border-white/25 hover:border-[#6BC349] p-4 text-center cursor-pointer transition-colors duration-150 rounded-none">
+                <div class="font-mc-ten text-sm text-[#EDEBE4] uppercase">DROP MINECRAFT SCREENSHOT HERE</div>
+                <div class="text-[10px] text-[#9CA3AF] mt-1">Keep <span class="text-[#6BC349]">Show Coordinates</span> ON in-game — X / Y / Z auto-fills automatically</div>
+              </div>
+              <div id="archiveUploadPreviewWrap" class="hidden mt-2 border-2 border-[#09090A] bg-[#09090A] p-1.5">
+                <img id="archiveUploadPreviewImg" src="" alt="Preview" class="h-36 w-full object-cover block" />
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5 px-1">
+                  <div id="archiveUploadSizeInfo" class="text-[10px] text-[#9CA3AF]"></div>
+                  <div id="archiveOcrStatusBadge" class="text-[10px] font-bold text-[#E2FD52]"></div>
+                </div>
               </div>
             </div>
             <div>
@@ -6601,32 +6635,34 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveLightbox('${safeId}',0);}">
 
           ${hasStack ? `
-            <!-- 2 Modular Peeking Cards (dossier-peeking-card.svg + paperclip-clamp.svg) -->
-            <div class="dossier-peek-3 rounded-none p-1.5 overflow-hidden" style="background-image:url('/assets/archive-kit/dossier/dossier-peeking-card.svg');background-size:100% 100%;">
-              <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-55 block border border-[#09090A]" />
+            <!-- 2 Modular Peeking Cards (each with its own wire paperclip!) -->
+            <div class="dossier-peek-3 rounded-none p-2 overflow-visible" style="background-image:url('/assets/archive-kit/dossier/dossier-peeking-card.svg');background-size:100% 100%;">
+              <img src="/assets/archive-kit/hardware/paperclip-clamp.svg" alt="" aria-hidden="true" class="pointer-events-none absolute -top-2.5 right-4 z-20 w-4 h-6 block opacity-80" />
+              <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-65 block border border-[#09090A]" />
             </div>
-            <div class="dossier-peek-2 rounded-none p-1.5 overflow-hidden" style="background-image:url('/assets/archive-kit/dossier/dossier-peeking-card.svg');background-size:100% 100%;">
-              <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-75 block border border-[#09090A]" />
+            <div class="dossier-peek-2 rounded-none p-2 overflow-visible" style="background-image:url('/assets/archive-kit/dossier/dossier-peeking-card.svg');background-size:100% 100%;">
+              <img src="/assets/archive-kit/hardware/paperclip-clamp.svg" alt="" aria-hidden="true" class="pointer-events-none absolute -top-2.5 right-4 z-20 w-4 h-6 block opacity-90" />
+              <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-80 block border border-[#09090A]" />
             </div>
           ` : ''}
 
-          <!-- Front Dossier Card (dossier-chassis-default.svg + dossier-chassis-active.svg overlay) -->
+          <!-- Front Dossier Card (Clean Unobstructed Photo at Rest; Telemetry Reveals on Active/Hover) -->
           <div class="dossier-front rounded-none p-2.5">
             <img src="/assets/archive-kit/dossier/dossier-chassis-default.svg" alt="" aria-hidden="true"
               class="pointer-events-none absolute inset-0 w-full h-full object-fill z-0" />
             <img src="/assets/archive-kit/dossier/dossier-chassis-active.svg" alt="" aria-hidden="true"
               class="dossier-chassis-active-img pointer-events-none absolute inset-0 w-full h-full object-fill z-0" />
 
-            <!-- Extracted Metallic Wire Paperclip Clamps (Lifts -2px on hover/active) -->
+            <!-- Extracted Metallic Wire Paperclip Clamp (Lifts -2px on hover/active) -->
             <img src="/assets/archive-kit/hardware/paperclip-clamp.svg" alt="" aria-hidden="true"
-              class="dossier-paperclip-lift pointer-events-none absolute -top-2.5 right-5 z-30 w-5 h-7 block" />
+              class="dossier-paperclip-lift pointer-events-none absolute -top-3 right-5 z-30 w-5 h-7 block" />
 
-            <!-- Main Photo Viewport -->
-            <div class="relative z-10 h-36 bg-[#09090A] overflow-hidden border-2 border-[#09090A]">
+            <!-- Main Photo Viewport (Clean & Uncluttered!) -->
+            <div class="relative z-10 h-40 bg-[#09090A] overflow-hidden border-2 border-[#09090A]">
               <img src="${lead.src}" alt="${lead.title}" class="w-full h-full object-cover block" />
 
-              <!-- Extracted 38x38px Item Sprite Socket + Telemetry Plate HUD -->
-              <div class="absolute top-1.5 left-1.5 right-1.5 z-20 flex items-start gap-1.5 pointer-events-none">
+              <!-- Top-Left 38x38px Item Sprite Socket + Active-Only Telemetry HUD Plate -->
+              <div class="absolute top-1.5 left-1.5 right-1.5 z-20 flex items-start gap-2 pointer-events-none">
                 <div class="relative w-[38px] h-[38px] shrink-0 flex items-center justify-center">
                   <img src="/assets/archive-kit/hardware/item-sprite-socket.svg" alt="" aria-hidden="true"
                     class="absolute inset-0 w-full h-full block" />
@@ -6638,17 +6674,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   <div class="text-[#6BC349] font-bold truncate">LOC: ${album.label}</div>
                 </div>
               </div>
-
-              <!-- Photo Count Badge -->
-              <div class="absolute bottom-1.5 right-1.5 bg-[#09090A]/92 border border-[#6BC349] px-1.5 py-0.5 font-mojangles text-[10px] text-[#6BC349] tabular-nums rounded-none">
-                ${String(album.items.length).padStart(2, '0')} ${album.items.length === 1 ? 'PHOTO' : 'PHOTOS'}
-              </div>
             </div>
 
             <!-- Bottom Nameplate Directly Inside Extracted Chassis Slot -->
             <div class="relative z-10 pt-2 pb-0.5 px-1.5 flex items-center justify-between gap-2 font-mono">
               <span class="text-xs font-bold uppercase tracking-wider text-[#EDEBE4] truncate">LOC: ${album.label}</span>
-              <span class="text-[10px] text-[#6BC349] shrink-0 tabular-nums">#${String(idx + 1).padStart(2, '0')}</span>
+              ${album.items.length > 1 ? `<span class="text-[10px] text-[#6BC349] shrink-0 tabular-nums">${album.items.length}×</span>` : ''}
             </div>
           </div>
         </div>
@@ -6765,12 +6796,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         }
       }
 
-      // Position the 4 primary Dossier Stacks around the 4 perimeter quadrants so the center map stays open!
+      // Staggered Asymmetric Flow Concept 4 Positions (Natural visual flow, NOT rigid 4-corner grid!)
       const quadPositions = [
-        'pointer-events-auto absolute top-12 left-6 w-[255px] xl:w-[290px]',
-        'pointer-events-auto absolute top-12 right-14 w-[255px] xl:w-[290px]',
-        'pointer-events-auto absolute bottom-7 left-8 w-[255px] xl:w-[290px]',
-        'pointer-events-auto absolute bottom-7 right-12 w-[255px] xl:w-[290px]'
+        'pointer-events-auto absolute top-14 left-[4%] w-[275px] xl:w-[310px]',
+        'pointer-events-auto absolute top-16 right-[7%] w-[265px] xl:w-[295px]',
+        'pointer-events-auto absolute bottom-8 left-[9%] w-[265px] xl:w-[295px]',
+        'pointer-events-auto absolute bottom-10 right-[5%] w-[275px] xl:w-[305px]'
       ];
       const holoLayer = document.getElementById('archiveHoloCardsLayer');
       if (holoLayer) {
@@ -6778,6 +6809,27 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       if (gridView) {
         gridView.innerHTML = albums.map((alb, idx) => renderDossierCardHtml(alb, idx)).join('');
+      }
+
+      // Bind subtle interactive mouse-parallax on the Holo-Table once
+      const holoStage = document.getElementById('archiveHoloView');
+      if (holoStage && !holoStage.dataset.parallaxBound) {
+        holoStage.dataset.parallaxBound = '1';
+        holoStage.addEventListener('mousemove', (e) => {
+          const r = holoStage.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          const terrainImg = holoStage.querySelector('.holo-terrain-stage');
+          const gridImg = holoStage.querySelector('.holo-grid-overlay');
+          if (terrainImg) terrainImg.style.transform = `scale(1.03) translate3d(${(-nx * 8).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0)`;
+          if (gridImg) gridImg.style.transform = `scale(1.02) translate3d(${(-nx * 4).toFixed(1)}px, ${(-ny * 3).toFixed(1)}px, 0)`;
+        });
+        holoStage.addEventListener('mouseleave', () => {
+          const terrainImg = holoStage.querySelector('.holo-terrain-stage');
+          const gridImg = holoStage.querySelector('.holo-grid-overlay');
+          if (terrainImg) terrainImg.style.transform = 'scale(1) translate3d(0,0,0)';
+          if (gridImg) gridImg.style.transform = 'scale(1) translate3d(0,0,0)';
+        });
       }
 
       if (!archiveUiState.eventsBound) {
@@ -6901,6 +6953,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function openArchiveUploadModal() {
       archiveUiState.pendingCompressedDataUrl = null;
       document.getElementById('archiveUploadPreviewWrap')?.classList.add('hidden');
+      const badge = document.getElementById('archiveOcrStatusBadge');
+      if (badge) badge.textContent = '';
       document.getElementById('archiveUploadModal')?.classList.remove('hidden');
       playUiSound('drawer_open');
     }
@@ -6910,9 +6964,104 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       playUiSound('click');
     }
 
-    function handleArchiveFilePreview(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+    // Lazy-load Tesseract.js only when a player drops/pastes a screenshot (0 KB impact on normal page load!)
+    let tesseractLoadPromise = null;
+    function ensureTesseractLoaded() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractLoadPromise) return tesseractLoadPromise;
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      return tesseractLoadPromise;
+    }
+
+    function parseMinecraftCoordsFromText(raw) {
+      if (!raw) return null;
+      const clean = raw.replace(/[OolI|]/g, (ch) => (ch === 'O' || ch === 'o' ? '0' : '1'));
+      // Match "Position: 915, 63, -295" or "XYZ: 915 / 63 / -295" or 3 comma/space-separated integers
+      const mPos = clean.match(/(?:pos(?:ition)?|xyz)\s*[:;]?\s*(-?\d{1,5})\s*[,/\s]+\s*(-?\d{1,3})\s*[,/\s]+\s*(-?\d{1,5})/i);
+      if (mPos) return { x: Number(mPos[1]), y: Number(mPos[2]), z: Number(mPos[3]) };
+      const mTriple = clean.match(/(-?\d{1,5})\s*,\s*(-?\d{1,3})\s*,\s*(-?\d{1,5})/);
+      if (mTriple) return { x: Number(mTriple[1]), y: Number(mTriple[2]), z: Number(mTriple[3]) };
+      return null;
+    }
+
+    async function autoExtractCoordsFromScreenshot(img, fileName = '') {
+      const badge = document.getElementById('archiveOcrStatusBadge');
+      const applyFound = (coords, sourceLabel) => {
+        const xEl = document.getElementById('archiveXInput');
+        const yEl = document.getElementById('archiveYInput');
+        const zEl = document.getElementById('archiveZInput');
+        if (xEl) xEl.value = String(coords.x);
+        if (yEl) yEl.value = String(coords.y);
+        if (zEl) zEl.value = String(coords.z);
+        if (badge) {
+          badge.className = 'text-[10px] font-bold text-[#6BC349]';
+          badge.textContent = `✓ AUTO-DETECTED (${sourceLabel}): ${coords.x}, ${coords.y}, ${coords.z}`;
+        }
+        playUiSound('coin');
+      };
+
+      // Instant check #1: filename coordinates (e.g. citadel_915_63_-295.png)
+      const fnMatch = fileName.match(/(-?\d{2,5})[_\s,]+(-?\d{1,3})[_\s,]+(-?\d{2,5})/);
+      if (fnMatch) {
+        applyFound({ x: Number(fnMatch[1]), y: Number(fnMatch[2]), z: Number(fnMatch[3]) }, 'FILENAME');
+        return;
+      }
+
+      if (badge) {
+        badge.className = 'text-[10px] font-bold text-[#E2FD52]';
+        badge.textContent = '🔍 SCANNING MINECRAFT HUD FOR COORDINATES...';
+      }
+
+      try {
+        // Crop top-left 45% x 26% HUD strip where Minecraft Bedrock renders "Position: X, Y, Z"
+        const cropW = Math.round(img.width * 0.45);
+        const cropH = Math.round(img.height * 0.26);
+        const scale = 2.5;
+        const ocrCanvas = document.createElement('canvas');
+        ocrCanvas.width = Math.round(cropW * scale);
+        ocrCanvas.height = Math.round(cropH * scale);
+        const octx = ocrCanvas.getContext('2d');
+        octx.imageSmoothingEnabled = false;
+        octx.drawImage(img, 0, 0, cropW, cropH, 0, 0, ocrCanvas.width, ocrCanvas.height);
+
+        // High-contrast threshold isolating Minecraft's bright white HUD font
+        const imgData = octx.getImageData(0, 0, ocrCanvas.width, ocrCanvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          const isText = lum > 195;
+          const v = isText ? 0 : 255; // black text on white for highest Tesseract accuracy
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        octx.putImageData(imgData, 0, 0);
+
+        const Tesseract = await ensureTesseractLoaded();
+        const res = await Tesseract.recognize(ocrCanvas, 'eng', {
+          tessedit_char_whitelist: 'PositionXYZ:,-0123456789/ '
+        });
+        const parsed = parseMinecraftCoordsFromText(res && res.data && res.data.text);
+        if (parsed) {
+          applyFound(parsed, 'HUD OCR');
+        } else if (badge) {
+          badge.className = 'text-[10px] text-[#9CA3AF]';
+          badge.textContent = 'ℹ NO HUD COORDS FOUND — ENTER X / Y / Z BELOW';
+        }
+      } catch (err) {
+        if (badge) {
+          badge.className = 'text-[10px] text-[#9CA3AF]';
+          badge.textContent = 'ℹ ENTER X / Y / Z MANUALLY';
+        }
+      }
+    }
+
+    function processArchiveImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
@@ -6932,13 +7081,45 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           archiveUiState.pendingCompressedDataUrl = dataUrl;
           const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
           document.getElementById('archiveUploadPreviewImg').src = dataUrl;
-          document.getElementById('archiveUploadSizeInfo').textContent = `Compressed to ${cw}×${ch}px (~${kb} KB WebP/JPEG)`;
+          document.getElementById('archiveUploadSizeInfo').textContent = `${cw}×${ch}px · ~${kb} KB WebP`;
           document.getElementById('archiveUploadPreviewWrap').classList.remove('hidden');
+          // Kick off automatic in-screenshot coordinate OCR!
+          autoExtractCoordsFromScreenshot(img, file.name || '');
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
+
+    function handleArchiveFilePreview(e) {
+      const file = e.target.files && e.target.files[0];
+      processArchiveImageFile(file);
+    }
+
+    function handleArchiveFileDrop(e) {
+      e.preventDefault();
+      const dz = document.getElementById('archiveDropZone');
+      if (dz) dz.classList.remove('border-[#E2FD52]', 'bg-[#1E2218]');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      processArchiveImageFile(file);
+    }
+
+    // Support Ctrl+V pasting screenshots directly into the open + Log Recon Capture modal!
+    window.addEventListener('paste', (e) => {
+      const modal = document.getElementById('archiveUploadModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            processArchiveImageFile(file);
+            return;
+          }
+        }
+      }
+    });
 
     function handleAddArchiveCapture(e) {
       e.preventDefault();
