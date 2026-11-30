@@ -678,18 +678,18 @@
     .dossier-front {
       position: relative;
       z-index: 3;
-      background: #232428;
+      background: #2A2C32;
       border: 2px solid #09090A;
-      box-shadow: inset 2px 2px 0 #3E4046, inset -2px -2px 0 #121316;
+      box-shadow: inset 2px 2px 0 #484B54, inset -2px -2px 0 #141518;
       transition: border-color 180ms ease, box-shadow 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .dossier-peek-2,
     .dossier-peek-3 {
       position: absolute;
       inset: 0;
-      background: #1C1D21;
+      background: #1F2126;
       border: 2px solid #09090A;
-      box-shadow: inset 2px 2px 0 #34363C, inset -2px -2px 0 #0F1012;
+      box-shadow: inset 2px 2px 0 #3C3F47, inset -2px -2px 0 #111215;
       pointer-events: none;
       will-change: transform, opacity;
       transform-origin: center left;
@@ -697,34 +697,34 @@
     }
     .dossier-peek-2 {
       z-index: 2;
-      opacity: 0.94;
-      transform: translate3d(12px, 3px, 0) scale(0.96) rotate(1deg);
+      opacity: 0.96;
+      transform: translate3d(16px, 6px, 0) scale(0.96) rotate(2deg);
     }
     .dossier-peek-3 {
       z-index: 1;
-      opacity: 0.82;
-      transform: translate3d(24px, 6px, 0) scale(0.92) rotate(2deg);
+      opacity: 0.88;
+      transform: translate3d(30px, 12px, 0) scale(0.92) rotate(4deg);
     }
     .dossier-stack:hover .dossier-front,
     .dossier-stack:focus-visible .dossier-front,
     .dossier-stack.is-active .dossier-front {
       border-color: #E2FD52;
-      box-shadow: 0 0 20px rgba(226, 253, 82, 0.45), inset 2px 2px 0 #3E4046, inset -2px -2px 0 #121316;
+      box-shadow: 0 0 22px rgba(226, 253, 82, 0.55), inset 2px 2px 0 #484B54, inset -2px -2px 0 #141518;
       transform: translate3d(0, -2px, 0);
     }
     .dossier-stack:hover .dossier-peek-2,
     .dossier-stack:focus-visible .dossier-peek-2,
     .dossier-stack.is-active .dossier-peek-2 {
       opacity: 1;
-      border-color: rgba(226, 253, 82, 0.65);
-      transform: translate3d(20px, 2px, 0) scale(0.97) rotate(2deg);
+      border-color: rgba(226, 253, 82, 0.7);
+      transform: translate3d(26px, 4px, 0) scale(0.97) rotate(3deg);
     }
     .dossier-stack:hover .dossier-peek-3,
     .dossier-stack:focus-visible .dossier-peek-3,
     .dossier-stack.is-active .dossier-peek-3 {
       opacity: 0.96;
-      border-color: rgba(107, 195, 73, 0.65);
-      transform: translate3d(40px, 6px, 0) scale(0.94) rotate(4deg);
+      border-color: rgba(107, 195, 73, 0.7);
+      transform: translate3d(48px, 10px, 0) scale(0.94) rotate(5.5deg);
     }
     .dossier-telemetry-float {
       opacity: 0;
@@ -1341,7 +1341,7 @@
     </section>
 
     <!-- ==================== TAB 4: SPATIAL RECON DOSSIER ARCHIVE (FLOW CONCEPT 4) ==================== -->
-    <section id="view-gallery" class="hidden flex flex-col gap-3 pt-2">
+    <section id="view-gallery" class="hidden flex flex-col gap-3 pt-4">
 
       <!-- Compact Stepped-Voxel Archive Command Bar -->
       <div class="bg-[#121214] border-2 border-[#09090A] p-2 rounded-none" style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
@@ -1380,10 +1380,10 @@
       </div>
 
       <!-- MODE 1: SPATIAL HOLO-TABLE (Desktop/Tablet, auto-collapses to Grid on narrow mobile portrait) -->
-      <div id="archiveHoloView" class="hidden md:block relative border-2 border-[#09090A] bg-[#0B0B0C] min-h-[640px] overflow-hidden rounded-none"
+      <div id="archiveHoloView" class="hidden md:block relative border-2 border-[#09090A] bg-[#0D2430] min-h-[680px] overflow-hidden rounded-none"
         style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
-        <!-- Dark Topographic Realm Map Backdrop + Glowing Coordinate Nodes -->
-        <canvas id="archiveHoloCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+        <!-- Full-Bleed Dark Topographic Realm Map Backdrop + Glowing Coordinate Nodes -->
+        <canvas id="archiveHoloMapCanvas" class="absolute inset-0 w-full h-full block"></canvas>
 
         <!-- Animated SVG Vector Tether Layer (Marching-Ants Dashed Lines) -->
         <svg id="archiveTetherSvg" class="pointer-events-none absolute inset-0 w-full h-full z-10"></svg>
@@ -6438,6 +6438,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!Array.isArray(state.archive) || state.archive.length === 0) {
         state.archive = JSON.parse(JSON.stringify(DEFAULT_STATE.archive));
       }
+      // Auto-migrate any cached merged zone labels into 4 distinct corner dossiers
+      state.archive.forEach(item => {
+        if (item.id === 'arc-rob-zombie-iv' && (!item.zoneLabel || item.zoneLabel.includes('ROSE'))) {
+          item.zoneLabel = 'PADDOCK';
+          item.category = 'farm';
+        } else if (item.id === 'arc-rose-window' && (!item.zoneLabel || item.zoneLabel.includes('PADDOCK'))) {
+          item.zoneLabel = 'ROSE WINDOW';
+          item.category = 'citadel';
+        }
+      });
       return state.archive;
     }
 
@@ -6552,36 +6562,36 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           onclick="openArchiveLightbox('${safeId}', 0)"
           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openArchiveLightbox('${safeId}',0);}">
 
-          <!-- 2 Angled Peeking Background Dossier Cards -->
-          <div class="dossier-peek-3 rounded-none overflow-hidden">
-            <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-40" />
+          <!-- 2 Clearly Visible Angled Peeking Background Photo Frames -->
+          <div class="dossier-peek-3 rounded-none p-1.5 overflow-hidden">
+            <img src="${peek3.src}" alt="" class="w-full h-full object-cover opacity-50 block border border-[#09090A]" />
           </div>
-          <div class="dossier-peek-2 rounded-none overflow-hidden">
-            <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-60" />
+          <div class="dossier-peek-2 rounded-none p-1.5 overflow-hidden">
+            <img src="${peek2.src}" alt="" class="w-full h-full object-cover opacity-70 block border border-[#09090A]" />
           </div>
 
           <!-- Front Physical Recon Dossier Card (Thick Beveled Metallic-Slate Frame) -->
-          <div class="dossier-front rounded-none p-1.5">
-            <!-- Dual Metallic Paperclip Accents on Top Edge -->
-            <div class="pointer-events-none absolute -top-1 right-5 z-30 flex items-center gap-1.5">
-              <div class="w-2.5 h-6 border-x-2 border-b-2 border-[#D0D1D4] bg-[#8C8D90]/40"></div>
-              <div class="w-2 h-4 border-x-2 border-b-2 border-[#9CA3AF] bg-[#6B7280]/35"></div>
-            </div>
-
-            <!-- Prominent 36x36px Top-Left Minecraft Item Sprite Socket -->
-            <div class="absolute -top-2.5 -left-2.5 z-30 w-9 h-9 rounded-none border-2 border-[#09090A] bg-[#141518] flex items-center justify-center"
-              style="box-shadow: inset 1px 1px 0 #3E4046, inset -1px -1px 0 #09090A;">
-              <img src="${spriteMeta.src}" alt="" class="w-6 h-6 pixel-art object-contain" />
+          <div class="dossier-front rounded-none p-2">
+            <!-- Solid Metallic Paperclip Tabs Clipping the Top Edge -->
+            <div class="pointer-events-none absolute -top-2 right-6 z-30 flex items-center gap-2">
+              <div class="w-3 h-6 bg-[#7A7E87] border border-[#09090A]" style="box-shadow: inset 1px 1px 0 #B0B4BD, inset -1px -1px 0 #484B54;"></div>
+              <div class="w-2.5 h-5 bg-[#7A7E87] border border-[#09090A]" style="box-shadow: inset 1px 1px 0 #B0B4BD, inset -1px -1px 0 #484B54;"></div>
             </div>
 
             <!-- Main Photo Viewport -->
             <div class="relative h-36 bg-[#09090A] overflow-hidden border-2 border-[#09090A]">
               <img src="${lead.src}" alt="${lead.title}" class="w-full h-full object-cover block" />
 
-              <!-- Floating Dark Coordinate Plate Overlapping Top of Screenshot (Reveals on Hover / Active) -->
-              <div class="dossier-telemetry-float pointer-events-none absolute top-1.5 left-8 right-1.5 z-20 bg-[#09090A]/95 border border-[#E2FD52] px-2 py-1 font-mono text-[9px] leading-tight text-[#E2FD52] tabular-nums rounded-none">
-                <div class="font-bold">${coordText}</div>
-                <div class="text-[#EDEBE4] truncate">LOC: ${album.label}</div>
+              <!-- Top-Left 38x38px Recessed Minecraft Item Sprite Box + Floating Dark Telemetry Plate Beside It -->
+              <div class="absolute top-1.5 left-1.5 right-1.5 z-20 flex items-start gap-1.5 pointer-events-none">
+                <div class="w-[38px] h-[38px] shrink-0 rounded-none border-2 border-[#09090A] bg-[#141518] flex items-center justify-center"
+                  style="box-shadow: inset 1px 1px 0 #3E4046, inset -1px -1px 0 #09090A;">
+                  <img src="${spriteMeta.src}" alt="" class="w-6 h-6 pixel-art object-contain" />
+                </div>
+                <div class="dossier-telemetry-float min-w-0 flex-1 bg-[#09090A]/90 border border-white/25 px-2.5 py-1 font-mono text-[11px] leading-tight text-[#EDEBE4] tabular-nums rounded-none">
+                  <div class="text-[#E2FD52] font-bold truncate">${coordText}</div>
+                  <div class="truncate">LOC: ${album.label}</div>
+                </div>
               </div>
 
               <!-- Photo Count Badge -->
@@ -6590,65 +6600,98 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               </div>
             </div>
 
-            <!-- Bottom Monospace Plate -->
-            <div class="pt-2 pb-1 px-1.5 flex flex-col gap-0.5">
-              <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
-                <span class="text-[#6BC349] font-bold uppercase truncate">LOC: ${album.label}</span>
-                <span class="text-white/45 shrink-0 tabular-nums">#${String(idx + 1).padStart(2, '0')}</span>
-              </div>
-              <div class="font-mc-ten text-sm text-[#EDEBE4] uppercase truncate leading-snug">${lead.title}</div>
+            <!-- Bottom Title Bar Directly Inside Thick Slate Frame -->
+            <div class="pt-2 pb-0.5 px-1 flex items-center justify-between gap-2 font-mono">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#EDEBE4] truncate">LOC: ${album.label}</span>
+              <span class="text-[10px] text-[#6BC349] shrink-0 tabular-nums">#${String(idx + 1).padStart(2, '0')}</span>
             </div>
           </div>
         </div>
       `;
     }
 
-    function drawArchiveHoloBackdropAndTethers(albums) {
+    function syncArchiveHoloCanvasResolution() {
       const wrap = document.getElementById('archiveHoloView');
-      const canvas = document.getElementById('archiveHoloCanvas');
-      const svg = document.getElementById('archiveTetherSvg');
-      if (!wrap || !canvas || !svg) return;
+      const canvas = document.getElementById('archiveHoloMapCanvas');
+      if (!wrap || !canvas || wrap.offsetParent === null) return null;
       const rect = wrap.getBoundingClientRect();
-      if (rect.width < 40 || rect.height < 40) return;
-
+      if (rect.width < 40 || rect.height < 40) return null;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      return { wrap, canvas, rect, dpr };
+    }
+
+    function drawArchiveHoloBackdropAndTethers(albums) {
+      const synced = syncArchiveHoloCanvasResolution();
+      const svg = document.getElementById('archiveTetherSvg');
+      if (!synced || !svg) return;
+      const { canvas, rect, dpr } = synced;
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const w = rect.width;
       const h = rect.height;
 
-      // 1. Dark Teal Ocean/Void Base + Real Overworld Map at ~45% Brightness Centered on Citadel (900, -300)
-      ctx.fillStyle = '#081219';
-      ctx.fillRect(0, 0, w, h);
-
-      const holoCenter = { x: 900, z: -300 };
-      const holoZoom = 1.65;
+      const holoCenter = { x: 900, z: -305 };
+      const holoZoom = 1.6;
       const worldToHolo = (wx, wz) => ({
         sx: w / 2 + (wx - holoCenter.x) * holoZoom,
         sy: h / 2 + (wz - holoCenter.z) * holoZoom
       });
 
+      // 1. Full-Bleed Dark Topographic Terrain & Contour Map (#0D2430 water, #16221E / #1E2824 land, rgba(107,195,73,0.22) contours)
+      const step = 8;
+      const cols = Math.ceil(w / step) + 1;
+      const rows = Math.ceil(h / step) + 1;
+      const elevGrid = new Float32Array(cols * rows);
+      for (let r = 0; r < rows; r++) {
+        const wz = holoCenter.z + (r * step - h / 2) / holoZoom;
+        for (let c = 0; c < cols; c++) {
+          const wx = holoCenter.x + (c * step - w / 2) / holoZoom;
+          elevGrid[r * cols + c] = sampleRealmElevation(wx, wz, false);
+        }
+      }
+      for (let r = 0; r < rows - 1; r++) {
+        for (let c = 0; c < cols - 1; c++) {
+          const e = elevGrid[r * cols + c];
+          const eR = elevGrid[r * cols + (c + 1)];
+          const eD = elevGrid[(r + 1) * cols + c];
+          const b = Math.floor(e * 10);
+          const isCoast = (e < 0.38) !== (eR < 0.38) || (e < 0.38) !== (eD < 0.38);
+          const isContour = b !== Math.floor(eR * 10) || b !== Math.floor(eD * 10);
+
+          ctx.fillStyle = e < 0.38 ? '#0D2430' : e < 0.62 ? '#16221E' : '#1E2824';
+          ctx.fillRect(c * step, r * step, step, step);
+
+          if (isCoast) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+            ctx.fillRect(c * step, r * step, step, 1.5);
+          } else if (isContour) {
+            ctx.fillStyle = 'rgba(107, 195, 73, 0.22)';
+            ctx.fillRect(c * step, r * step, step, 1);
+          }
+        }
+      }
+
+      // Subtle blend of real world overhead map on top for authentic coastline detail
       const dayTex = MAP_TEXTURES.overworld && MAP_TEXTURES.overworld.day;
       if (dayTex && dayTex.complete && dayTex.naturalWidth > 0) {
         const cfg = REALM_MAP_CONFIG.overworld;
         const sx = (cfg.bounds.minX - holoCenter.x) * holoZoom + w / 2;
         const sy = (cfg.bounds.minZ - holoCenter.z) * holoZoom + h / 2;
         ctx.save();
-        ctx.filter = 'brightness(0.45) contrast(1.12) saturate(0.88)';
+        ctx.globalAlpha = 0.22;
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(dayTex, sx, sy, (cfg.bounds.maxX - cfg.bounds.minX) * holoZoom, (cfg.bounds.maxZ - cfg.bounds.minZ) * holoZoom);
         ctx.restore();
-      } else {
-        ctx.save();
-        ctx.globalAlpha = 0.85;
-        drawCrispTopographicTerrain(ctx, w, h, holoCenter, holoZoom, false);
-        ctx.restore();
       }
 
-      // 2. Subtle Coordinate Grid Lines (64-block tactical grid)
+      // 2. Fine Coordinate Grid (rgba(255,255,255,0.06)) + Subtle X / Z Labels
       const gridStep = 64;
       const startX = Math.floor((holoCenter.x - w / (2 * holoZoom)) / gridStep) * gridStep;
       const endX = Math.ceil((holoCenter.x + w / (2 * holoZoom)) / gridStep) * gridStep;
@@ -6656,19 +6699,35 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const endZ = Math.ceil((holoCenter.z + h / (2 * holoZoom)) / gridStep) * gridStep;
 
       ctx.lineWidth = 1;
+      ctx.font = '9px "JetBrains Mono", monospace';
       for (let gx = startX; gx <= endX; gx += gridStep) {
         const { sx } = worldToHolo(gx, holoCenter.z);
-        ctx.strokeStyle = gx % 256 === 0 ? 'rgba(107, 195, 73, 0.22)' : 'rgba(255, 255, 255, 0.06)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
         ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+        if (gx % 128 === 0) {
+          ctx.fillStyle = 'rgba(237, 235, 228, 0.28)';
+          ctx.fillText(`X:${gx}`, sx + 4, h - 8);
+        }
       }
       for (let gz = startZ; gz <= endZ; gz += gridStep) {
         const { sy } = worldToHolo(holoCenter.x, gz);
-        ctx.strokeStyle = gz % 256 === 0 ? 'rgba(107, 195, 73, 0.22)' : 'rgba(255, 255, 255, 0.06)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
         ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+        if (gz % 128 === 0) {
+          ctx.fillStyle = 'rgba(237, 235, 228, 0.28)';
+          ctx.fillText(`Z:${gz}`, w / 2 - 22, sy - 3);
+        }
       }
 
-      // 3. Glowing 12x12px Square #6BC349 Coordinate Nodes & Animated Inner-Edge SVG Tethers
+      // 3. Glowing 14x14px Square #6BC349 Map Nodes + Animated 1.5px Dashed SVG Tether Lines
       const tetherPaths = [];
+      const fallbackNodeOffsets = [
+        { dx: -46, dy: -42 }, // Top-Left (North Lagoon)
+        { dx:  46, dy: -36 }, // Top-Right (Paddock)
+        { dx: -40, dy:  42 }, // Bottom-Left (Rose Window)
+        { dx:  44, dy:  38 }  // Bottom-Right (Y=96 Summit)
+      ];
+
       albums.slice(0, 4).forEach((alb, idx) => {
         const cardEl = document.querySelector(`#archiveHoloCardsLayer .dossier-stack[data-album-id="${alb.id}"]`);
         if (!cardEl) return;
@@ -6680,32 +6739,36 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const cardCx = (cardLeft + cardRight) / 2;
         const cardCy = (cardTop + cardBottom) / 2;
 
-        // Compute exact map node position (spread slightly if 2 albums are within 10 blocks so every node is readable)
+        // Place each glowing node near its true map coordinate with clean separation in the central map zone
         let nodePt;
         if (typeof alb.x === 'number' && typeof alb.z === 'number') {
-          nodePt = worldToHolo(alb.x, alb.z);
-          nodePt.sx = Math.max(w * 0.32, Math.min(w * 0.68, nodePt.sx));
-          nodePt.sy = Math.max(h * 0.22, Math.min(h * 0.78, nodePt.sy));
+          const raw = worldToHolo(alb.x, alb.z);
+          const off = fallbackNodeOffsets[idx] || { dx: 0, dy: 0 };
+          nodePt = {
+            sx: Math.max(w * 0.34, Math.min(w * 0.66, (raw.sx * 0.55) + ((w / 2 + off.dx) * 0.45))),
+            sy: Math.max(h * 0.24, Math.min(h * 0.76, (raw.sy * 0.55) + ((h / 2 + off.dy) * 0.45)))
+          };
         } else {
-          nodePt = { sx: w * 0.5 + (idx % 2 === 0 ? -36 : 36), sy: h * 0.5 + (idx < 2 ? -28 : 28) };
+          const off = fallbackNodeOffsets[idx] || { dx: 0, dy: 0 };
+          nodePt = { sx: w / 2 + off.dx, sy: h / 2 + off.dy };
         }
 
         const isActive = archiveUiState.hoveredAlbumId === alb.id;
 
-        // Glowing 12x12px square #6BC349 coordinate node (subtle green glow + dark border + bright center)
+        // Glowing 14x14px square #6BC349 map node (dark border + bright inner square + 12px glow)
         ctx.save();
         ctx.shadowColor = isActive ? '#E2FD52' : '#6BC349';
-        ctx.shadowBlur = isActive ? 14 : 9;
+        ctx.shadowBlur = isActive ? 16 : 12;
         ctx.fillStyle = '#09090A';
-        ctx.fillRect(nodePt.sx - 6, nodePt.sy - 6, 12, 12);
+        ctx.fillRect(nodePt.sx - 7, nodePt.sy - 7, 14, 14);
         ctx.strokeStyle = isActive ? '#E2FD52' : '#6BC349';
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(nodePt.sx - 6, nodePt.sy - 6, 12, 12);
+        ctx.strokeRect(nodePt.sx - 7, nodePt.sy - 7, 14, 14);
         ctx.fillStyle = isActive ? '#E2FD52' : '#6BC349';
-        ctx.fillRect(nodePt.sx - 3, nodePt.sy - 3, 6, 6);
+        ctx.fillRect(nodePt.sx - 4, nodePt.sy - 4, 8, 8);
         ctx.restore();
 
-        // Anchor tether from the INNER edge of the quadrant card facing the center map
+        // Anchor tether from the INNER edge of the corner dossier card straight to the map node
         const isLeftCol = cardCx < w / 2;
         const anchorX = isLeftCol ? cardRight : cardLeft;
         const anchorY = cardCy;
