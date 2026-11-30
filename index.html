@@ -1074,8 +1074,7 @@
                 <button type="button" id="toolBtn-measure" onclick="setRadarTool('measure')" title="Measure Distance & Taxicab Steps" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">📏</button>
                 <button type="button" id="toolBtn-zone" onclick="setRadarTool('zone')" title="Draw Territory Polygon (Dbl-Click to Finish)" class="p-2 text-[#EDEBE4] hover:bg-white/10 border-b border-white/15 cursor-pointer">⬡</button>
                 <button type="button" id="layerBtn-slime" onclick="toggleRadarLayer('slime')" title="Toggle Bedrock Slime Chunks" class="p-2 text-white/60 hover:text-[#6BC349] border-b border-white/15 cursor-pointer">🟩</button>
-                <button type="button" id="layerBtn-terrain" onclick="toggleRadarLayer('terrain')" title="Toggle Real World Overhead Map" class="p-2 text-[#6BC349] bg-[#3C8527]/30 border-b border-white/15 cursor-pointer">🗺️</button>
-                <button type="button" id="layerBtn-night" onclick="toggleRadarLayer('night')" title="Toggle Night Map Mode" class="p-2 text-white/60 hover:text-[#E2FD52] cursor-pointer">🌙</button>
+                <button type="button" id="layerBtn-terrain" onclick="toggleRadarLayer('terrain')" title="Toggle Real World Overhead Map" class="p-2 text-[#6BC349] bg-[#3C8527]/30 cursor-pointer">🗺️</button>
               </div>
 
               <!-- TOP FLOATING DIMENSION & LAYER HUD -->
@@ -1096,15 +1095,16 @@
                 </div>
               </div>
 
-              <!-- TOP-RIGHT ZOOM CONTROLS + MULTI-FLOOR Y-LEVEL SLICE SWITCHER -->
-              <div class="absolute top-3 right-3 z-10 flex flex-col gap-2 select-none">
-                <div class="flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-xs">
-                  <button type="button" onclick="zoomRadarMap(1.3)" title="Zoom In" class="border-b border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer">+</button>
-                  <button type="button" onclick="zoomRadarMap(1 / 1.3)" title="Zoom Out" class="px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer">-</button>
-                </div>
+              <!-- TOP-RIGHT ZOOM CONTROLS -->
+              <div class="absolute top-3 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-xs select-none rounded-none">
+                <button type="button" onclick="zoomRadarMap(1.3)" title="Zoom In" class="border-b border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer rounded-none">+</button>
+                <button type="button" onclick="zoomRadarMap(1 / 1.3)" title="Zoom Out" class="px-2.5 py-1 font-bold text-[#EDEBE4] hover:bg-[#3C8527] hover:text-white cursor-pointer rounded-none">-</button>
+              </div>
 
-                <!-- Multi-Floor Y-Level Slice Switcher -->
-                <div id="radarYFloorSwitcher" class="flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[9px] text-center"></div>
+              <!-- RIGHT-SIDE VERTICAL Y-LEVEL ELEVATION SLICE GAUGE -->
+              <div id="radarYSliceRail" class="absolute top-20 right-3 z-10 flex flex-col border-2 border-[#09090A] bg-[#121214]/95 font-mono text-[10px] select-none rounded-none">
+                <div class="px-1.5 py-1 text-center font-bold text-white/40 border-b border-white/15 tracking-tighter">Y-LVL</div>
+                <div id="radarYSliceButtons" class="flex flex-col"></div>
               </div>
 
               <!-- MAIN INTERACTIVE CANVAS -->
@@ -4529,36 +4529,36 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     };
 
-    // Exact world block bounds of exported uNmINeD PNGs (1px = 1 block, SWOOZY WORLD ORDER - Copy)
+    // Exact world block bounds of exported uNmINeD lossless WebP/PNG layers (1px = 1 block, SWOOZY WORLD ORDER - Copy)
     const REALM_MAP_CONFIG = {
       overworld: {
         bounds: { minX: 0, minZ: -512, maxX: 1536, maxZ: 1536 },
         floors: [
-          { id: 'surface', label: 'TOP',  title: 'Surface (Day / Night)' },
-          { id: 'y55',     label: 'Y=55', title: 'Upper Mines & Subways (Y <= 55)' },
-          { id: 'y0',      label: 'Y=0',  title: 'Deepslate Caves & Diamond Shafts (Y <= 0)' }
+          { id: 'surface', label: 'SURF', title: 'Surface (Day / Night)' },
+          { id: 'y55',     label: 'Y-55', title: 'Upper Mines & Subways (Y <= 55)' },
+          { id: 'y0',      label: 'Y-0',  title: 'Deepslate Caves & Diamond Shafts (Y <= 0)' }
         ],
         layers: {
-          day: '/assets/map/overworld-day.png',
-          night: '/assets/map/overworld-night.png',
-          y55: '/assets/map/overworld-y55.png',
-          y0: '/assets/map/overworld-y0.png',
-          water: '/assets/map/overworld-water.png'
+          day: '/assets/map/overworld-day.webp',
+          night: '/assets/map/overworld-night.webp',
+          y55: '/assets/map/overworld-y55.webp',
+          y0: '/assets/map/overworld-y0.webp',
+          water: '/assets/map/overworld-water.webp'
         }
       },
       nether: {
         bounds: { minX: -512, minZ: -512, maxX: 512, maxZ: 512 },
         floors: [
-          { id: 'y122', label: 'Y=122', title: 'High Nether Hub (Y <= 122)' },
-          { id: 'y75',  label: 'Y=75',  title: 'Mid-Level Tunnels (Y <= 75)' },
-          { id: 'y35',  label: 'Y=35',  title: 'Lava Sea Bridges (Y <= 35)' }
+          { id: 'y122', label: 'Y122', title: 'High Nether Hub (Y <= 122)' },
+          { id: 'y75',  label: 'Y-75', title: 'Mid-Level Tunnels (Y <= 75)' },
+          { id: 'y35',  label: 'Y-35', title: 'Lava Sea Bridges (Y <= 35)' }
         ],
         layers: {
-          day: '/assets/map/nether-hub.png',
-          night: '/assets/map/nether-hub.png',
-          y122: '/assets/map/nether-hub.png',
-          y75: '/assets/map/nether-y75.png',
-          y35: '/assets/map/nether-y35.png',
+          day: '/assets/map/nether-y122.webp',
+          night: '/assets/map/nether-y122.webp',
+          y122: '/assets/map/nether-y122.webp',
+          y75: '/assets/map/nether-y75.webp',
+          y35: '/assets/map/nether-y35.webp',
           water: null
         }
       }
@@ -4567,19 +4567,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function setRadarYSlice(sliceId) {
       radarState.ySlice = sliceId;
       playUiSound('click');
+      renderRadarYSliceRail(radarState.mode);
       renderRealmTacticalMap();
     }
 
     function toggleAllFloorsPins() {
       radarState.showAllFloorsPins = !radarState.showAllFloorsPins;
       playUiSound('click');
+      renderRadarYSliceRail(radarState.mode);
       renderRealmTacticalMap();
     }
 
-    function renderRadarYFloorSwitcher() {
-      const el = document.getElementById('radarYFloorSwitcher');
-      if (!el) return;
-      const dimKey = radarState.mode === 'nether' ? 'nether' : 'overworld';
+    function renderRadarYSliceRail(mode = radarState.mode) {
+      const container = document.getElementById('radarYSliceButtons');
+      if (!container) return;
+      const dimKey = mode === 'nether' ? 'nether' : 'overworld';
       const floors = REALM_MAP_CONFIG[dimKey].floors;
       if (!floors.some(f => f.id === radarState.ySlice)) {
         radarState.ySlice = floors[0].id;
@@ -4587,15 +4589,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const allBtnClass = radarState.showAllFloorsPins
         ? 'bg-[#E2FD52] text-[#09090A] font-bold'
         : 'text-[#EDEBE4]/50 hover:text-white hover:bg-white/10';
-      el.innerHTML = `<div class="px-1.5 py-0.5 bg-[#09090A] text-white/45 border-b border-white/15 font-bold">Y-LVL</div>` +
-        floors.map((f) => {
-          const active = radarState.ySlice === f.id;
-          const activeCls = active
-            ? (dimKey === 'nether' ? 'bg-[#E11D48] text-white font-bold' : 'bg-[#3C8527] text-white font-bold')
-            : 'text-[#EDEBE4]/70 hover:bg-white/10 hover:text-white';
-          return `<button type="button" onclick="setRadarYSlice('${f.id}')" title="${f.title}" class="px-1.5 py-1 border-b border-white/15 ${activeCls} cursor-pointer">${f.label}</button>`;
-        }).join('') +
-        `<button type="button" onclick="toggleAllFloorsPins()" title="Show waypoint labels for all Y-levels simultaneously" class="px-1.5 py-1 text-[9px] font-bold tracking-wider cursor-pointer ${allBtnClass}">ALL</button>`;
+      container.innerHTML = floors.map((f) => {
+        const active = radarState.ySlice === f.id;
+        const activeCls = active
+          ? (dimKey === 'nether' ? 'bg-[#E11D48] text-white font-bold' : 'bg-[#3C8527] text-white font-bold')
+          : 'text-[#EDEBE4]/70 hover:bg-white/10 hover:text-white';
+        return `<button type="button" onclick="setRadarYSlice('${f.id}')" title="${f.title}" class="px-2 py-1.5 tabular-nums border-b border-white/15 rounded-none ${activeCls} cursor-pointer">${f.label}</button>`;
+      }).join('') +
+        `<button type="button" onclick="toggleAllFloorsPins()" title="Show waypoint labels for all Y-levels simultaneously" class="px-2 py-1 text-[9px] font-bold tracking-wider rounded-none cursor-pointer ${allBtnClass}">ALL</button>`;
     }
 
     const MAP_TEXTURES = {};
@@ -4607,10 +4608,32 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         img.onload = () => {
           if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap();
         };
+        img.onerror = () => {
+          // Automatic .png fallback if .webp asset is missing or unsupported
+          if (img.src.endsWith('.webp') && !img.dataset.pngFallback) {
+            img.dataset.pngFallback = '1';
+            img.src = src.replace(/\.webp$/, '.png');
+          }
+        };
         img.src = src;
         MAP_TEXTURES[dim][key] = img;
       });
     });
+
+    function syncRadarCanvasResolution() {
+      const canvas = document.getElementById('realmTacticalCanvas');
+      if (!canvas || canvas.offsetParent === null) return false;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return false;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      return true;
+    }
 
     function drawStackedRealmMap(ctx, w, h, center, zoom, mode, layers, isNightMode) {
       const dimKey = mode === 'nether' ? 'nether' : 'overworld';
@@ -4758,24 +4781,18 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const terrainBtn = document.getElementById('layerBtn-terrain');
       if (terrainBtn) {
         terrainBtn.className = radarState.layers.terrain
-          ? 'p-2 bg-[#3C8527]/40 text-[#6BC349] border-b border-white/15 cursor-pointer'
-          : 'p-2 text-white/50 hover:text-[#6BC349] border-b border-white/15 cursor-pointer';
-      }
-      const nightBtn = document.getElementById('layerBtn-night');
-      if (nightBtn) {
-        nightBtn.className = radarState.layers.night
-          ? 'p-2 bg-[#E2FD52]/25 text-[#E2FD52] cursor-pointer'
-          : 'p-2 text-white/50 hover:text-[#E2FD52] cursor-pointer';
+          ? 'p-2 bg-[#3C8527]/40 text-[#6BC349] cursor-pointer'
+          : 'p-2 text-white/50 hover:text-[#6BC349] cursor-pointer';
       }
       const hudNightBtn = document.getElementById('radarNightToggleBtn');
       if (hudNightBtn) {
-        hudNightBtn.textContent = radarState.layers.night ? '🌙 NIGHT' : '☀ DAY';
+        hudNightBtn.textContent = radarState.layers.night ? '☾ NIGHT' : '☀ DAY';
         hudNightBtn.className = radarState.layers.night
           ? 'border-l border-white/15 px-2.5 py-1 font-bold bg-[#E2FD52]/20 text-[#E2FD52] cursor-pointer'
           : 'border-l border-white/15 px-2.5 py-1 font-bold text-[#EDEBE4] hover:text-[#E2FD52] cursor-pointer';
       }
       updateRadarToolButtons();
-      renderRadarYFloorSwitcher();
+      renderRadarYSliceRail(radarState.mode);
     }
 
     // Exact Minecraft Bedrock Edition Slime Chunk Algorithm (MT19937, seed-independent)
@@ -5432,6 +5449,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ? Math.min(radarState.zoom * 4, 8)
         : Math.max(radarState.zoom / 4, 0.35);
       playUiSound('click');
+      renderRadarYSliceRail(nextMode);
       renderRealmTacticalMap();
     }
 
@@ -6072,7 +6090,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         `;
       }).join('');
       if (state.activeTab === 'gps') {
-        requestAnimationFrame(() => renderRealmTacticalMap());
+        renderRadarYSliceRail(radarState.mode);
+        requestAnimationFrame(() => {
+          syncRadarCanvasResolution();
+          renderRealmTacticalMap();
+        });
       }
     }
 
