@@ -1466,7 +1466,7 @@
               <span>🎰 DAILY REALM SPIN</span>
             </button>
             <div class="bg-[#107C10] px-2.5 py-1 border border-white/20 flex items-center gap-2">
-              <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> · 20 TPS</span>
+              <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> </span>
             </div>
           </div>
         </div>
@@ -1576,7 +1576,7 @@
           <!-- Player In-Game Sync Card (Clean Player-Facing View — No Dev/Download Clutter!) -->
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between gap-2">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Self-Service Tracker &amp; Code Sync</span>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Quest Tracker &amp; Claim Codes</span>
               <span class="bg-[#107C10] px-1.5 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">WEB SELF-SERVICE</span>
             </div>
             <div class="p-3.5 flex flex-col gap-3 text-xs">
@@ -2364,7 +2364,7 @@
               <img src="/assets/conduit-128.png" alt="" class="w-5 h-5 object-contain" />
             </div>
             <div>
-              <h2 class="font-mc-ten text-lg text-[#EDEBE4] uppercase leading-none tracking-wide">REALM NAVIGATION RADAR</h2>
+              <h2 class="font-mc-ten text-lg text-[#EDEBE4] uppercase leading-none tracking-wide">REALM WORLD MAP</h2>
               <div class="h-[2px] w-48 bg-[#6BC349] mt-1"></div>
             </div>
           </div>
@@ -2557,7 +2557,7 @@
                       <option value="canal">Canal / Dock / Boatway</option>
                       <option value="farm">Farm / Grinder / Mob</option>
                       <option value="village">Village / Outpost / POI</option>
-                      <option value="cache">Loot Cache / Mine</option>
+                      <option value="cache">Treasure / Mine</option>
                     </select>
                   </div>
                 </div>
@@ -2686,7 +2686,7 @@
               </button>
               <button type="button" id="lightboxJumpRadarBtn" onclick="jumpFromLightboxToRadar()"
                 class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-none cursor-pointer">
-                <span>🧭 JUMP TO RADAR</span>
+                <span>🧭 SHOW ON MAP</span>
               </button>
               <button type="button" onclick="closeArchiveLightbox()"
                 class="ore-btn px-2.5 py-1.5 text-xs font-mono text-white/80 hover:text-white rounded-none cursor-pointer">
@@ -2846,7 +2846,7 @@
         <div class="inline-block ore-slot px-2.5 py-1 mb-2 text-[11px] font-mojangles uppercase text-warning">
           CLEARANCE LEVEL: REALM OPERATOR REQUIRED
         </div>
-        <h3 class="font-mc-ten text-xl text-white uppercase">BACK-END CONSOLE RESTRICTED</h3>
+        <h3 class="font-mc-ten text-xl text-white uppercase">REALM ADMINS ONLY</h3>
         <p class="text-xs text-[#A0A0A0] mt-2 mb-4 leading-relaxed">
           This back-end section is reserved for Realm Operators (<strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong>) to manage server behavior packs, webhooks, and community administration.
         </p>
@@ -3067,7 +3067,7 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button type="button" onclick="exportFullRealmJsonBackup()" class="ore-btn ore-btn-stone py-2 px-3 text-xs font-mono font-semibold uppercase">
-                  <span>Export Full State (.JSON)</span>
+                  <span>Download Backup File</span>
                 </button>
                 <button type="button" onclick="copyDiscordSummary()" class="ore-btn py-2 px-3 text-xs font-mono font-semibold uppercase">
                   <span>Copy Discord Report</span>
@@ -3598,7 +3598,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
         <div class="flex items-center gap-2">
           <img src="/assets/cloud-sync.png" alt="" class="w-5 h-5 object-contain" />
-          <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Share &amp; Sync With CHIBI~Zone Discord</span>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Share With CHIBI~Zone Discord</span>
         </div>
         <button onclick="closeShareModal()" class="ore-btn px-2 py-1 text-xs font-mono">
           <span>CLOSE</span>
@@ -3618,7 +3618,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           <label class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0] block">2. Export / Share Live Board Snapshot URL</label>
           <p class="text-[#A0A0A0]">Generates a shareable link containing the latest shared tasks, votes, and GPS coordinates so anyone on mobile, console, or PC loads the updated state.</p>
           <button onclick="copyShareableUrl()" class="ore-btn ore-btn-stone w-full font-semibold">
-            <span class="font-sans text-sm uppercase tracking-tight">Copy Sync Link with Current Board State</span>
+            <span class="font-sans text-sm uppercase tracking-tight">Copy Share Link</span>
             <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
           </button>
         </div>
@@ -4157,7 +4157,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
           history.replaceState(null, '', window.location.pathname);
-          setTimeout(() => showToast('Synced shared board from crew link!'), 300);
+          setTimeout(() => showToast('Loaded shared board!'), 300);
           return local;
         } catch (e) {}
       }
@@ -4525,7 +4525,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function addCrewFromModal() {
       if (getMemberRole(state.activePlayer) !== 'Operator') {
         playUiSound('deny');
-        showToast('Operator clearance required to register new Realm members');
+        showToast('Admin access required to add new Realm members');
         return;
       }
       const input = document.getElementById('newCrewModalInput');
@@ -4540,7 +4540,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       playUiSound('levelup');
       input.value = '';
       saveState();
-      showToast('Operator registered new Realm Member: ' + clean);
+      showToast('Added new Realm member: ' + clean);
     }
 
     // ==================== MULTI-PAGE WEBSITE ROUTER (/quests, /vault, /gps, /backpacker, /archive, /ops/*) ====================
@@ -4660,7 +4660,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       if (tab === 'ops' && getMemberRole(state.activePlayer) !== 'Operator') {
         playUiSound('deny');
-        showToast('Access Restricted: Only Realm Operators (DOMSWOOZ & ChibiZANIMUS) can open Ops Back-End!');
+        showToast('Admin access only: DOMSWOOZ & ChibiZANIMUS can open the Admin Panel.');
         openNodeSignInModal();
         return;
       }
@@ -4834,7 +4834,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           };
           saveDeviceAuth();
           renderAll();
-          showToast('Decrypted & unlocked ' + state.activePlayer + '\'s Ender Vault');
+          showToast('Unlocked ' + state.activePlayer + '\'s Ender Vault');
         } catch (err) {
           playUiSound('deny');
           showToast('Vault decryption error');
@@ -4891,7 +4891,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         saveDeviceAuth();
         playUiSound('ender_open');
         saveState();
-        showToast('AES-256 Vault Re-Encrypted with your new Private PIN!');
+        showToast('Your Ender Stash PIN has been updated!');
       } catch (err) {
         playUiSound('deny');
         showToast('Failed to re-encrypt vault: verify current PIN first');
@@ -4927,7 +4927,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       };
       saveDeviceAuth();
       saveState();
-      showToast('Initialized AES-256 Ender Vault for ' + state.activePlayer + '!');
+      showToast('Created private Ender Stash for ' + state.activePlayer + '!');
     }
 
     function lockCurrentVault() {
@@ -4968,7 +4968,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       document.getElementById('privCoordsInput').value = '';
       document.getElementById('privNotesInput').value = '';
       await persistUnlockedVault(state.activePlayer);
-      showToast('Encrypted & saved to ' + state.activePlayer + '\'s Ender Vault!');
+      showToast('Saved to ' + state.activePlayer + '\'s Ender Vault!');
     }
 
     async function togglePrivateItem(id) {
@@ -5071,7 +5071,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       const url = window.location.origin + window.location.pathname + '#sync=' + b64;
       navigator.clipboard.writeText(url);
-      showToast('Copied shareable sync link to clipboard!');
+      showToast('Copied share link!');
     }
 
     function renderAll() {
@@ -5353,7 +5353,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           gateEl.innerHTML = `
             <img src="/assets/ender-chest.png" alt="Ender Vault" class="w-12 h-12 mx-auto mb-3 pixel-art" />
             <h3 class="font-mc-ten text-lg text-white uppercase">INITIALIZE ${state.activePlayer}'S ENDER VAULT</h3>
-            <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Create a confidential 4-to-8 character PIN. Your PIN is hashed with SHA-256 and used as an AES-256-GCM key so nobody else can ever read your vault.</p>
+            <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Create a private 4-to-8 character PIN to lock your personal Ender Stash so only you can open it.</p>
             <form onsubmit="handleCreateVaultPin(event)" class="flex flex-col gap-3 max-w-xs mx-auto">
               <input type="password" id="newPinInput" minlength="4" maxlength="8" autocomplete="new-password" required placeholder="Create Private PIN"
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
@@ -5414,7 +5414,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
 
       controlsEl.innerHTML = `
-        <span class="bg-[#107C10] px-2.5 py-1 border border-white/20 text-xs font-mojangles text-white uppercase">AES-256 DECRYPTED</span>
+        <span class="bg-[#107C10] px-2.5 py-1 border border-white/20 text-xs font-mojangles text-white uppercase">VAULT UNLOCKED</span>
         <button onclick="openRotatePinGate()" class="ore-btn ore-btn-stone px-3 py-1.5 text-xs font-mono font-semibold uppercase">Rotate PIN</button>
         <button onclick="lockCurrentVault()" class="ore-btn px-3 py-1.5 text-xs font-mono text-warning uppercase">
           <span>Lock Ender Vault</span>
@@ -7642,7 +7642,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         radarState.ySlice = item.y >= 56 ? 'surface' : item.y >= 1 ? 'y55' : 'y0';
       }
       switchTab('gps');
-      showToast(`Jumped to ${item.title} [${item.x}, ${item.y ?? 64}, ${item.z}] on Radar!`);
+      showToast(`Jumped to ${item.title} [${item.x}, ${item.y ?? 64}, ${item.z}] on the map!`);
     }
 
     function openArchiveUploadModal() {
@@ -8467,7 +8467,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         statusBadge.textContent = activeLvl.id === 5 ? 'ULTIMATE BACKPACKER ✓' : 'COMPLETE ✓';
         statusBadge.className = 'bg-[#107C10] px-2 py-0.5 border border-white/30 font-mojangles text-[10px] text-white uppercase';
       } else {
-        statusBadge.textContent = filledSlots > 0 ? 'IN PROGRESS' : 'AWAITING SYNC';
+        statusBadge.textContent = filledSlots > 0 ? 'IN PROGRESS' : 'NOT STARTED';
         statusBadge.className = 'ore-slot px-2 py-0.5 font-mojangles text-[10px] text-warning uppercase';
       }
       document.getElementById('bpInspectorTitle').textContent = activeLvl.name;
@@ -8795,7 +8795,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       if (FOUNDER_OPERATORS.has(player)) {
         playUiSound('amethyst');
-        showToast(`${player} is a permanent Realm Founder Operator!`);
+        showToast(`${player} is a Realm Founder!`);
         return;
       }
       if (!state.memberRoles) state.memberRoles = { ...DEFAULT_STATE.memberRoles };
@@ -8820,7 +8820,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const bp = getPlayerBackpack(player);
       bp.foodLocked = !bp.foodLocked;
       saveState();
-      showToast(`Operator Override: ${player}'s Ration Oath is now ${bp.foodLocked ? 'SEALED 🔒' : 'UNLOCKED 🔓'}`);
+      showToast(`Admin update: ${player}'s Ration Oath is now ${bp.foodLocked ? 'SEALED 🔒' : 'UNLOCKED 🔓'}`);
     }
 
     const LOGO_CONCEPTS = {
@@ -8866,7 +8866,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       a.download = `chibi-zone-realm-backup-day537.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Exported full CHIBI~Zone Realm JSON backup!');
+      showToast('Downloaded Realm backup file!');
     }
 
     let lastProcessedBridgeTimestamp = 0;
@@ -9344,21 +9344,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           </div>
 
           <div class="flex items-center gap-2.5 flex-wrap pb-0.5">
-            <!-- Sharp-Edged Ore UI Dual-View Switcher (PRO COCKPIT default desktop | CLASSIC compact) -->
-            <div class="inline-flex items-center bg-[#09090A] p-0.5 gap-0.5 border border-white/15 rounded-none" role="tablist" aria-label="Slot Machine View Mode">
+            <!-- Sharp-Edged Ore UI Dual-View Switcher (ARCADE default desktop | CLASSIC compact) -->
+            <div class="voxel-ore-socket inline-flex items-center p-0.5 gap-1" role="tablist" aria-label="Slot Machine View Mode">
               <button type="button" id="casinoViewBtnClassic" onclick="switchCasinoViewMode('classic', true)"
                 class="voxel-keycap-base voxel-keycap-obsidian px-2.5 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                 CLASSIC
               </button>
               <button type="button" id="casinoViewBtnCockpit" onclick="switchCasinoViewMode('cockpit', true)"
                 class="voxel-keycap-base voxel-keycap-emerald px-2.5 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
-                PRO COCKPIT
+                ARCADE
               </button>
             </div>
 
             <button type="button" onclick="closeQuestSlotCasinoModal()"
               class="voxel-keycap-base voxel-keycap-bone px-3.5 py-1 font-mojangles text-[10px] font-bold tracking-widest uppercase cursor-pointer">
-              ESC ✕
+              CLOSE ✕
             </button>
           </div>
         </div>
@@ -9438,7 +9438,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 </button>
                 <button type="button" id="casinoTurboBtn" onclick="toggleCasinoTurbo()"
                   class="voxel-keycap-base voxel-keycap-obsidian px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
-                  ⚡ TURBO: OFF
+                  ⚡ FAST: OFF
                 </button>
               </div>
             </div>
@@ -9447,7 +9447,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
         <div class="casino-chrome-hairline"></div>
 
-        <!-- Fair Play Footer + Drop Odds -->
+        <!-- Fair Play Footer + Prize Odds -->
         <div class="px-5 sm:px-7 py-3 bg-[#0D0E12]/92">
           <div class="flex flex-wrap items-center justify-between gap-2.5 font-mono text-[10px] tabular-nums">
             <div class="flex items-center gap-2.5 min-w-0 flex-wrap pb-0.5">
@@ -9455,60 +9455,65 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 <span class="w-1.5 h-1.5 bg-[#E2FD52] border border-[#09090A] inline-block"></span>
                 FAIR PLAY
               </span>
-              <span id="casinoProofStrip" class="text-[#9CA3AF] truncate tracking-wide">SPIN #0 · FAIR RESULT</span>
+              <span id="casinoProofStrip" class="text-[#9CA3AF] truncate tracking-wide">SPIN 0 · FAIR PLAY</span>
             </div>
             <div class="flex items-center gap-2.5 shrink-0 pb-1">
-              <input id="casinoClientSeedInput" type="hidden" value="chibi-realm-v1" />
+              <input id="casinoClientSeedInput" type="hidden" value="chibi-lucky" />
               <button type="button" onclick="toggleCasinoOddsTable()"
                 class="voxel-keycap-base voxel-keycap-bone px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
-                DROP ODDS ▾
+                PRIZE ODDS ▾
               </button>
             </div>
           </div>
 
-          <!-- Collapsible Drop Odds Table (50% / 25% / 15% / 8% / 2%) -->
+          <!-- Collapsible Prize Odds Table (50% / 25% / 15% / 8% / 1.5% / 0.5%) -->
           <div id="casinoOddsDrawer" class="hidden mt-3 pt-3 border-t border-white/10">
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-[10px] tabular-nums">
-              <div class="casino-chrome-odds-card p-2.5 border border-[#6BC349]/45">
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 font-mono text-[10px] tabular-nums">
+              <div class="cockpit-ladder-row p-2.5 border-[#6BC349]/55">
                 <div class="flex justify-between font-bold text-[#6BC349]"><span>COMMON</span><span>50%</span></div>
                 <div class="text-[#F8FAFC] font-semibold mt-1">+75 EM</div>
                 <div class="text-[#9CA3AF] text-[9px]">Emerald Stack</div>
               </div>
-              <div class="casino-chrome-odds-card p-2.5 border border-[#38BDF8]/45">
+              <div class="cockpit-ladder-row p-2.5 border-[#38BDF8]/55">
                 <div class="flex justify-between font-bold text-[#38BDF8]"><span>UNCOMMON</span><span>25%</span></div>
                 <div class="text-[#F8FAFC] font-semibold mt-1">+175 EM</div>
-                <div class="text-[#9CA3AF] text-[9px]">Lapis &amp; Gold Cache</div>
+                <div class="text-[#9CA3AF] text-[9px]">Lapis &amp; Gold</div>
               </div>
-              <div class="casino-chrome-odds-card p-2.5 border border-[#22D3EE]/45">
+              <div class="cockpit-ladder-row p-2.5 border-[#22D3EE]/55">
                 <div class="flex justify-between font-bold text-[#22D3EE]"><span>RARE</span><span>15%</span></div>
                 <div class="text-[#F8FAFC] font-semibold mt-1">2x Next Quest</div>
                 <div class="text-[#9CA3AF] text-[9px]">Diamond Multiplier</div>
               </div>
-              <div class="casino-chrome-odds-card p-2.5 border border-[#C084FC]/45">
+              <div class="cockpit-ladder-row p-2.5 border-[#C084FC]/55">
                 <div class="flex justify-between font-bold text-[#C084FC]"><span>EPIC</span><span>8%</span></div>
                 <div class="text-[#F8FAFC] font-semibold mt-1">+500 EM + Frame</div>
                 <div class="text-[#9CA3AF] text-[9px]">Enchanted Golden Apple</div>
               </div>
-              <div class="casino-chrome-odds-card p-2.5 border border-[#E2FD52]/70 col-span-2 sm:col-span-1">
-                <div class="flex justify-between font-bold text-[#E2FD52]"><span>LEGENDARY</span><span>2%</span></div>
+              <div class="cockpit-ladder-row p-2.5 border-[#E2FD52]/70">
+                <div class="flex justify-between font-bold text-[#E2FD52]"><span>LEGENDARY</span><span>1.5%</span></div>
                 <div class="text-[#F8FAFC] font-semibold mt-1">+1,250 EM + Decree</div>
                 <div class="text-[#9CA3AF] text-[9px]">Nether Star</div>
+              </div>
+              <div class="cockpit-ladder-row p-2.5 border-[#FDE047]/80">
+                <div class="flex justify-between font-bold text-[#FDE047]"><span>MYTHIC</span><span>0.5%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1">+1 ₩ + 2,500 EM</div>
+                <div class="text-[#9CA3AF] text-[9px]">Space Woolong</div>
               </div>
             </div>
           </div>
         </div>
         </div><!-- /#casinoView-classic -->
 
-        <!-- ==================== VIEW 2 (DEFAULT DESKTOP): 12-COLUMN STAKE-STYLE PRO COCKPIT (0px Stepped-Voxel Ore UI) ==================== -->
+        <!-- ==================== VIEW 2 (DEFAULT DESKTOP): 12-COLUMN ARCADE VIEW (0px Stepped-Voxel Ore UI) ==================== -->
         <div id="casinoView-cockpit" class="p-3 sm:p-4 bg-[#0B0C0E] rounded-none">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch rounded-none">
 
-            <!-- LEFT RAIL (lg:col-span-3): Rarity & Multiplier Ladder + Live Realm Drops Ticker -->
+            <!-- LEFT RAIL (lg:col-span-3): Prize Tiers + Recent Wins -->
             <div class="lg:col-span-3 flex flex-col gap-3 rounded-none">
               <div class="cockpit-rail-panel p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">RARITY LADDER</span>
-                  <span class="font-mono text-[9px] uppercase text-[#6BC349]">TRIPLE = 2X</span>
+                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">PRIZE TIERS</span>
+                  <span class="font-mono text-[9px] uppercase text-[#6BC349]">3 MATCH = 2X</span>
                 </div>
                 <div id="cockpitRarityLadder" class="flex flex-col gap-1.5 font-mono text-[10px] tabular-nums">
                   <div class="cockpit-ladder-row px-2.5 py-1.5 flex items-center justify-between gap-2 border-[#FDE047]/60" data-cockpit-tier="MYTHIC">
@@ -9556,7 +9561,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                       <img src="/assets/casino-kit/loot-lapis-gold.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
                       <div class="min-w-0">
                         <div class="font-bold text-[#38BDF8] leading-tight">UNCOMMON</div>
-                        <div class="text-[9px] text-[#EDEBE4] truncate">175 EM Cache</div>
+                        <div class="text-[9px] text-[#EDEBE4] truncate">175 EM</div>
                       </div>
                     </div>
                     <span class="px-1.5 py-0.5 bg-[#0D151D] border border-[#38BDF8]/60 text-[#38BDF8] font-bold text-[9px] shrink-0">25%</span>
@@ -9566,7 +9571,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                       <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
                       <div class="min-w-0">
                         <div class="font-bold text-[#6BC349] leading-tight">COMMON</div>
-                        <div class="text-[9px] text-[#EDEBE4] truncate">75 EM Stack</div>
+                        <div class="text-[9px] text-[#EDEBE4] truncate">75 EM</div>
                       </div>
                     </div>
                     <span class="px-1.5 py-0.5 bg-[#121D12] border border-[#6BC349]/60 text-[#6BC349] font-bold text-[9px] shrink-0">50%</span>
@@ -9574,15 +9579,15 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 </div>
               </div>
 
-              <!-- Live Realm Drops Ticker -->
+              <!-- Recent Wins Ticker -->
               <div class="cockpit-rail-panel p-3 flex-1 flex flex-col gap-2 min-h-[150px]">
                 <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">LIVE REALM DROPS</span>
+                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">RECENT WINS</span>
                   <span class="w-2 h-2 bg-[#6BC349] border border-[#09090A] inline-block"></span>
                 </div>
                 <div id="cockpitDropsTicker" class="flex-1 overflow-y-auto max-h-[180px] flex flex-col gap-1.5 font-mono text-[10px] tabular-nums pr-0.5">
                   <div class="voxel-ore-socket px-2 py-1.5 text-[#9CA3AF] text-[9px]">
-                    Spin the reel to record live drops.
+                    Spin to see your recent wins.
                   </div>
                 </div>
               </div>
@@ -9651,11 +9656,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   </button>
                 </div>
 
-                <!-- Cockpit Outcome Strip (Unified — duplicate PAYLINE READY badge removed) -->
+                <!-- Arcade Outcome Strip -->
                 <div class="voxel-ore-socket w-full mt-2 px-3 py-2 flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     <div id="cockpitResultTier" class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6BC349]">READY TO SPIN</div>
-                    <div id="cockpitResultText" class="font-mc-ten text-sm text-[#F8FAFC] uppercase truncate">PRESS SPACE, PULL LEVER, OR HIT SPIN</div>
+                    <div id="cockpitResultText" class="font-mc-ten text-sm text-[#F8FAFC] uppercase truncate">PULL THE LEVER OR HIT SPIN</div>
                   </div>
                 </div>
               </div>
@@ -9664,83 +9669,83 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               <div class="cockpit-rail-panel p-3 flex flex-col gap-2.5">
                 <button type="button" id="cockpitPrimarySpinBtn" onclick="triggerCasinoSpin()"
                   class="voxel-keycap-base voxel-keycap-emerald w-full py-2.5 font-mc-ten text-sm tracking-wider uppercase cursor-pointer">
-                  [SPACE] PULL LEVER / SPIN
+                  SPIN THE REEL
                 </button>
                 <div class="grid grid-cols-3 gap-2 pb-1">
                   <button type="button" id="cockpitWagerToggleBtn" onclick="toggleCockpitWagerMode()"
                     class="voxel-keycap-base voxel-keycap-volt py-1.5 px-2 font-mojangles text-[10px] font-bold uppercase cursor-pointer">
-                    MODE: FREE DAILY
+                    FREE SPIN
                   </button>
                   <button type="button" id="cockpitTurboBtn" onclick="toggleCasinoTurbo()"
                     class="voxel-keycap-base voxel-keycap-obsidian py-1.5 px-2 font-mojangles text-[10px] font-bold uppercase cursor-pointer">
-                    ⚡ TURBO: OFF
+                    ⚡ FAST: OFF
                   </button>
                   <button type="button" id="cockpitAutoSpinBtn" onclick="toggleCockpitAutoSpin()"
                     class="voxel-keycap-base voxel-keycap-bone py-1.5 px-2 font-mojangles text-[10px] font-bold uppercase cursor-pointer">
-                    AUTO-SPIN: OFF
+                    AUTO SPIN: OFF
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- RIGHT RAIL (lg:col-span-3): Interactive Stake-Style Provably Fair Auditor + Session Stats -->
+            <!-- RIGHT RAIL (lg:col-span-3): Fair Play + Your Session -->
             <div class="lg:col-span-3 flex flex-col gap-3 rounded-none">
               <div class="cockpit-rail-panel p-3 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">PROVABLY FAIR</span>
-                  <span class="px-1.5 py-0.5 bg-[#122012] border border-[#6BC349]/70 font-mono text-[9px] font-bold text-[#6BC349]">LIVE</span>
+                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">FAIR PLAY</span>
+                  <span class="px-1.5 py-0.5 bg-[#122012] border border-[#6BC349]/70 font-mono text-[9px] font-bold text-[#6BC349]">ON</span>
                 </div>
 
                 <div class="flex flex-col gap-2 font-mono text-[10px] tabular-nums">
                   <div>
-                    <div class="text-[9px] uppercase text-[#9CA3AF] mb-1">ACTIVE SERVER HASH</div>
+                    <div class="text-[9px] uppercase text-[#9CA3AF] mb-1">ROUND CODE</div>
                     <div id="cockpitServerHash" class="voxel-ore-socket px-2 py-1.5 text-[#E2FD52] text-[10px] truncate">
-                      AWAITING FIRST SPIN
+                      READY TO PLAY
                     </div>
                   </div>
                   <div>
-                    <label for="cockpitClientSeedInput" class="block text-[9px] uppercase text-[#9CA3AF] mb-1">CLIENT SEED</label>
-                    <input id="cockpitClientSeedInput" type="text" value="chibi-realm-v1" maxlength="32"
+                    <label for="cockpitClientSeedInput" class="block text-[9px] uppercase text-[#9CA3AF] mb-1">LUCKY WORD</label>
+                    <input id="cockpitClientSeedInput" type="text" value="chibi-lucky" maxlength="32"
                       oninput="syncCockpitSeed(this.value)"
                       class="voxel-ore-socket w-full px-2 py-1.5 text-[#F8FAFC] font-mono text-[10px] outline-none" />
                   </div>
                   <div class="flex items-center justify-between voxel-ore-socket px-2.5 py-1.5">
-                    <span class="text-[9px] uppercase text-[#9CA3AF]">NONCE</span>
-                    <strong id="cockpitNonceDisplay" class="text-[#EDEBE4]">#0</strong>
+                    <span class="text-[9px] uppercase text-[#9CA3AF]">SPIN COUNT</span>
+                    <strong id="cockpitNonceDisplay" class="text-[#EDEBE4]">0</strong>
                   </div>
                 </div>
 
                 <div class="pb-1">
                   <button type="button" onclick="toggleCockpitVerifyDrawer()"
                     class="voxel-keycap-base voxel-keycap-bone w-full py-1.5 font-mojangles text-[10px] font-bold uppercase cursor-pointer">
-                    VERIFY ROLL ↗
+                    CHECK LAST SPIN
                   </button>
                 </div>
 
                 <div id="cockpitVerifyDrawer" class="hidden voxel-ore-socket p-2 font-mono text-[9px] text-[#9CA3AF] flex flex-col gap-1 break-all">
-                  <div><span class="text-[#6B7280]">DIGEST:</span> <span id="cockpitVerifyDigest" class="text-[#EDEBE4]">—</span></div>
-                  <div><span class="text-[#6B7280]">ROLL FLOAT:</span> <span id="cockpitVerifyFloat" class="text-[#E2FD52]">—</span></div>
-                  <div><span class="text-[#6B7280]">BRACKET:</span> <span id="cockpitVerifyBracket" class="text-[#6BC349]">—</span></div>
+                  <div><span class="text-[#6B7280]">RECEIPT:</span> <span id="cockpitVerifyDigest" class="text-[#EDEBE4]">—</span></div>
+                  <div><span class="text-[#6B7280]">LUCK SCORE:</span> <span id="cockpitVerifyFloat" class="text-[#E2FD52]">—</span></div>
+                  <div><span class="text-[#6B7280]">PRIZE TIER:</span> <span id="cockpitVerifyBracket" class="text-[#6BC349]">—</span></div>
                 </div>
               </div>
 
-              <!-- Session Stats -->
+              <!-- Your Session -->
               <div class="cockpit-rail-panel p-3 flex-1 flex flex-col gap-2">
                 <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">SESSION STATS</span>
-                  <span class="font-mono text-[9px] text-[#9CA3AF]">LIVE</span>
+                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">YOUR SESSION</span>
+                  <span class="font-mono text-[9px] text-[#9CA3AF]">ACTIVE</span>
                 </div>
                 <div class="grid grid-cols-1 gap-2 font-mono text-[10px] tabular-nums">
                   <div class="voxel-ore-socket px-2.5 py-2 flex items-center justify-between">
-                    <span class="text-[9px] uppercase text-[#9CA3AF]">SESSION SPINS</span>
+                    <span class="text-[9px] uppercase text-[#9CA3AF]">TOTAL SPINS</span>
                     <strong id="cockpitStatSpins" class="text-[#F8FAFC] text-xs">0</strong>
                   </div>
                   <div class="voxel-ore-socket px-2.5 py-2 flex items-center justify-between">
-                    <span class="text-[9px] uppercase text-[#9CA3AF]">NET EM WON</span>
+                    <span class="text-[9px] uppercase text-[#9CA3AF]">EMERALDS WON</span>
                     <strong id="cockpitStatNetEm" class="text-[#6BC349] text-xs">+0 EM</strong>
                   </div>
                   <div class="voxel-ore-socket px-2.5 py-2 flex items-center justify-between">
-                    <span class="text-[9px] uppercase text-[#9CA3AF]">BEST MULTIPLIER</span>
+                    <span class="text-[9px] uppercase text-[#9CA3AF]">BEST BONUS</span>
                     <strong id="cockpitStatBestMult" class="text-[#E2FD52] text-xs">1x</strong>
                   </div>
                 </div>
@@ -9757,7 +9762,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     // ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER ENGINE ====================
     const CASINO_CLIENT_LOOT_TABLE = [
       { id: 'common_emerald_stack',  tier: 'COMMON',    label: '+75 EM',                          itemTitle: 'Emerald Stack',          odds: 50,  min: 0.00,  max: 0.50,  emeralds: 75,   woolongs: 0, multiplier: 1, badge: null,           accent: '#6BC349', sprite: '/assets/casino-kit/loot-emerald.svg' },
-      { id: 'uncommon_lapis_gold',   tier: 'UNCOMMON',  label: '+175 EM',                         itemTitle: 'Lapis & Gold Cache',     odds: 25,  min: 0.50,  max: 0.75,  emeralds: 175,  woolongs: 0, multiplier: 1, badge: null,           accent: '#38BDF8', sprite: '/assets/casino-kit/loot-lapis-gold.svg' },
+      { id: 'uncommon_lapis_gold',   tier: 'UNCOMMON',  label: '+175 EM',                         itemTitle: 'Lapis & Gold',           odds: 25,  min: 0.50,  max: 0.75,  emeralds: 175,  woolongs: 0, multiplier: 1, badge: null,           accent: '#38BDF8', sprite: '/assets/casino-kit/loot-lapis-gold.svg' },
       { id: 'rare_quest_multiplier', tier: 'RARE',      label: '2x Next Quest Multiplier',        itemTitle: 'Diamond Multiplier',     odds: 15,  min: 0.75,  max: 0.90,  emeralds: 0,    woolongs: 0, multiplier: 2, badge: '2X_MULT',      accent: '#22D3EE', sprite: '/assets/casino-kit/loot-diamond.svg' },
       { id: 'epic_golden_apple',     tier: 'EPIC',      label: '+500 EM + Gold Roster Frame',     itemTitle: 'Enchanted Golden Apple', odds: 8,   min: 0.90,  max: 0.98,  emeralds: 500,  woolongs: 0, multiplier: 1, badge: 'GOLD_FRAME',   accent: '#C084FC', sprite: '/assets/casino-kit/loot-golden-apple.svg' },
       { id: 'legendary_nether_star', tier: 'LEGENDARY', label: '+1,250 EM + Realm Decree Token',  itemTitle: 'Nether Star',            odds: 1.5, min: 0.98,  max: 0.995, emeralds: 1250, woolongs: 0, multiplier: 1, badge: 'DECREE_TOKEN', accent: '#E2FD52', sprite: '/assets/casino-kit/loot-nether-star.svg' },
@@ -9835,7 +9840,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         }
         if (bEl) {
           bEl.textContent = modeInfo.canSpin
-            ? 'PRESS SPACE, PULL LEVER, OR HIT SPIN'
+            ? 'PULL THE LEVER OR HIT SPIN'
             : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
         }
       }
@@ -9843,7 +9848,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function syncCockpitSeed(val) {
-      const clean = String(val || 'chibi-realm-v1').slice(0, 32);
+      const clean = String(val || 'chibi-lucky').slice(0, 32);
       const hiddenSeed = document.getElementById('casinoClientSeedInput');
       const cockpitSeed = document.getElementById('cockpitClientSeedInput');
       if (hiddenSeed && hiddenSeed.value !== clean) hiddenSeed.value = clean;
@@ -9866,13 +9871,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const tEl = document.getElementById('cockpitResultTier');
         const bEl = document.getElementById('cockpitResultText');
         if (tEl) {
-          tEl.textContent = 'NEED 100 EM FOR HIGH ROLL';
+          tEl.textContent = 'NEED 100 EM';
           tEl.style.color = '#DF4601';
         }
         if (bEl) {
-          bEl.textContent = 'STAYING ON MODE: FREE DAILY';
+          bEl.textContent = 'WIN EMERALDS WITH FREE SPINS FIRST';
         }
-        showToast('Need 100 EM for High Roll — staying on MODE: FREE DAILY');
+        showToast('Need 100 EM for High Roll — win Emeralds with Free Spins first!');
         return;
       }
       casinoUiState.cockpitHighRoller = !casinoUiState.cockpitHighRoller;
@@ -9882,13 +9887,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const bEl = document.getElementById('cockpitResultText');
       if (tEl) {
         tEl.textContent = casinoUiState.cockpitHighRoller
-          ? 'MODE: 100 EM HIGH ROLL (2X EMERALDS)'
-          : (modeInfo.canSpin ? 'MODE: FREE DAILY' : 'OUT OF FREE SPINS');
+          ? '100 EM SPIN (2X EMERALDS)'
+          : (modeInfo.canSpin ? 'FREE SPIN READY' : 'OUT OF FREE SPINS');
         tEl.style.color = casinoUiState.cockpitHighRoller ? '#E2FD52' : (modeInfo.canSpin ? '#6BC349' : '#DF4601');
       }
       if (bEl) {
         bEl.textContent = modeInfo.canSpin
-          ? 'PRESS SPACE, PULL LEVER, OR HIT SPIN'
+          ? 'PULL THE LEVER OR HIT SPIN'
           : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
       }
       playUiSound('click');
@@ -9907,7 +9912,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       const btn = document.getElementById('cockpitAutoSpinBtn');
       if (btn) {
-        btn.textContent = next ? 'AUTO-SPIN: ON' : 'AUTO-SPIN: OFF';
+        btn.textContent = next ? 'AUTO SPIN: ON' : 'AUTO SPIN: OFF';
         btn.classList.toggle('voxel-keycap-emerald', next);
         btn.classList.toggle('voxel-keycap-bone', !next);
       }
@@ -9920,7 +9925,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function updateCockpitSessionPanel(prize = null, spinData = null, finalEm = 0, wagerCost = 0, isTripleMatch = false) {
       const profile = getCasinoRosterProfile(state.activePlayer);
       const nonceEl = document.getElementById('cockpitNonceDisplay');
-      if (nonceEl) nonceEl.textContent = `#${profile.nonce || 0}`;
+      if (nonceEl) nonceEl.textContent = String(profile.nonce || 0);
 
       const spinsEl = document.getElementById('cockpitStatSpins');
       const netEl = document.getElementById('cockpitStatNetEm');
@@ -9935,13 +9940,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       if (spinData) {
         const srvEl = document.getElementById('cockpitServerHash');
-        if (srvEl) srvEl.textContent = String(spinData.serverSeedHash || spinData.proofHash || '').slice(0, 16).toUpperCase() || 'VERIFIED';
+        if (srvEl) srvEl.textContent = String(spinData.serverSeedHash || spinData.proofHash || '').slice(0, 12).toUpperCase() || 'FAIR PLAY';
         const digEl = document.getElementById('cockpitVerifyDigest');
         const fltEl = document.getElementById('cockpitVerifyFloat');
         const brkEl = document.getElementById('cockpitVerifyBracket');
-        if (digEl) digEl.textContent = String(spinData.proofHash || '').slice(0, 32).toUpperCase();
-        if (fltEl) fltEl.textContent = Number(spinData.rollValue || 0).toFixed(6);
-        if (brkEl && prize) brkEl.textContent = `${prize.tier} [${prize.min.toFixed(2)} – ${Math.min(1, prize.max).toFixed(2)})`;
+        if (digEl) digEl.textContent = String(spinData.proofHash || '').slice(0, 24).toUpperCase();
+        if (fltEl) fltEl.textContent = `${(Number(spinData.rollValue || 0) * 100).toFixed(1)}%`;
+        if (brkEl && prize) brkEl.textContent = `${prize.tier} (${prize.odds}% CHANCE)`;
       }
 
       // Highlight matching row in Left Rail Rarity Ladder
@@ -9980,7 +9985,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       ['casinoTurboBtn', 'cockpitTurboBtn'].forEach(id => {
         const btn = document.getElementById(id);
         if (btn) {
-          btn.textContent = casinoUiState.turbo ? '⚡ TURBO: ON' : '⚡ TURBO: OFF';
+          btn.textContent = casinoUiState.turbo ? '⚡ FAST: ON' : '⚡ FAST: OFF';
           btn.classList.toggle('is-turbo-on', casinoUiState.turbo);
         }
       });
@@ -10203,7 +10208,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       const cockpitWagerBtn = document.getElementById('cockpitWagerToggleBtn');
       if (cockpitWagerBtn) {
-        cockpitWagerBtn.textContent = casinoUiState.cockpitHighRoller ? 'MODE: 100 EM HIGH ROLL' : 'MODE: FREE DAILY';
+        cockpitWagerBtn.textContent = casinoUiState.cockpitHighRoller ? '100 EM SPIN' : 'FREE SPIN';
         cockpitWagerBtn.disabled = false;
       }
       const cockpitPrimaryBtn = document.getElementById('cockpitPrimarySpinBtn');
@@ -10250,11 +10255,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const cockpitText = document.getElementById('cockpitResultText');
       if (cockpitText) {
         cockpitText.textContent = modeInfo.canSpin
-          ? 'PRESS SPACE, PULL LEVER, OR HIT SPIN'
+          ? 'PULL THE LEVER OR HIT SPIN'
           : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
       }
       const proofEl = document.getElementById('casinoProofStrip');
-      if (proofEl) proofEl.textContent = `SPIN #${profile.nonce || 0} · FAIR RESULT`;
+      if (proofEl) proofEl.textContent = `SPIN ${profile.nonce || 0} · FAIR PLAY`;
       playUiSound('drawer_open');
     }
 
@@ -10301,7 +10306,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         return;
       }
 
-      const clientSeed = (document.getElementById(isCockpit ? 'cockpitClientSeedInput' : 'casinoClientSeedInput')?.value || 'chibi-realm-v1').trim();
+      const clientSeed = (document.getElementById(isCockpit ? 'cockpitClientSeedInput' : 'casinoClientSeedInput')?.value || 'chibi-lucky').trim();
       const nextNonce = Number(profile.nonce || 0) + 1;
 
       // Reserve the free spin immediately so rapid clicks cannot bypass the 5-spin limit
@@ -10338,7 +10343,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         if (paylineDiag2) paylineDiag2.setAttribute('opacity', '0.18');
       }
       if (tierEl) {
-        tierEl.textContent = casinoUiState.turbo ? 'TURBO SPINNING...' : 'SPINNING...';
+        tierEl.textContent = casinoUiState.turbo ? 'FAST SPINNING...' : 'SPINNING...';
         tierEl.style.color = '#E2FD52';
       }
       if (textEl) textEl.textContent = 'GOOD LUCK!';
@@ -10532,7 +10537,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         });
 
         const proofEl = document.getElementById('casinoProofStrip');
-        if (proofEl) proofEl.textContent = `SPIN #${rec.nonce} · FAIR RESULT`;
+        if (proofEl) proofEl.textContent = `SPIN ${rec.nonce} · FAIR PLAY`;
 
         showToast(
           `🎰 ${state.activePlayer} won ${boost > 1 && finalEm > 0 ? '+' + finalEm.toLocaleString() + ' EM (' + boost + 'X!)' : prize.label} (${prize.tier})!`

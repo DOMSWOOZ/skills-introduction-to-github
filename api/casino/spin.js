@@ -31,7 +31,7 @@ export const CASINO_LOOT_TABLE = [
     id: 'uncommon_lapis_gold',
     tier: 'UNCOMMON',
     label: '+175 EM',
-    itemTitle: 'Lapis & Gold Cache',
+    itemTitle: 'Lapis & Gold',
     odds: 25,
     min: 0.50,
     max: 0.75,
