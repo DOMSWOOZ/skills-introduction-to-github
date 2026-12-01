@@ -42,11 +42,11 @@
 .book-frame-primary {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-primary-notched-ore.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -54,11 +54,11 @@
 .book-frame-primary--authentic {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-primary-notched-book.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -67,11 +67,11 @@
 .book-frame-callout {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-callout-ear-ore.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -79,11 +79,11 @@
 .book-frame-callout--authentic {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-callout-ear-book.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -91,11 +91,11 @@
 .book-frame-callout--teal {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-callout-teal-ore.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -103,11 +103,11 @@
 .book-frame-callout--teal-authentic {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-callout-teal-book.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -115,11 +115,11 @@
 .book-frame-callout--olive {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-callout-olive-ore.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -127,11 +127,11 @@
 .book-frame-callout--olive-authentic {
   border-radius: 0px;
   border-style: solid;
-  border-width: 16px;
+  border-width: 12px;
   border-color: transparent;
   border-image-source: url('./borders/frame-callout-olive-book.svg');
   border-image-slice: 16;
-  border-image-width: 16px;
+  border-image-width: 12px;
   border-image-repeat: stretch;
   image-rendering: pixelated;
 }
@@ -140,11 +140,11 @@
 .book-frame-gold {
   border-radius: 0px;
   border-style: solid;
-  border-width: 28px;
+  border-width: 20px;
   border-color: transparent;
   border-image-source: url('./borders/frame-slipcase-gold-ore.svg');
   border-image-slice: 28;
-  border-image-width: 28px;
+  border-image-width: 20px;
   border-image-repeat: round;
   image-rendering: pixelated;
 }
@@ -152,11 +152,11 @@
 .book-frame-gold--authentic {
   border-radius: 0px;
   border-style: solid;
-  border-width: 28px;
+  border-width: 20px;
   border-color: transparent;
   border-image-source: url('./borders/frame-slipcase-gold-book.svg');
   border-image-slice: 28;
-  border-image-width: 28px;
+  border-image-width: 20px;
   border-image-repeat: round;
   image-rendering: pixelated;
 }
@@ -561,9 +561,9 @@
 }
 
 .book-frame-callout--crimson {
-  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-radius: 0px; border-style: solid; border-width: 12px; border-color: transparent;
   border-image-source: url('./borders/frame-callout-crimson-ore.svg');
-  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+  border-image-slice: 16; border-image-width: 12px; border-image-repeat: stretch; image-rendering: pixelated;
 }
 .book-theme-authentic .book-frame-callout--crimson,
 .book-frame-callout--crimson-authentic {
@@ -571,9 +571,9 @@
 }
 
 .book-frame-callout--slate {
-  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-radius: 0px; border-style: solid; border-width: 12px; border-color: transparent;
   border-image-source: url('./borders/frame-callout-slate-ore.svg');
-  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+  border-image-slice: 16; border-image-width: 12px; border-image-repeat: stretch; image-rendering: pixelated;
 }
 .book-theme-authentic .book-frame-callout--slate,
 .book-frame-callout--slate-authentic {

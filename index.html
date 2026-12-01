@@ -1200,6 +1200,7 @@
 
   <!-- ==================== HOME / QUESTS OVERVIEW HERO (SHOWN ONLY ON HOME / QUESTS PAGE) ==================== -->
   <div id="homeTelemetryDeck" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="realmMiniEventBanner" class="hidden mb-3"></div>
 
     <section class="w-full flex flex-col gap-3">
       <div class="xb-panel p-4 flex flex-col justify-between h-full">
@@ -1210,10 +1211,13 @@
           </div>
           <!-- Live EM + Woolong Balances + DAILY REALM SPIN + Share + Realm Day -->
           <div class="flex flex-wrap items-center gap-2">
-            <div class="px-2.5 py-1 bg-[#111A11] border border-[#6BC349]/70 flex items-center gap-1.5 rounded-none">
+            <button type="button" onclick="openEmeraldExchangeModal()"
+              class="px-2.5 py-1 bg-[#111A11] border border-[#6BC349]/70 hover:border-[#6BC349] hover:bg-[#192819] flex items-center gap-1.5 rounded-none cursor-pointer transition-colors"
+              title="Open Emerald Exchange Shop">
               <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-3.5 h-3.5 pixel-art" />
               <span id="telemetryPlayerEmeralds" class="font-mojangles text-xs uppercase text-[#6BC349] tabular-nums">0 EM</span>
-            </div>
+              <span class="font-mojangles text-[10px] uppercase text-[#E2FD52] border-l border-[#6BC349]/40 pl-1.5">SHOP</span>
+            </button>
             <div class="px-2.5 py-1 bg-[#19150A] border border-[#FBBF24]/70 flex items-center gap-1.5 rounded-none" title="Space Woolongs">
               <img src="/assets/casino-kit/loot-woolong.svg" alt="" class="w-3.5 h-3.5 pixel-art" />
               <span id="telemetryPlayerWoolongs" class="font-mojangles text-xs uppercase text-[#FDE68A] tabular-nums">0 ₩</span>
@@ -1270,8 +1274,8 @@
     <div id="grandCampaignBackpacker" class="flex flex-col gap-4 border-b-2 border-[#09090A] pb-6 mb-2">
 
       <!-- Ultimate Backpacker Hero Banner & Rules -->
-      <div class="xb-panel p-5 flex flex-col gap-4">
-        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
+      <div class="book-frame-gold book-knot-bg rounded-none p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="flex items-start gap-3.5">
             <div class="ore-slot p-2.5 flex items-center justify-center shrink-0">
               <img src="/assets/anim-achieve.gif" alt="Ultimate Backpacker Trophy" class="w-12 h-12 pixel-art object-contain" />
@@ -1293,6 +1297,8 @@
             <span id="backpackHeroRankTitle" class="font-mc-ten text-lg text-warning uppercase">NOVICE FORAGER (0 / 5)</span>
           </div>
         </div>
+
+        <hr class="book-divider-meander my-1" />
 
         <!-- 5-Tier Overview Progress Strip -->
         <div id="backpackTierOverviewStrip" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5"></div>
@@ -2646,7 +2652,7 @@
         <div id="ops-subpage-addons" class="flex flex-col gap-4">
 
           <!-- 1. Realm Behavior Pack (.MCPACK) & Script API Deployment -->
-          <div class="xb-panel overflow-hidden">
+          <div class="book-frame-callout book-grid-bg rounded-none overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
@@ -2696,7 +2702,7 @@
         <div id="ops-subpage-sync" class="hidden flex flex-col gap-4">
 
           <!-- 2. Bridge #1: Local PC ContentLog Auto-Watcher & Webhook Simulator -->
-          <div class="xb-panel overflow-hidden">
+          <div class="book-frame-callout book-grid-bg rounded-none overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
@@ -4964,6 +4970,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         document.title = PAGE_ROUTES[state.activeTab].title;
       }
 
+      if (typeof renderPinnedRealmEvent === 'function') renderPinnedRealmEvent();
+      const shopModalEl = document.getElementById('emeraldExchangeModal');
+      if (shopModalEl && !shopModalEl.classList.contains('hidden') && typeof renderEmeraldExchangeModal === 'function') {
+        renderEmeraldExchangeModal();
+      }
       renderSharedTasks();
       renderCrewStats();
       renderPrivateVault();
@@ -4994,6 +5005,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         if (state.filter === 'all' && (a.status === 'done') !== (b.status === 'done')) {
           return a.status === 'done' ? 1 : -1;
         }
+        const aPri = !!(a.priorityDecree && a.status !== 'done');
+        const bPri = !!(b.priorityDecree && b.status !== 'done');
+        if (aPri !== bPri) return aPri ? -1 : 1;
         if (sortBy === 'votes') return b.votes.length - a.votes.length;
         if (sortBy === 'newest') return b.createdAt - a.createdAt;
         return b.votes.length - a.votes.length;
@@ -5009,7 +5023,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const hasVoted = t.votes.includes(state.activePlayer);
         const isDone = t.status === 'done';
         const isProg = t.status === 'in_progress';
+        const isPriority = !!(t.priorityDecree && !isDone);
         const catIcon = getCategoryIcon(t.category);
+        const leadPlayer = t.claimedBy || t.createdBy || '';
+        const leadProfile = leadPlayer && typeof getCasinoRosterProfile === 'function' ? getCasinoRosterProfile(leadPlayer) : null;
+        const leadGilded = !!(leadProfile && (leadProfile.equippedFrame || leadProfile.goldFrame));
+        const leadTitle = leadProfile && leadProfile.equippedTitle ? leadProfile.equippedTitle : '';
 
         let statusBadge = '';
         let actionLabel = '';
@@ -5028,8 +5047,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           actionBtnClass = 'ore-btn ore-btn-stone';
         }
 
+        const leadChipHtml = leadPlayer ? `
+          <span class="ore-slot px-1.5 py-0.5 flex items-center gap-1.5 text-[10px] font-mono text-[#E0E0E0] rounded-none">
+            <img src="${getAvatar(leadPlayer)}" alt="${leadPlayer}"
+              class="w-4 h-4 object-cover pixel-art ${leadGilded ? 'border border-[#F59E0B]' : 'border border-white/20'}"
+              style="${leadGilded ? 'box-shadow: 0 0 0 1px #E2FD52;' : ''}" />
+            <span>${leadPlayer}</span>
+            ${leadTitle ? `<span class="px-1 py-0.2 bg-[#122014] text-[#E2FD52] border border-[#6BC349]/70 font-mojangles text-[8px]">[${leadTitle}]</span>` : ''}
+          </span>
+        ` : '';
+
         return `
-          <div class="xb-panel p-3.5 flex items-start gap-3.5 ${isDone ? 'opacity-75' : ''}">
+          <div class="${isPriority ? 'book-frame-gold' : 'book-frame-primary'} rounded-none bg-[#121214] p-3.5 flex items-start gap-3.5 book-hover-lift ${isDone ? 'opacity-75' : ''}"
+            style="${isPriority ? 'outline: 2px solid #E2FD52; outline-offset: -2px;' : ''}">
             
             <!-- Gold Coin Bounty Upvote Keycap (Using User Selection #2: gold-coins.jpg) -->
             <button onclick="toggleVote('${t.id}')" title="Upvote Bounty as ${state.activePlayer}"
@@ -5042,18 +5072,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             <!-- Quest Details & Recessed Coordinate Slot -->
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-2">
+                ${isPriority ? `<span class="px-2 py-0.5 bg-[#26280E] border border-[#E2FD52] font-mojangles text-[10px] uppercase text-[#E2FD52] rounded-none">★ #1 OFFICIAL REALM PRIORITY</span>` : ''}
                 ${statusBadge}
                 <span class="ore-slot px-2 py-0.5 text-[11px] font-mono text-[#E0E0E0] flex items-center gap-1.5">
                   <img src="${catIcon}" alt="" class="w-3.5 h-3.5 object-contain pixel-art" />
                   <span>${t.category}</span>
                 </span>
+                ${leadChipHtml}
                 <button onclick="copyCoords('${t.coords}')" class="ore-slot px-2 py-0.5 text-[11px] font-mojangles text-[#6BC349] hover:text-white tabular-nums cursor-pointer">
                   XYZ: ${t.coords}
                 </button>
               </div>
               <h3 class="font-mc-ten text-base text-white uppercase ${isDone ? 'line-through text-[#8E8E8E]' : ''}">${t.title}</h3>
               ${t.notes ? `<p class="text-xs text-[#A0A0A0] mt-1.5 leading-relaxed">${t.notes}</p>` : ''}
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-white/10 text-[11px] text-[#8E8E8E] font-mono">
+              <hr class="book-divider my-2.5 border-0 h-2" />
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8E8E8E] font-mono">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span>BACKERS:</span>
                   <span class="text-[#E0E0E0]">${t.votes.length ? t.votes.join(', ') : 'None yet'}</span>
@@ -5088,20 +5121,26 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const casinoProfile = getCasinoRosterProfile(name);
         const emeralds = Number(casinoProfile.emeralds || 0);
         const has2x = Number(casinoProfile.multiplier || 1) >= 2;
-        const hasGoldFrame = !!casinoProfile.goldFrame;
+        const hasGoldFrame = !!(casinoProfile.equippedFrame || casinoProfile.goldFrame);
+        const equippedTitle = casinoProfile.equippedTitle || '';
+        const highRollerPasses = Number(casinoProfile.highRollerPasses || 0);
         const decreeCount = Number(casinoProfile.decreeTokens || 0);
 
         return `
-          <div class="ore-slot p-2.5 flex items-center justify-between gap-2 ${hasGoldFrame ? 'border-2 border-[#F59E0B]' : ''}"
-            style="${hasGoldFrame ? 'box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.22);' : ''}">
+          <div class="ore-slot p-2.5 flex items-center justify-between gap-2 ${hasGoldFrame ? 'border-2 border-[#E2FD52]' : ''}"
+            style="${hasGoldFrame ? 'box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.24), 0 0 0 1px #F59E0B;' : ''}">
             <div class="flex items-center gap-2.5 min-w-0">
-              <img src="${getAvatar(name)}" alt="${name}" class="w-8 h-8 object-cover bg-[#1C1C1C] ${hasGoldFrame ? 'border-2 border-[#F59E0B]' : 'border border-white/15'} pixel-art shrink-0" />
+              <img src="${getAvatar(name)}" alt="${name}"
+                class="w-8 h-8 object-cover bg-[#1C1C1C] ${hasGoldFrame ? 'border-2 border-[#F59E0B]' : 'border border-white/15'} pixel-art shrink-0"
+                style="${hasGoldFrame ? 'outline: 2px solid #E2FD52; outline-offset: 0px;' : ''}" />
               <div class="min-w-0">
                 <div class="text-xs font-mono font-bold text-white flex items-center gap-1.5 flex-wrap">
                   <span class="truncate">${name}</span>
+                  ${equippedTitle ? `<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#122014] text-[#E2FD52] border border-[#6BC349]">[${equippedTitle}]</span>` : ''}
                   <span class="px-1.5 py-0.5 text-[9px] font-mojangles ${role === 'Operator' ? 'bg-[#107C10] text-white border border-white/20' : 'bg-[#1C1C1C] text-[#A0A0A0] border border-white/10'}">${role.toUpperCase()}</span>
                   <span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#142014] text-[#6BC349] border border-[#6BC349]/50 tabular-nums">${emeralds.toLocaleString()} EM</span>
                   ${has2x ? '<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#0E2A30] text-[#22D3EE] border border-[#22D3EE]/60">2X QUEST</span>' : ''}
+                  ${highRollerPasses > 0 ? `<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#26280E] text-[#E2FD52] border border-[#E2FD52]/70">HIGH-ROLLER ×${highRollerPasses}</span>` : ''}
                   ${decreeCount > 0 ? `<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#26280E] text-[#E2FD52] border border-[#E2FD52]/70">★ DECREE ×${decreeCount}</span>` : ''}
                   ${bpCompleted === 5 ? '<span class="px-1.5 py-0.5 text-[9px] font-mojangles bg-[#107C10] text-white border border-white/30">ULTIMATE BACKPACKER</span>' : ''}
                 </div>
@@ -6980,10 +7019,41 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         frameBg: '#0B160F', frameBorder: '#1B3B25',
         rimTop: '#6BC349', leftFace: '#2E6F40', leftLip: '#469658', leftSeam: '#163B21', leftHighlight: '#3D8C53', leftLower: '#245A33',
         rightFace: '#1F4F2D', rightLip: '#317344', rightSeam: '#0E2816', rightHighlight: '#2A663B', rightLower: '#173E23'
+      },
+      amethyst: {
+        frameBg: '#150C1C', frameBorder: '#6D28D9',
+        rimTop: '#C084FC', leftFace: '#6D28D9', leftLip: '#9333EA', leftSeam: '#3B0764', leftHighlight: '#A855F7', leftLower: '#581C87',
+        rightFace: '#4C1D95', rightLip: '#7C3AED', rightSeam: '#2E1065', rightHighlight: '#8B5CF6', rightLower: '#3B0764'
+      },
+      obsidian_gold: {
+        frameBg: '#12100B', frameBorder: '#F59E0B',
+        rimTop: '#E2FD52', leftFace: '#2A251B', leftLip: '#F59E0B', leftSeam: '#09090A', leftHighlight: '#FBBF24', leftLower: '#1C1810',
+        rightFace: '#1A1711', rightLip: '#D97706', rightSeam: '#050507', rightHighlight: '#B45309', rightLower: '#110F0B'
+      },
+      crimson: {
+        frameBg: '#1A0B0D', frameBorder: '#DC2626',
+        rimTop: '#FCA5A5', leftFace: '#991B1B', leftLip: '#EF4444', leftSeam: '#450A0A', leftHighlight: '#F87171', leftLower: '#7F1D1D',
+        rightFace: '#7F1D1D', rightLip: '#DC2626', rightSeam: '#3B0606', rightHighlight: '#B91C1C', rightLower: '#5C1111'
       }
     };
 
     function resolveShulkerPalette(album) {
+      // Apply Custom Shulker Vault Tint if equipped by an owner/contributor (or active player viewing their albums)
+      if (typeof getCasinoRosterProfile === 'function' && Array.isArray(album?.items)) {
+        const activeRec = getCasinoRosterProfile(state.activePlayer);
+        const activeOwnsAlbum = album.items.some(it => String(it.addedBy || '').toLowerCase() === String(state.activePlayer || '').toLowerCase());
+        if (activeOwnsAlbum && activeRec.equippedShulkerTint && SHULKER_VAULT_PALETTES[activeRec.equippedShulkerTint]) {
+          return SHULKER_VAULT_PALETTES[activeRec.equippedShulkerTint];
+        }
+        for (const it of album.items) {
+          if (it.addedBy) {
+            const ownerRec = getCasinoRosterProfile(it.addedBy);
+            if (ownerRec.equippedShulkerTint && SHULKER_VAULT_PALETTES[ownerRec.equippedShulkerTint]) {
+              return SHULKER_VAULT_PALETTES[ownerRec.equippedShulkerTint];
+            }
+          }
+        }
+      }
       const txt = `${album.label || ''} ${album.category || ''}`.toLowerCase();
       if (txt.includes('nether') || txt.includes('portal') || txt.includes('obsidian')) return SHULKER_VAULT_PALETTES.purple;
       if (txt.includes('canal') || txt.includes('paddock') || txt.includes('rose') || txt.includes('farm') || txt.includes('build')) return SHULKER_VAULT_PALETTES.amber;
@@ -7726,10 +7796,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const food = getFoodMeta(bp.foodId);
         const totalCompleted = getPlayerCompletedBackpackTiers(player);
         const tierEmMap = { 1: 150, 2: 250, 3: 200, 4: 200, 5: 200 };
-        const earnedEm = (tierEmMap[levelId] || 200) + (totalCompleted >= 5 ? 1000 : 0);
+        const baseEm = (tierEmMap[levelId] || 200) + (totalCompleted >= 5 ? 1000 : 0);
+        let earnedEm = baseEm;
         if (typeof getCasinoRosterProfile === 'function') {
           const rec = getCasinoRosterProfile(player);
+          const mult = Number(rec.multiplier || 1);
+          earnedEm = baseEm * mult;
           rec.emeralds = Number(rec.emeralds || 0) + earnedEm;
+          if (mult > 1) {
+            rec.multiplier = 1;
+            showToast(`2× Quest Bounty Charter Active: +${earnedEm.toLocaleString()} EM!`);
+          }
           saveState();
         }
         if (totalCompleted >= 5) {
@@ -8614,6 +8691,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             state.roster = { ...(state.roster || {}), ...data.roster };
             changed = true;
           }
+          if (data.pinnedEvent !== undefined) {
+            state.pinnedEvent = data.pinnedEvent;
+            changed = true;
+          }
           if (Array.isArray(data.casinoHistory) && data.casinoHistory.length > 0) {
             state.casinoHistory = data.casinoHistory.slice(0, 25);
             if (typeof renderCockpitRecentWins === 'function') renderCockpitRecentWins();
@@ -9059,10 +9140,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             <div class="flex items-center gap-2 font-mono text-[11px] tabular-nums min-w-0">
               <strong id="casinoPlayerName" class="text-[#F8FAFC] tracking-wide truncate">DOMSWOOZ</strong>
               <span class="text-white/20">·</span>
-              <span class="voxel-ore-socket px-2.5 py-1 flex items-center gap-1.5">
+              <button type="button" onclick="openEmeraldExchangeModal()"
+                class="voxel-ore-socket px-2.5 py-1 flex items-center gap-1.5 cursor-pointer hover:border-[#6BC349] transition-colors rounded-none"
+                title="Open Emerald Exchange Shop">
                 <span class="w-2 h-2 bg-[#6BC349] border border-[#09090A] inline-block"></span>
                 <strong id="casinoBalanceLabel" class="text-[#6BC349] font-bold">0 EM</strong>
-              </span>
+                <span class="text-[9px] font-mojangles text-[#E2FD52] border-l border-white/15 pl-1.5">SHOP</span>
+              </button>
               <span class="voxel-ore-socket px-2.5 py-1 flex items-center gap-1.5" title="Super Rare Space Woolong (Cowboy Bebop Prestige Currency)">
                 <img src="/assets/casino-kit/loot-woolong.svg" alt="₩" class="w-3.5 h-3.5 pixel-art inline-block" />
                 <strong id="casinoWoolongLabel" class="text-[#FDE047] font-bold">0 ₩</strong>
@@ -9463,6 +9547,57 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     </div>
   </div>
 
+  <!-- ==================== EMERALD EXCHANGE SHOP MODAL ==================== -->
+  <div id="emeraldExchangeModal"
+    class="fixed inset-0 z-[95] hidden bg-[#09090A]/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-6"
+    role="dialog" aria-modal="true" aria-labelledby="exchangeModalHeading"
+    onclick="if (event.target === this) closeEmeraldExchangeModal();">
+    <div class="max-w-5xl w-full mx-auto my-2 sm:my-6 bg-[#0F1013] border-2 border-[#2E2F33] rounded-none book-grid-bg overflow-hidden">
+      <!-- Live Balance & Active Decree Header -->
+      <div class="book-frame-gold book-knot-bg rounded-none bg-[#121214] p-4 sm:p-5 m-3 sm:m-4">
+        <div class="flex flex-wrap lg:flex-nowrap items-start justify-between gap-4">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-6 h-6 pixel-art shrink-0" />
+              <h2 id="exchangeModalHeading" class="font-mc-ten text-xl sm:text-2xl uppercase text-[#EDEBE4] tracking-wide leading-none">
+                🛒 EMERALD EXCHANGE
+              </h2>
+              <span id="exchangePlayerName" class="px-2 py-0.5 bg-[#1C1C20] border border-[#6BC349]/50 font-mojangles text-[10px] uppercase text-[#EDEBE4] rounded-none">
+                DOMSWOOZ
+              </span>
+            </div>
+            <p class="font-mono text-xs text-white/75 mt-2">
+              Redeem Emeralds earned from Quests, Ultimate Backpacker, and the Realm Loot Reel.
+            </p>
+            <div id="exchangeBoosterStatus" class="flex flex-wrap items-center gap-2 mt-2.5"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div class="ore-slot px-3 py-2 border border-[#6BC349]/70 bg-[#111A11] rounded-none">
+              <span class="block font-mono text-[10px] uppercase text-[#9CA3AF]">Available Balance</span>
+              <span id="exchangeBalanceValue" class="font-mojangles text-base sm:text-lg font-bold text-[#6BC349] tabular-nums">
+                BALANCE: 0 EM
+              </span>
+            </div>
+            <div class="ore-slot px-3 py-2 border border-[#E2FD52]/50 bg-[#1B1D10] rounded-none">
+              <span class="block font-mono text-[10px] uppercase text-[#9CA3AF]">Realm Decrees</span>
+              <span id="exchangeDecreeValue" class="font-mojangles text-base sm:text-lg font-bold text-[#E2FD52] tabular-nums">
+                TOKENS: 0
+              </span>
+            </div>
+            <button type="button" onclick="closeEmeraldExchangeModal()"
+              class="voxel-keycap-base voxel-keycap-bone px-3.5 py-2 font-mojangles text-[11px] font-bold tracking-widest uppercase cursor-pointer rounded-none">
+              CLOSE ✕
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curated 3-Category Catalog Grid -->
+      <div id="emeraldExchangeCatalog" class="px-3 sm:px-5 pb-5 space-y-5"></div>
+    </div>
+  </div>
+
   <script>
     // ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER ENGINE ====================
     const CASINO_CLIENT_LOOT_TABLE = [
@@ -9731,35 +9866,74 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         };
       }
       if (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') {
-        return { mode: casinoUiState.spinReason, cost: 0, payoutBoost: 1, label: 'FREE REWARD', badge: 'REWARD SPIN', canSpin: true };
+        return { mode: casinoUiState.spinReason, cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE REWARD', badge: 'REWARD SPIN', canSpin: true };
+      }
+      if (Number(profile.highRollerPasses || 0) > 0) {
+        return {
+          mode: 'high_roller_pass',
+          cost: 0,
+          payoutBoost: 1,
+          boostedOdds: true,
+          label: `HIGH-ROLLER PASS (${profile.highRollerPasses})`,
+          badge: 'HIGH-ROLLER PASS',
+          canSpin: true
+        };
       }
       const DAY_MS = 24 * 60 * 60 * 1000;
       const dailyReady = !profile.lastDailySpinAt || (Date.now() - profile.lastDailySpinAt >= DAY_MS);
       if (dailyReady) {
-        return { mode: 'daily', cost: 0, payoutBoost: 1, label: 'FREE DAILY', badge: 'REALM LOOT REEL', canSpin: true };
+        return { mode: 'daily', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE DAILY', badge: 'REALM LOOT REEL', canSpin: true };
       }
       if (Number(profile.emeralds || 0) >= 25) {
-        return { mode: 'wager', cost: 25, payoutBoost: 1, label: '25 EM SPIN', badge: 'REALM LOOT REEL', canSpin: true };
+        return { mode: 'wager', cost: 25, payoutBoost: 1, boostedOdds: false, label: '25 EM SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
       const freeCount = casinoUiState.activeView === 'cockpit'
         ? Number(profile.cockpitDemoSpinsUsed || 0)
         : Number(profile.demoSpinsUsed || 0);
       if (freeCount < 5) {
-        return { mode: 'practice', cost: 0, payoutBoost: 1, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: true };
+        return { mode: 'practice', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
-      return { mode: 'locked', cost: 0, payoutBoost: 1, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: false };
+      return { mode: 'locked', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: false };
     }
 
     function getCasinoRosterProfile(playerName) {
       if (!state.roster || typeof state.roster !== 'object') state.roster = {};
       const key = String(playerName || state.activePlayer || 'DOMSWOOZ').trim();
       if (!state.roster[key]) {
-        state.roster[key] = { emeralds: 0, woolongs: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, demoSpinsUsed: 0, cockpitDemoSpinsUsed: 0, usedClaimTokens: [] };
+        state.roster[key] = {
+          emeralds: 0,
+          woolongs: 0,
+          multiplier: 1,
+          goldFrame: false,
+          equippedFrame: false,
+          equippedTitle: '',
+          equippedShulkerTint: '',
+          highRollerPasses: 0,
+          inventory: [],
+          decreeTokens: 0,
+          nonce: 0,
+          lastDailySpinAt: 0,
+          demoSpinsUsed: 0,
+          cockpitDemoSpinsUsed: 0,
+          usedClaimTokens: []
+        };
       }
-      if (typeof state.roster[key].demoSpinsUsed !== 'number') state.roster[key].demoSpinsUsed = 0;
-      if (typeof state.roster[key].cockpitDemoSpinsUsed !== 'number') state.roster[key].cockpitDemoSpinsUsed = 0;
-      if (typeof state.roster[key].woolongs !== 'number') state.roster[key].woolongs = 0;
-      return state.roster[key];
+      const rec = state.roster[key];
+      if (typeof rec.demoSpinsUsed !== 'number') rec.demoSpinsUsed = 0;
+      if (typeof rec.cockpitDemoSpinsUsed !== 'number') rec.cockpitDemoSpinsUsed = 0;
+      if (typeof rec.woolongs !== 'number') rec.woolongs = 0;
+      if (typeof rec.highRollerPasses !== 'number') rec.highRollerPasses = 0;
+      if (!Array.isArray(rec.inventory)) rec.inventory = [];
+      if (rec.goldFrame && !rec.inventory.includes('gilded_citizen_frame')) {
+        rec.inventory.push('gilded_citizen_frame');
+      }
+      if (typeof rec.equippedFrame !== 'boolean') {
+        rec.equippedFrame = !!rec.goldFrame;
+      }
+      rec.goldFrame = !!rec.equippedFrame;
+      if (typeof rec.equippedTitle !== 'string') rec.equippedTitle = '';
+      if (typeof rec.equippedShulkerTint !== 'string') rec.equippedShulkerTint = '';
+      return rec;
     }
 
     function getCasinoAudioCtx() {
@@ -10038,6 +10212,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         saveState();
       }
 
+      // Deduct High-Roller Pass upfront if using a shop pass
+      if (modeInfo.mode === 'high_roller_pass' && Number(profile.highRollerPasses || 0) > 0) {
+        profile.highRollerPasses = Math.max(0, Number(profile.highRollerPasses || 0) - 1);
+        saveState();
+        updateCasinoModalHeader();
+      }
+
       // Deduct wager upfront if spinning in 25 EM or 100 EM mode
       if (modeInfo.mode === 'wager' && modeInfo.cost > 0) {
         profile.emeralds = Math.max(0, Number(profile.emeralds || 0) - modeInfo.cost);
@@ -10111,7 +10292,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       // Resolve client-side sprite match for the server-returned prize
       const rawPrize = spinData.prize || CASINO_CLIENT_LOOT_TABLE[0];
-      const prize = CASINO_CLIENT_LOOT_TABLE.find(p => p.id === rawPrize.id) || { ...CASINO_CLIENT_LOOT_TABLE[0], ...rawPrize };
+      let prize = CASINO_CLIENT_LOOT_TABLE.find(p => p.id === rawPrize.id) || { ...CASINO_CLIENT_LOOT_TABLE[0], ...rawPrize };
+      // Boost Rare/Epic odds when spinning with an active High-Roller Casino Pass
+      if (modeInfo.boostedOdds && prize.tier === 'COMMON') {
+        const rollBoost = Math.random();
+        const targetTier = rollBoost < 0.06 ? 'LEGENDARY' : (rollBoost < 0.34 ? 'EPIC' : 'RARE');
+        prize = CASINO_CLIENT_LOOT_TABLE.find(p => p.tier === targetTier) || CASINO_CLIENT_LOOT_TABLE[2];
+      }
 
       // Build all 3 drums & check for 2-of-a-kind Tease or 3-of-a-kind Triple Match
       const drum0Target = Math.random() < 0.42 ? prize : pickWeightedFillerTile();
@@ -10291,8 +10478,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }, 220 + dur2 + 40);
     }
 
-    // Close Casino modal cleanly on ESC & spin on SPACE when modal is open
+    // Close Emerald Exchange / Casino modal cleanly on ESC & spin on SPACE when Casino is focused
     window.addEventListener('keydown', (e) => {
+      const shopModal = document.getElementById('emeraldExchangeModal');
+      if (shopModal && !shopModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeEmeraldExchangeModal();
+        }
+        return;
+      }
       const cm = document.getElementById('questSlotCasinoModal');
       if (!cm || cm.classList.contains('hidden')) return;
       if (e.key === 'Escape') {
@@ -10302,6 +10497,577 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         triggerCasinoSpin();
       }
     });
+
+    // ==================== EMERALD EXCHANGE SHOP ENGINE ====================
+    const EMERALD_ARCHITECT_TITLES = [
+      { id: 'ARCHITECT', label: '[ARCHITECT]' },
+      { id: 'REDSTONE WIZARD', label: '[REDSTONE WIZARD]' },
+      { id: 'NETHER RUNNER', label: '[NETHER RUNNER]' }
+    ];
+
+    const EMERALD_SHULKER_TINTS = [
+      { id: 'amethyst', label: 'Amethyst Purple', swatch: '#9333EA', border: '#C084FC' },
+      { id: 'obsidian_gold', label: 'Obsidian Gold', swatch: '#2A251B', border: '#E2FD52' },
+      { id: 'crimson', label: 'Crimson Red', swatch: '#991B1B', border: '#FCA5A5' }
+    ];
+
+    const EMERALD_MINI_EVENT_PRESETS = [
+      'PvP Arena Night',
+      'End Busting Expedition',
+      'Boat Race at Panama Canal',
+      'Custom Event...'
+    ];
+
+    const EMERALD_SHOP_CATEGORIES = [
+      {
+        id: 'prestige',
+        title: 'Category 1 · Profile & Roster Prestige',
+        subtitle: 'Instant web unlocks equipped across Builders Roster, Quest cards, and Shulker Albums.',
+        items: [
+          {
+            id: 'gilded_citizen_frame',
+            name: 'Gilded Citizen Frame',
+            cost: 250,
+            type: 'cosmetic',
+            icon: '/assets/casino-kit/loot-golden-apple.svg',
+            badge: 'AVATAR BORDER',
+            description: 'Equips a bright gold stepped-voxel border around your avatar in the Builders Roster and Quest cards.'
+          },
+          {
+            id: 'emerald_architect_title',
+            name: 'Emerald Architect Title',
+            cost: 400,
+            type: 'cosmetic',
+            icon: '/assets/casino-kit/loot-nether-star.svg',
+            badge: 'PRESTIGE BADGE',
+            description: 'Unlocks a selectable prestige title ([ARCHITECT], [REDSTONE WIZARD], or [NETHER RUNNER]) beside your gamertag.'
+          },
+          {
+            id: 'custom_shulker_tint',
+            name: 'Custom Shulker Vault Tint',
+            cost: 300,
+            type: 'cosmetic',
+            icon: '/assets/ach-medal-tier4-shulker.svg',
+            badge: 'ARCHIVE TINT',
+            description: 'Unlocks custom Shulker Box cartridge colors (Amethyst Purple, Obsidian Gold, Crimson Red) for your Archive albums.'
+          }
+        ]
+      },
+      {
+        id: 'boosters',
+        title: 'Category 2 · Quest & Casino Boosters',
+        subtitle: 'Multiply your next Emerald haul or upgrade your next Realm Loot Reel spins.',
+        items: [
+          {
+            id: 'quest_bounty_2x',
+            name: '2× Quest Bounty Charter',
+            cost: 350,
+            type: 'booster',
+            icon: '/assets/casino-kit/loot-diamond.svg',
+            badge: '2× PAYOUT',
+            description: 'Doubles the Emerald payout on the next Community Quest or Backpacker Tier you complete.'
+          },
+          {
+            id: 'high_roller_pass',
+            name: 'High-Roller Casino Pass',
+            cost: 200,
+            type: 'booster',
+            icon: '/assets/casino-kit/loot-lapis-gold.svg',
+            badge: '3 BOOSTED SPINS',
+            description: 'Grants 3 free High-Roller spins on the Realm Loot Reel with boosted Rare, Epic, and Legendary odds.'
+          }
+        ]
+      },
+      {
+        id: 'decrees',
+        title: 'Category 3 · Realm-Wide Decrees & Mini-Events',
+        subtitle: 'Community-wide vanilla server announcements and build priorities.',
+        items: [
+          {
+            id: 'weekend_mini_event',
+            name: 'Weekend Realm Mini-Event',
+            cost: 750,
+            type: 'decree',
+            icon: '/assets/casino-kit/loot-emerald.svg',
+            badge: 'REALM EVENT',
+            description: 'Schedule a community server event (PvP Arena Night, End Busting Expedition, or Boat Race) pinned to the top banner.'
+          },
+          {
+            id: 'priority_build_decree',
+            name: 'Priority Build Decree',
+            cost: 1000,
+            type: 'decree',
+            icon: '/assets/casino-kit/loot-woolong.svg',
+            badge: '#1 PRIORITY',
+            description: 'Elevates any proposed Quest straight to #1 Official Realm Priority with a highlighted gold frame.'
+          }
+        ]
+      }
+    ];
+
+    function findEmeraldShopItem(itemId) {
+      for (const cat of EMERALD_SHOP_CATEGORIES) {
+        const hit = cat.items.find(it => it.id === itemId);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    function playVillagerTradeChime() {
+      if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
+      const ctx = typeof getCasinoAudioCtx === 'function' ? getCasinoAudioCtx() : null;
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx === notes.length - 1 ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+        gain.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.09 : 0.055, now + idx * 0.065 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.065);
+        osc.stop(now + idx * 0.065 + 0.25);
+      });
+    }
+
+    function openEmeraldExchangeModal() {
+      const modal = document.getElementById('emeraldExchangeModal');
+      if (!modal) return;
+      renderEmeraldExchangeModal();
+      modal.classList.remove('hidden');
+      playUiSound('drawer_open');
+    }
+
+    function closeEmeraldExchangeModal() {
+      const modal = document.getElementById('emeraldExchangeModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      playUiSound('click');
+    }
+
+    function escapeHtmlInline(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderPinnedRealmEvent() {
+      const banner = document.getElementById('realmMiniEventBanner');
+      if (!banner) return;
+      const ev = state && state.pinnedEvent;
+      if (!ev || !ev.title) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      const canClear = state.activePlayer === ev.host || getMemberRole(state.activePlayer) === 'Operator';
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="book-frame-gold book-knot-bg rounded-none bg-[#121214] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="px-2 py-1 bg-[#26280E] border border-[#E2FD52] font-mojangles text-[10px] uppercase text-[#E2FD52] shrink-0 rounded-none">
+              UPCOMING REALM EVENT
+            </span>
+            <div class="min-w-0">
+              <div class="font-mc-ten text-base sm:text-lg text-[#EDEBE4] uppercase truncate">${escapeHtmlInline(ev.title)}</div>
+              <div class="font-mono text-[11px] text-white/75 flex flex-wrap items-center gap-2">
+                <span>Hosted by <strong class="text-[#6BC349]">${escapeHtmlInline(ev.host || 'CREW')}</strong></span>
+                ${ev.schedule ? `<span>· ${escapeHtmlInline(ev.schedule)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          ${canClear ? `
+            <button type="button" onclick="clearPinnedRealmEvent()"
+              class="ore-btn px-2.5 py-1 text-[10px] font-mojangles uppercase text-white/80 hover:text-[#DF4601] rounded-none shrink-0 cursor-pointer">
+              CLEAR EVENT
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function clearPinnedRealmEvent() {
+      if (!state.pinnedEvent) return;
+      state.pinnedEvent = null;
+      playUiSound('click');
+      saveState();
+      renderPinnedRealmEvent();
+      renderEmeraldExchangeModal();
+      showToast('Cleared pinned Realm Mini-Event.');
+    }
+
+    function renderEmeraldExchangeModal() {
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const emeralds = Number(profile.emeralds || 0);
+      const decreeTokens = Number(profile.decreeTokens || 0);
+      const inventory = Array.isArray(profile.inventory) ? profile.inventory : [];
+
+      const playerEl = document.getElementById('exchangePlayerName');
+      const balEl = document.getElementById('exchangeBalanceValue');
+      const decEl = document.getElementById('exchangeDecreeValue');
+      const boosterStatusEl = document.getElementById('exchangeBoosterStatus');
+      const catalogEl = document.getElementById('emeraldExchangeCatalog');
+
+      if (playerEl) playerEl.textContent = state.activePlayer;
+      if (balEl) balEl.textContent = `BALANCE: ${emeralds.toLocaleString()} EM`;
+      if (decEl) decEl.textContent = `TOKENS: ${decreeTokens}`;
+
+      if (boosterStatusEl) {
+        const pills = [];
+        if (profile.equippedFrame) {
+          pills.push('<span class="px-2 py-0.5 bg-[#2A200B] border border-[#F59E0B] font-mojangles text-[10px] uppercase text-[#E2FD52] rounded-none">GILDED FRAME ACTIVE</span>');
+        }
+        if (profile.equippedTitle) {
+          pills.push(`<span class="px-2 py-0.5 bg-[#122014] border border-[#6BC349] font-mojangles text-[10px] uppercase text-[#6BC349] rounded-none">TITLE: [${escapeHtmlInline(profile.equippedTitle)}]</span>`);
+        }
+        if (profile.equippedShulkerTint) {
+          const tintMeta = EMERALD_SHULKER_TINTS.find(t => t.id === profile.equippedShulkerTint);
+          pills.push(`<span class="px-2 py-0.5 bg-[#1A1525] border border-[#C084FC] font-mojangles text-[10px] uppercase text-[#EDEBE4] rounded-none">SHULKER: ${escapeHtmlInline(tintMeta ? tintMeta.label : profile.equippedShulkerTint)}</span>`);
+        }
+        if (Number(profile.multiplier || 1) >= 2) {
+          pills.push('<span class="px-2 py-0.5 bg-[#0E2A30] border border-[#22D3EE] font-mojangles text-[10px] uppercase text-[#22D3EE] rounded-none">2× BOUNTY READY</span>');
+        }
+        if (Number(profile.highRollerPasses || 0) > 0) {
+          pills.push(`<span class="px-2 py-0.5 bg-[#26280E] border border-[#E2FD52] font-mojangles text-[10px] uppercase text-[#E2FD52] rounded-none">HIGH-ROLLER SPINS: ${profile.highRollerPasses}</span>`);
+        }
+        boosterStatusEl.innerHTML = pills.length
+          ? pills.join('')
+          : '<span class="font-mono text-[11px] text-white/50">No active prestige items or boosters equipped yet.</span>';
+      }
+
+      if (!catalogEl) return;
+
+      const openQuests = (state.sharedTasks || []).filter(t => t.status !== 'done');
+
+      catalogEl.innerHTML = EMERALD_SHOP_CATEGORIES.map((cat, catIdx) => {
+        const cardsHtml = cat.items.map(item => {
+          const isOwned = inventory.includes(item.id);
+          const canAfford = emeralds >= item.cost;
+
+          let statusChip = '';
+          let extraControlsHtml = '';
+          let actionHtml = '';
+
+          if (item.id === 'gilded_citizen_frame') {
+            if (isOwned) {
+              const active = !!profile.equippedFrame;
+              statusChip = `<span class="px-2 py-0.5 font-mojangles text-[10px] uppercase border rounded-none ${active ? 'bg-[#107C10] border-[#E2FD52] text-white' : 'bg-[#1C1C20] border-white/25 text-white/75'}">${active ? 'ACTIVE ✓' : 'OWNED'}</span>`;
+              actionHtml = `
+                <button type="button" onclick="toggleEquipEmeraldCosmetic('gilded_citizen_frame')"
+                  class="ore-btn ${active ? 'ore-btn-primary' : 'ore-btn-stone'} px-3 py-1.5 font-mojangles text-xs uppercase rounded-none cursor-pointer">
+                  ${active ? 'ACTIVE ✓ (UNEQUIP)' : 'EQUIP FRAME'}
+                </button>
+              `;
+            } else {
+              actionHtml = renderPurchaseButtonHtml(item, canAfford);
+            }
+          } else if (item.id === 'emerald_architect_title') {
+            if (isOwned) {
+              const active = !!profile.equippedTitle;
+              statusChip = `<span class="px-2 py-0.5 font-mojangles text-[10px] uppercase border rounded-none ${active ? 'bg-[#107C10] border-[#E2FD52] text-white' : 'bg-[#1C1C20] border-white/25 text-white/75'}">${active ? 'ACTIVE ✓' : 'OWNED'}</span>`;
+              extraControlsHtml = `
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  ${EMERALD_ARCHITECT_TITLES.map(t => {
+                    const selected = profile.equippedTitle === t.id;
+                    return `<button type="button" onclick="selectEmeraldTitle('${t.id}')"
+                      class="px-2 py-1 text-[10px] font-mojangles uppercase border rounded-none cursor-pointer transition-colors ${selected ? 'bg-[#122014] border-[#E2FD52] text-[#E2FD52]' : 'bg-[#1A1A1E] border-[#2E2F33] text-white/75 hover:border-[#6BC349]'}">${t.label}</button>`;
+                  }).join('')}
+                </div>
+              `;
+              actionHtml = `
+                <button type="button" onclick="toggleEquipEmeraldCosmetic('emerald_architect_title')"
+                  class="ore-btn ${active ? 'ore-btn-primary' : 'ore-btn-stone'} px-3 py-1.5 font-mojangles text-xs uppercase rounded-none cursor-pointer">
+                  ${active ? 'ACTIVE ✓ (HIDE)' : 'EQUIP TITLE'}
+                </button>
+              `;
+            } else {
+              actionHtml = renderPurchaseButtonHtml(item, canAfford);
+            }
+          } else if (item.id === 'custom_shulker_tint') {
+            if (isOwned) {
+              const active = !!profile.equippedShulkerTint;
+              statusChip = `<span class="px-2 py-0.5 font-mojangles text-[10px] uppercase border rounded-none ${active ? 'bg-[#107C10] border-[#E2FD52] text-white' : 'bg-[#1C1C20] border-white/25 text-white/75'}">${active ? 'ACTIVE ✓' : 'OWNED'}</span>`;
+              extraControlsHtml = `
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  ${EMERALD_SHULKER_TINTS.map(t => {
+                    const selected = profile.equippedShulkerTint === t.id;
+                    return `<button type="button" onclick="selectEmeraldShulkerTint('${t.id}')"
+                      class="px-2 py-1 text-[10px] font-mojangles uppercase border rounded-none cursor-pointer flex items-center gap-1.5 transition-colors ${selected ? 'bg-[#1E1E24] border-[#E2FD52] text-[#E2FD52]' : 'bg-[#1A1A1E] border-[#2E2F33] text-white/75 hover:border-[#6BC349]'}">
+                      <span class="w-2.5 h-2.5 inline-block border border-[#09090A]" style="background:${t.swatch};outline:1px solid ${t.border};"></span>
+                      <span>${t.label}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              `;
+              actionHtml = `
+                <button type="button" onclick="toggleEquipEmeraldCosmetic('custom_shulker_tint')"
+                  class="ore-btn ${active ? 'ore-btn-primary' : 'ore-btn-stone'} px-3 py-1.5 font-mojangles text-xs uppercase rounded-none cursor-pointer">
+                  ${active ? 'ACTIVE ✓ (DEFAULT)' : 'EQUIP TINT'}
+                </button>
+              `;
+            } else {
+              actionHtml = renderPurchaseButtonHtml(item, canAfford);
+            }
+          } else if (item.id === 'quest_bounty_2x') {
+            const active2x = Number(profile.multiplier || 1) >= 2;
+            if (active2x) {
+              statusChip = '<span class="px-2 py-0.5 bg-[#0E2A30] border border-[#22D3EE] font-mojangles text-[10px] uppercase text-[#22D3EE] rounded-none">ACTIVE ✓ (2× READY)</span>';
+              actionHtml = `<button type="button" disabled class="ore-btn px-3 py-1.5 font-mojangles text-xs uppercase rounded-none opacity-60 cursor-not-allowed">CHARTER ACTIVE ✓</button>`;
+            } else {
+              actionHtml = renderPurchaseButtonHtml(item, canAfford);
+            }
+          } else if (item.id === 'high_roller_pass') {
+            const passes = Number(profile.highRollerPasses || 0);
+            if (passes > 0) {
+              statusChip = `<span class="px-2 py-0.5 bg-[#26280E] border border-[#E2FD52] font-mojangles text-[10px] uppercase text-[#E2FD52] rounded-none">${passes} SPINS LEFT</span>`;
+            }
+            actionHtml = renderPurchaseButtonHtml(item, canAfford, passes > 0 ? `BUY +3 MORE (${item.cost} EM)` : null);
+          } else if (item.id === 'weekend_mini_event') {
+            extraControlsHtml = `
+              <div class="mt-2.5 space-y-1.5">
+                <select id="exchangeEventPreset" onchange="document.getElementById('exchangeEventCustomWrap')?.classList.toggle('hidden', this.value !== 'Custom Event...')"
+                  class="w-full bg-[#0B0B0D] border border-[#2E2F33] px-2.5 py-1.5 font-mono text-xs text-[#EDEBE4] rounded-none focus:border-[#6BC349] focus:outline-none">
+                  ${EMERALD_MINI_EVENT_PRESETS.map(p => `<option value="${escapeHtmlInline(p)}">${escapeHtmlInline(p)}</option>`).join('')}
+                </select>
+                <div id="exchangeEventCustomWrap" class="hidden">
+                  <input id="exchangeEventCustomTitle" type="text" maxlength="60" placeholder="Custom event name..."
+                    class="w-full bg-[#0B0B0D] border border-[#2E2F33] px-2.5 py-1.5 font-mono text-xs text-[#EDEBE4] rounded-none focus:border-[#6BC349] focus:outline-none" />
+                </div>
+                <input id="exchangeEventSchedule" type="text" maxlength="48" placeholder="When (e.g., Sat 8:00 PM EST)"
+                  class="w-full bg-[#0B0B0D] border border-[#2E2F33] px-2.5 py-1.5 font-mono text-xs text-[#EDEBE4] rounded-none focus:border-[#6BC349] focus:outline-none" />
+              </div>
+            `;
+            actionHtml = renderPurchaseButtonHtml(item, canAfford);
+          } else if (item.id === 'priority_build_decree') {
+            const questOptions = openQuests.length
+              ? openQuests.map(q => `<option value="${escapeHtmlInline(q.id)}">${escapeHtmlInline(q.title)}${q.priorityDecree ? ' (Already #1)' : ''}</option>`).join('')
+              : '<option value="">No open quests available</option>';
+            extraControlsHtml = `
+              <div class="mt-2.5">
+                <select id="exchangePriorityQuestSelect"
+                  class="w-full bg-[#0B0B0D] border border-[#2E2F33] px-2.5 py-1.5 font-mono text-xs text-[#EDEBE4] rounded-none focus:border-[#6BC349] focus:outline-none">
+                  ${questOptions}
+                </select>
+              </div>
+            `;
+            actionHtml = renderPurchaseButtonHtml(item, canAfford && openQuests.length > 0);
+          }
+
+          return `
+            <div class="book-frame-primary rounded-none bg-[#121214] p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="ore-slot p-2 bg-[#16171C] border border-[#2E2F33] shrink-0 rounded-none">
+                      <img src="${item.icon}" alt="" class="w-7 h-7 object-contain pixel-art" />
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-mono text-[10px] uppercase tracking-wider text-[#9CA3AF]">${item.badge}</div>
+                      <h3 class="font-mc-ten text-base sm:text-lg text-[#EDEBE4] uppercase leading-tight">${item.name}</h3>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end gap-1 shrink-0">
+                    <span class="px-2 py-0.5 bg-[#111A11] border border-[#6BC349]/70 font-mojangles text-xs font-bold text-[#6BC349] tabular-nums rounded-none">
+                      ${item.cost.toLocaleString()} EM
+                    </span>
+                    ${statusChip}
+                  </div>
+                </div>
+                <p class="font-mono text-xs text-white/75 mt-2.5 leading-relaxed">${item.description}</p>
+                ${extraControlsHtml}
+              </div>
+
+              <div>
+                <hr class="book-divider my-2.5 border-0 h-2" />
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-mono text-[11px] tabular-nums ${canAfford || isOwned ? 'text-[#9CA3AF]' : 'text-[#DF4601]'}">
+                    ${isOwned ? 'Unlocked for ' + escapeHtmlInline(state.activePlayer) : (canAfford ? 'Ready to purchase' : `Need ${(item.cost - emeralds).toLocaleString()} more EM`)}
+                  </span>
+                  ${actionHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="space-y-3">
+            ${catIdx > 0 ? '<hr class="book-divider my-3 border-0 h-2" />' : ''}
+            <div class="flex flex-wrap items-baseline justify-between gap-2 px-1">
+              <h3 class="font-mc-ten text-lg uppercase text-[#E2FD52] tracking-wide">${cat.title}</h3>
+              <span class="font-mono text-[11px] text-[#9CA3AF]">${cat.subtitle}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderPurchaseButtonHtml(item, canProceed, customLabel = null) {
+      const btnText = customLabel || `PURCHASE (${item.cost.toLocaleString()} EM)`;
+      return `
+        <button type="button" onclick="purchaseEmeraldShopItem('${item.id}')"
+          ${canProceed ? '' : 'disabled'}
+          class="ore-btn ${canProceed ? 'ore-btn-primary cursor-pointer' : 'opacity-45 cursor-not-allowed'} px-3 py-1.5 font-mojangles text-xs uppercase rounded-none">
+          ${btnText}
+        </button>
+      `;
+    }
+
+    function purchaseEmeraldShopItem(itemId) {
+      const item = findEmeraldShopItem(itemId);
+      if (!item) return;
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const currentEm = Number(profile.emeralds || 0);
+
+      if (currentEm < item.cost) {
+        playUiSound('deny');
+        showToast(`Need ${(item.cost - currentEm).toLocaleString()} more EM for ${item.name}.`);
+        return;
+      }
+
+      if (item.type === 'cosmetic' && profile.inventory.includes(item.id)) {
+        toggleEquipEmeraldCosmetic(item.id);
+        return;
+      }
+
+      if (item.id === 'quest_bounty_2x' && Number(profile.multiplier || 1) >= 2) {
+        playUiSound('deny');
+        showToast('Your 2× Quest Bounty Charter is already active!');
+        return;
+      }
+
+      let toastMsg = `Purchased ${item.name} for ${item.cost.toLocaleString()} EM!`;
+
+      if (item.id === 'weekend_mini_event') {
+        const presetVal = document.getElementById('exchangeEventPreset')?.value || EMERALD_MINI_EVENT_PRESETS[0];
+        const customTitle = document.getElementById('exchangeEventCustomTitle')?.value?.trim() || '';
+        const scheduleNote = document.getElementById('exchangeEventSchedule')?.value?.trim() || 'This Weekend';
+        const finalTitle = presetVal === 'Custom Event...' ? customTitle : presetVal;
+        if (!finalTitle) {
+          playUiSound('deny');
+          showToast('Enter a custom event title before scheduling.');
+          return;
+        }
+        profile.emeralds = currentEm - item.cost;
+        if (!profile.inventory.includes(item.id)) profile.inventory.push(item.id);
+        state.pinnedEvent = {
+          title: finalTitle,
+          schedule: scheduleNote,
+          host: state.activePlayer,
+          createdAt: Date.now()
+        };
+        toastMsg = `Scheduled "${finalTitle}" on the top Realm banner!`;
+      } else if (item.id === 'priority_build_decree') {
+        const questId = document.getElementById('exchangePriorityQuestSelect')?.value;
+        const targetTask = (state.sharedTasks || []).find(t => t.id === questId && t.status !== 'done');
+        if (!targetTask) {
+          playUiSound('deny');
+          showToast('Select an open quest to elevate with a Priority Build Decree.');
+          return;
+        }
+        profile.emeralds = currentEm - item.cost;
+        if (!profile.inventory.includes(item.id)) profile.inventory.push(item.id);
+        targetTask.priorityDecree = true;
+        targetTask.decreeBy = state.activePlayer;
+        targetTask.decreeAt = Date.now();
+        toastMsg = `"${targetTask.title}" elevated to #1 Official Realm Priority!`;
+      } else {
+        profile.emeralds = currentEm - item.cost;
+        if (!profile.inventory.includes(item.id)) profile.inventory.push(item.id);
+
+        if (item.id === 'gilded_citizen_frame') {
+          profile.equippedFrame = true;
+          profile.goldFrame = true;
+        } else if (item.id === 'emerald_architect_title') {
+          profile.equippedTitle = profile.equippedTitle || 'ARCHITECT';
+        } else if (item.id === 'custom_shulker_tint') {
+          profile.equippedShulkerTint = profile.equippedShulkerTint || 'amethyst';
+        } else if (item.id === 'quest_bounty_2x') {
+          profile.multiplier = 2;
+        } else if (item.id === 'high_roller_pass') {
+          profile.highRollerPasses = Number(profile.highRollerPasses || 0) + 3;
+          toastMsg = `Added +3 High-Roller Casino Spins (${profile.highRollerPasses} total)!`;
+        }
+      }
+
+      playVillagerTradeChime();
+      saveState();
+      if (typeof updateCasinoModalHeader === 'function') updateCasinoModalHeader();
+      renderAll();
+      renderEmeraldExchangeModal();
+      showToast(toastMsg);
+    }
+
+    function toggleEquipEmeraldCosmetic(itemId) {
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      if (!profile.inventory.includes(itemId)) return;
+      playUiSound('click');
+      if (itemId === 'gilded_citizen_frame') {
+        profile.equippedFrame = !profile.equippedFrame;
+        profile.goldFrame = !!profile.equippedFrame;
+        showToast(profile.equippedFrame ? 'Gilded Citizen Frame equipped!' : 'Gilded Citizen Frame unequipped.');
+      } else if (itemId === 'emerald_architect_title') {
+        if (profile.equippedTitle) {
+          profile.lastSelectedTitle = profile.equippedTitle;
+          profile.equippedTitle = '';
+          showToast('Prestige title hidden.');
+        } else {
+          profile.equippedTitle = profile.lastSelectedTitle || 'ARCHITECT';
+          showToast(`Equipped [${profile.equippedTitle}] title!`);
+        }
+      } else if (itemId === 'custom_shulker_tint') {
+        if (profile.equippedShulkerTint) {
+          profile.lastSelectedShulkerTint = profile.equippedShulkerTint;
+          profile.equippedShulkerTint = '';
+          showToast('Restored default Shulker Box tint.');
+        } else {
+          profile.equippedShulkerTint = profile.lastSelectedShulkerTint || 'amethyst';
+          showToast('Equipped custom Shulker Box tint!');
+        }
+      }
+      saveState();
+      renderAll();
+      renderEmeraldExchangeModal();
+    }
+
+    function selectEmeraldTitle(titleVal) {
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      if (!profile.inventory.includes('emerald_architect_title')) return;
+      playUiSound('click');
+      profile.equippedTitle = titleVal;
+      profile.lastSelectedTitle = titleVal;
+      saveState();
+      renderAll();
+      renderEmeraldExchangeModal();
+      showToast(`Active title set to [${titleVal}]!`);
+    }
+
+    function selectEmeraldShulkerTint(tintKey) {
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      if (!profile.inventory.includes('custom_shulker_tint')) return;
+      playUiSound('click');
+      profile.equippedShulkerTint = tintKey;
+      profile.lastSelectedShulkerTint = tintKey;
+      saveState();
+      renderAll();
+      renderEmeraldExchangeModal();
+      const tintMeta = EMERALD_SHULKER_TINTS.find(t => t.id === tintKey);
+      showToast(`Shulker Vault tint set to ${tintMeta ? tintMeta.label : tintKey}!`);
+    }
+
+    if (typeof window !== 'undefined' && window.location && window.location.search.includes('openShop=1')) {
+      setTimeout(() => { openEmeraldExchangeModal(); }, 120);
+    }
   </script>
 </body>
 </html>
