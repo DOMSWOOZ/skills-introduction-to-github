@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="64" viewBox="0 0 16 64" shape-rendering="crispEdges">
+<g id="01_Spine_Band">
+    <rect x="0" y="0" width="10" height="64" fill="#18181A" />
+    <rect x="10" y="0" width="2" height="64" fill="#E6C15A" />
+    <rect x="10" y="16" width="4" height="4" fill="#E6C15A" />
+    <rect x="12" y="18" width="2" height="10" fill="#D4A017" />
+    <rect x="10" y="28" width="4" height="4" fill="#E6C15A" />
+    <rect x="10" y="48" width="2" height="8" fill="#D4A017" />
+  </g>
+</svg>

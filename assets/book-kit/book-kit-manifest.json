@@ -1,0 +1,298 @@
+{
+  "name": "chibi-zone-minecraft-handbook-ui-kit",
+  "version": "1.0.0",
+  "sourceCollection": "Minecraft: The Complete Handbook Collection (Essential, Combat, Construction, Redstone & Collector's Slipcase)",
+  "designSystem": "stepped-voxel-ore-ui-swooz",
+  "cornerRadius": "0px",
+  "shapeRendering": "crispEdges",
+  "stylesheet": "/assets/book-kit/chibi-book-ui.css",
+  "preview": "/assets/book-kit/preview.html",
+  "palettes": {
+    "authenticBook": {
+      "parchmentBase": "#E8DEC8",
+      "cardParchment": "#E3D7BF",
+      "brownInk": "#6E5B43",
+      "deepUmber": "#3B2D14",
+      "foilGold": "#F3C623",
+      "calloutAmber": "#F2CC33",
+      "calloutTeal": "#5BB8AC",
+      "calloutOlive": "#B8C054"
+    },
+    "darkOreUi": {
+      "obsidian": "#09090A",
+      "darkStone": "#121214",
+      "slateBevel": "#2E2F33",
+      "boneCream": "#EDEBE4",
+      "emerald": "#6BC349",
+      "electricVolt": "#E2FD52"
+    },
+    "handbookEditions": {
+      "essential": { "cover": "#5E6E2E", "accent": "#F3C623" },
+      "combat": { "cover": "#58171F", "accent": "#F3C623" },
+      "construction": { "cover": "#265162", "accent": "#F3C623" },
+      "redstone": { "cover": "#631C1C", "accent": "#EF4444" }
+    }
+  },
+  "borders": [
+    {
+      "id": "frame-primary-notched-ore",
+      "path": "/assets/book-kit/borders/frame-primary-notched-ore.svg",
+      "edition": "dark-ore",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-primary",
+      "sourceReference": "Recipe & Schematic Notched Card Frame (Images 1 & 2)",
+      "suggestedPlacements": ["#view-shared", "#view-gallery", "#questSlotCasinoModal"]
+    },
+    {
+      "id": "frame-primary-notched-book",
+      "path": "/assets/book-kit/borders/frame-primary-notched-book.svg",
+      "edition": "authentic-book",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-primary--authentic",
+      "sourceReference": "Recipe & Schematic Notched Card Frame (Images 1 & 2)",
+      "suggestedPlacements": ["#view-gallery", "#view-shared"]
+    },
+    {
+      "id": "frame-callout-ear-ore",
+      "path": "/assets/book-kit/borders/frame-callout-ear-ore.svg",
+      "edition": "dark-ore",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-callout",
+      "sourceReference": "JEB SAYS Amber Corner-Ear Banner (Image 2)",
+      "suggestedPlacements": ["#view-shared", "#questSlotCasinoModal", "#view-gps"]
+    },
+    {
+      "id": "frame-callout-ear-book",
+      "path": "/assets/book-kit/borders/frame-callout-ear-book.svg",
+      "edition": "authentic-book",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-callout--authentic",
+      "sourceReference": "JEB SAYS Amber Corner-Ear Banner (Image 2)",
+      "suggestedPlacements": ["#view-shared", "#view-gallery"]
+    },
+    {
+      "id": "frame-callout-teal-ore",
+      "path": "/assets/book-kit/borders/frame-callout-teal-ore.svg",
+      "edition": "dark-ore",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-callout--teal",
+      "sourceReference": "DID YOU KNOW Teal Corner-Ear Box (Images 1 & 2)",
+      "suggestedPlacements": ["#view-gps", "#view-gallery"]
+    },
+    {
+      "id": "frame-callout-teal-book",
+      "path": "/assets/book-kit/borders/frame-callout-teal-book.svg",
+      "edition": "authentic-book",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-callout--teal-authentic",
+      "sourceReference": "DID YOU KNOW Teal Corner-Ear Box (Images 1 & 2)",
+      "suggestedPlacements": ["#view-gallery"]
+    },
+    {
+      "id": "frame-callout-olive-ore",
+      "path": "/assets/book-kit/borders/frame-callout-olive-ore.svg",
+      "edition": "dark-ore",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-callout--olive",
+      "sourceReference": "TIP Olive Corner-Ear Box (Image 2)",
+      "suggestedPlacements": ["#view-shared", "#view-gps"]
+    },
+    {
+      "id": "frame-callout-olive-book",
+      "path": "/assets/book-kit/borders/frame-callout-olive-book.svg",
+      "edition": "authentic-book",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 16,
+      "borderImageWidth": "16px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-callout--olive-authentic",
+      "sourceReference": "TIP Olive Corner-Ear Box (Image 2)",
+      "suggestedPlacements": ["#view-gallery"]
+    },
+    {
+      "id": "frame-slipcase-gold-ore",
+      "path": "/assets/book-kit/borders/frame-slipcase-gold-ore.svg",
+      "edition": "dark-ore",
+      "dimensions": { "width": 96, "height": 96 },
+      "borderImageSlice": 28,
+      "borderImageWidth": "28px",
+      "borderImageRepeat": "round",
+      "cssClass": ".book-frame-gold",
+      "sourceReference": "Collector's Slipcase Illuminated Knot Border (Image 4)",
+      "suggestedPlacements": ["#questSlotCasinoModal", "#view-gallery"]
+    },
+    {
+      "id": "frame-slipcase-gold-book",
+      "path": "/assets/book-kit/borders/frame-slipcase-gold-book.svg",
+      "edition": "authentic-book",
+      "dimensions": { "width": 96, "height": 96 },
+      "borderImageSlice": 28,
+      "borderImageWidth": "28px",
+      "borderImageRepeat": "round",
+      "cssClass": ".book-frame-gold--authentic",
+      "sourceReference": "Collector's Slipcase Illuminated Knot Border (Image 4)",
+      "suggestedPlacements": ["#questSlotCasinoModal", "#view-gallery"]
+    },
+    {
+      "id": "frame-hardcover-plaque-ore",
+      "path": "/assets/book-kit/borders/frame-hardcover-plaque-ore.svg",
+      "edition": "dark-ore",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 14,
+      "borderImageWidth": "14px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-plaque",
+      "sourceReference": "Hardcover Title Plaque & Stepped Corner Caps (Image 5)",
+      "suggestedPlacements": ["#view-shared", "#view-gallery"]
+    },
+    {
+      "id": "frame-hardcover-plaque-book",
+      "path": "/assets/book-kit/borders/frame-hardcover-plaque-book.svg",
+      "edition": "authentic-book",
+      "dimensions": { "width": 64, "height": 64 },
+      "borderImageSlice": 14,
+      "borderImageWidth": "14px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-plaque--authentic",
+      "sourceReference": "Hardcover Title Plaque & Stepped Corner Caps (Image 5)",
+      "suggestedPlacements": ["#view-gallery"]
+    },
+    {
+      "id": "frame-element-cell-ore",
+      "path": "/assets/book-kit/borders/frame-element-cell-ore.svg",
+      "edition": "dark-ore",
+      "dimensions": { "width": 48, "height": 48 },
+      "borderImageSlice": 8,
+      "borderImageWidth": "8px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-cell",
+      "sourceReference": "Table of Elements Cell Box (Image 1)",
+      "suggestedPlacements": ["#questSlotCasinoModal", "#view-gps", "#view-shared"]
+    },
+    {
+      "id": "frame-element-cell-book",
+      "path": "/assets/book-kit/borders/frame-element-cell-book.svg",
+      "edition": "authentic-book",
+      "dimensions": { "width": 48, "height": 48 },
+      "borderImageSlice": 8,
+      "borderImageWidth": "8px",
+      "borderImageRepeat": "stretch",
+      "cssClass": ".book-frame-cell--authentic",
+      "sourceReference": "Table of Elements Cell Box (Image 1)",
+      "suggestedPlacements": ["#view-gallery"]
+    }
+  ],
+  "dividers": [
+    {
+      "id": "divider-stepped-rule-ore",
+      "path": "/assets/book-kit/elements/dividers/divider-stepped-rule-ore.svg",
+      "dimensions": { "width": 64, "height": 12 },
+      "cssClass": ".book-divider",
+      "suggestedPlacements": ["#view-shared", "#view-gallery", "#view-gps", "#questSlotCasinoModal"]
+    },
+    {
+      "id": "divider-stepped-rule-book",
+      "path": "/assets/book-kit/elements/dividers/divider-stepped-rule-book.svg",
+      "dimensions": { "width": 64, "height": 12 },
+      "cssClass": ".book-divider--authentic",
+      "suggestedPlacements": ["#view-gallery"]
+    },
+    {
+      "id": "divider-dirt-fringe-ore",
+      "path": "/assets/book-kit/elements/dividers/divider-dirt-fringe-ore.svg",
+      "dimensions": { "width": 128, "height": 20 },
+      "cssClass": ".book-divider-fringe",
+      "suggestedPlacements": ["#view-shared", "#view-gallery"]
+    },
+    {
+      "id": "divider-dirt-fringe-book",
+      "path": "/assets/book-kit/elements/dividers/divider-dirt-fringe-book.svg",
+      "dimensions": { "width": 128, "height": 20 },
+      "cssClass": ".book-divider-fringe--authentic",
+      "suggestedPlacements": ["#view-gallery"]
+    },
+    {
+      "id": "divider-gold-meander-ore",
+      "path": "/assets/book-kit/elements/dividers/divider-gold-meander-ore.svg",
+      "dimensions": { "width": 64, "height": 16 },
+      "cssClass": ".book-divider-meander",
+      "suggestedPlacements": ["#questSlotCasinoModal"]
+    },
+    {
+      "id": "divider-gold-meander-book",
+      "path": "/assets/book-kit/elements/dividers/divider-gold-meander-book.svg",
+      "dimensions": { "width": 64, "height": 16 },
+      "cssClass": ".book-divider-meander--authentic",
+      "suggestedPlacements": ["#questSlotCasinoModal"]
+    },
+    {
+      "id": "divider-spine-notch-ore",
+      "path": "/assets/book-kit/elements/dividers/divider-spine-notch-ore.svg",
+      "dimensions": { "width": 16, "height": 64 },
+      "cssClass": ".book-spine-rail",
+      "suggestedPlacements": ["#view-gallery", "#view-shared"]
+    },
+    {
+      "id": "divider-spine-notch-book",
+      "path": "/assets/book-kit/elements/dividers/divider-spine-notch-book.svg",
+      "dimensions": { "width": 16, "height": 64 },
+      "cssClass": ".book-spine-rail--authentic",
+      "suggestedPlacements": ["#view-gallery"]
+    },
+    {
+      "id": "connector-callout-arrow-ore",
+      "path": "/assets/book-kit/elements/dividers/connector-callout-arrow-ore.svg",
+      "dimensions": { "width": 64, "height": 16 },
+      "suggestedPlacements": ["#view-gps"]
+    },
+    {
+      "id": "connector-callout-arrow-book",
+      "path": "/assets/book-kit/elements/dividers/connector-callout-arrow-book.svg",
+      "dimensions": { "width": 64, "height": 16 },
+      "suggestedPlacements": ["#view-gps", "#view-gallery"]
+    }
+  ],
+  "sprites": [
+    { "id": "emblem-essential-pickaxe", "path": "/assets/book-kit/elements/sprites/emblem-essential-pickaxe.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-shared", "#view-gps"] },
+    { "id": "emblem-combat-sword", "path": "/assets/book-kit/elements/sprites/emblem-combat-sword.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-shared", "#questSlotCasinoModal"] },
+    { "id": "emblem-construction-shovel", "path": "/assets/book-kit/elements/sprites/emblem-construction-shovel.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-shared", "#view-gps"] },
+    { "id": "emblem-redstone-dust", "path": "/assets/book-kit/elements/sprites/emblem-redstone-dust.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-shared", "#questSlotCasinoModal"] },
+    { "id": "emblem-creeper-totem", "path": "/assets/book-kit/elements/sprites/emblem-creeper-totem.svg", "dimensions": { "width": 24, "height": 48 }, "suggestedPlacements": ["#questSlotCasinoModal", "#view-gallery"] },
+    { "id": "icon-bookshelf", "path": "/assets/book-kit/elements/sprites/icon-bookshelf.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-gallery", "#view-shared"] },
+    { "id": "icon-book-quill", "path": "/assets/book-kit/elements/sprites/icon-book-quill.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-shared"] },
+    { "id": "icon-furnace-lit", "path": "/assets/book-kit/elements/sprites/icon-furnace-lit.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-shared"] },
+    { "id": "icon-torch", "path": "/assets/book-kit/elements/sprites/icon-torch.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-gps", "#view-shared"] },
+    { "id": "icon-xbox-controller", "path": "/assets/book-kit/elements/sprites/icon-xbox-controller.svg", "dimensions": { "width": 64, "height": 44 }, "suggestedPlacements": ["#view-gps", "#questSlotCasinoModal"] },
+    { "id": "badge-step-number-ore", "path": "/assets/book-kit/elements/sprites/badge-step-number-ore.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-shared"] },
+    { "id": "badge-step-number-book", "path": "/assets/book-kit/elements/sprites/badge-step-number-book.svg", "dimensions": { "width": 32, "height": 32 }, "suggestedPlacements": ["#view-gallery"] },
+    { "id": "diagram-crafting-grid-3x3", "path": "/assets/book-kit/elements/sprites/diagram-crafting-grid-3x3.svg", "dimensions": { "width": 64, "height": 64 }, "suggestedPlacements": ["#view-shared", "#questSlotCasinoModal"] },
+    { "id": "diagram-crafting-grid-2x2", "path": "/assets/book-kit/elements/sprites/diagram-crafting-grid-2x2.svg", "dimensions": { "width": 44, "height": 44 }, "suggestedPlacements": ["#view-shared"] }
+  ],
+  "textures": [
+    { "id": "tex-ore-blueprint-grid", "path": "/assets/book-kit/elements/textures/tex-ore-blueprint-grid.svg", "dimensions": { "width": 32, "height": 32 }, "cssClass": ".book-grid-bg", "suggestedPlacements": ["#view-gps", "#view-shared", "#questSlotCasinoModal"] },
+    { "id": "tex-parchment-grain", "path": "/assets/book-kit/elements/textures/tex-parchment-grain.svg", "dimensions": { "width": 64, "height": 64 }, "cssClass": ".book-parchment-bg", "suggestedPlacements": ["#view-gallery"] },
+    { "id": "tex-slipcase-knot-bg", "path": "/assets/book-kit/elements/textures/tex-slipcase-knot-bg.svg", "dimensions": { "width": 64, "height": 64 }, "cssClass": ".book-knot-bg", "suggestedPlacements": ["#questSlotCasinoModal"] },
+    { "id": "tex-leather-stipple", "path": "/assets/book-kit/elements/textures/tex-leather-stipple.svg", "dimensions": { "width": 32, "height": 32 }, "cssClass": ".book-leather-bg", "suggestedPlacements": ["#view-gallery", "#view-shared"] }
+  ]
+}

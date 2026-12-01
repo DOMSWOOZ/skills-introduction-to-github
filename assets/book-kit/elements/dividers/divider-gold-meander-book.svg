@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="16" viewBox="0 0 64 16" shape-rendering="crispEdges">
+<g id="01_Meander_Strip_Bg"><rect x="0" y="0" width="64" height="16" fill="#0B0B0D" /></g>
+  <g id="02_Meander_Keys">
+    <rect x="0" y="2" width="16" height="2" fill="#F3C623" />
+    <rect x="0" y="4" width="2" height="8" fill="#F3C623" />
+    <rect x="2" y="10" width="6" height="2" fill="#D4A017" />
+    <rect x="6" y="6" width="2" height="6" fill="#F3C623" />
+    <rect x="4" y="6" width="2" height="2" fill="#F3C623" />
+    <rect x="10" y="4" width="2" height="8" fill="#D4A017" />
+    <rect x="10" y="10" width="6" height="2" fill="#F3C623" />
+    <rect x="14" y="6" width="2" height="4" fill="#D4A017" />
+    <rect x="0" y="14" width="16" height="2" fill="#6E500A" />
+    <rect x="16" y="2" width="16" height="2" fill="#F3C623" />
+    <rect x="16" y="4" width="2" height="8" fill="#F3C623" />
+    <rect x="18" y="10" width="6" height="2" fill="#D4A017" />
+    <rect x="22" y="6" width="2" height="6" fill="#F3C623" />
+    <rect x="20" y="6" width="2" height="2" fill="#F3C623" />
+    <rect x="26" y="4" width="2" height="8" fill="#D4A017" />
+    <rect x="26" y="10" width="6" height="2" fill="#F3C623" />
+    <rect x="30" y="6" width="2" height="4" fill="#D4A017" />
+    <rect x="16" y="14" width="16" height="2" fill="#6E500A" />
+    <rect x="32" y="2" width="16" height="2" fill="#F3C623" />
+    <rect x="32" y="4" width="2" height="8" fill="#F3C623" />
+    <rect x="34" y="10" width="6" height="2" fill="#D4A017" />
+    <rect x="38" y="6" width="2" height="6" fill="#F3C623" />
+    <rect x="36" y="6" width="2" height="2" fill="#F3C623" />
+    <rect x="42" y="4" width="2" height="8" fill="#D4A017" />
+    <rect x="42" y="10" width="6" height="2" fill="#F3C623" />
+    <rect x="46" y="6" width="2" height="4" fill="#D4A017" />
+    <rect x="32" y="14" width="16" height="2" fill="#6E500A" />
+    <rect x="48" y="2" width="16" height="2" fill="#F3C623" />
+    <rect x="48" y="4" width="2" height="8" fill="#F3C623" />
+    <rect x="50" y="10" width="6" height="2" fill="#D4A017" />
+    <rect x="54" y="6" width="2" height="6" fill="#F3C623" />
+    <rect x="52" y="6" width="2" height="2" fill="#F3C623" />
+    <rect x="58" y="4" width="2" height="8" fill="#D4A017" />
+    <rect x="58" y="10" width="6" height="2" fill="#F3C623" />
+    <rect x="62" y="6" width="2" height="4" fill="#D4A017" />
+    <rect x="48" y="14" width="16" height="2" fill="#6E500A" />
+  </g>
+</svg>

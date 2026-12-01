@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+<g id="01_Oak_Frame">
+    <rect x="2" y="2" width="28" height="28" fill="#5C3A1E" />
+    <rect x="4" y="4" width="24" height="2" fill="#B8834B" /><rect x="4" y="15" width="24" height="2" fill="#9C6B3B" /><rect x="4" y="26" width="24" height="2" fill="#8F5E32" />
+    <rect x="4" y="6" width="24" height="9" fill="#2A1A0D" /><rect x="4" y="17" width="24" height="9" fill="#2A1A0D" />
+  </g>
+  <g id="02_Book_Spines">
+    <rect x="5" y="7" width="3" height="8" fill="#DC2626" /><rect x="9" y="8" width="3" height="7" fill="#EAB308" /><rect x="13" y="6" width="4" height="9" fill="#2563EB" />
+    <rect x="18" y="8" width="3" height="7" fill="#16A34A" /><rect x="22" y="7" width="4" height="8" fill="#9333EA" />
+    <rect x="5" y="18" width="4" height="8" fill="#2563EB" /><rect x="10" y="19" width="3" height="7" fill="#EF4444" /><rect x="14" y="18" width="3" height="8" fill="#F59E0B" />
+    <rect x="18" y="17" width="4" height="9" fill="#10B981" /><rect x="23" y="19" width="4" height="7" fill="#DC2626" />
+  </g>
+</svg>

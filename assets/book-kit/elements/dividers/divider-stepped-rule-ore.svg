@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="12" viewBox="0 0 64 12" shape-rendering="crispEdges">
+<g id="01_Rule_Track">
+    <rect x="0" y="5" width="64" height="2" fill="#2E2F33" />
+    <rect x="0" y="7" width="64" height="2" fill="#09090A" />
+  </g>
+  <g id="02_Voxel_Diamond_Studs">
+    <rect x="14" y="4" width="4" height="4" fill="#2E2F33" />
+    <rect x="15" y="2" width="2" height="8" fill="#6BC349" />
+    <rect x="13" y="4" width="6" height="4" fill="#6BC349" />
+    <rect x="15" y="4" width="2" height="2" fill="#A3E4B7" />
+    <rect x="46" y="4" width="4" height="4" fill="#2E2F33" />
+    <rect x="47" y="2" width="2" height="8" fill="#6BC349" />
+    <rect x="45" y="4" width="6" height="4" fill="#6BC349" />
+    <rect x="47" y="4" width="2" height="2" fill="#A3E4B7" />
+  </g>
+</svg>

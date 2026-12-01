@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHiBi~ZONE — Handbook UI Kit Preview</title>
+  <link rel="stylesheet" href="./chibi-book-ui.css" />
+  <style>
+    @font-face {
+      font-family: 'MinecraftTen';
+      src: url('../minecraft-ten.ttf') format('truetype');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Mojangles';
+      src: url('../mojangles.ttf') format('truetype');
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #09090A;
+      color: #F3F4F6;
+      font-family: 'Mojangles', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .font-mc-ten { font-family: 'MinecraftTen', 'Mojangles', sans-serif; }
+    .font-mojangles { font-family: 'Mojangles', monospace; }
+    .wrap { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px; background: #121214; border: 2px solid #2E2F33;
+    }
+    .btn-group { display: flex; gap: 8px; }
+    .mode-btn {
+      padding: 8px 14px; font-family: 'Mojangles', monospace; font-size: 12px; text-transform: uppercase;
+      background: #18181A; color: #D1D5DB; border: 2px solid #2E2F33; cursor: pointer;
+    }
+    .mode-btn.active { background: #107C10; color: #FFFFFF; border-color: #6BC349; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .split-grid.single { grid-template-columns: 1fr; }
+    .pane { padding: 18px; border: 2px solid #26262E; display: flex; flex-direction: column; gap: 16px; }
+    .pane-ore { background: #0C0D10; }
+    .pane-book { background: #E8DEC8; color: #2B241A; }
+    .section-title { font-family: 'MinecraftTen', sans-serif; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 6px; }
+    .sub { font-size: 11px; opacity: 0.8; margin: 0; line-height: 1.45; }
+    .cards-row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 12px; align-items: stretch; }
+    .callout-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cells-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .editions-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .sprites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .sprite-card {
+      padding: 10px; background: #141416; border: 1px solid #2E2F33;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    }
+    .tex-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .tex-box { height: 92px; padding: 10px; border: 2px solid #2E2F33; display: flex; align-items: flex-end; font-size: 11px; font-weight: bold; }
+    .badge-pill { display: inline-block; font-size: 10px; padding: 2px 6px; text-transform: uppercase; border: 1px solid currentColor; }
+    @media (max-width: 980px) { .split-grid, .cards-row, .editions-row, .tex-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="font-mc-ten" style="font-size:22px; color:#6BC349; letter-spacing:0.04em;">CHiBi~ZONE × MINECRAFT HANDBOOK UI KIT</div>
+        <div style="font-size:11px; color:#9CA3AF; margin-top:4px;">0px Sharp-Edge 9-Slice Borders · Repeatable Dividers · Sprites · Tileable Textures</div>
+      </div>
+      <div class="btn-group">
+        <button class="mode-btn active" onclick="setPreviewMode('both', this)">Side-by-Side</button>
+        <button class="mode-btn" onclick="setPreviewMode('ore', this)">Dark Ore UI</button>
+        <button class="mode-btn" onclick="setPreviewMode('book', this)">Authentic Book</button>
+      </div>
+    </div>
+
+    <!-- DUAL-EDITION 9-SLICE BORDER COMPARISON -->
+    <div id="editionGrid" class="split-grid">
+
+      <!-- LEFT PANE: CHiBi~ZONE DARK ORE UI EDITION -->
+      <section id="paneOre" class="pane pane-ore book-grid-bg">
+        <div class="book-divider-fringe"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 class="section-title" style="color:#E2FD52;">CHiBi~ZONE Dark Ore UI Edition</h2>
+          <span class="badge-pill" style="color:#6BC349;">Default Utilities</span>
+        </div>
+
+        <!-- Drop-In Example Card + Tall Card proving 9-slice scaling -->
+        <div class="cards-row">
+          <div class="book-frame-primary bg-[#121214] p-4 book-hover-lift" style="background:#121214; padding:12px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="book-step-badge">3</span>
+              <h3 class="font-mc-ten" style="margin:0; font-size:15px; color:#EDEBE4;">GRAND EXPEDITION PROTOCOL</h3>
+            </div>
+            <hr class="book-divider" style="margin:8px 0; height:8px;" />
+            <p class="sub" style="color:#C5D8E2;">Synchronized with CHiBi~ZONE Realm Telemetry.</p>
+          </div>
+
+          <div class="book-frame-gold book-knot-bg book-hover-lift" style="padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="font-mc-ten" style="color:#E2FD52; font-size:15px;">SLIPCASE FOIL FRAME</span>
+              <img src="./elements/sprites/emblem-creeper-totem.svg" width="18" height="36" class="book-sprite" alt="" />
+            </div>
+            <div class="book-divider-meander" style="margin:8px 0;"></div>
+            <p class="sub" style="color:#EDEBE4;">96×96 illuminated pixel-knot border (`slice: 28 · repeat: round`) scaling cleanly to tall or wide cards.</p>
+          </div>
+        </div>
+
+        <!-- Corner-Ear Callouts -->
+        <div class="callout-stack">
+          <div class="book-frame-callout" style="background:#1A170B; padding:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="./elements/sprites/icon-furnace-lit.svg" width="24" height="24" class="book-sprite" alt="" />
+              <span class="book-callout-label" style="color:#FDE047; font-size:13px;">JEB SAYS: CHARCOAL WORKS</span>
+            </div>
+            <p class="sub" style="color:#EDEBE4; margin-top:4px;">Amber ear-notch banner (`slice: 16`).</p>
+          </div>
+          <div class="book-frame-callout--teal" style="background:#0D1B1A; padding:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="./elements/sprites/icon-bookshelf.svg" width="24" height="24" class="book-sprite" alt="" />
+              <span class="book-callout-label" style="color:#5EEAD4; font-size:13px;">DID YOU KNOW?</span>
+            </div>
+            <p class="sub" style="color:#EDEBE4; margin-top:4px;">Teal corner-ear callout for guides &amp; trivia.</p>
+          </div>
+        </div>
+
+        <div class="cards-row">
+          <div class="book-frame-callout--olive" style="background:#111A11; padding:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="./elements/sprites/icon-book-quill.svg" width="24" height="24" class="book-sprite" alt="" />
+              <span class="book-callout-label" style="color:#A3E4B7; font-size:13px;">TIP: SAFE PATHS</span>
+            </div>
+            <p class="sub" style="color:#EDEBE4; margin-top:4px;">Olive corner-ear tip box.</p>
+          </div>
+          <div class="book-frame-plaque" style="background:#18181A; padding:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div class="font-mc-ten" style="color:#EDEBE4; font-size:14px;">HARDCOVER PLAQUE</div>
+              <div class="sub" style="color:#9CA3AF;">Stepped staircase corner caps.</div>
+            </div>
+            <div class="book-craft-grid-2x2"></div>
+          </div>
+        </div>
+
+        <!-- Element Cells + Stepped Divider -->
+        <div>
+          <div class="font-mc-ten" style="font-size:12px; color:#9CA3AF; margin-bottom:8px;">TABLE OF ELEMENTS CELLS (48×48 SLICE 8)</div>
+          <div class="cells-row">
+            <div class="book-frame-cell" style="background:#141416; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#E2FD52; font-weight:bold;">EM</div>
+              <div style="font-size:10px; color:#9CA3AF;">129 · Emerald</div>
+            </div>
+            <div class="book-frame-cell" style="background:#141416; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#38BDF8; font-weight:bold;">RD</div>
+              <div style="font-size:10px; color:#9CA3AF;">56 · Diamond</div>
+            </div>
+            <div class="book-frame-cell" style="background:#141416; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#EF4444; font-weight:bold;">RS</div>
+              <div style="font-size:10px; color:#9CA3AF;">73 · Redstone</div>
+            </div>
+            <div class="book-frame-cell" style="background:#141416; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#FDE047; font-weight:bold;">AU</div>
+              <div style="font-size:10px; color:#9CA3AF;">14 · Gold</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: AUTHENTIC HANDBOOK EDITION -->
+      <section id="paneBook" class="pane pane-book book-parchment-bg book-theme-authentic">
+        <div class="book-divider-fringe"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 class="section-title" style="color:#3B2D14;">Authentic Book Edition</h2>
+          <span class="badge-pill" style="color:#6E5B43;">.book-theme-authentic</span>
+        </div>
+
+        <div class="cards-row">
+          <div class="book-frame-primary" style="background:#E3D7BF; padding:12px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="book-step-badge">3</span>
+              <h3 class="font-mc-ten" style="margin:0; font-size:15px; color:#2B241A;">TORCH &amp; FURNACE RECIPE</h3>
+            </div>
+            <hr class="book-divider" style="margin:8px 0; height:8px;" />
+            <p class="sub" style="color:#4A3C2A;">Double-notched parchment recipe border (`#6E5B43` ink, `16px` slice).</p>
+          </div>
+
+          <div class="book-frame-gold book-knot-bg" style="padding:12px; color:#EDEBE4;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="font-mc-ten" style="color:#F3C623; font-size:15px;">COMPLETE COLLECTION</span>
+              <img src="./elements/sprites/emblem-creeper-totem.svg" width="18" height="36" class="book-sprite" alt="" />
+            </div>
+            <div class="book-divider-meander" style="margin:8px 0;"></div>
+            <p class="sub" style="color:#E8DEC8;">Original collector's black &amp; #F3C623 gold-foil labyrinth slipcase motif.</p>
+          </div>
+        </div>
+
+        <div class="callout-stack">
+          <div class="book-frame-callout" style="background:#F2CC33; padding:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="./elements/sprites/icon-torch.svg" width="24" height="24" class="book-sprite" alt="" />
+              <span class="book-callout-label" style="color:#3B2D14; font-size:13px;">JEB SAYS: CHARCOAL</span>
+            </div>
+            <p class="sub" style="color:#3B2D14; margin-top:4px;">Authentic amber ear-notch banner.</p>
+          </div>
+          <div class="book-frame-callout--teal" style="background:#5BB8AC; padding:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="./elements/sprites/icon-bookshelf.svg" width="24" height="24" class="book-sprite" alt="" />
+              <span class="book-callout-label" style="color:#102A27; font-size:13px;">DID YOU KNOW?</span>
+            </div>
+            <p class="sub" style="color:#102A27; margin-top:4px;">Original teal trivia callout box.</p>
+          </div>
+        </div>
+
+        <div class="cards-row">
+          <div class="book-frame-callout--olive" style="background:#B8C054; padding:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <img src="./elements/sprites/icon-book-quill.svg" width="24" height="24" class="book-sprite" alt="" />
+              <span class="book-callout-label" style="color:#2F3412; font-size:13px;">TIP: MELT ICE</span>
+            </div>
+            <p class="sub" style="color:#2F3412; margin-top:4px;">Olive corner-ear tip frame.</p>
+          </div>
+          <div class="book-frame-plaque" style="background:#1B1B1E; color:#EDEBE4; padding:10px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <div class="font-mc-ten" style="color:#E6C15A; font-size:14px;">ESSENTIAL HANDBOOK</div>
+              <div class="sub" style="color:#D1D5DB;">Gold hardcover plaque frame.</div>
+            </div>
+            <img src="./elements/sprites/emblem-essential-pickaxe.svg" width="32" height="32" class="book-sprite" alt="" />
+          </div>
+        </div>
+
+        <div>
+          <div class="font-mc-ten" style="font-size:12px; color:#5C4E3C; margin-bottom:8px;">TABLE OF ELEMENTS CELLS · CONTROL CALLOUT CONNECTOR</div>
+          <div class="cells-row">
+            <div class="book-frame-cell" style="background:#E3D7BF; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#2B241A; font-weight:bold;">OB</div>
+              <div style="font-size:10px; color:#5C4E3C;">49 · Obsidian</div>
+            </div>
+            <div class="book-frame-cell" style="background:#E3D7BF; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#2B241A; font-weight:bold;">SP</div>
+              <div style="font-size:10px; color:#5C4E3C;">52 · Spawner</div>
+            </div>
+            <div class="book-frame-cell" style="background:#E3D7BF; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#2B241A; font-weight:bold;">BE</div>
+              <div style="font-size:10px; color:#5C4E3C;">07 · Bedrock</div>
+            </div>
+            <div class="book-frame-cell" style="background:#E3D7BF; padding:8px; text-align:center;">
+              <div style="font-size:13px; color:#2B241A; font-weight:bold;">QU</div>
+              <div style="font-size:10px; color:#5C4E3C;">155 · Quartz</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4 HARDCOVER HANDBOOK EDITION ACCENTS -->
+    <div style="background:#121214; border:2px solid #2E2F33; padding:16px;">
+      <h2 class="section-title" style="color:#EDEBE4; margin-bottom:12px;">4 Hardcover Handbook Themes (Spine Rail + Leather Stipple)</h2>
+      <div class="editions-row">
+        <div class="handbook-essential book-leather-bg" style="display:flex; background:#5E6E2E; border:2px solid #09090A;">
+          <div class="book-spine-rail"></div>
+          <div style="padding:12px; flex:1;">
+            <img src="./elements/sprites/emblem-essential-pickaxe.svg" width="32" height="32" class="book-sprite" alt="" />
+            <div class="font-mc-ten" style="margin-top:8px; color:#F3C623;">ESSENTIAL</div>
+            <div class="sub">.handbook-essential</div>
+          </div>
+        </div>
+        <div class="handbook-combat book-leather-bg" style="display:flex; background:#58171F; border:2px solid #09090A;">
+          <div class="book-spine-rail"></div>
+          <div style="padding:12px; flex:1;">
+            <img src="./elements/sprites/emblem-combat-sword.svg" width="32" height="32" class="book-sprite" alt="" />
+            <div class="font-mc-ten" style="margin-top:8px; color:#F3C623;">COMBAT</div>
+            <div class="sub">.handbook-combat</div>
+          </div>
+        </div>
+        <div class="handbook-construction book-leather-bg" style="display:flex; background:#265162; border:2px solid #09090A;">
+          <div class="book-spine-rail"></div>
+          <div style="padding:12px; flex:1;">
+            <img src="./elements/sprites/emblem-construction-shovel.svg" width="32" height="32" class="book-sprite" alt="" />
+            <div class="font-mc-ten" style="margin-top:8px; color:#F3C623;">CONSTRUCTION</div>
+            <div class="sub">.handbook-construction</div>
+          </div>
+        </div>
+        <div class="handbook-redstone book-leather-bg" style="display:flex; background:#631C1C; border:2px solid #09090A;">
+          <div class="book-spine-rail"></div>
+          <div style="padding:12px; flex:1;">
+            <img src="./elements/sprites/emblem-redstone-dust.svg" width="32" height="32" class="book-sprite" alt="" />
+            <div class="font-mc-ten" style="margin-top:8px; color:#F3C623;">REDSTONE</div>
+            <div class="sub">.handbook-redstone</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STANDALONE PIXEL SPRITES, DIAGRAMS & REPEATABLE CONNECTORS -->
+    <div style="background:#121214; border:2px solid #2E2F33; padding:16px;">
+      <h2 class="section-title" style="color:#6BC349; margin-bottom:12px;">Extracted Pixel Sprites, Badges, Diagrams &amp; Dividers</h2>
+      <div class="sprites-grid">
+        <div class="sprite-card"><img src="./elements/sprites/emblem-essential-pickaxe.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Pickaxe</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/emblem-combat-sword.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Sword</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/emblem-construction-shovel.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Shovel</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/emblem-redstone-dust.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Redstone</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/emblem-creeper-totem.svg" width="24" height="48" class="book-sprite" alt="" /><span style="font-size:10px;">Totem</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/icon-bookshelf.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Bookshelf</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/icon-book-quill.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Book &amp; Quill</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/icon-furnace-lit.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Lit Furnace</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/icon-torch.svg" width="32" height="32" class="book-sprite" alt="" /><span style="font-size:10px;">Torch</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/icon-xbox-controller.svg" width="64" height="44" class="book-sprite" alt="" /><span style="font-size:10px;">Xbox Pad</span></div>
+        <div class="sprite-card"><img src="./elements/sprites/diagram-crafting-grid-3x3.svg" width="48" height="48" class="book-sprite" alt="" /><span style="font-size:10px;">3×3 Grid</span></div>
+        <div class="sprite-card"><img src="./elements/dividers/connector-callout-arrow-ore.svg" width="64" height="16" class="book-sprite" alt="" /><span style="font-size:10px;">Arrow (Ore)</span></div>
+        <div class="sprite-card"><img src="./elements/dividers/connector-callout-arrow-book.svg" width="64" height="16" class="book-sprite" alt="" /><span style="font-size:10px;">Arrow (Book)</span></div>
+      </div>
+
+      <h3 class="font-mc-ten" style="font-size:13px; color:#EDEBE4; margin:16px 0 8px;">Tileable Background Textures</h3>
+      <div class="tex-grid">
+        <div class="tex-box book-grid-bg" style="color:#6BC349;">.book-grid-bg (Ore Blueprint)</div>
+        <div class="tex-box book-parchment-bg" style="color:#3B2D14;">.book-parchment-bg (Parchment)</div>
+        <div class="tex-box book-knot-bg" style="color:#F3C623;">.book-knot-bg (Slipcase Knot)</div>
+        <div class="tex-box book-leather-bg" style="background-color:#5E6E2E; color:#EDEBE4;">.book-leather-bg (Stipple)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setPreviewMode(mode, btn) {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const grid = document.getElementById('editionGrid');
+      const ore = document.getElementById('paneOre');
+      const book = document.getElementById('paneBook');
+      if (mode === 'both') {
+        grid.classList.remove('single');
+        ore.style.display = 'flex';
+        book.style.display = 'flex';
+      } else if (mode === 'ore') {
+        grid.classList.add('single');
+        ore.style.display = 'flex';
+        book.style.display = 'none';
+      } else {
+        grid.classList.add('single');
+        ore.style.display = 'none';
+        book.style.display = 'flex';
+      }
+    }
+  </script>
+</body>
+</html>

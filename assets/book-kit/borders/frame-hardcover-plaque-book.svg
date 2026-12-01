@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" shape-rendering="crispEdges">
+<g id="01_Plaque_Rails">
+    <rect x="8" y="2" width="48" height="2" fill="#E6C15A" />
+    <rect x="8" y="60" width="48" height="2" fill="#E6C15A" />
+    <rect x="2" y="8" width="2" height="48" fill="#E6C15A" />
+    <rect x="60" y="8" width="2" height="48" fill="#E6C15A" />
+    <rect x="10" y="6" width="44" height="2" fill="#A68329" />
+    <rect x="10" y="56" width="44" height="2" fill="#A68329" />
+    <rect x="6" y="10" width="2" height="44" fill="#A68329" />
+    <rect x="56" y="10" width="2" height="44" fill="#A68329" />
+  </g>
+  <g id="02_Staircase_Corner_Caps">
+    <rect x="2" y="2" width="6" height="2" fill="#E6C15A" />
+    <rect x="56" y="2" width="6" height="2" fill="#E6C15A" />
+    <rect x="2" y="60" width="6" height="2" fill="#E6C15A" />
+    <rect x="56" y="60" width="6" height="2" fill="#E6C15A" />
+    <rect x="2" y="2" width="2" height="6" fill="#E6C15A" />
+    <rect x="60" y="2" width="2" height="6" fill="#E6C15A" />
+    <rect x="2" y="56" width="2" height="6" fill="#E6C15A" />
+    <rect x="60" y="56" width="2" height="6" fill="#E6C15A" />
+    <rect x="4" y="4" width="4" height="2" fill="#F7E19C" />
+    <rect x="56" y="4" width="4" height="2" fill="#F7E19C" />
+    <rect x="4" y="58" width="4" height="2" fill="#F7E19C" />
+    <rect x="56" y="58" width="4" height="2" fill="#F7E19C" />
+    <rect x="4" y="4" width="2" height="4" fill="#F7E19C" />
+    <rect x="58" y="4" width="2" height="4" fill="#F7E19C" />
+    <rect x="4" y="56" width="2" height="4" fill="#F7E19C" />
+    <rect x="58" y="56" width="2" height="4" fill="#F7E19C" />
+    <rect x="6" y="6" width="4" height="2" fill="#E6C15A" />
+    <rect x="54" y="6" width="4" height="2" fill="#E6C15A" />
+    <rect x="6" y="56" width="4" height="2" fill="#E6C15A" />
+    <rect x="54" y="56" width="4" height="2" fill="#E6C15A" />
+    <rect x="6" y="6" width="2" height="4" fill="#E6C15A" />
+    <rect x="56" y="6" width="2" height="4" fill="#E6C15A" />
+    <rect x="6" y="54" width="2" height="4" fill="#E6C15A" />
+    <rect x="56" y="54" width="2" height="4" fill="#E6C15A" />
+    <rect x="8" y="8" width="4" height="2" fill="#F7E19C" />
+    <rect x="52" y="8" width="4" height="2" fill="#F7E19C" />
+    <rect x="8" y="54" width="4" height="2" fill="#F7E19C" />
+    <rect x="52" y="54" width="4" height="2" fill="#F7E19C" />
+    <rect x="8" y="8" width="2" height="4" fill="#F7E19C" />
+    <rect x="54" y="8" width="2" height="4" fill="#F7E19C" />
+    <rect x="8" y="52" width="2" height="4" fill="#F7E19C" />
+    <rect x="54" y="52" width="2" height="4" fill="#F7E19C" />
+    <rect x="10" y="2" width="2" height="4" fill="#A68329" />
+    <rect x="52" y="2" width="2" height="4" fill="#A68329" />
+    <rect x="10" y="58" width="2" height="4" fill="#A68329" />
+    <rect x="52" y="58" width="2" height="4" fill="#A68329" />
+    <rect x="2" y="10" width="4" height="2" fill="#A68329" />
+    <rect x="58" y="10" width="4" height="2" fill="#A68329" />
+    <rect x="2" y="52" width="4" height="2" fill="#A68329" />
+    <rect x="58" y="52" width="4" height="2" fill="#A68329" />
+  </g>
+</svg>

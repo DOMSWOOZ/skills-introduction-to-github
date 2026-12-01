@@ -1,0 +1,398 @@
+/* ==========================================================================
+   CHiBi~ZONE x Minecraft Complete Handbook Collection UI Kit
+   0px Sharp-Edge Stepped-Voxel Ore UI & Authentic Handbook 9-Slice System
+   ========================================================================== */
+
+:root {
+  --book-bg-canvas: #09090A;
+  --book-bg-panel: #121214;
+  --book-bg-parchment: #E8DEC8;
+  --book-bg-card: #E3D7BF;
+  --book-ink-dark: #09090A;
+  --book-ink-stone: #2E2F33;
+  --book-ink-brown: #6E5B43;
+  --book-text-primary: #EDEBE4;
+  --book-text-muted: #9CA3AF;
+  --book-emerald: #6BC349;
+  --book-volt: #E2FD52;
+  --book-gold: #F3C623;
+  --book-amber: #F2CC33;
+  --book-teal: #5BB8AC;
+  --book-olive: #B8C054;
+  --book-edition-accent: #6BC349;
+}
+
+.book-theme-authentic {
+  --book-bg-panel: #E3D7BF;
+  --book-text-primary: #2B241A;
+  --book-text-muted: #5C4E3C;
+}
+
+/* 4 Hardcover Handbook Accent Editions */
+.handbook-essential    { --book-edition-accent: #6A7B37; --book-cover-bg: #5E6E2E; }
+.handbook-combat       { --book-edition-accent: #6F1D26; --book-cover-bg: #58171F; }
+.handbook-construction { --book-edition-accent: #2E6478; --book-cover-bg: #265162; }
+.handbook-redstone     { --book-edition-accent: #7A2323; --book-cover-bg: #631C1C; }
+
+/* ==========================================================================
+   SCALABLE 9-SLICE BORDERS (border-image, NO center fill, 0px sharp corners)
+   ========================================================================== */
+
+/* 1. Primary Notched Schematic Frame (64x64 SVG, slice 16) */
+.book-frame-primary {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-primary-notched-ore.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-primary,
+.book-frame-primary--authentic {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-primary-notched-book.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+/* 2. Corner-Ear Callout Frames ("JEB SAYS:", "DID YOU KNOW?", "TIP:") */
+.book-frame-callout {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-callout-ear-ore.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-callout,
+.book-frame-callout--authentic {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-callout-ear-book.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+.book-frame-callout--teal {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-callout-teal-ore.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-callout--teal,
+.book-frame-callout--teal-authentic {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-callout-teal-book.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+.book-frame-callout--olive {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-callout-olive-ore.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-callout--olive,
+.book-frame-callout--olive-authentic {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 16px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-callout-olive-book.svg');
+  border-image-slice: 16;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+/* 3. Collector's Slipcase Illuminated Gold-Foil Pixel-Knot Border (96x96 SVG, slice 28) */
+.book-frame-gold {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 28px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-slipcase-gold-ore.svg');
+  border-image-slice: 28;
+  border-image-width: 28px;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-gold,
+.book-frame-gold--authentic {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 28px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-slipcase-gold-book.svg');
+  border-image-slice: 28;
+  border-image-width: 28px;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+}
+
+/* 4. Hardcover Title Plaque Frame (64x64 SVG, slice 14) */
+.book-frame-plaque {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 14px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-hardcover-plaque-ore.svg');
+  border-image-slice: 14;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-plaque,
+.book-frame-plaque--authentic {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 14px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-hardcover-plaque-book.svg');
+  border-image-slice: 14;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+/* 5. Periodic Element Cell Frame (48x48 SVG, slice 8) */
+.book-frame-cell {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 8px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-element-cell-ore.svg');
+  border-image-slice: 8;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-cell,
+.book-frame-cell--authentic {
+  border-radius: 0px;
+  border-style: solid;
+  border-width: 8px;
+  border-color: transparent;
+  border-image-source: url('./borders/frame-element-cell-book.svg');
+  border-image-slice: 8;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+/* ==========================================================================
+   REPEATABLE HORIZONTAL & VERTICAL DIVIDERS
+   ========================================================================== */
+
+.book-divider {
+  display: block;
+  width: 100%;
+  min-height: 8px;
+  border: 0;
+  background-color: transparent;
+  background-image: url('./elements/dividers/divider-stepped-rule-ore.svg');
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto 100%;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-divider,
+.book-divider--authentic {
+  background-image: url('./elements/dividers/divider-stepped-rule-book.svg');
+}
+
+.book-divider-fringe {
+  display: block;
+  width: 100%;
+  height: 20px;
+  border: 0;
+  background-image: url('./elements/dividers/divider-dirt-fringe-ore.svg');
+  background-repeat: repeat-x;
+  background-position: top left;
+  background-size: 128px 20px;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-divider-fringe,
+.book-divider-fringe--authentic {
+  background-image: url('./elements/dividers/divider-dirt-fringe-book.svg');
+}
+
+.book-divider-meander {
+  display: block;
+  width: 100%;
+  height: 16px;
+  border: 0;
+  background-image: url('./elements/dividers/divider-gold-meander-ore.svg');
+  background-repeat: repeat-x;
+  background-position: center left;
+  background-size: 64px 16px;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-divider-meander,
+.book-divider-meander--authentic {
+  background-image: url('./elements/dividers/divider-gold-meander-book.svg');
+}
+
+.book-spine-rail {
+  width: 16px;
+  background-image: url('./elements/dividers/divider-spine-notch-ore.svg');
+  background-repeat: repeat-y;
+  background-position: top left;
+  background-size: 16px 64px;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-spine-rail,
+.book-spine-rail--authentic {
+  background-image: url('./elements/dividers/divider-spine-notch-book.svg');
+}
+
+/* ==========================================================================
+   TILEABLE BACKGROUND TEXTURES
+   ========================================================================== */
+
+.book-grid-bg {
+  background-color: #121214;
+  background-image: url('./elements/textures/tex-ore-blueprint-grid.svg');
+  background-repeat: repeat;
+  background-size: 32px 32px;
+}
+
+.book-parchment-bg {
+  background-color: #E8DEC8;
+  background-image: url('./elements/textures/tex-parchment-grain.svg');
+  background-repeat: repeat;
+  background-size: 64px 64px;
+}
+
+.book-knot-bg {
+  background-color: #09090A;
+  background-image: url('./elements/textures/tex-slipcase-knot-bg.svg');
+  background-repeat: repeat;
+  background-size: 64px 64px;
+}
+
+.book-leather-bg {
+  background-image: url('./elements/textures/tex-leather-stipple.svg');
+  background-repeat: repeat;
+  background-size: 32px 32px;
+}
+
+/* ==========================================================================
+   COMPONENT HELPERS & GPU-ACCELERATED TRANSITIONS
+   ========================================================================== */
+
+.book-sprite {
+  image-rendering: pixelated;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.book-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-image: url('./elements/sprites/badge-step-number-ore.svg');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  font-family: 'Mojangles', 'JetBrains Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-step-badge,
+.book-step-badge--authentic {
+  background-image: url('./elements/sprites/badge-step-number-book.svg');
+  color: #EDEBE4;
+}
+
+.book-callout-label {
+  font-family: 'MinecraftTen', 'Mojangles', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.book-craft-grid-3x3 {
+  width: 64px;
+  height: 64px;
+  background-image: url('./elements/sprites/diagram-crafting-grid-3x3.svg');
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+
+.book-craft-grid-2x2 {
+  width: 44px;
+  height: 44px;
+  background-image: url('./elements/sprites/diagram-crafting-grid-2x2.svg');
+  background-size: 44px 44px;
+  image-rendering: pixelated;
+}
+
+/* GPU-accelerated crisp transitions (transform & opacity only) */
+.book-hover-lift {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+  will-change: transform;
+}
+.book-hover-lift:hover {
+  transform: translateY(-2px);
+}
+.book-hover-lift:active {
+  transform: translateY(1px);
+}
+
+@keyframes bookEnterAnim {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.book-enter {
+  animation: bookEnterAnim 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-hover-lift,
+  .book-enter {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}
