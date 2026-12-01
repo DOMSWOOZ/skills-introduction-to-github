@@ -2274,7 +2274,7 @@
                 <span id="vaultHeaderPlayerName">DOMSWOOZ</span>'S PRIVATE TREASURY &amp; SECRET VAULT
               </h2>
               <p class="text-xs text-[#A0A0A0] mt-2 leading-relaxed">
-                Protected by a per-player SHA-256 / AES-256-GCM key. Store hidden diamond chest coordinates, secret painting entrances, and surprise build blueprints away from the public crew feed.
+                Protected by your personal PIN. Store hidden diamond chest coordinates, secret painting entrances, and surprise build blueprints away from the public crew feed.
               </p>
             </div>
             <div id="vaultHeaderControls" class="flex items-center gap-2 mt-4 pt-3 border-t border-white/10"></div>
@@ -3042,7 +3042,7 @@
                 <img src="/assets/lock-locked.png" alt="" class="w-4 h-4 pixel-art" />
                 <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">4. Security, OAuth Diagnostics &amp; State Snapshot</span>
               </div>
-              <span class="font-mojangles text-[10px] text-white">AES-256-GCM</span>
+              <span class="font-mojangles text-[10px] text-white">PIN PROTECTED</span>
             </div>
             <div class="p-4 flex flex-col gap-3 text-xs">
               <p class="text-[#A0A0A0] leading-relaxed">
@@ -5372,7 +5372,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               MANDATORY 1ST-LOGIN SECURITY ROTATION
             </div>
             <h3 class="font-mc-ten text-lg text-white uppercase">CREATE YOUR NEW PRIVATE PIN</h3>
-            <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Starter PIN verified. Choose and confirm a new personal PIN now to re-encrypt ${state.activePlayer}'s Ender Vault with AES-256-GCM.</p>
+            <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Starter PIN verified. Choose and confirm a new personal PIN now to lock ${state.activePlayer}'s Ender Stash.</p>
             <form onsubmit="handleForceRotatePin(event)" class="flex flex-col gap-3 max-w-xs mx-auto">
               <input type="password" id="rotateNewPinInput" minlength="4" maxlength="8" autocomplete="new-password" required placeholder="New Private PIN (4-8 chars)"
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
