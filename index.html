@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CHIBI~ZONE — Realms Board</title>
+  <meta name="description" content="CHIBI~ZONE Realms Board — Live Bedrock realm roster, shared quest board, world map, photo archive, and daily Emerald &amp; Woolong loot reels." />
+  <meta name="theme-color" content="#107C10" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-concept-1-guitar.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CHIBI~ZONE — Realms Board" />
+  <meta property="og:description" content="Live Bedrock realm roster, shared quest board, world map, photo archive, and daily Emerald &amp; Woolong loot reels." />
+  <meta property="og:url" content="https://chibi-zone-realm-board.vercel.app/" />
+  <meta property="og:image" content="https://chibi-zone-realm-board.vercel.app/assets/casino-kit/cabinet-puffer-shell.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CHIBI~ZONE — Realms Board" />
+  <meta name="twitter:description" content="Live Bedrock realm roster, shared quest board, world map, photo archive, and daily Emerald &amp; Woolong loot reels." />
+  <meta name="twitter:image" content="https://chibi-zone-realm-board.vercel.app/assets/casino-kit/cabinet-puffer-shell.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1380,7 +1392,7 @@
         <a href="/gps" onclick="navigateToPage(event, 'gps')" id="tab-gps" aria-selected="false"
           class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
           <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
-          <span>Realm GPS</span>
+          <span>World Map</span>
           <span id="gpsCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">05</span>
         </a>
 
@@ -1388,15 +1400,15 @@
           class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
           <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
           <span>Archive</span>
-          <span class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">06</span>
+          <span id="archiveCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">06</span>
         </a>
 
-        <!-- OPERATOR-ONLY BACK-END PAGE (Strictly hidden unless active player holds Operator title) -->
+        <!-- ADMIN-ONLY CONTROL PANEL (Strictly hidden unless active player holds Operator title) -->
         <a href="/ops" onclick="navigateToPage(event, 'ops')" id="tab-ops" aria-selected="false" style="display: none;"
           class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
           <img src="/assets/anvil.png" alt="" class="w-4 h-4 pixel-art" />
-          <span>OPs ONLY</span>
-          <span id="opsTabLockBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-[#141415] text-warning border border-warning-border uppercase">ADMIN</span>
+          <span>Admin</span>
+          <span id="opsTabLockBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-[#141415] text-warning border border-warning-border uppercase">OWNER</span>
         </a>
 
         <img src="/assets/xbox-bumper-rb.svg" alt="RB" class="xb-bumper-glyph hidden 2xl:inline-block ml-0.5 cursor-pointer shrink-0" onclick="cycleMainTab(1)" title="Next Page (Gamepad RB)" />
@@ -1415,56 +1427,33 @@
     </div>
   </header>
 
-  <!-- ==================== HOME / QUESTS OVERVIEW TELEMETRY DECK (SHOWN ONLY ON HOME / QUESTS PAGE) ==================== -->
-  <div id="homeTelemetryDeck" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+  <!-- ==================== HOME / QUESTS OVERVIEW HERO (SHOWN ONLY ON HOME / QUESTS PAGE) ==================== -->
+  <div id="homeTelemetryDeck" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
 
-    <!-- LEFT COLUMN (4 COLS): Ore UI Stacked Mechanical Buttons & Active Operator Inspector -->
-    <aside class="md:col-span-4 flex flex-col gap-3">
-      <div class="xb-panel p-3 flex flex-col gap-2">
-        <div class="flex items-center justify-between pb-1.5 border-b border-white/10">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Server &amp; Player Controls</span>
-          <span class="font-mono text-[11px] text-[#6BC349]">READY</span>
-        </div>
-
-        <!-- Primary Minecraft Emerald Keycap Button: Active Operator / Sign-In Gate -->
-        <button onclick="openNodeSignInModal()" class="ore-btn ore-btn-primary w-full mt-1">
-          <div class="flex items-center gap-2.5">
-            <img id="activePlayerAvatarImg" src="/assets/avatar-domswooz.png" alt="" class="w-6 h-6 object-cover bg-[#141415] border border-white/25 pixel-art" />
-            <div class="text-left">
-              <div id="headerOperatorBadge" class="font-mono text-[10px] uppercase text-white/80 leading-none">PLAYER</div>
-              <div id="headerActivePlayerName" class="font-mc-ten text-base uppercase text-white leading-tight">DOMSWOOZ</div>
-            </div>
-          </div>
-          <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
-        </button>
-
-        <!-- Dark Slate Keycap Row: Audio Toggle -->
-        <div class="grid grid-cols-1 gap-2">
-          <button onclick="toggleSound()" class="ore-btn w-full">
-            <span id="soundToggleBtn" class="font-sans text-xs text-[#E0E0E0] uppercase">SFX: ON</span>
-            <span class="font-mono text-[11px] text-[#8E8E8E]">AUDIO</span>
-          </button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- RIGHT COLUMN (8 COLS): Xbox Stepped Telemetry & Recessed Inventory Slots -->
-    <section class="md:col-span-8 flex flex-col gap-3">
+    <section class="w-full flex flex-col gap-3">
       <div class="xb-panel p-4 flex flex-col justify-between h-full">
         <div class="flex flex-wrap items-center justify-between border-b border-white/10 pb-3 mb-3 gap-2">
           <div>
             <h2 class="font-mc-ten text-xl uppercase text-white leading-none">Lakeside Citadel</h2>
             <p class="font-mono text-xs text-[#8E8E8E] mt-1">Bedrock Realm · Spawn: 915, 63, -295</p>
           </div>
-          <!-- Solid Xbox Status Tag + Live EM Balance + DAILY REALM SPIN Pill -->
+          <!-- Live EM + Woolong Balances + DAILY REALM SPIN + Share + Realm Day -->
           <div class="flex flex-wrap items-center gap-2">
             <div class="px-2.5 py-1 bg-[#111A11] border border-[#6BC349]/70 flex items-center gap-1.5 rounded-none">
               <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-3.5 h-3.5 pixel-art" />
               <span id="telemetryPlayerEmeralds" class="font-mojangles text-xs uppercase text-[#6BC349] tabular-nums">0 EM</span>
             </div>
+            <div class="px-2.5 py-1 bg-[#19150A] border border-[#FBBF24]/70 flex items-center gap-1.5 rounded-none" title="Space Woolongs">
+              <img src="/assets/casino-kit/loot-woolong.svg" alt="" class="w-3.5 h-3.5 pixel-art" />
+              <span id="telemetryPlayerWoolongs" class="font-mojangles text-xs uppercase text-[#FDE68A] tabular-nums">0 ₩</span>
+            </div>
             <button id="telemetryDailySpinPill" type="button" onclick="openQuestSlotCasinoModal('daily')"
               class="px-2.5 py-1 bg-[#14170D] border-2 border-[#E2FD52] hover:bg-[#222912] font-mojangles text-xs uppercase text-[#E2FD52] rounded-none cursor-pointer transition-colors flex items-center gap-1.5 tabular-nums">
               <span>🎰 DAILY REALM SPIN</span>
+            </button>
+            <button type="button" onclick="openShareModal()"
+              class="px-2.5 py-1 bg-[#18181A] border border-white/25 hover:border-[#6BC349] font-mojangles text-xs uppercase text-[#F3F4F6] rounded-none cursor-pointer transition-colors flex items-center gap-1.5" title="Share Realm Board">
+              <span>Share</span>
             </button>
             <div class="bg-[#107C10] px-2.5 py-1 border border-white/20 flex items-center gap-2">
               <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> </span>
@@ -1518,11 +1507,11 @@
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="bg-[#E2FD52] px-2 py-0.5 border border-[#09090A] font-mojangles text-[10px] text-[#09090A] font-bold uppercase">GRAND CAMPAIGN QUEST</span>
+                <span class="bg-[#E2FD52] px-2 py-0.5 border border-[#09090A] font-mojangles text-[10px] text-[#09090A] font-bold uppercase">REALM CHALLENGE</span>
                 <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">DESIGNED BY CHIBIZANIMUS</span>
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">5-Tier Food Challenge</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">5-Level Storage Challenge</span>
               </div>
-              <h2 class="font-mc-ten text-2xl text-white uppercase mt-1">ULTIMATE BACKPACKER ACHIEVEMENT SYSTEM</h2>
+              <h2 class="font-mc-ten text-2xl text-white uppercase mt-1">ULTIMATE BACKPACKER</h2>
               <p class="text-xs text-[#A0A0A0] mt-1 max-w-3xl leading-relaxed">
                 <strong>Completion Rule:</strong> Must have every container slot filled with your selected tracked food item, each maxing out the slot with a full stack of <span class="font-mojangles text-white">64</span>. Complete all 4 storage density tiers plus the 13-item automated Hopper/Dropper pipeline to earn the <span class="font-mojangles text-[#6BC349]">"ULTIMATE BACKPACKER"</span> title!
               </p>
@@ -1577,8 +1566,8 @@
           <!-- Player In-Game Sync Card (Clean Player-Facing View — No Dev/Download Clutter!) -->
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between gap-2">
-              <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Quest Tracker &amp; Claim Codes</span>
-              <span class="bg-[#107C10] px-1.5 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">WEB SELF-SERVICE</span>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Progress &amp; Claim Codes</span>
+              <span class="bg-[#107C10] px-1.5 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">LIVE TRACKER</span>
             </div>
             <div class="p-3.5 flex flex-col gap-3 text-xs">
               <p class="text-[11px] text-[#A0A0A0] leading-relaxed">
@@ -2316,7 +2305,7 @@
                     class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono"></textarea>
                 </div>
                 <button type="submit" class="ore-btn ore-btn-primary w-full mt-1">
-                  <span class="font-mc-ten text-base uppercase">Encrypt &amp; Save Stash</span>
+                  <span class="font-mc-ten text-base uppercase">Save to Stash</span>
                   <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
                 </button>
               </form>
@@ -2460,7 +2449,7 @@
 
               <!-- BOTTOM-RIGHT COMPACT PLATFORM HINT -->
               <div id="radarInputHintHud" class="pointer-events-none hidden xl:block absolute bottom-3 right-3 border border-white/15 bg-[#09090A]/90 px-2 py-1 font-mono text-[9px] text-white/55">
-                DRAG PAN · SCROLL ZOOM · SHIFT+CLICK BLIP
+                DRAG TO PAN · SCROLL TO ZOOM · SHIFT+CLICK TO SET LOCATION
               </div>
             </div>
           </div>
@@ -2475,7 +2464,7 @@
           <!-- Quick Player Check-In Card -->
           <div class="xb-panel p-3 flex flex-col gap-2.5">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
-              <span id="radarWhoAmIBadge" class="font-mojangles text-xs uppercase text-[#6BC349]">CHECK IN: DOMSWOOZ</span>
+              <span id="radarWhoAmIBadge" class="font-mojangles text-xs uppercase text-[#6BC349]">YOUR LOCATION: DOMSWOOZ</span>
               <div class="flex items-center gap-1">
                 <button type="button" onclick="pasteCoordsAndCheckIn()"
                   class="ore-btn px-2 py-0.5 text-[10px] font-mono uppercase">Paste</button>
@@ -2488,7 +2477,7 @@
                 class="col-span-4 ore-slot ui-input px-2 py-1.5 tabular-nums" />
               <input type="text" inputmode="numeric" id="radarPlayerZInput" placeholder="Z (-295)"
                 class="col-span-4 ore-slot ui-input px-2 py-1.5 tabular-nums" />
-              <button type="submit" class="col-span-4 ore-btn ore-btn-primary py-1.5 text-[11px] font-bold uppercase">Plot Blip</button>
+              <button type="submit" class="col-span-4 ore-btn ore-btn-primary py-1.5 text-[11px] font-bold uppercase">Set Location</button>
             </form>
             <div id="gpsCrewBlipsBar" class="flex flex-wrap gap-1 pt-0.5"></div>
           </div>
@@ -2502,7 +2491,7 @@
               </button>
               <button type="button" id="gpsDrawerTab-add" onclick="setGpsDrawerTab('add')"
                 class="py-2.5 font-bold text-white/50 hover:text-white border-b-2 border-transparent cursor-pointer">
-                + Log New Pin
+                + Add Waypoint
               </button>
             </div>
 
@@ -2619,10 +2608,10 @@
           <div class="flex items-center gap-2 order-2 sm:order-3">
             <button type="button" onclick="openArchiveUploadModal()"
               class="px-2.5 py-1.5 bg-[#121318] border border-[#4ADE80]/60 hover:border-[#E2FD52] hover:bg-[#192316] font-mc-ten text-[11px] uppercase tracking-wider text-[#E2FD52] rounded-none cursor-pointer transition-colors">
-              + LOG CAPTURE
+              + ADD PHOTO
             </button>
             <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] font-mc-ten text-xs uppercase tracking-wider text-[#B8BCC4] tabular-nums">
-              <span id="archiveStatsBadge">[06 CAPTURES]</span>
+              <span id="archiveStatsBadge">[06 PHOTOS]</span>
               <span class="text-[#6B7280]">&#9881;</span>
             </div>
           </div>
@@ -2676,14 +2665,14 @@
                 <img id="lightboxAlbumIcon" src="/assets/conduit-128.png" alt="" class="w-4 h-4 pixel-art object-contain" />
               </div>
               <div class="min-w-0">
-                <div id="lightboxAlbumLoc" class="font-mono text-[10px] uppercase tracking-wider text-[#E2FD52] truncate">LOC: LAKESIDE CITADEL</div>
-                <div id="lightboxPhotoCounter" class="font-mojangles text-xs text-white/70 tabular-nums">CAPTURE 01 / 02</div>
+                <div id="lightboxAlbumLoc" class="font-mono text-[10px] uppercase tracking-wider text-[#E2FD52] truncate">ALBUM: LAKESIDE CITADEL</div>
+                <div id="lightboxPhotoCounter" class="font-mojangles text-xs text-white/70 tabular-nums">PHOTO 01 / 02</div>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" id="lightboxVouchBtn" onclick="vouchCurrentArchiveProof()"
                 class="px-2.5 py-1.5 bg-[#121216] border border-[#6BC349]/70 hover:border-[#E2FD52] hover:bg-[#1A1A20] text-[#6BC349] hover:text-[#E2FD52] text-xs font-mono font-bold uppercase rounded-none cursor-pointer transition-colors tabular-nums">
-                ✓ VOUCH PROOF (1)
+                ♥ LIKE (1)
               </button>
               <button type="button" id="lightboxJumpRadarBtn" onclick="jumpFromLightboxToRadar()"
                 class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-none cursor-pointer">
@@ -2691,7 +2680,7 @@
               </button>
               <button type="button" onclick="closeArchiveLightbox()"
                 class="ore-btn px-2.5 py-1.5 text-xs font-mono text-white/80 hover:text-white rounded-none cursor-pointer">
-                ESC ✕
+                CLOSE ✕
               </button>
             </div>
           </div>
@@ -2718,7 +2707,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div id="lightboxMetaLine" class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349]"></div>
               <div id="lightboxSealBadge" class="font-mono text-[10px] px-2 py-0.5 bg-[#09090A] border border-white/15 text-[#9CA3AF] tabular-nums rounded-none">
-                SEAL: CZ-001 // SHA-256: 8F2A91C4
+                Photo #CZ-001
               </div>
             </div>
             <h3 id="lightboxTitle" class="font-mc-ten text-lg text-white uppercase mt-1"></h3>
@@ -2730,13 +2719,13 @@
         </div>
       </div>
 
-      <!-- + LOG RECON CAPTURE MODAL (Client-Side 1200px 0.82 WebP/JPEG Compression) -->
+      <!-- + ADD REALM PHOTO MODAL (Client-Side 1200px 0.82 WebP/JPEG Compression) -->
       <div id="archiveUploadModal" onclick="if(event.target===this) closeArchiveUploadModal()"
         class="hidden pointer-events-none fixed inset-0 z-50 bg-[#09090A]/85 flex items-center justify-center p-4">
         <div class="w-full max-w-lg bg-[#18181A] border-2 border-[#6BC349] rounded-none overflow-hidden"
           style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
           <div class="flex items-center justify-between px-4 py-2.5 bg-[#09090A] border-b border-white/15">
-            <span class="font-mc-ten text-base text-[#6BC349] uppercase">+ LOG RECON CAPTURE</span>
+            <span class="font-mc-ten text-base text-[#6BC349] uppercase">+ ADD REALM PHOTO</span>
             <button type="button" onclick="closeArchiveUploadModal()" class="ore-btn px-2 py-0.5 text-xs font-mono rounded-none cursor-pointer">✕</button>
           </div>
           <form onsubmit="handleAddArchiveCapture(event)" class="p-4 flex flex-col gap-3 font-mono text-xs">
@@ -2764,7 +2753,7 @@
               </div>
             </div>
             <div>
-              <label class="micro-label block mb-1">Recon Title *</label>
+              <label class="micro-label block mb-1">Photo Title *</label>
               <input type="text" id="archiveTitleInput" required placeholder="e.g. Nether Hub Ice Highway Complete"
                 class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none" />
             </div>
@@ -2786,7 +2775,7 @@
               <div>
                 <label class="micro-label block mb-1">Theme / Category</label>
                 <select id="archiveThemeInput" class="ore-slot ui-input w-full px-2 py-2 text-xs font-mono rounded-none">
-                  <option value="location">Auto-Cluster by GPS (60 blk)</option>
+                  <option value="location">Auto-Group by Area</option>
                   <option value="lore">Crew Rescues &amp; Lore</option>
                   <option value="expedition">Expeditions</option>
                 </select>
@@ -2798,12 +2787,12 @@
               </div>
             </div>
             <div>
-              <label class="micro-label block mb-1">Reconnaissance Lore Notes</label>
+              <label class="micro-label block mb-1">Story / Notes</label>
               <textarea id="archiveNotesInput" rows="2" placeholder="What happened here?"
                 class="ore-slot ui-input w-full px-3 py-2 text-xs font-mono rounded-none"></textarea>
             </div>
             <button type="submit" class="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-sm uppercase rounded-none cursor-pointer">
-              <span>Archive Recon Capture</span>
+              <span>Save Photo</span>
             </button>
           </form>
         </div>
@@ -2826,16 +2815,16 @@
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">Realm Admins Only</span>
-                <span class="font-mono text-[11px] uppercase tracking-wider text-warning">COMMUNITY OPERATIONS &amp; DEV INFRASTRUCTURE</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-warning">REALM MANAGEMENT &amp; TOOLS</span>
               </div>
               <h2 class="font-mc-ten text-2xl text-white uppercase mt-1">Realm Admin Panel</h2>
               <p class="text-xs text-[#A0A0A0] mt-1 max-w-3xl leading-relaxed">
-                Dedicated back-end workspace for <strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong> to manage Realm Add-Ons (<code class="text-white">.mcpack</code>), inspect the PC <code class="text-white">ContentLog</code> auto-watcher, generate or audit player verification codes, and administer community roster permissions without cluttering the public player tabs.
+                Workspace for <strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong> to manage Realm Add-Ons (<code class="text-white">.mcpack</code>), check PC auto-sync status, create player claim codes, and manage member roles.
               </p>
             </div>
           </div>
           <div class="ore-slot px-4 py-3 text-right shrink-0">
-            <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">ACTIVE SESSION CLEARANCE</span>
+            <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">SIGNED IN AS</span>
             <span id="opsClearanceBadge" class="font-mc-ten text-lg text-[#6BC349] uppercase">ADMIN: DOMSWOOZ</span>
           </div>
         </div>
@@ -2843,13 +2832,13 @@
 
       <!-- Access Denied Gate (Shown if a standard Member attempts to view #view-ops) -->
       <div id="opsRestrictedGate" class="hidden xb-panel p-8 text-center max-w-lg mx-auto my-4">
-        <img src="/assets/access-denied.png" alt="Operator Clearance Required" class="w-14 h-14 mx-auto mb-3 object-contain" />
+        <img src="/assets/access-denied.png" alt="Admin Access Required" class="w-14 h-14 mx-auto mb-3 object-contain" />
         <div class="inline-block ore-slot px-2.5 py-1 mb-2 text-[11px] font-mojangles uppercase text-warning">
-          CLEARANCE LEVEL: REALM OPERATOR REQUIRED
+          ADMIN ACCESS REQUIRED
         </div>
         <h3 class="font-mc-ten text-xl text-white uppercase">REALM ADMINS ONLY</h3>
         <p class="text-xs text-[#A0A0A0] mt-2 mb-4 leading-relaxed">
-          This back-end section is reserved for Realm Operators (<strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong>) to manage server behavior packs, webhooks, and community administration.
+          This section is for Realm Admins (<strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong>) to manage add-ons, auto-sync, and the player roster.
         </p>
         <button onclick="openNodeSignInModal()" class="ore-btn ore-btn-primary px-5 py-2.5 font-mc-ten text-sm uppercase">
           <span>Sign in as Realm Admin</span>
@@ -2869,7 +2858,7 @@
             </a>
             <a href="/ops/sync" onclick="navigateToOpsSubPage(event, 'sync')" id="opsSubTab-sync"
               class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
-              <span>Sync &amp; Webhook</span>
+              <span>Auto-Sync</span>
             </a>
             <a href="/ops/roster" onclick="navigateToOpsSubPage(event, 'roster')" id="opsSubTab-roster"
               class="ore-btn px-3 py-2 text-xs font-mono uppercase no-underline">
@@ -2880,7 +2869,6 @@
               <span>Security &amp; Brand</span>
             </a>
           </div>
-          <span id="opsSubPageRouteBadge" class="ore-slot px-2.5 py-1 font-mono text-[10px] uppercase text-[#6BC349]">ROUTE: /ops/addons</span>
         </nav>
 
         <!-- OPS SUB-PAGE 1: /ops/addons (Resource Pack .mcpack + Player & Operator Guides) -->
@@ -2951,17 +2939,17 @@
               </p>
               <div class="ore-slot p-3 flex flex-col gap-1.5 font-mono text-[11px]">
                 <div class="flex items-center justify-between">
-                  <span class="text-[#8E8E8E]">WEBHOOK ENDPOINT:</span>
+                  <span class="text-[#8E8E8E]">SYNC ADDRESS:</span>
                   <code class="text-white">POST /api/backpack-webhook</code>
                 </div>
                 <div class="flex items-center justify-between">
-                  <span class="text-[#8E8E8E]">LAST BRIDGE PACKET:</span>
+                  <span class="text-[#8E8E8E]">LAST UPDATE:</span>
                   <span id="opsLastBridgeEventLabel" class="text-[#6BC349] font-mojangles">READY</span>
                 </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button type="button" onclick="simulateLiveWebhookTrigger()" class="ore-btn ore-btn-primary py-2 px-3 text-xs font-mono uppercase">
-                  <span>Fire Test Webhook Packet</span>
+                  <span>Send Test Update</span>
                   <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
                 </button>
                 <button type="button" onclick="generateSampleClaimCodeForActiveTier(); switchTab('backpack');" class="ore-btn py-2 px-3 text-xs font-mono uppercase">
@@ -2983,11 +2971,11 @@
                 <img src="/assets/star-golden.png" alt="" class="w-4 h-4 pixel-art" />
                 <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">3. Claim Code Issuer &amp; Oaths</span>
               </div>
-              <span class="font-mojangles text-[10px] text-warning">FNV-1A SIGNED</span>
+              <span class="font-mojangles text-[10px] text-warning">VERIFIED CODE</span>
             </div>
             <div class="p-4 flex flex-col gap-3 text-xs">
               <p class="text-[#A0A0A0] leading-relaxed">
-                Generate a cryptographically signed <strong>Bridge #3 Claim Code</strong> for any Realm member who completed a container tier on Xbox/Console while the PC watcher was offline, or manage their Ration Oath lock:
+                Generate a verified <strong>Claim Code</strong> for any Realm member who completed a container level on Xbox/Console while the PC watcher was offline, or manage their Ration Oath lock:
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
@@ -3011,7 +2999,7 @@
               </div>
               <div class="ore-slot p-3 flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">SIGNED CLAIM TOKEN (SEND TO PLAYER OR APPLY):</span>
+                  <span class="block font-mono text-[9px] uppercase text-[#8E8E8E]">PLAYER CLAIM CODE (COPY OR APPLY):</span>
                   <code id="opsGeneratedCodeDisplay" class="font-mono text-xs text-[#6BC349] select-all truncate block mt-0.5">BP1-DOMSWOOZ-27-spider_eye-Y8NK8W</code>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -3041,13 +3029,13 @@
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/lock-locked.png" alt="" class="w-4 h-4 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">4. Security, OAuth Diagnostics &amp; State Snapshot</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">4. Backups, Sign-In &amp; Security</span>
               </div>
               <span class="font-mojangles text-[10px] text-white">PIN PROTECTED</span>
             </div>
             <div class="p-4 flex flex-col gap-3 text-xs">
               <p class="text-[#A0A0A0] leading-relaxed">
-                Administrative controls for resetting test PINs/sessions, exporting the full Realm JSON state, and inspecting the live Xbox Live XSTS &amp; Discord OAuth2 server environment variables.
+                Download a backup of all Realm data, copy a Discord status report, check Xbox &amp; Discord sign-in connections, or reset PINs.
               </p>
 
               <!-- Live Provider Configuration & Redirect URI Inspector (Moved here to OPs ONLY) -->
@@ -3904,7 +3892,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         {
           id: 'arc-chibi-sign',
           title: '"tried to save most of it -chib"',
-          subtitle: 'EMERGENCY GEAR RESCUE // BY CHIBIZANIMUS FOR DOMSWOOZ',
+          subtitle: 'EMERGENCY GEAR RESCUE · BY CHIBIZANIMUS FOR DOMSWOOZ',
           notes: 'When DOMSWOOZ fell near the North Lagoon approach, ChibiZANIMUS sprinted out, buried an emergency salvage chest in the turf so the dropped gear wouldn\'t despawn, and planted this oak sign on top.',
           src: '/assets/archive-chibi-sign.jpg',
           x: 855, y: 67, z: -340,
@@ -3917,11 +3905,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         {
           id: 'arc-night-lava',
           title: 'Natural Lava Cascade & 4-Tier Glass Water-Level Entrance',
-          subtitle: 'NORTH LAGOON APPROACH // NIGHT RECON',
+          subtitle: 'NORTH LAGOON APPROACH · NIGHT VIEW',
           notes: 'The landmark lava flow that inspired the base location, paired with the oxidized copper door entrance and overhanging tree terrace.',
           src: '/assets/base-night-lava.jpg',
           x: 915, y: 63, z: -318,
-          badge: 'NIGHT RECON',
+          badge: 'NIGHT VIEW',
           theme: 'location',
           zoneLabel: 'NORTH LAGOON',
           category: 'canal',
@@ -3930,7 +3918,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         {
           id: 'arc-rob-zombie-iv',
           title: 'Rescue & Anvil-Christening of "Rob Zombie IV"',
-          subtitle: 'RARE MOUNT TAMED & NAME-TAGGED // BY CHIBIZANIMUS',
+          subtitle: 'RARE MOUNT TAMED & NAME-TAGGED · BY CHIBIZANIMUS',
           notes: 'Took out the hostile rider without harming the mount, built a shaded oak-roof paddock outside the cathedral window before sunrise, saddled him up, and officially christened him "Rob Zombie IV" with an anvil Name Tag.',
           src: '/assets/archive-rob-zombie-iv.jpg',
           x: 900, y: 69, z: -297,
@@ -3943,7 +3931,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         {
           id: 'arc-rose-window',
           title: 'Recessed Cathedral Circular Window & Stepped Gable Peak',
-          subtitle: 'EAST WING FACADE // BY CHIBIZANIMUS & DOMSWOOZ',
+          subtitle: 'EAST WING FACADE · BY CHIBIZANIMUS & DOMSWOOZ',
           notes: 'Carved directly into the twin mountain spires overlooking the turquoise river lagoon and natural lava cascade.',
           src: '/assets/base-day.jpg',
           x: 895, y: 63, z: -312,
@@ -3956,7 +3944,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         {
           id: 'arc-summit-night',
           title: 'Torch-Lit Highway to the Horizon Village',
-          subtitle: 'Y=96 SUMMIT OVERLOOK // WATER ELEVATOR TOP',
+          subtitle: 'Y=96 SUMMIT OVERLOOK · WATER ELEVATOR TOP',
           notes: 'Looking down from the Stone Brick summit landing across the crop peninsula toward the lit village settlement in the distance.',
           src: '/assets/base-summit-night.jpg',
           x: 913, y: 96, z: -291,
@@ -3969,7 +3957,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         {
           id: 'arc-vault-art',
           title: '4x2 Classical Ruins Canvas with Gallery Spotlight Torches',
-          subtitle: 'INTERIOR ARCHITECTURE // LEVEL Y=75',
+          subtitle: 'INTERIOR ARCHITECTURE · LEVEL Y=75',
           notes: 'Flush gallery wall installation on the Y=75 observation floor overlooking the 4x4 glass floor skylight and Deepslate rooftop terrace.',
           src: '/assets/base-vault-art.jpg',
           x: 915, y: 75, z: -295,
@@ -4550,19 +4538,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     // ==================== MULTI-PAGE WEBSITE ROUTER (/quests, /vault, /gps, /backpacker, /archive, /ops/*) ====================
     const PAGE_ROUTES = {
-      shared:   { path: '/quests',     title: 'CHIBI~ZONE // Quests & Realm Board' },
-      vault:    { path: '/vault',      title: 'CHIBI~ZONE // Private Ender Vault' },
-      gps:      { path: '/gps',        title: 'CHIBI~ZONE // Realm GPS & Tactical Radar' },
-      backpack: { path: '/backpacker', title: 'CHIBI~ZONE // Ultimate Backpacker Challenge' },
-      gallery:  { path: '/archive',    title: 'CHIBI~ZONE // Lakeside Citadel Archive' },
-      ops:      { path: '/ops/addons', title: 'CHIBI~ZONE // Operator Console — Add-Ons & Guides' }
+      shared:   { path: '/quests',     title: 'CHIBI~ZONE — Quests & Realm Board' },
+      vault:    { path: '/vault',      title: 'CHIBI~ZONE — Private Ender Stash' },
+      gps:      { path: '/gps',        title: 'CHIBI~ZONE — World Map' },
+      backpack: { path: '/backpacker', title: 'CHIBI~ZONE — Ultimate Backpacker' },
+      gallery:  { path: '/archive',    title: 'CHIBI~ZONE — Realm Archive' },
+      ops:      { path: '/ops/addons', title: 'CHIBI~ZONE — Admin Panel' }
     };
 
     const OPS_SUB_ROUTES = {
-      addons: { path: '/ops/addons', title: 'CHIBI~ZONE // Ops — Add-Ons & Guides' },
-      sync:   { path: '/ops/sync',   title: 'CHIBI~ZONE // Ops — Sync & Webhook' },
-      roster: { path: '/ops/roster', title: 'CHIBI~ZONE // Ops — Roster & Oaths' },
-      brand:  { path: '/ops/brand',  title: 'CHIBI~ZONE // Ops — Security & Brand' }
+      addons: { path: '/ops/addons', title: 'CHIBI~ZONE — Admin · Add-Ons & Guides' },
+      sync:   { path: '/ops/sync',   title: 'CHIBI~ZONE — Admin · Auto-Sync' },
+      roster: { path: '/ops/roster', title: 'CHIBI~ZONE — Admin · Roster & Oaths' },
+      brand:  { path: '/ops/brand',  title: 'CHIBI~ZONE — Admin · Security & Brand' }
     };
 
     const PATH_TO_TAB = {
@@ -4679,12 +4667,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       };
       playUiSound(tabSounds[tab] || 'drawer_open');
       const labels = {
-        shared: 'LOADING QUESTS PAGE...',
-        vault: 'OPENING PRIVATE ENDER VAULT PAGE...',
-        gps: 'OPENING REALM GPS PAGE...',
-        backpack: 'OPENING ULTIMATE BACKPACKER PAGE...',
-        gallery: 'OPENING CITADEL ARCHIVE PAGE...',
-        ops: 'OPENING OPERATOR CONSOLE PAGE...'
+        shared: 'LOADING QUESTS...',
+        vault: 'OPENING PRIVATE ENDER STASH...',
+        gps: 'OPENING WORLD MAP...',
+        backpack: 'OPENING ULTIMATE BACKPACKER...',
+        gallery: 'OPENING REALM ARCHIVE...',
+        ops: 'OPENING ADMIN PANEL...'
       };
       triggerScreenTransition(labels[tab] || 'LOADING PAGE...', () => {
         state.activeTab = tab;
@@ -4839,10 +4827,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           };
           saveDeviceAuth();
           renderAll();
-          showToast('Unlocked ' + state.activePlayer + '\'s Ender Vault');
+          showToast('Unlocked ' + state.activePlayer + '\'s Ender Stash');
         } catch (err) {
           playUiSound('deny');
-          showToast('Vault decryption error');
+          showToast('Could not unlock stash');
         }
       } else {
         playUiSound('deny');
@@ -4899,7 +4887,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         showToast('Your Ender Stash PIN has been updated!');
       } catch (err) {
         playUiSound('deny');
-        showToast('Failed to re-encrypt vault: verify current PIN first');
+        showToast('Could not update PIN — verify current PIN first');
       }
     }
 
@@ -4940,7 +4928,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       delete unlockedVaults[state.activePlayer];
       delete pendingPinRotation[state.activePlayer];
       renderAll();
-      showToast('Ender Vault Locked & Memory Cleared');
+      showToast('Ender Stash locked');
     }
 
     function openRotatePinGate() {
@@ -4973,7 +4961,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       document.getElementById('privCoordsInput').value = '';
       document.getElementById('privNotesInput').value = '';
       await persistUnlockedVault(state.activePlayer);
-      showToast('Saved to ' + state.activePlayer + '\'s Ender Vault!');
+      showToast('Saved to ' + state.activePlayer + '\'s Ender Stash!');
     }
 
     async function togglePrivateItem(id) {
@@ -5083,8 +5071,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function renderAll() {
       const avatarSrc = getAvatar(state.activePlayer);
-      document.getElementById('activePlayerAvatarImg').src = avatarSrc;
-      document.getElementById('headerActivePlayerName').textContent = state.activePlayer;
+      const avatarEl = document.getElementById('activePlayerAvatarImg');
+      const nameEl = document.getElementById('headerActivePlayerName');
+      if (avatarEl) avatarEl.src = avatarSrc;
+      if (nameEl) nameEl.textContent = state.activePlayer;
       const navAvatar = document.getElementById('headerNavAvatarImg');
       const navName = document.getElementById('headerNavPlayerName');
       if (navAvatar) navAvatar.src = avatarSrc;
@@ -5151,6 +5141,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const teleEmEl = document.getElementById('telemetryPlayerEmeralds');
       if (teleEmEl && typeof getCasinoRosterProfile === 'function') {
         teleEmEl.textContent = Number(getCasinoRosterProfile(state.activePlayer).emeralds || 0).toLocaleString() + ' EM';
+      }
+      const teleWoEl = document.getElementById('telemetryPlayerWoolongs');
+      if (teleWoEl && typeof getCasinoRosterProfile === 'function') {
+        teleWoEl.textContent = Number(getCasinoRosterProfile(state.activePlayer).woolongs || 0).toLocaleString() + ' ₩';
       }
       ['shared', 'vault', 'gps', 'gallery', 'ops'].forEach(t => {
         const btn = document.getElementById('tab-' + t);
@@ -5358,8 +5352,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
         if (!vault.pinHash) {
           gateEl.innerHTML = `
-            <img src="/assets/ender-chest.png" alt="Ender Vault" class="w-12 h-12 mx-auto mb-3 pixel-art" />
-            <h3 class="font-mc-ten text-lg text-white uppercase">INITIALIZE ${state.activePlayer}'S ENDER VAULT</h3>
+            <img src="/assets/ender-chest.png" alt="Ender Stash" class="w-12 h-12 mx-auto mb-3 pixel-art" />
+            <h3 class="font-mc-ten text-lg text-white uppercase">SET UP ${state.activePlayer}'S ENDER STASH</h3>
             <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Create a private 4-to-8 character PIN to lock your personal Ender Stash so only you can open it.</p>
             <form onsubmit="handleCreateVaultPin(event)" class="flex flex-col gap-3 max-w-xs mx-auto">
               <input type="password" id="newPinInput" minlength="4" maxlength="8" autocomplete="new-password" required placeholder="Create Private PIN"
@@ -5367,7 +5361,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               <input type="password" id="confirmNewPinInput" minlength="4" maxlength="8" autocomplete="new-password" required placeholder="Confirm Private PIN"
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
               <button type="submit" class="ore-btn ore-btn-primary w-full">
-                <span class="font-mc-ten text-base uppercase">Initialize Ender Vault</span>
+                <span class="font-mc-ten text-base uppercase">Create Ender Stash</span>
                 <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
@@ -5376,7 +5370,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           gateEl.innerHTML = `
             <img src="/assets/ender-chest.png" alt="Set New Private PIN" class="w-12 h-12 mx-auto mb-3 pixel-art" />
             <div class="inline-block ore-slot px-2.5 py-1 mb-2 text-[11px] font-mojangles uppercase text-warning">
-              MANDATORY 1ST-LOGIN SECURITY ROTATION
+              FIRST-TIME PIN SETUP
             </div>
             <h3 class="font-mc-ten text-lg text-white uppercase">CREATE YOUR NEW PRIVATE PIN</h3>
             <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Starter PIN verified. Choose and confirm a new personal PIN now to lock ${state.activePlayer}'s Ender Stash.</p>
@@ -5386,7 +5380,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               <input type="password" id="rotateConfirmPinInput" minlength="4" maxlength="8" autocomplete="new-password" required placeholder="Confirm New Private PIN"
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
               <button type="submit" class="ore-btn ore-btn-primary w-full">
-                <span class="font-mc-ten text-base uppercase">Re-Encrypt &amp; Unlock Vault</span>
+                <span class="font-mc-ten text-base uppercase">Save PIN &amp; Unlock</span>
                 <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
@@ -5394,13 +5388,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         } else {
           gateEl.innerHTML = `
             <img src="/assets/access-denied.png" alt="PIN Locked" class="w-12 h-12 mx-auto mb-3 object-contain" />
-            <h3 class="font-mc-ten text-lg text-white uppercase">${state.activePlayer}'S ENDER VAULT IS LOCKED</h3>
-            <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Enter ${state.activePlayer}'s confidential PIN to decrypt secret diamond stashes &amp; private coordinates.</p>
+            <h3 class="font-mc-ten text-lg text-white uppercase">${state.activePlayer}'S ENDER STASH IS LOCKED</h3>
+            <p class="text-xs text-[#A0A0A0] mt-2 mb-4">Enter ${state.activePlayer}'s PIN to view secret chest locations and private notes.</p>
             <form onsubmit="handleUnlockVault(event)" class="flex flex-col gap-3 max-w-xs mx-auto">
               <input type="password" id="pinAttemptInput" maxlength="8" autocomplete="current-password" required placeholder="••••"
                 class="ore-slot ui-input px-4 py-2 text-center font-mojangles text-base tracking-widest tabular-nums" />
               <button type="submit" class="ore-btn ore-btn-primary w-full">
-                <span class="font-mc-ten text-base uppercase">Decrypt &amp; Unlock Vault</span>
+                <span class="font-mc-ten text-base uppercase">Unlock Stash</span>
                 <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
               </button>
             </form>
@@ -5421,10 +5415,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
 
       controlsEl.innerHTML = `
-        <span class="bg-[#107C10] px-2.5 py-1 border border-white/20 text-xs font-mojangles text-white uppercase">VAULT UNLOCKED</span>
-        <button onclick="openRotatePinGate()" class="ore-btn ore-btn-stone px-3 py-1.5 text-xs font-mono font-semibold uppercase">Rotate PIN</button>
+        <span class="bg-[#107C10] px-2.5 py-1 border border-white/20 text-xs font-mojangles text-white uppercase">STASH UNLOCKED</span>
+        <button onclick="openRotatePinGate()" class="ore-btn ore-btn-stone px-3 py-1.5 text-xs font-mono font-semibold uppercase">Change PIN</button>
         <button onclick="lockCurrentVault()" class="ore-btn px-3 py-1.5 text-xs font-mono text-warning uppercase">
-          <span>Lock Ender Vault</span>
+          <span>Lock Stash</span>
           <img src="/assets/xbox-btn-b.svg" alt="B" class="xb-glyph" />
         </button>
       `;
@@ -5432,7 +5426,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const listEl = document.getElementById('privateVaultList');
       const items = session.items || [];
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="xb-panel p-6 text-center text-xs text-[#A0A0A0]">Your private Ender Vault is empty. Log your secret diamond stash coordinates or personal goals in the left inspector!</div>`;
+        listEl.innerHTML = `<div class="xb-panel p-6 text-center text-xs text-[#A0A0A0]">Your private Ender Stash is empty. Save your secret chest coordinates or personal goals on the left!</div>`;
         return;
       }
 
@@ -6375,14 +6369,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (zEl) zEl.value = '';
       playUiSound('click');
       saveState();
-      showToast(`Cleared ${state.activePlayer}'s check-in blip.`);
+      showToast(`Cleared ${state.activePlayer}'s location.`);
     }
 
     function trackCrewMemberOnRadar(playerName) {
       const blip = getCrewBlipsMap()[playerName];
       if (!blip) {
         playUiSound('deny');
-        showToast(`${playerName} hasn't checked in on /gps yet.`);
+        showToast(`${playerName} hasn't set their map location yet.`);
         return;
       }
       if (playerName !== state.activePlayer) {
@@ -6421,11 +6415,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           <span class="flex items-center gap-1.5 border border-white/10 bg-[#0A0A0C] px-2 py-1 text-white/35">
             <span class="inline-block w-2 h-2 shrink-0 opacity-35" style="background:${color}"></span>
             <span>${name}</span>
-            <span>· NO BLIP</span>
+            <span>· NOT SET</span>
           </span>
         `;
       }).join('');
-      bar.innerHTML = `<span class="text-white/45 uppercase tracking-[0.1em] mr-1">CREW BLIPS:</span>${chips}`;
+      bar.innerHTML = `<span class="text-white/45 uppercase tracking-[0.1em] mr-1">CREW LOCATIONS:</span>${chips}`;
     }
 
     function setRadarMode(nextMode) {
@@ -6498,7 +6492,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const myBlip = getActivePlayerBlip();
       radarState.playerPos = myBlip ? { x: myBlip.x, z: myBlip.z } : null;
       const whoBadge = document.getElementById('radarWhoAmIBadge');
-      if (whoBadge) whoBadge.textContent = `CHECK IN: ${state.activePlayer}`;
+      if (whoBadge) whoBadge.textContent = `YOUR LOCATION: ${state.activePlayer}`;
       const chassisKeycap = document.getElementById('gpsChassisModeKeycapText');
       const chassisLed = document.getElementById('gpsChassisModeLed');
       if (chassisKeycap) {
@@ -6529,7 +6523,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!target) {
         card.innerHTML = `
           <div class="border border-white/15 bg-[#0A0A0C] px-4 py-2.5 font-mono text-[11px] text-white/50">
-            [A] CLICK ANY LANDMARK OR CREW BLIP TO LOCK VECTOR BEARING · SHIFT+CLICK OR HOLD (0.5s) TO CHECK IN YOUR BLIP · CLICK EMPTY GRID TO LOG NEW PIN
+            CLICK ANY PIN OR PLAYER TO MEASURE DISTANCE · SHIFT+CLICK OR HOLD TO SET YOUR LOCATION · CLICK EMPTY LAND TO ADD A PIN
           </div>
         `;
         return;
@@ -6834,7 +6828,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         radarState.selectedId = 'player:' + hitCrew;
         playUiSound('click');
         renderRealmTacticalMap();
-        showToast(`Vector locked onto ${hitCrew}`);
+        showToast(`Tracking ${hitCrew} on the map`);
         return;
       }
       const hit = state.landmarks.find(lm => {
@@ -6845,7 +6839,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         radarState.selectedId = hit.id;
         playUiSound('click');
         renderGpsTable();
-        showToast(`Vector locked onto ${hit.name}`);
+        showToast(`Tracking ${hit.name} on the map`);
       } else {
         dropPlayerBlipAtWorldCoord(centerWorld);
       }
@@ -7423,9 +7417,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
       const statsBadge = document.getElementById('archiveStatsBadge');
       if (statsBadge) {
-        statsBadge.textContent = `[${String(items.length).padStart(2, '0')} CAPTURES]`;
+        statsBadge.textContent = `[${String(items.length).padStart(2, '0')} PHOTOS]`;
       }
-      const tabArchiveCount = document.querySelector('#tab-gallery span.font-mojangles');
+      const tabArchiveCount = document.getElementById('archiveCountBadge') || document.querySelector('#tab-gallery span.font-mojangles');
       if (tabArchiveCount) {
         tabArchiveCount.textContent = String(items.length).padStart(2, '0');
       }
@@ -7542,7 +7536,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       playUiSound('click');
       renderArchiveLightboxContent();
-      showToast(`Proof Vouched by ${state.activePlayer}! (${(target?.vouches || 2)} total)`);
+      showToast(`Liked by ${state.activePlayer}! (${(target?.vouches || 2)} total)`);
     }
 
     function openArchiveLightbox(albumId, photoIdx = 0) {
@@ -7591,8 +7585,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const spriteMeta = WAYPOINT_SPRITES[album.category] || WAYPOINT_SPRITES.citadel;
 
       document.getElementById('lightboxAlbumIcon').src = spriteMeta.src;
-      document.getElementById('lightboxAlbumLoc').textContent = `SHULKER: ${album.label}`;
-      document.getElementById('lightboxPhotoCounter').textContent = `CAPTURE ${String(archiveUiState.lightboxIndex + 1).padStart(2, '0')} / ${String(album.items.length).padStart(2, '0')}`;
+      document.getElementById('lightboxAlbumLoc').textContent = `ALBUM: ${album.label}`;
+      document.getElementById('lightboxPhotoCounter').textContent = `PHOTO ${String(archiveUiState.lightboxIndex + 1).padStart(2, '0')} / ${String(album.items.length).padStart(2, '0')}`;
       const lbImg = document.getElementById('lightboxMainImg');
       if (lbImg) {
         if (item.src && (item.src.startsWith('data:image/') || item.src.startsWith('/') || item.src.startsWith('http'))) {
@@ -7612,7 +7606,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const vouchBtn = document.getElementById('lightboxVouchBtn');
       if (vouchBtn) {
         const vouches = item.vouches || 1;
-        vouchBtn.textContent = `✓ VOUCH PROOF (${vouches})`;
+        vouchBtn.textContent = `♥ LIKE (${vouches})`;
       }
 
       const sealEl = document.getElementById('lightboxSealBadge');
@@ -7857,7 +7851,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const capture = {
         id: 'arc-' + Date.now(),
         title,
-        subtitle: `RECON CAPTURE // BY ${state.activePlayer}`,
+        subtitle: `PHOTO BY ${state.activePlayer}`,
         notes,
         src: archiveUiState.pendingCompressedDataUrl,
         x: xRaw !== '' ? Number(xRaw) : null,
@@ -7875,7 +7869,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       closeArchiveUploadModal();
       playUiSound('levelup');
       saveState();
-      showToast(`Logged recon capture "${title}" to Spatial Dossier Archive!`);
+      showToast(`Saved "${title}" to the Realm Archive!`);
     }
 
     // ==================== CHIBIZANIMUS'S "ULTIMATE BACKPACKER" 5-LEVEL ACHIEVEMENT ENGINE ====================
@@ -8823,8 +8817,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       saveState();
       showToast(
         nextRole === 'Operator'
-          ? `Granted OPERATOR Title to ${player} (by ${state.activePlayer}) — They can now access OPs ONLY!`
-          : `Revoked OPERATOR Title from ${player} — OPs ONLY tab is now hidden for them.`
+          ? `Granted Admin access to ${player} (by ${state.activePlayer}) — Admin tab unlocked!`
+          : `Removed Admin access from ${player} — Admin tab is now hidden for them.`
       );
     }
 
@@ -10254,6 +10248,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (woolongEl) woolongEl.textContent = `${Number(profile.woolongs || 0).toLocaleString()} ₩`;
       const teleEm = document.getElementById('telemetryPlayerEmeralds');
       if (teleEm) teleEm.textContent = `${Number(profile.emeralds || 0).toLocaleString()} EM`;
+      const teleWo = document.getElementById('telemetryPlayerWoolongs');
+      if (teleWo) teleWo.textContent = `${Number(profile.woolongs || 0).toLocaleString()} ₩`;
       if (reasonEl) reasonEl.textContent = (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') ? casinoUiState.bannerReason : modeInfo.badge;
       if (modePill) {
         modePill.textContent = modeInfo.label;
