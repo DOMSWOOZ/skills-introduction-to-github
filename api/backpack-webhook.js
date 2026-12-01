@@ -1,5 +1,5 @@
 // /api/backpack-webhook.js
-// Hybrid Bridge #1 (PC ContentLog Auto-Watcher / BDS Webhook) + Bridge #3 (Signed In-Game Claim Code Verifier)
+// Backpack progress sync and claim code verifier
 
 const LEVEL_SLOTS = {
   1: 27, // Barrels (27 x 64 = 1,728)
@@ -35,7 +35,7 @@ export function parseAndVerifyClaimCode(codeStr) {
   if (!match) {
     return {
       valid: false,
-      error: 'Invalid format. Expected: BP<1..5>-<Gamertag>-<Slots>-<food_id>-<6CHAR_SIG>',
+      error: 'Invalid claim code format. Example: BP1-GAMERTAG-27-spider_eye-XXXXXX',
     };
   }
   const levelId = Number(match[1]);
@@ -48,7 +48,7 @@ export function parseAndVerifyClaimCode(codeStr) {
   if (providedSig !== expectedSig) {
     return {
       valid: false,
-      error: 'Cryptographic signature mismatch — code was altered or invalid.',
+      error: 'Invalid claim code. Please check the code and try again.',
     };
   }
 

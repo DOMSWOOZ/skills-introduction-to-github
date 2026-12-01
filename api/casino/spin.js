@@ -1,5 +1,5 @@
 // /api/casino/spin.js
-// Server-authoritative Stake-style Provably Fair Minecraft Casino Loot Reel endpoint
+// Realm Loot Reel spin endpoint
 import crypto from 'node:crypto';
 
 const SERVER_SEED =
@@ -164,7 +164,7 @@ export function executeProvablyFairRoll({
       return {
         ok: false,
         status: 400,
-        error: 'Missing valid quest or backpacker completion claimToken.',
+        error: 'Missing quest reward token.',
       };
     }
     const usedList = Array.isArray(existingPlayerLedger?.usedClaimTokens)
@@ -174,7 +174,7 @@ export function executeProvablyFairRoll({
       return {
         ok: false,
         status: 409,
-        error: 'Completion spin token has already been claimed.',
+        error: 'This quest reward spin was already claimed.',
       };
     }
     usedClaimTokens.add(tokenKey);

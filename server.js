@@ -44,6 +44,7 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
@@ -230,7 +231,7 @@ const server = http.createServer(async (req, res) => {
       if (!saved.roster) saved.roster = {};
       const pid = String(req.body.playerId || 'DOMSWOOZ').trim().slice(0, 32);
       if (!saved.roster[pid]) {
-        saved.roster[pid] = { emeralds: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, usedClaimTokens: [] };
+        saved.roster[pid] = { emeralds: 0, woolongs: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, usedClaimTokens: [] };
       }
 
       const result = executeProvablyFairRoll({
@@ -249,6 +250,7 @@ const server = http.createServer(async (req, res) => {
       // Server-authoritative credit to state.roster[playerId]
       const rec = saved.roster[pid];
       rec.emeralds = Number(rec.emeralds || 0) + Number(result.prize.emeralds || 0);
+      rec.woolongs = Number(rec.woolongs || 0) + Number(result.prize.woolongs || 0);
       if (result.prize.multiplier && result.prize.multiplier > 1) {
         rec.multiplier = Math.max(Number(rec.multiplier || 1), result.prize.multiplier);
       }
@@ -368,7 +370,7 @@ const server = http.createServer(async (req, res) => {
       const mime = MIME_TYPES[ext] || (ext === '.pdf' ? 'application/pdf' : 'application/octet-stream');
       const headers = {
         'Content-Type': mime,
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Cache-Control': folder === 'assets' ? 'public, max-age=86400' : 'no-cache, no-store, must-revalidate',
       };
       if (ext === '.mcpack' || ext === '.mcaddon' || ext === '.ai') {
         headers['Content-Disposition'] = `attachment; filename="${safeName}"`;
@@ -393,5 +395,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`CHIBI~Zone Realm Command Board running at http://localhost:${PORT}`);
+  console.log(`CHIBI~ZONE Realms Board running at http://localhost:${PORT}`);
 });

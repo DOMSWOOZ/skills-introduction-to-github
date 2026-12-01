@@ -6,7 +6,9 @@
   <title>CHIBI~ZONE — Realms Board</title>
   <meta name="description" content="CHIBI~ZONE Realms Board — Live Bedrock realm roster, shared quest board, world map, photo archive, and daily Emerald &amp; Woolong loot reels." />
   <meta name="theme-color" content="#107C10" />
-  <link rel="icon" type="image/svg+xml" href="/assets/logo-concept-1-guitar.svg" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="CHIBI~ZONE — Realms Board" />
   <meta property="og:description" content="Live Bedrock realm roster, shared quest board, world map, photo archive, and daily Emerald &amp; Woolong loot reels." />
@@ -182,12 +184,6 @@
       -webkit-font-smoothing: none;
     }
 
-    .mc-five-label {
-      font-family: 'MinecraftFive', 'JetBrains Mono', monospace;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
     table, td, th, input[type="number"], .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -208,14 +204,10 @@
     /* =========================================================
        XBOX CONSOLE CONTAINER (Stepped Card + Top Specular Edge)
        ========================================================= */
-    .xb-panel, .ui-panel {
+    .xb-panel {
       background-color: var(--xb-surface-1);
       border: 1px solid var(--xb-hairline);
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .ore-bevel-top {
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     /* Full-Website Multi-Page Navigation Links (No Horizontal Slider Scrollbar) */
@@ -377,40 +369,6 @@
         inset -2px -2px 0px var(--ore-stone-light);
     }
 
-    /* Ore UI Gold / Amber Keycap Button */
-    .ui-btn-warning {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background-color: #B45309;
-      color: #FFFFFF;
-      border: 2px solid var(--ore-chassis-border);
-      box-shadow:
-        inset 2px 2px 0px #F59E0B,
-        inset -2px -4px 0px #78350F;
-      text-shadow: 0px 2px 0px #451A03;
-      padding: 8px 14px 10px 14px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .ui-btn-warning:hover {
-      background-color: #D97706;
-      box-shadow:
-        inset 2px 2px 0px #FBBF24,
-        inset -2px -4px 0px #78350F;
-    }
-
-    .ui-btn-warning:active {
-      padding-top: 10px;
-      padding-bottom: 8px;
-      box-shadow:
-        inset 2px 2px 0px #78350F,
-        inset -2px -2px 0px #F59E0B;
-    }
-
     /* Authentic Minecraft Ore UI 3D Mechanical Toggle Switch (0px Radius) */
     .ore-toggle {
       position: relative;
@@ -502,14 +460,6 @@
       pointer-events: none;
     }
 
-    .xb-fanfare-diamond {
-      animation: xbDiamondPulse 1.8s ease-in-out infinite;
-    }
-
-    .xb-fanfare-timer-bar {
-      animation: xbCountdownDrain 6.5s linear forwards;
-    }
-
     /* Segmented Mojang Ore UI Progress Bar (Recessed 3D Channel + Beveled Emerald/Gold Fills) */
     .ore-progress-track {
       position: relative;
@@ -586,24 +536,11 @@
       filter: drop-shadow(0px 1.5px 1px rgba(0, 0, 0, 0.75));
     }
 
-    /* Hide scrollbar inside horizontal nav track while preserving smooth touch/wheel scrolling */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
     /* Xbox Controller / Keyboard Focus Ring (Strict 2px Solid White) */
     .ore-btn:focus-visible,
     .ore-btn-primary:focus-visible,
     .ore-btn-stone:focus-visible,
-    .ui-btn:focus-visible,
-    .ui-btn-accent:focus-visible,
-    .ui-btn-warning:focus-visible,
     .xb-tab:focus-visible,
-    .xb-tile:focus-visible,
     .ui-input:focus-visible,
     button:focus-visible,
     input:focus-visible,
@@ -665,138 +602,6 @@
       background: #48494A;
     }
 
-    /* ==================== SPATIAL RECON DOSSIER ALBUM SYSTEM (FLOW CONCEPT 4) ==================== */
-    @keyframes tetherPulse {
-      to { stroke-dashoffset: -24; }
-    }
-    .archive-tether-line {
-      stroke: #6BC349;
-      stroke-width: 1.5;
-      stroke-dasharray: 5 5;
-      fill: none;
-      animation: tetherPulse 1.35s linear infinite;
-      transition: stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease;
-    }
-    .archive-tether-line.is-active {
-      stroke: #E2FD52;
-      stroke-width: 2.25;
-      opacity: 1 !important;
-    }
-    .dossier-stack {
-      position: relative;
-      cursor: pointer;
-      outline: none;
-      transform-origin: center center;
-      transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 220ms ease;
-      will-change: transform;
-    }
-    .dossier-stack:hover,
-    .dossier-stack:focus-visible,
-    .dossier-stack.is-active {
-      z-index: 35 !important;
-      transform: scale(1.09) translate3d(0, -4px, 0);
-    }
-    .dossier-front {
-      position: relative;
-      z-index: 3;
-      background: #23252B;
-      border: 2px solid #09090A;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.72), inset 3px 3px 0 #4B4F5A, inset -3px -3px 0 #111215;
-      transition: border-color 180ms ease, box-shadow 240ms ease, transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dossier-peek-2,
-    .dossier-peek-3 {
-      position: absolute;
-      inset: 0;
-      background: #1B1D22;
-      border: 2px solid #09090A;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65), inset 2px 2px 0 #393C44, inset -2px -2px 0 #0E0F12;
-      pointer-events: none;
-      will-change: transform, opacity;
-      transform-origin: center left;
-      transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 220ms ease, border-color 180ms ease, box-shadow 220ms ease;
-    }
-    .dossier-peek-2 {
-      z-index: 2;
-      opacity: 0.96;
-      transform: translate3d(16px, 5px, 0) rotate(1.8deg);
-    }
-    .dossier-peek-3 {
-      z-index: 1;
-      opacity: 0.9;
-      transform: translate3d(30px, 10px, 0) rotate(3.6deg);
-    }
-    .dossier-stack:hover .dossier-front,
-    .dossier-stack:focus-visible .dossier-front,
-    .dossier-stack.is-active .dossier-front {
-      border-color: #E2FD52;
-      box-shadow: 0 0 34px rgba(226, 253, 82, 0.68), 0 18px 36px rgba(0, 0, 0, 0.85), inset 3px 3px 0 #5C6270, inset -3px -3px 0 #111215;
-      transform: translate3d(0, -2px, 0);
-    }
-    .dossier-stack:hover .dossier-peek-2,
-    .dossier-stack:focus-visible .dossier-peek-2,
-    .dossier-stack.is-active .dossier-peek-2 {
-      opacity: 1;
-      border-color: rgba(226, 253, 82, 0.78);
-      box-shadow: 0 0 18px rgba(226, 253, 82, 0.35), 0 12px 24px rgba(0, 0, 0, 0.75);
-      transform: translate3d(32px, -2px, 0) rotate(3.4deg);
-    }
-    .dossier-stack:hover .dossier-peek-3,
-    .dossier-stack:focus-visible .dossier-peek-3,
-    .dossier-stack.is-active .dossier-peek-3 {
-      opacity: 0.96;
-      border-color: rgba(107, 195, 73, 0.78);
-      box-shadow: 0 0 14px rgba(107, 195, 73, 0.3), 0 10px 20px rgba(0, 0, 0, 0.7);
-      transform: translate3d(56px, 3px, 0) rotate(6.2deg);
-    }
-    @keyframes holoNodePulse {
-      0%, 100% { transform: scale(1); opacity: 0.92; }
-      50%      { transform: scale(1.28); opacity: 1; }
-    }
-    .holo-node-pulse {
-      animation: holoNodePulse 2s ease-in-out infinite;
-      transform-origin: center;
-      filter: drop-shadow(0 0 6px rgba(107, 195, 73, 0.85));
-    }
-    .holo-map-node.is-active .holo-node-pulse {
-      filter: drop-shadow(0 0 10px rgba(226, 253, 82, 0.95));
-    }
-    .dossier-paperclip-lift {
-      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
-      will-change: transform;
-    }
-    .dossier-stack:hover .dossier-paperclip-lift,
-    .dossier-stack:focus-visible .dossier-paperclip-lift,
-    .dossier-stack.is-active .dossier-paperclip-lift {
-      transform: translateY(-3px);
-    }
-    .dossier-chassis-active-img {
-      opacity: 0;
-      transition: opacity 200ms ease;
-    }
-    .dossier-stack:hover .dossier-chassis-active-img,
-    .dossier-stack:focus-visible .dossier-chassis-active-img,
-    .dossier-stack.is-active .dossier-chassis-active-img {
-      opacity: 1;
-    }
-    .dossier-telemetry-float {
-      opacity: 0;
-      transform: translate3d(-6px, 0, 0);
-      pointer-events: none;
-      transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
-    }
-    .dossier-stack:hover .dossier-telemetry-float,
-    .dossier-stack:focus-visible .dossier-telemetry-float,
-    .dossier-stack.is-active .dossier-telemetry-float {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      border-color: #E2FD52;
-    }
-    .holo-terrain-stage,
-    .holo-grid-overlay {
-      transition: transform 220ms ease-out;
-      will-change: transform;
-    }
     #archiveLightboxBackdrop {
       opacity: 0;
       transition: opacity 180ms ease-out;
@@ -1115,41 +920,6 @@
         linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(16, 18, 22, 0.96) 28%, #0B0C0F 100%);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
-    .casino-chrome-btn {
-      position: relative;
-      border-radius: 9999px;
-      background: linear-gradient(180deg, #1E2027 0%, #101216 52%, #181A20 100%);
-      border: 1px solid rgba(226, 232, 240, 0.34);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        inset 0 -1px 2px rgba(0, 0, 0, 0.85),
-        0 3px 10px rgba(0, 0, 0, 0.55);
-      transition: transform 140ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
-    }
-    .casino-chrome-btn:hover {
-      border-color: rgba(255, 255, 255, 0.78);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.72),
-        0 0 12px rgba(226, 253, 82, 0.22),
-        0 4px 12px rgba(0, 0, 0, 0.65);
-    }
-    .casino-chrome-btn:active {
-      transform: translateY(1px);
-    }
-    .casino-chrome-pill {
-      border-radius: 9999px;
-      background: linear-gradient(180deg, #1A1C22 0%, #0C0D10 60%, #15171C 100%);
-      border: 1px solid rgba(226, 232, 240, 0.28);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.5);
-    }
-    .casino-chrome-odds-card {
-      position: relative;
-      border-radius: 10px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(14, 15, 19, 0.96) 35%, #0B0C0E 100%);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.24),
-        0 4px 12px rgba(0, 0, 0, 0.48);
-    }
 
     /* ==================== STEPPED-VOXEL ORE UI x INFLATABLE CASINO 3D KEYCAP BUTTONS (Except SPIN) ==================== */
     .voxel-keycap-base {
@@ -1366,7 +1136,7 @@
       <a href="/quests" onclick="navigateToPage(event, 'shared')" title="CHiBi~Zone Home (Quests &amp; Overview)"
         class="flex items-center gap-2.5 shrink-0 pr-3 sm:pr-4 border-r border-white/15 cursor-pointer select-none group no-underline">
         <div class="w-10 h-10 bg-[#121216] group-hover:border-[#6BC349] flex items-center justify-center border border-white/25 shrink-0 overflow-hidden">
-          <img id="headerBrandLogoImg" src="/assets/logo-concept-1-guitar.svg" alt="CZ // CHiBi" class="w-full h-full object-cover" />
+          <img id="headerBrandLogoImg" src="/assets/logo-concept-1-thumb.webp" alt="CHIBI~ZONE" class="w-full h-full object-cover" />
         </div>
         <img src="/assets/chibi-zone-wordmark.svg" alt="CHiBi ZONE" class="h-10 sm:h-11 w-auto object-contain block select-none" />
       </a>
@@ -3072,7 +2842,7 @@
           <div class="xb-panel overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <img src="/assets/logo-concept-1-guitar.svg" alt="" class="w-5 h-5 object-contain border border-white/20" />
+                <img src="/assets/logo-concept-1-thumb.webp" alt="" loading="lazy" class="w-5 h-5 object-contain border border-white/20" />
                 <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">5. CHiBi &amp; CZ Brand Identity Studio (3 Custom Concepts · .AI Vector &amp; Social Media PNG Kit)</span>
               </div>
               <span class="font-mojangles text-[10px] text-warning uppercase">CLICK ANY CONCEPT TO EQUIP IN TOP-LEFT HEADER</span>
@@ -3087,7 +2857,7 @@
                     <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
                   </div>
                   <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
-                    <img src="/assets/logo-concept-1-guitar.svg" alt="Concept 1: Pixel Electric Guitar" class="w-full h-full object-contain" />
+                    <img src="/assets/logo-concept-1-thumb.webp" alt="Concept 1: Pixel Electric Guitar" loading="lazy" class="w-full h-full object-contain" />
                   </div>
                   <div>
                     <h4 class="font-mc-ten text-base text-white uppercase">1. "THE REDSTONE SHREDDER"</h4>
@@ -3119,12 +2889,12 @@
                     <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
                   </div>
                   <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
-                    <img src="/assets/logo-concept-2-mctitle.svg" alt="Concept 2: Minecraft Title Style" class="w-full h-full object-contain" />
+                    <img src="/assets/logo-concept-2-thumb.webp" alt="Concept 2: Minecraft Title Style" loading="lazy" class="w-full h-full object-contain" />
                   </div>
                   <div>
                     <h4 class="font-mc-ten text-base text-white uppercase">2. "MINECRAFT TITLE MONOLITH"</h4>
                     <p class="text-[11px] text-[#A0A0A0] mt-1 leading-relaxed">
-                      Authentic 3D-extruded Minecraft Title block letters (cracked stone <strong>C</strong> + emerald <strong>Z</strong>) sitting on a 6-string gold-fretted guitar neck above <strong>CHiBi~ZONE // ЧИБИ</strong>.
+                      Authentic 3D-extruded Minecraft Title block letters (cracked stone <strong>C</strong> + emerald <strong>Z</strong>) sitting on a 6-string gold-fretted guitar neck above <strong>CHiBi~ZONE · ЧИБИ</strong>.
                     </p>
                   </div>
                 </div>
@@ -3151,12 +2921,12 @@
                     <span class="font-mono text-[10px] text-[#6BC349]">1024×1024 + .AI</span>
                   </div>
                   <div class="aspect-square w-full max-w-[220px] mx-auto bg-[#0A0A0C] border border-white/15 p-2 flex items-center justify-center">
-                    <img src="/assets/logo-concept-3-russian-crest.svg" alt="Concept 3: Russian Music Crest" class="w-full h-full object-contain" />
+                    <img src="/assets/logo-concept-3-thumb.webp" alt="Concept 3: Russian Music Crest" loading="lazy" class="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <h4 class="font-mc-ten text-base text-white uppercase">3. "ЧИБИ // BALALAIKA &amp; AMP CREST"</h4>
+                    <h4 class="font-mc-ten text-base text-white uppercase">3. "ЧИБИ · BALALAIKA &amp; AMP CREST"</h4>
                     <p class="text-[11px] text-[#A0A0A0] mt-1 leading-relaxed">
-                      Russian Constructivist heraldic shield merging the iconic triangular Russian Balalaika / Flying-V guitar body with a live studio audio waveform and dual-script <strong>CZ // CHiBi · ЧИБИ</strong> badge.
+                      Russian Constructivist heraldic shield merging the iconic triangular Russian Balalaika / Flying-V guitar body with a live studio audio waveform and dual-script <strong>CZ · CHiBi · ЧИБИ</strong> badge.
                     </p>
                   </div>
                 </div>
@@ -3452,11 +3222,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 });</pre>
         <div class="flex items-center justify-between gap-3">
           <button onclick="copyBedrockScriptCode()" class="ore-btn ore-btn-primary px-4 py-2 font-mono uppercase">
-            <span>Copy Bedrock Script API Code</span>
+            <span>Copy Add-On Script</span>
             <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
           </button>
           <button onclick="simulateLiveWebhookTrigger()" class="ore-btn ore-btn-stone px-4 py-2 font-mono font-semibold uppercase">
-            <span>Test Live In-Game Webhook Trigger</span>
+            <span>Test Live Sync</span>
             <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
           </button>
         </div>
@@ -5511,11 +5281,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           { id: 'y35',  label: 'Y-35', title: 'Lava Sea Bridges (Y <= 35)' }
         ],
         layers: {
-          day: '/assets/map/nether-y122.webp',
-          night: '/assets/map/nether-y122.webp',
-          y122: '/assets/map/nether-y122.webp',
-          y75: '/assets/map/nether-y75.webp',
-          y35: '/assets/map/nether-y35.webp',
+          day: null,
+          night: null,
+          y122: null,
+          y75: null,
+          y35: null,
           water: null
         }
       }
@@ -5929,11 +5699,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       return 'village';
     }
 
-    function getLandmarkPoiIcon(lm) {
-      const cat = getLandmarkCategory(lm);
-      return PIN_ICON_CACHE[cat] || PIN_ICON_CACHE.village;
-    }
-
     function matchesGpsCategoryFilter(lm) {
       const f = radarState.categoryFilter || 'all';
       if (f === 'all') return true;
@@ -6203,36 +5968,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         if (dSpire < 45) e += (1 - dSpire / 45) * 0.18;
       }
       return Math.max(0, Math.min(1, e));
-    }
-
-    function drawSeededTopographicTerrain(ctx, w, h, center, zoom, isNether) {
-      const cell = 10; // crisp stepped-voxel topographic cell size (60fps smooth)
-      for (let py = 0; py < h; py += cell) {
-        const wz = center.z + (py + cell * 0.5 - h / 2) / zoom;
-        for (let px = 0; px < w; px += cell) {
-          const wx = center.x + (px + cell * 0.5 - w / 2) / zoom;
-          const e = sampleRealmElevation(wx, wz, isNether);
-          const band = Math.floor(e * 9);
-          let fill;
-          if (isNether) {
-            if (band <= 2) fill = '#2A0B12';       // Lava sea basin
-            else if (band === 3) fill = '#3B1119'; // Shore basalt
-            else if (band <= 5) fill = '#1A1116';  // Netherrack shelf
-            else if (band <= 7) fill = '#24171E';  // Crimson ridge
-            else fill = '#331E27';                 // Basalt peak
-          } else {
-            if (band <= 2) fill = '#0B1D26';       // Deep river / lagoon water
-            else if (band === 3) fill = '#102A33'; // Shallow coastal shelf
-            else if (band === 4) fill = '#111F1B'; // Lowland meadow
-            else if (band === 5) fill = '#142620'; // Forest plateau
-            else if (band === 6) fill = '#192E25'; // Foothills
-            else if (band === 7) fill = '#22282B'; // Stone cliff / spire
-            else fill = '#2D3338';                 // High mountain summit
-          }
-          ctx.fillStyle = fill;
-          ctx.fillRect(px, py, cell, cell);
-        }
-      }
     }
 
     function toNetherCoord(coord) {
@@ -8000,43 +7735,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     }
 
-    function toggleBackpackSlot(slotIdx) {
-      const bp = getPlayerBackpack(state.activePlayer);
-      const lvl = BACKPACK_LEVELS.find(l => l.id === bp.activeLevel) || BACKPACK_LEVELS[0];
-      const currentFilled = bp.levels[lvl.id] || 0;
-      let nextFilled = currentFilled;
-      if (slotIdx < currentFilled) {
-        // Clicking an already-filled slot toggles down to slotIdx
-        nextFilled = slotIdx;
-        playUiSound('click');
-      } else {
-        // Clicking an empty slot fills up through slotIdx + 1 and automatically seals the Character Ration Oath!
-        nextFilled = Math.min(lvl.slots, slotIdx + 1);
-        bp.foodLocked = true;
-        playUiSound('coin');
-      }
-      bp.levels[lvl.id] = nextFilled;
-      saveState();
-      checkAndCelebrateTierCompletion(state.activePlayer, lvl.id, currentFilled, nextFilled);
-    }
-
-    function fillNextBackpackSlot() {
-      const bp = getPlayerBackpack(state.activePlayer);
-      const lvl = BACKPACK_LEVELS.find(l => l.id === bp.activeLevel) || BACKPACK_LEVELS[0];
-      const currentFilled = bp.levels[lvl.id] || 0;
-      if (currentFilled >= lvl.slots) {
-        playUiSound('amethyst');
-        showToast(`${lvl.shortName} is already maxed out at ${lvl.slots}/${lvl.slots} (64x)!`);
-        return;
-      }
-      playUiSound('coin');
-      const nextFilled = currentFilled + 1;
-      bp.foodLocked = true;
-      bp.levels[lvl.id] = nextFilled;
-      saveState();
-      checkAndCelebrateTierCompletion(state.activePlayer, lvl.id, currentFilled, nextFilled);
-    }
-
     function incrementBackpackSlots(delta = 1) {
       const bp = getPlayerBackpack(state.activePlayer);
       const lvl = BACKPACK_LEVELS.find(l => l.id === bp.activeLevel) || BACKPACK_LEVELS[0];
@@ -8066,15 +7764,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         playUiSound('levelup');
         showToast(`${lvl.shortName} verified at 100% capacity (${lvl.totalItems.toLocaleString()} items)!`);
       }
-    }
-
-    function clearCurrentBackpackLevel() {
-      playUiSound('anvil');
-      const bp = getPlayerBackpack(state.activePlayer);
-      const lvl = BACKPACK_LEVELS.find(l => l.id === bp.activeLevel) || BACKPACK_LEVELS[0];
-      bp.levels[lvl.id] = 0;
-      saveState();
-      showToast(`Reset ${lvl.shortName} slot tracker for ${state.activePlayer}`);
     }
 
     function triggerAchievementFanfare(title, subtitle, headerTag = 'RARE ACHIEVEMENT UNLOCKED', iconUrl = '/assets/ach-diamond-emblem-unlock.svg', isGrandMaster5of5 = false) {
@@ -8835,9 +8524,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     const LOGO_CONCEPTS = {
-      1: { svg: '/assets/logo-concept-1-guitar.svg',        name: 'Concept 1: The Redstone Shredder (Pixel Guitar)', tag: 'CZ · SHRED' },
-      2: { svg: '/assets/logo-concept-2-mctitle.svg',       name: 'Concept 2: Minecraft Title Monolith',             tag: 'CZ · TITLE' },
-      3: { svg: '/assets/logo-concept-3-russian-crest.svg', name: 'Concept 3: ЧИБИ Balalaika & Amp Crest',           tag: 'CZ · ЧИБИ' }
+      1: { svg: '/assets/logo-concept-1-thumb.webp', name: 'Concept 1: The Redstone Shredder (Pixel Guitar)', tag: 'CZ · SHRED' },
+      2: { svg: '/assets/logo-concept-2-thumb.webp', name: 'Concept 2: Minecraft Title Monolith',             tag: 'CZ · TITLE' },
+      3: { svg: '/assets/logo-concept-3-thumb.webp', name: 'Concept 3: ЧИБИ Balalaika & Amp Crest',           tag: 'CZ · ЧИБИ' }
     };
 
     function setHeaderLogoConcept(conceptId) {
@@ -9852,44 +9541,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function toggleCockpitVerifyDrawer() {
       const drawer = document.getElementById('cockpitVerifyDrawer');
       if (drawer) drawer.classList.toggle('hidden');
-      playUiSound('click');
-    }
-
-    function toggleCockpitWagerMode() {
-      if (casinoUiState.spinning) return;
-      const profile = getCasinoRosterProfile(state.activePlayer);
-      if (!casinoUiState.cockpitHighRoller && Number(profile.emeralds || 0) < 100) {
-        casinoUiState.cockpitHighRoller = false;
-        playUiSound('deny');
-        updateCasinoModalHeader();
-        const tEl = document.getElementById('cockpitResultTier');
-        const bEl = document.getElementById('cockpitResultText');
-        if (tEl) {
-          tEl.textContent = 'NEED 100 EM';
-          tEl.style.color = '#DF4601';
-        }
-        if (bEl) {
-          bEl.textContent = 'WIN EMERALDS WITH FREE SPINS FIRST';
-        }
-        showToast('Need 100 EM for High Roll — win Emeralds with Free Spins first!');
-        return;
-      }
-      casinoUiState.cockpitHighRoller = !casinoUiState.cockpitHighRoller;
-      updateCasinoModalHeader();
-      const modeInfo = resolveActiveSpinMode();
-      const tEl = document.getElementById('cockpitResultTier');
-      const bEl = document.getElementById('cockpitResultText');
-      if (tEl) {
-        tEl.textContent = casinoUiState.cockpitHighRoller
-          ? '100 EM SPIN (2X EMERALDS)'
-          : (modeInfo.canSpin ? 'FREE SPIN READY' : 'OUT OF FREE SPINS');
-        tEl.style.color = casinoUiState.cockpitHighRoller ? '#E2FD52' : (modeInfo.canSpin ? '#6BC349' : '#DF4601');
-      }
-      if (bEl) {
-        bEl.textContent = modeInfo.canSpin
-          ? 'PULL THE LEVER OR HIT SPIN'
-          : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
-      }
       playUiSound('click');
     }
 
