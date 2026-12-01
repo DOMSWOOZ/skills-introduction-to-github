@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 410" width="230" height="410" fill="none">
+  <defs>
+    <!-- Brushed Charcoal Metal Lever Shaft -->
+    <linearGradient id="metalLeverShaft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1E2024"/>
+      <stop offset="32%" stop-color="#6B7280"/>
+      <stop offset="56%" stop-color="#D0D1D4"/>
+      <stop offset="82%" stop-color="#374151"/>
+      <stop offset="100%" stop-color="#111216"/>
+    </linearGradient>
+
+    <!-- Matte-Satin Orioles Orange (#DF4601) Rotocast Toy-Vinyl Sphere Grip -->
+    <radialGradient id="vinylOrangeOrb" cx="0.34" cy="0.28" r="0.72">
+      <stop offset="0%" stop-color="#FFB37B"/>
+      <stop offset="22%" stop-color="#FF7833"/>
+      <stop offset="58%" stop-color="#DF4601"/>
+      <stop offset="88%" stop-color="#9A2D00"/>
+      <stop offset="100%" stop-color="#5C1800"/>
+    </radialGradient>
+
+    <!-- Stepped Mojang Emerald Collar -->
+    <linearGradient id="emeraldPivotCollar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6BC349"/>
+      <stop offset="50%" stop-color="#3C8527"/>
+      <stop offset="100%" stop-color="#1D4D13"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mechanical Pivot Base Anchored Near (28, 320) -> matches transform-origin 12% 78% -->
+  <g shape-rendering="crispEdges">
+    <rect x="4" y="294" width="52" height="54" fill="#09090A"/>
+    <rect x="8" y="298" width="44" height="46" fill="url(#emeraldPivotCollar)"/>
+    <rect x="8" y="298" width="44" height="4" fill="#A3E4B7"/>
+    <rect x="16" y="308" width="28" height="26" fill="#18191D" stroke="#09090A" stroke-width="2"/>
+    <rect x="24" y="315" width="12" height="12" fill="#E2FD52"/>
+  </g>
+
+  <!-- Curved Steel Crank Arm Connecting Pivot to Orange Vinyl Sphere -->
+  <path d="M 38 320 H 92 Q 140 320 142 264 V 116" stroke="#09090A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M 38 320 H 92 Q 140 320 142 264 V 116" stroke="url(#metalLeverShaft)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M 48 315 H 92 Q 134 315 136 262 V 124" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.55"/>
+
+  <!-- Metal Stem Collar Into Sphere -->
+  <g shape-rendering="crispEdges">
+    <rect x="122" y="114" width="40" height="18" fill="#09090A"/>
+    <rect x="126" y="118" width="32" height="10" fill="#D0D1D4"/>
+    <rect x="126" y="118" width="32" height="3" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Chunky Pillowed Orioles Orange (#DF4601) Rotocast Toy-Vinyl Orb Grip -->
+  <circle cx="142" cy="70" r="56" fill="#09090A"/>
+  <circle cx="142" cy="70" r="51" fill="url(#vinylOrangeOrb)"/>
+  <!-- Subtle Molded Toy-Vinyl Seam Line -->
+  <ellipse cx="142" cy="70" rx="50" ry="12" stroke="#7A2200" stroke-width="1.5" stroke-dasharray="6 4" fill="none" opacity="0.32"/>
+  <!-- Softbox Studio Specular Cushion Highlight -->
+  <ellipse cx="122" cy="44" rx="20" ry="11" transform="rotate(-24 122 44)" fill="#FFFFFF" opacity="0.44"/>
+  <circle cx="109" cy="36" r="5" fill="#FFFFFF" opacity="0.72"/>
+
+  <!-- Embedded Electric Volt (#E2FD52) 4-Point Sparkle Crest -->
+  <path d="M 156 54 C 158 64 161 67 171 69 C 161 71 158 74 156 84 C 154 74 151 71 141 69 C 151 67 154 64 156 54 Z"
+    fill="#E2FD52" stroke="#09090A" stroke-width="2" stroke-linejoin="round"/>
+</svg>

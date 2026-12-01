@@ -13,11 +13,11 @@
   <meta property="og:title" content="CHIBI~ZONE — Realms Board" />
   <meta property="og:description" content="Live Bedrock realm roster, shared quest board, world map, photo archive, and daily Emerald &amp; Woolong loot reels." />
   <meta property="og:url" content="https://chibi-zone-realm-board.vercel.app/" />
-  <meta property="og:image" content="https://chibi-zone-realm-board.vercel.app/assets/casino-kit/cabinet-puffer-shell.webp" />
+  <meta property="og:image" content="https://chibi-zone-realm-board.vercel.app/assets/casino-kit/cabinet-voxel-vinyl.svg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CHIBI~ZONE — Realms Board" />
   <meta name="twitter:description" content="Live Bedrock realm roster, shared quest board, world map, photo archive, and daily Emerald &amp; Woolong loot reels." />
-  <meta name="twitter:image" content="https://chibi-zone-realm-board.vercel.app/assets/casino-kit/cabinet-puffer-shell.webp" />
+  <meta name="twitter:image" content="https://chibi-zone-realm-board.vercel.app/assets/casino-kit/cabinet-voxel-vinyl.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -752,7 +752,7 @@
     #casinoLeverArmBtn,
     #cockpitLeverArmBtn {
       transform-origin: 12% 78%;
-      transition: filter 180ms ease;
+      transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease;
       will-change: transform;
       touch-action: none;
     }
@@ -844,82 +844,65 @@
       animation: casinoConfettiFall 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* ==================== SWOOZ-LIQUID-CHROME MODAL FRAME & INSTRUMENTATION (Slot Machine Untouched) ==================== */
+    /* ==================== STEPPED-VOXEL ORE UI x COLLECTIBLE TOY-VINYL CASINO FRAME (0px Sharp Edge) ==================== */
     .casino-chrome-shell {
       position: relative;
-      padding: 3px;
-      border-radius: 26px;
-      /* 95%+ pure achromatic mirror silver + obsidian studio horizon bands, with <=5% grazing Volt/Orange Fresnel rims */
-      background:
-        radial-gradient(ellipse 38% 14% at 18% 0%, rgba(226, 253, 82, 0.52) 0%, rgba(226, 253, 82, 0) 75%),
-        radial-gradient(ellipse 34% 14% at 86% 100%, rgba(223, 70, 1, 0.50) 0%, rgba(223, 70, 1, 0) 75%),
-        linear-gradient(132deg,
-          #FFFFFF 0%,
-          #CBD5E1 11%,
-          #050507 24%,
-          #161920 31%,
-          #F8FAFC 42%,
-          #94A3B8 51%,
-          #050507 62%,
-          #E2E8F0 73%,
-          #FFFFFF 82%,
-          #0E1015 92%,
-          #E2E8F0 100%
-        );
-      box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.88),
-        0 6px 18px rgba(0, 0, 0, 0.65),
-        inset 0 1px 1px rgba(255, 255, 255, 0.85),
-        inset 0 -1px 1px rgba(5, 5, 7, 0.9);
+      border-radius: 0px !important;
+      background-color: #0F1013;
     }
     .casino-chrome-chamber {
       position: relative;
-      border-radius: 23px;
-      background:
-        radial-gradient(ellipse 74% 38% at 50% 10%, rgba(255, 255, 255, 0.045) 0%, rgba(11, 12, 14, 0) 68%),
-        linear-gradient(180deg, #0E0F13 0%, #0B0C0E 18%, #0B0C0E 78%, #0E1014 100%);
-      box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-        inset 0 2px 10px rgba(0, 0, 0, 0.85);
+      border-radius: 0px !important;
+      background-color: #0F1013;
       overflow: hidden;
     }
-    .casino-chrome-hairline {
-      height: 1px;
-      width: 100%;
-      background: linear-gradient(90deg,
-        rgba(226, 232, 240, 0) 0%,
-        rgba(226, 253, 82, 0.35) 14%,
-        rgba(255, 255, 255, 0.72) 32%,
-        rgba(17, 19, 24, 0.9) 48%,
-        rgba(255, 255, 255, 0.85) 64%,
-        rgba(223, 70, 1, 0.35) 86%,
-        rgba(226, 232, 240, 0) 100%
-      );
-    }
     .casino-chrome-console-wrap {
-      padding: 1.5px;
-      border-radius: 14px;
-      background:
-        radial-gradient(ellipse 28% 55% at 8% 0%, rgba(226, 253, 82, 0.48) 0%, rgba(226, 253, 82, 0) 75%),
-        radial-gradient(ellipse 28% 55% at 92% 100%, rgba(223, 70, 1, 0.45) 0%, rgba(223, 70, 1, 0) 75%),
-        linear-gradient(125deg,
-          #FFFFFF 0%,
-          #94A3B8 16%,
-          #07080A 34%,
-          #E2E8F0 52%,
-          #0D0E12 70%,
-          #FFFFFF 88%,
-          #64748B 100%
-        );
-      box-shadow:
-        0 10px 26px rgba(0, 0, 0, 0.62),
-        0 2px 6px rgba(0, 0, 0, 0.5);
+      border-radius: 0px !important;
+      border: 2px solid #09090A;
+      background: #121214;
+      box-shadow: inset 0 2px 0 #2E2F33, inset 0 -2px 0 #09090A;
     }
     .casino-chrome-console-inner {
-      border-radius: 12.5px;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(16, 18, 22, 0.96) 28%, #0B0C0F 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      border-radius: 0px !important;
+      background: #121214;
+    }
+
+    @keyframes marqueeChaseFlow {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes cabinetLockRecoil {
+      0%   { transform: translateY(0px); }
+      35%  { transform: translateY(3px); }
+      100% { transform: translateY(0px); }
+    }
+    @keyframes winMarqueePulse {
+      0%, 100% { box-shadow: inset 0 0 12px rgba(226, 253, 82, 0.35), 0 0 12px rgba(226, 253, 82, 0.25); }
+      50%      { box-shadow: inset 0 0 24px rgba(226, 253, 82, 0.85), 0 0 24px rgba(107, 195, 73, 0.75); }
+    }
+    .cabinet-marquee-bar {
+      background: linear-gradient(90deg, #101410 0%, #192914 25%, #262A10 50%, #192914 75%, #101410 100%);
+      background-size: 200% 100%;
+      animation: marqueeChaseFlow 5s linear infinite;
+      border: 1px solid rgba(107, 195, 73, 0.45);
+      transition: filter 180ms ease;
+    }
+    .is-spinning .cabinet-marquee-bar {
+      animation: marqueeChaseFlow 0.7s linear infinite;
+      border-color: #E2FD52;
+      filter: brightness(1.22);
+    }
+    .is-win-burst .cabinet-marquee-bar {
+      animation: marqueeChaseFlow 0.45s linear infinite, winMarqueePulse 420ms ease-in-out 3;
+      border-color: #E2FD52;
+    }
+    .is-drum-lock {
+      animation: cabinetLockRecoil 170ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #casinoLeverArmBtn.is-dragging,
+    #cockpitLeverArmBtn.is-dragging {
+      transition: none !important;
+      filter: drop-shadow(0 0 10px rgba(223, 70, 1, 0.7));
     }
 
     /* ==================== STEPPED-VOXEL ORE UI x INFLATABLE CASINO 3D KEYCAP BUTTONS (Except SPIN) ==================== */
@@ -9170,34 +9153,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     requestAnimationFrame(pollGamepadLoop);
   </script>
 
-  <!-- ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER MODAL (#questSlotCasinoModal) ==================== -->
+  <!-- ==================== TOY-VINYL x STEPPED-VOXEL ORE UI CASINO MODAL (#questSlotCasinoModal) ==================== -->
   <div id="questSlotCasinoModal" onclick="if(event.target===this) closeQuestSlotCasinoModal()"
-    class="hidden pointer-events-none fixed inset-0 z-50 bg-[#050507]/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+    class="hidden pointer-events-none fixed inset-0 z-50 bg-[#050507]/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
 
-    <!-- SWOOZ-LIQUID-CHROME SCULPTURAL MOLTEN BEZEL SHELL -->
-    <div id="casinoChromeShell" class="casino-chrome-shell is-cockpit-wide w-full max-w-[780px] my-auto">
-
-      <!-- 4 Sculptural Molten-Chrome Corner Crests (with 4-Point Optical Starburst Glints & Subtle Volt/Orange Fresnel Rims) -->
-      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
-        class="pointer-events-none absolute -top-2.5 -left-2.5 w-14 sm:w-16 h-14 sm:h-16 z-40 select-none" />
-      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
-        class="pointer-events-none absolute -top-2.5 -right-2.5 w-14 sm:w-16 h-14 sm:h-16 z-40 select-none"
-        style="transform: scaleX(-1);" />
-      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
-        class="pointer-events-none absolute -bottom-2.5 -left-2.5 w-12 sm:w-14 h-12 sm:h-14 z-40 select-none opacity-85"
-        style="transform: scaleY(-1);" />
-      <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
-        class="pointer-events-none absolute -bottom-2.5 -right-2.5 w-12 sm:w-14 h-12 sm:h-14 z-40 select-none opacity-85"
-        style="transform: scale(-1, -1);" />
+    <!-- STEPPED-VOXEL BOOK-KIT GOLD FRAME SHELL -->
+    <div id="casinoChromeShell" class="casino-chrome-shell book-frame-gold book-grid-bg rounded-none is-cockpit-wide w-full max-w-[780px] my-auto">
 
       <!-- Recessed Obsidian Studio Chamber -->
-      <div class="casino-chrome-chamber">
+      <div class="casino-chrome-chamber book-grid-bg">
 
         <!-- Voxel Confetti Burst Layer -->
         <div id="casinoConfettiLayer" class="pointer-events-none absolute inset-0 z-50 overflow-hidden"></div>
 
-        <!-- Top Bar (Shared across CLASSIC & PRO COCKPIT) -->
-        <div class="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-5 sm:px-7 py-3 bg-[#0D0E12]/90">
+        <!-- Top Bar (Shared across CLASSIC & ARCADE) -->
+        <div class="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 py-3 bg-[#121214]/95">
           <div class="flex items-center gap-3 min-w-0 flex-wrap">
             <span id="casinoReasonBadge"
               class="voxel-keycap-base voxel-keycap-emerald px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase">
@@ -9240,19 +9210,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             </button>
           </div>
         </div>
-        <div class="casino-chrome-hairline"></div>
+        <hr class="book-divider my-0 border-0 h-2" />
 
         <!-- ==================== VIEW 1 (COMPACT): CLASSIC REALM LOOT REEL ==================== -->
         <div id="casinoView-classic" class="hidden">
-        <!-- HERO HYBRID STAGE: INFLATABLE PUFFER CABINET + LIVE 3-DRUM VOXEL CYLINDER + ANIMATED LEVER -->
-        <div class="relative px-3 sm:px-7 pt-3 pb-3 bg-[#0B0C0E] flex flex-col items-center">
+        <!-- HERO STAGE: ROTOCAST TOY-VINYL x ORE UI CABINET + 3-DRUM VOXEL CYLINDER + SPRING LEVER -->
+        <div class="relative px-3 sm:px-7 pt-3 pb-3 bg-[#0B0C0E]/90 flex flex-col items-center">
           <div id="casinoHybridStage" class="relative w-full max-w-[660px] select-none" style="aspect-ratio: 1099 / 729;">
             <!-- Cabinet Wall Wrapper (anchors lever tightly against cabinet right seam) -->
             <div class="relative h-full" style="width: 79.62%;">
-              <!-- LAYER 1 (z-10): LIVE 3-COLUMN ROTATING STEPPED-VOXEL CYLINDER DRUMS (Inside Bone Cream Cutout) -->
+              <!-- LAYER 1 (z-10): LIVE 3-COLUMN ROTATING STEPPED-VOXEL CYLINDER DRUMS (Inside Bone Cream Vinyl Cutout) -->
               <div id="casinoDrumViewport"
                 class="absolute z-10 overflow-hidden bg-[#060709] flex items-stretch gap-0.5"
-                style="left: 30.21%; top: 22.2%; width: 53.69%; height: 46.6%;">
+                style="left: 16.0%; top: 23.04%; width: 68.0%; height: 46.5%;">
                 <!-- Drum 1 (Left) -->
                 <div class="voxel-drum-col">
                   <div id="casinoDrumTrack0" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
@@ -9270,34 +9240,52 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 <div class="pointer-events-none absolute inset-0 z-20"
                   style="background: linear-gradient(180deg, rgba(5,6,8,0.92) 0%, rgba(5,6,8,0.36) 20%, rgba(5,6,8,0) 36%, rgba(5,6,8,0) 64%, rgba(5,6,8,0.40) 80%, rgba(5,6,8,0.94) 100%);"></div>
 
+                <!-- Horizontal Center Payline Hairline -->
+                <div class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] z-[25] opacity-55"
+                  style="background: linear-gradient(90deg, rgba(107,195,73,0.3) 0%, #E2FD52 50%, #E2FD52 100%);"></div>
+
                 <!-- RIGHT-EDGE STEPPED-PIXEL #E2FD52 PAYLINE POINTER (Locks onto Drum 3!) -->
                 <img id="casinoRightPaylinePointer" src="/assets/casino-kit/payline-right-pointer.svg" alt="" aria-hidden="true"
                   class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-30 w-5 sm:w-6 h-7 sm:h-8 pixel-art block" />
               </div>
 
-              <!-- LAYER 2 (z-20): STUDIO-LIT INFLATABLE COUTURE PUFFER CABINET SHELL (Alpha Viewport Cutout) -->
-              <img src="/assets/casino-kit/cabinet-puffer-shell.webp" alt="Realm Loot Reel Inflatable Couture Cabinet"
+              <!-- LAYER 2 (z-20): COLLECTIBLE TOY-VINYL x ORE UI CABINET SHELL (Alpha Viewport Cutout) -->
+              <img src="/assets/casino-kit/cabinet-voxel-vinyl.svg" alt="Realm Loot Reel Cabinet"
                 class="pointer-events-none absolute inset-0 w-full h-full object-fill z-20 block" />
 
-              <!-- LAYER 3 (z-30): PRESSABLE BONE-CREAM "SPIN" KEYCAP HOTSPOT OVER LOWER CHIN (Synced Depression) -->
-              <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
-                class="cabinet-spin-plate absolute z-30 bg-transparent border-none outline-none focus:outline-none cursor-pointer"
-                style="left: 69.33%; top: 77.6%; width: 13.31%; height: 11.4%;"
-                aria-label="Spin Realm Loot Reel"></button>
+              <!-- LAYER 2.5 (z-[25]): LIVE MARQUEE CHASE BAR INSIDE CLEAR ACRYLIC BLISTER -->
+              <div class="cabinet-marquee-bar pointer-events-none absolute z-[25] flex items-center justify-between px-3 overflow-hidden"
+                style="left: 20.6%; top: 8.0%; width: 58.8%; height: 7.6%;">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 bg-[#6BC349] inline-block"></span>
+                  <span class="w-1.5 h-1.5 bg-[#E2FD52] inline-block"></span>
+                </div>
+                <span class="font-mc-ten text-xs sm:text-sm tracking-[0.18em] text-[#E2FD52] uppercase drop-shadow-[0_2px_0_#09090A]">
+                  REALM LOOT REEL
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 bg-[#E2FD52] inline-block"></span>
+                  <span class="w-1.5 h-1.5 bg-[#6BC349] inline-block"></span>
+                </div>
+              </div>
 
-              <!-- LAYER 4 (z-[5] tucked behind cabinet right seam): ANIMATED LEVER ARM (Anchored at 12% 78%) -->
+              <!-- LAYER 3 (z-30): TACTILE 3D BONE-CREAM "SPIN" KEYCAP IN LOWER CHIN -->
+              <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
+                class="cabinet-spin-plate voxel-keycap-base voxel-keycap-bone absolute z-30 cursor-pointer font-mojangles text-xs sm:text-sm font-bold tracking-widest uppercase"
+                style="left: 65.7%; top: 76.8%; width: 19.1%; height: 11.2%;"
+                aria-label="Spin Realm Loot Reel">SPIN</button>
+
+              <!-- LAYER 4 (z-24 anchored over right emerald pivot collar): ANIMATED SPRING LEVER ARM -->
               <button type="button" id="casinoLeverArmBtn" title="Pull the lever down to spin"
                 class="absolute bg-transparent border-none p-0 cursor-grab active:cursor-grabbing"
-                style="left: calc(100% - 14px); bottom: 26%; width: 25.6%; height: 56.2%; z-index: 5;"
+                style="left: 94.5%; top: 27.7%; width: 26.28%; height: 56.24%; z-index: 24;"
                 aria-label="Pull lever">
-                <img src="/assets/casino-kit/lever-puffer-arm.webp" alt="" class="w-full h-full object-contain block pointer-events-none" />
+                <img src="/assets/casino-kit/lever-voxel-vinyl.svg" alt="" class="w-full h-full object-contain block pointer-events-none" />
               </button>
             </div>
           </div>
 
-          <!-- Sweeping Liquid-Chrome Baseline Swoosh Rail Bridging Cabinet to Console -->
-          <img src="/assets/casino-kit/chrome-swoosh-rail.svg" alt="" aria-hidden="true"
-            class="pointer-events-none w-full max-w-[650px] h-4 sm:h-5 -mt-1 mb-1.5 select-none block opacity-95" />
+          <hr class="book-divider w-full max-w-[660px] my-2 border-0 h-2" />
 
           <!-- Result Console -->
           <div class="casino-chrome-console-wrap w-full max-w-[660px]">
@@ -9472,16 +9460,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               </div>
             </div>
 
-            <!-- CENTER STAGE (lg:col-span-6): Puffer Cabinet + Enhanced Cylindrical Depth + SVG Paylines + Lever-Only Status Banner -->
+            <!-- CENTER STAGE (lg:col-span-6): Rotocast Toy-Vinyl x Ore UI Cabinet + 3-Drum Cylinder + Paylines + Spring Lever -->
             <div class="lg:col-span-6 flex flex-col justify-center gap-3 rounded-none">
               <div class="cockpit-rail-panel p-3 sm:p-4 flex flex-col items-center justify-center flex-1">
-                <div id="cockpitHybridStage" class="relative w-full max-w-[540px] select-none" style="aspect-ratio: 1099 / 729;">
+                <div id="cockpitHybridStage" class="relative w-full max-w-[560px] select-none" style="aspect-ratio: 1099 / 729;">
                   <!-- Cabinet Wall Wrapper (anchors lever tightly against cabinet right seam) -->
                   <div class="relative h-full" style="width: 79.62%;">
                     <!-- LAYER 1 (z-10): 3-Column Stepped-Voxel Cylinder Drums -->
                     <div id="cockpitDrumViewport"
                       class="absolute z-10 overflow-hidden bg-[#060709] flex items-stretch gap-0.5"
-                      style="left: 30.21%; top: 22.2%; width: 53.69%; height: 46.6%;">
+                      style="left: 16.0%; top: 23.04%; width: 68.0%; height: 46.5%;">
                       <div class="voxel-drum-col">
                         <div id="cockpitDrumTrack0" class="voxel-drum-track" style="transform: translate3d(0,0,0);"></div>
                       </div>
@@ -9498,7 +9486,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
                       <!-- Glowing #E2FD52 / #6BC349 Horizontal & Diagonal SVG Payline Vectors -->
                       <svg id="cockpitPaylineSvg" viewBox="0 0 300 200" preserveAspectRatio="none"
-                        class="pointer-events-none absolute inset-0 w-full h-full z-25">
+                        class="pointer-events-none absolute inset-0 w-full h-full z-[25]">
                         <line id="cockpitPaylineDiag1" x1="8" y1="26" x2="292" y2="174"
                           stroke="#6BC349" stroke-width="2" stroke-dasharray="6 4" opacity="0.18" />
                         <line id="cockpitPaylineDiag2" x1="8" y1="174" x2="292" y2="26"
@@ -9515,21 +9503,38 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                         class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-30 w-5 h-7 pixel-art block" />
                     </div>
 
-                    <!-- LAYER 2 (z-20): Puffer Cabinet Art -->
-                    <img src="/assets/casino-kit/cabinet-puffer-shell.webp" alt="Realm Loot Reel Cabinet"
+                    <!-- LAYER 2 (z-20): COLLECTIBLE TOY-VINYL x ORE UI CABINET ART -->
+                    <img src="/assets/casino-kit/cabinet-voxel-vinyl.svg" alt="Realm Loot Reel Cabinet"
                       class="pointer-events-none absolute inset-0 w-full h-full object-fill z-20 block" />
 
-                    <!-- LAYER 3 (z-30): SYNCED SPIN PLATE OVERLAY (Depresses translateY(2px) in sync with lever pull) -->
-                    <div id="cockpitSpinPlateOverlay" aria-hidden="true"
-                      class="cabinet-spin-plate pointer-events-none absolute z-30 bg-transparent"
-                      style="left: 69.33%; top: 77.6%; width: 13.31%; height: 11.4%;"></div>
+                    <!-- LAYER 2.5 (z-[25]): LIVE MARQUEE CHASE BAR INSIDE CLEAR ACRYLIC BLISTER -->
+                    <div class="cabinet-marquee-bar pointer-events-none absolute z-[25] flex items-center justify-between px-2.5 overflow-hidden"
+                      style="left: 20.6%; top: 8.0%; width: 58.8%; height: 7.6%;">
+                      <div class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 bg-[#6BC349] inline-block"></span>
+                        <span class="w-1.5 h-1.5 bg-[#E2FD52] inline-block"></span>
+                      </div>
+                      <span class="font-mc-ten text-[11px] sm:text-xs tracking-[0.16em] text-[#E2FD52] uppercase drop-shadow-[0_2px_0_#09090A]">
+                        REALM LOOT REEL
+                      </span>
+                      <div class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 bg-[#E2FD52] inline-block"></span>
+                        <span class="w-1.5 h-1.5 bg-[#6BC349] inline-block"></span>
+                      </div>
+                    </div>
 
-                    <!-- LAYER 4 (z-5 tucked tightly behind cabinet right seam): ANIMATED LEVER ARM (Anchored at 12% 78%) -->
+                    <!-- LAYER 3 (z-30): TACTILE 3D BONE-CREAM "SPIN" KEYCAP IN LOWER CHIN -->
+                    <button type="button" id="cockpitSpinPlateOverlay" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
+                      class="cabinet-spin-plate voxel-keycap-base voxel-keycap-bone absolute z-30 cursor-pointer font-mojangles text-[11px] sm:text-xs font-bold tracking-widest uppercase"
+                      style="left: 65.7%; top: 76.8%; width: 19.1%; height: 11.2%;"
+                      aria-label="Spin Realm Loot Reel">SPIN</button>
+
+                    <!-- LAYER 4 (z-24 anchored over right emerald pivot collar): ANIMATED SPRING LEVER ARM -->
                     <button type="button" id="cockpitLeverArmBtn" title="Pull the lever down to spin"
                       class="absolute bg-transparent border-none p-0 cursor-grab active:cursor-grabbing"
-                      style="left: calc(100% - 14px); bottom: 26%; width: 25.6%; height: 56.2%; z-index: 5;"
+                      style="left: 94.5%; top: 27.7%; width: 26.28%; height: 56.24%; z-index: 24;"
                       aria-label="Pull lever">
-                      <img src="/assets/casino-kit/lever-puffer-arm.webp" alt="" class="w-full h-full object-contain block pointer-events-none" />
+                      <img src="/assets/casino-kit/lever-voxel-vinyl.svg" alt="" class="w-full h-full object-contain block pointer-events-none" />
                     </button>
                   </div>
                 </div>
@@ -9858,27 +9863,45 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         let startY = 0;
         let active = false;
         let pulledByDrag = false;
+        let lastDeg = 0;
+
+        const resetSpring = () => {
+          btn.classList.remove('is-dragging');
+          btn.style.transform = '';
+          lastDeg = 0;
+        };
 
         btn.addEventListener('pointerdown', (e) => {
+          if (casinoUiState.spinning) return;
           active = true;
           pulledByDrag = false;
+          lastDeg = 0;
           startY = e.clientY;
+          btn.classList.add('is-dragging');
           try { btn.setPointerCapture(e.pointerId); } catch (_) {}
         });
 
         btn.addEventListener('pointermove', (e) => {
           if (!active || pulledByDrag) return;
-          if (e.clientY - startY >= 14) {
+          const dy = Math.max(0, e.clientY - startY);
+          // Smoothly track downward drag up to +44deg with soft tactile compression
+          const deg = Math.min(44, dy * 1.35);
+          const squashY = 1 - Math.min(0.06, (deg / 44) * 0.06);
+          lastDeg = deg;
+          btn.style.transform = `rotate(${deg.toFixed(1)}deg) scaleY(${squashY.toFixed(3)})`;
+          if (dy >= 26) {
             pulledByDrag = true;
             active = false;
+            resetSpring();
             triggerCasinoSpin();
           }
         });
 
         const endPull = (e) => {
           if (!active && !pulledByDrag) return;
-          const wasTap = active && !pulledByDrag;
+          const wasTap = active && !pulledByDrag && lastDeg < 8;
           active = false;
+          resetSpring();
           try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
           if (wasTap) {
             triggerCasinoSpin();
@@ -10327,6 +10350,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
 
       casinoUiState.spinning = true;
+      const stageEl = document.getElementById(isCockpit ? 'cockpitHybridStage' : 'casinoHybridStage');
+      if (stageEl) {
+        stageEl.classList.remove('is-win-burst', 'is-drum-lock');
+        stageEl.classList.add('is-spinning');
+      }
       const trackPrefix = isCockpit ? 'cockpitDrumTrack' : 'casinoDrumTrack';
       const leverEl = document.getElementById(isCockpit ? 'cockpitLeverArmBtn' : 'casinoLeverArmBtn');
       const ptr = document.getElementById(isCockpit ? 'cockpitRightPaylinePointer' : 'casinoRightPaylinePointer');
@@ -10469,10 +10497,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         });
       }, 220);
 
-      // Staggered Left -> Center Locks + 2-of-a-Kind Suspense Tease
-      setTimeout(() => { tracks[0]?.classList.remove('is-spinning'); playCasinoPegTick(0.45); }, 220 + dur0);
+      // Staggered Left -> Center Locks + Mechanical Cabinet Recoil + 2-of-a-Kind Suspense Tease
+      const pulseCabinetRecoil = () => {
+        if (!stageEl) return;
+        stageEl.classList.remove('is-drum-lock');
+        void stageEl.offsetWidth;
+        stageEl.classList.add('is-drum-lock');
+      };
+      setTimeout(() => { tracks[0]?.classList.remove('is-spinning'); pulseCabinetRecoil(); playCasinoPegTick(0.45); }, 220 + dur0);
       setTimeout(() => {
         tracks[1]?.classList.remove('is-spinning');
+        pulseCabinetRecoil();
         playCasinoPegTick(0.65);
         if (isTwoMatchTease && tierEl && textEl) {
           tierEl.textContent = '🔥 TWO MATCHING — ONE MORE FOR 2X!';
@@ -10484,6 +10519,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       // Phase 4: Right-Socket Lock + Payline Flash + Confetti + Roster Credit
       setTimeout(() => {
         cancelAnimationFrame(casinoUiState.rafId);
+        if (stageEl) {
+          stageEl.classList.remove('is-spinning');
+          pulseCabinetRecoil();
+          stageEl.classList.add('is-win-burst');
+          setTimeout(() => stageEl.classList.remove('is-win-burst'), 1350);
+        }
         if (tracks[2]) {
           tracks[2].classList.remove('is-spinning');
           tracks[2].style.transition = 'transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1)';
@@ -11285,6 +11326,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     if (typeof window !== 'undefined' && window.location) {
       if (window.location.search.includes('openShop=1')) {
         setTimeout(() => { openEmeraldExchangeModal(); }, 120);
+      } else if (window.location.search.includes('openCasino=classic')) {
+        setTimeout(() => {
+          openQuestSlotCasinoModal('daily');
+          switchCasinoViewMode('classic', true, true);
+        }, 120);
       } else if (window.location.search.includes('openCasino=1')) {
         setTimeout(() => { openQuestSlotCasinoModal('daily'); }, 120);
       }

@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 875 729" width="875" height="729" fill="none">
+  <defs>
+    <!-- Warm Dark-Stone Ore UI Chassis Gradient -->
+    <linearGradient id="oreStoneChassis" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222327"/>
+      <stop offset="30%" stop-color="#18191C"/>
+      <stop offset="78%" stop-color="#121316"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+
+    <!-- Recessed Dark-Stone Cavity -->
+    <linearGradient id="oreRecessedCavity" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A0B0D"/>
+      <stop offset="100%" stop-color="#141519"/>
+    </linearGradient>
+
+    <!-- Mojang / Xbox Emerald Armor Bevel -->
+    <linearGradient id="oreEmeraldArmor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6BC349"/>
+      <stop offset="52%" stop-color="#3C8527"/>
+      <stop offset="100%" stop-color="#1D4D13"/>
+    </linearGradient>
+
+    <!-- Collectible Matte-Satin Bone Cream (#EDEBE4) Toy-Vinyl Bezel -->
+    <linearGradient id="vinylBoneBezel" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="18%" stop-color="#F5F3EE"/>
+      <stop offset="54%" stop-color="#EDEBE4"/>
+      <stop offset="86%" stop-color="#CCC7BC"/>
+      <stop offset="100%" stop-color="#9E988C"/>
+    </linearGradient>
+
+    <!-- Inner Bevel Depth for Toy-Vinyl Bezel -->
+    <linearGradient id="vinylBoneInnerLip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9A9488"/>
+      <stop offset="50%" stop-color="#B9B3A8"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+
+    <!-- Clear Acrylic Marquee Blister Dome (IOR 1.49) -->
+    <linearGradient id="acrylicBlisterGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
+      <stop offset="22%" stop-color="#EDEBE4" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.06"/>
+      <stop offset="88%" stop-color="#09090A" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <!-- Braided Tan Climbing Cord (#C8A97E -> #8C6A43) -->
+    <linearGradient id="braidedTanCord" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DEC29B"/>
+      <stop offset="48%" stop-color="#C8A97E"/>
+      <stop offset="100%" stop-color="#8C6A43"/>
+    </linearGradient>
+
+    <!-- Gold 1/4" Knurled TRS Amp Jack -->
+    <linearGradient id="goldTrsBarrel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="45%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+
+    <!-- 3D Electric Volt (#E2FD52) Sparkle -->
+    <linearGradient id="voltVinylStar" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#F8FF9E"/>
+      <stop offset="50%" stop-color="#E2FD52"/>
+      <stop offset="100%" stop-color="#97B214"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==================== 01: LEFT-FLANK 1/4" GOLD TRS JACK & BRAIDED TAN CORD ==================== -->
+  <g id="01_TRS_Jack_And_Braided_Cord">
+    <!-- Braided Tan Parachute Cord Looping Under Shoulder -->
+    <path d="M 42 528 C 10 528, 12 642, 62 652 C 92 658, 92 606, 80 572" stroke="#09090A" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <path d="M 42 528 C 10 528, 12 642, 62 652 C 92 658, 92 606, 80 572" stroke="url(#braidedTanCord)" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <path d="M 42 528 C 10 528, 12 642, 62 652 C 92 658, 92 606, 80 572" stroke="#F4DEC0" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" fill="none" opacity="0.72"/>
+
+    <!-- Pixel-Stepped 1/4" Gold TRS Plug Socket Mounted on Left Flank -->
+    <g shape-rendering="crispEdges">
+      <rect x="34" y="508" width="46" height="40" fill="#09090A"/>
+      <rect x="38" y="512" width="38" height="32" fill="url(#goldTrsBarrel)"/>
+      <rect x="42" y="516" width="8" height="24" fill="#92400E"/>
+      <rect x="54" y="516" width="8" height="24" fill="#FDE047"/>
+      <rect x="64" y="512" width="12" height="32" fill="#EDEBE4"/>
+      <rect x="40" y="512" width="34" height="3" fill="#FEF08A"/>
+      <!-- Stepped Nickel Boot -->
+      <rect x="16" y="518" width="22" height="20" fill="#09090A"/>
+      <rect x="20" y="522" width="16" height="12" fill="#DF4601"/>
+      <rect x="22" y="522" width="12" height="3" fill="#FF8C42"/>
+    </g>
+  </g>
+
+  <!-- ==================== 02: STEPPED-VOXEL ORE STONE CABINET CHASSIS ==================== -->
+  <g id="02_Stepped_Ore_Stone_Chassis" shape-rendering="crispEdges">
+    <!-- Stepped-Voxel Perimeter Outer Ink (#09090A) with Notched Shoulders & True Alpha Viewport Cutout -->
+    <path fill="#09090A" fill-rule="evenodd" d="
+      M 116 14 H 759 V 26 H 795 V 46 H 821 V 78 H 837
+      V 652 H 821 V 684 H 795 V 704 H 759 V 716
+      H 116 V 704 H 80 V 684 H 54 V 652 H 38
+      V 78 H 54 V 46 H 80 V 26 H 116 Z
+      M 140 168 V 507 H 735 V 168 Z"/>
+
+    <!-- Warm Dark-Stone Primary Armor Plate (True Alpha Viewport Cutout) -->
+    <path fill="url(#oreStoneChassis)" fill-rule="evenodd" d="
+      M 124 22 H 751 V 34 H 787 V 54 H 813 V 86 H 829
+      V 644 H 813 V 676 H 787 V 696 H 751 V 708
+      H 124 V 696 H 88 V 676 H 62 V 644 H 46
+      V 86 H 62 V 54 H 88 V 34 H 124 Z
+      M 140 168 V 507 H 735 V 168 Z"/>
+
+    <!-- Top & Left Stone Highlight Rim / Bottom Shadow Bevel -->
+    <path fill="#3A3D45" d="M 124 22 H 751 V 27 H 124 Z M 46 86 H 51 V 644 H 46 Z"/>
+    <path fill="#070708" d="M 124 702 H 751 V 708 H 124 Z M 823 86 H 829 V 644 H 823 Z"/>
+
+    <!-- Mojang / Xbox Emerald Corner Armor Brackets (#A3E4B7 -> #6BC349 -> #3C8527 -> #1D4D13) -->
+    <!-- Top-Left Bracket -->
+    <path fill="url(#oreEmeraldArmor)" d="M 54 66 H 88 V 42 H 158 V 58 H 104 V 82 H 70 V 144 H 54 Z"/>
+    <path fill="#A3E4B7" d="M 88 42 H 158 V 46 H 92 V 70 H 58 V 144 H 54 V 66 H 88 Z"/>
+    <path fill="#09090A" d="M 158 42 H 162 V 62 H 108 V 86 H 74 V 148 H 54 V 144 H 70 V 82 H 104 V 58 H 158 Z"/>
+    <!-- Top-Right Bracket -->
+    <path fill="url(#oreEmeraldArmor)" d="M 821 66 H 787 V 42 H 717 V 58 H 771 V 82 H 805 V 144 H 821 Z"/>
+    <path fill="#A3E4B7" d="M 717 42 H 787 V 46 H 717 Z M 787 66 H 821 V 70 H 787 Z"/>
+    <path fill="#09090A" d="M 713 42 H 717 V 58 H 771 V 82 H 805 V 144 H 821 V 148 H 801 V 86 H 767 V 62 H 713 Z"/>
+    <!-- Bottom-Left Bracket -->
+    <path fill="url(#oreEmeraldArmor)" d="M 54 664 H 88 V 688 H 158 V 672 H 104 V 648 H 70 V 586 H 54 Z"/>
+    <path fill="#6BC349" d="M 54 586 H 70 V 590 H 54 Z M 70 648 H 104 V 652 H 70 Z"/>
+    <!-- Bottom-Right Bracket -->
+    <path fill="url(#oreEmeraldArmor)" d="M 821 664 H 787 V 688 H 717 V 672 H 771 V 648 H 805 V 586 H 821 Z"/>
+    <path fill="#6BC349" d="M 805 586 H 821 V 590 H 805 Z M 771 648 H 805 V 652 H 771 Z"/>
+
+    <!-- Left & Right UMI-0099 Cooling Louver Vent Columns (0px Recessed) -->
+    <g fill="#09090A">
+      <rect x="64" y="218" width="26" height="8"/>
+      <rect x="64" y="236" width="26" height="8"/>
+      <rect x="64" y="254" width="26" height="8"/>
+      <rect x="64" y="272" width="26" height="8"/>
+      <rect x="64" y="290" width="26" height="8"/>
+
+      <rect x="785" y="218" width="26" height="8"/>
+      <rect x="785" y="236" width="26" height="8"/>
+      <rect x="785" y="254" width="26" height="8"/>
+      <rect x="785" y="272" width="26" height="8"/>
+      <rect x="785" y="290" width="26" height="8"/>
+    </g>
+    <g fill="#2E3036">
+      <rect x="64" y="226" width="26" height="2"/>
+      <rect x="64" y="244" width="26" height="2"/>
+      <rect x="64" y="262" width="26" height="2"/>
+      <rect x="64" y="280" width="26" height="2"/>
+      <rect x="64" y="298" width="26" height="2"/>
+
+      <rect x="785" y="226" width="26" height="2"/>
+      <rect x="785" y="244" width="26" height="2"/>
+      <rect x="785" y="262" width="26" height="2"/>
+      <rect x="785" y="280" width="26" height="2"/>
+      <rect x="785" y="298" width="26" height="2"/>
+    </g>
+
+    <!-- 90° Stepped Redstone & Emerald Circuit Traces with 4x4 Lit Nodes -->
+    <path d="M 76 340 V 414 H 104" stroke="#2D3036" stroke-width="4" fill="none"/>
+    <path d="M 76 340 V 380" stroke="#EF4444" stroke-width="2" fill="none" opacity="0.8"/>
+    <rect x="72" y="336" width="8" height="8" fill="#EF4444"/>
+    <rect x="74" y="338" width="4" height="4" fill="#FCA5A5"/>
+
+    <path d="M 799 340 V 414 H 771" stroke="#2D3036" stroke-width="4" fill="none"/>
+    <path d="M 799 340 V 384" stroke="#6BC349" stroke-width="2" fill="none" opacity="0.85"/>
+    <rect x="795" y="336" width="8" height="8" fill="#6BC349"/>
+    <rect x="797" y="338" width="4" height="4" fill="#E2FD52"/>
+
+    <!-- Right-Side Lever Mounting Boss Collar -->
+    <rect x="821" y="476" width="26" height="92" fill="#09090A"/>
+    <rect x="825" y="482" width="18" height="80" fill="url(#oreEmeraldArmor)"/>
+    <rect x="825" y="482" width="18" height="6" fill="#A3E4B7"/>
+    <rect x="825" y="556" width="18" height="6" fill="#1D4D13"/>
+  </g>
+
+  <!-- ==================== 03: CLEAR ACRYLIC MARQUEE BLISTER DOME ==================== -->
+  <g id="03_Acrylic_Marquee_Blister">
+    <!-- Outer Ink Housing Frame -->
+    <rect x="166" y="46" width="543" height="80" rx="14" fill="#09090A"/>
+    <rect x="172" y="52" width="531" height="68" rx="10" fill="#14161A" stroke="#2E3036" stroke-width="2"/>
+    <!-- Recessed Optical Interior Bay for Live CSS Marquee Chase Bar -->
+    <rect x="180" y="58" width="515" height="56" rx="7" fill="#090B0E"/>
+    <!-- Clear Glossy Acrylic Blister Overlay & Specular Arc -->
+    <rect x="174" y="54" width="527" height="64" rx="9" fill="url(#acrylicBlisterGlass)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+    <path d="M 192 61 H 684" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+  </g>
+
+  <!-- ==================== 04: PILLOWED MATTE-SATIN BONE CREAM VINYL VIEWPORT BEZEL ==================== -->
+  <g id="04_Bone_Cream_Vinyl_Viewport_Bezel">
+    <!-- Grounded Drop Shadow Under Pillowed Vinyl Frame -->
+    <path fill="#09090A" fill-rule="evenodd" d="
+      M 134 136 H 741 Q 775 136 775 170 V 505 Q 775 539 741 539 H 134 Q 100 539 100 505 V 170 Q 100 136 134 136 Z
+      M 140 168 V 507 H 735 V 168 Z"/>
+
+    <!-- Chunky Pillowed Bone Cream (#EDEBE4) Toy-Vinyl Sculpted Frame (True Alpha Transparent Center Cutout!) -->
+    <path fill="url(#vinylBoneBezel)" fill-rule="evenodd" d="
+      M 138 142 H 737 Q 767 142 767 172 V 503 Q 767 533 737 533 H 138 Q 108 533 108 503 V 172 Q 108 142 138 142 Z
+      M 140 168 V 507 H 735 V 168 Z"/>
+
+    <!-- Subtle Molded Rotocast Vinyl Parting Seam Groove Around Bezel Crown -->
+    <rect x="118" y="152" width="639" height="371" rx="22" stroke="#D2CDC2" stroke-width="2" fill="none" opacity="0.68"/>
+    <!-- Buttery Softbox Top Edge Highlight -->
+    <path d="M 146 146 H 729" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+
+    <!-- Stepped Dark-Stone Inner Lip Framing Exact 3-Drum Viewport (140,168 -> 735,507) -->
+    <path fill="url(#vinylBoneInnerLip)" fill-rule="evenodd" d="
+      M 134 162 H 741 V 513 H 134 Z
+      M 140 168 V 507 H 735 V 168 Z"/>
+    <path fill="#09090A" fill-rule="evenodd" d="
+      M 137 165 H 738 V 510 H 137 Z
+      M 140 168 V 507 H 735 V 168 Z"/>
+  </g>
+
+  <!-- ==================== 05: LOWER ORE-STONE CHIN PLATE + SPIN KEYCAP SOCKET ==================== -->
+  <g id="05_Lower_Chin_Plate" shape-rendering="crispEdges">
+    <!-- Outer Dark Ink Chin Recess -->
+    <rect x="116" y="550" width="643" height="106" fill="#09090A"/>
+    <rect x="122" y="556" width="631" height="94" fill="url(#oreRecessedCavity)"/>
+    <rect x="122" y="556" width="631" height="3" fill="#2E3036"/>
+    <rect x="122" y="647" width="631" height="3" fill="#050507"/>
+
+    <!-- Left Nameplate Compartment -->
+    <rect x="136" y="568" width="424" height="70" fill="#16181C" stroke="#2E3036" stroke-width="2"/>
+    <rect x="148" y="578" width="12" height="12" fill="#6BC349"/>
+    <rect x="150" y="580" width="8" height="8" fill="#E2FD52"/>
+    <text x="172" y="591" fill="#EDEBE4" font-family="'MinecraftTen', 'Mojangles', monospace" font-size="22" font-weight="bold" letter-spacing="1.8">
+      REALM LOOT REEL
+    </text>
+    <!-- SWOOZ Stepped-Pixel Razor Swoosh Blade Underline -->
+    <path d="M 148 614 H 416 V 608 H 496 V 602 H 544 V 608 H 504 V 614 H 424 V 620 H 148 Z" fill="#6BC349"/>
+    <path d="M 416 608 H 544 V 604 H 496 V 608 Z" fill="#E2FD52"/>
+    <text x="148" y="632" fill="#9CA3AF" font-family="'Mojangles', 'JetBrains Mono', monospace" font-size="10" font-weight="bold" letter-spacing="1.4">
+      CONNECT · COLLABORATE · CREATE
+    </text>
+
+    <!-- Right Interactive SPIN Keycap Housing Frame (Matches 65.5% / 76.5% / 19.5% / 11.8%) -->
+    <rect x="571" y="556" width="175" height="90" fill="#09090A"/>
+    <rect x="575" y="560" width="167" height="82" fill="#1B1D22" stroke="#3C8527" stroke-width="2"/>
+  </g>
+
+  <!-- ==================== 06: TOY-VINYL #E2FD52 4-POINT SPARKLES ==================== -->
+  <g id="06_Toy_Vinyl_Sparkles">
+    <!-- Top-Left Floating 3D Electric Volt Star -->
+    <path d="M 110 88 C 113 108 119 114 139 117 C 119 120 113 126 110 146 C 107 126 101 120 81 117 C 101 114 107 108 110 88 Z"
+      fill="url(#voltVinylStar)" stroke="#09090A" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Lower-Right Floating Mini Star -->
+    <path d="M 776 508 C 778 521 782 525 795 527 C 782 529 778 533 776 546 C 774 533 770 529 757 527 C 770 525 774 521 776 508 Z"
+      fill="url(#voltVinylStar)" stroke="#09090A" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>
