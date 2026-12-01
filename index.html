@@ -925,16 +925,33 @@
     }
 
     /* ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER (#questSlotCasinoModal) ==================== */
-    #casinoLeverArmBtn {
-      transform-origin: 12% 78%;
-      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease;
+    @keyframes leverPullAndRebound {
+      0%   { transform: perspective(650px) rotateX(0deg) rotateZ(0deg) scaleY(1); }
+      30%  { transform: perspective(650px) rotateX(42deg) rotateZ(26deg) scaleY(0.85); }
+      75%  { transform: perspective(650px) rotateX(-4deg) rotateZ(-4deg) scaleY(1.02); }
+      100% { transform: perspective(650px) rotateX(0deg) rotateZ(0deg) scaleY(1); }
+    }
+    #casinoLeverArmBtn,
+    #cockpitLeverArmBtn {
+      transform-origin: 14% 84%;
+      transition: filter 180ms ease;
       will-change: transform;
     }
-    #casinoLeverArmBtn:hover {
+    #casinoLeverArmBtn:hover,
+    #cockpitLeverArmBtn:hover {
       filter: brightness(1.08);
     }
-    #casinoLeverArmBtn.is-pulled {
-      transform: rotate(42deg) scaleY(0.94);
+    #casinoLeverArmBtn.is-pulled,
+    #cockpitLeverArmBtn.is-pulled {
+      animation: leverPullAndRebound 600ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .cabinet-spin-plate {
+      transition: transform 90ms ease-in, background-color 90ms ease-in, box-shadow 90ms ease-in;
+    }
+    .cabinet-spin-plate.is-depressed {
+      transform: translateY(2px);
+      background-color: rgba(9, 9, 10, 0.24);
+      box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.68);
     }
     .voxel-drum-col {
       position: relative;
@@ -1272,17 +1289,6 @@
     }
     #casinoChromeShell.is-cockpit-wide {
       max-width: 1260px;
-    }
-    #cockpitLeverArmBtn {
-      transform-origin: 12% 78%;
-      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease;
-      will-change: transform;
-    }
-    #cockpitLeverArmBtn:hover {
-      filter: brightness(1.08);
-    }
-    #cockpitLeverArmBtn.is-pulled {
-      transform: rotate(42deg) scaleY(0.94);
     }
     #cockpitDrumViewport .voxel-drum-slat {
       height: 62px;
@@ -9295,7 +9301,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     class="hidden fixed inset-0 z-50 bg-[#050507]/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
 
     <!-- SWOOZ-LIQUID-CHROME SCULPTURAL MOLTEN BEZEL SHELL -->
-    <div id="casinoChromeShell" class="casino-chrome-shell w-full max-w-[780px] my-auto">
+    <div id="casinoChromeShell" class="casino-chrome-shell is-cockpit-wide w-full max-w-[780px] my-auto">
 
       <!-- 4 Sculptural Molten-Chrome Corner Crests (with 4-Point Optical Starburst Glints & Subtle Volt/Orange Fresnel Rims) -->
       <img src="/assets/casino-kit/chrome-corner-crest.svg" alt="" aria-hidden="true"
@@ -9338,14 +9344,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           </div>
 
           <div class="flex items-center gap-2.5 flex-wrap pb-0.5">
-            <!-- Sharp-Edged Ore UI Dual-View Switcher (CLASSIC | PRO COCKPIT) -->
+            <!-- Sharp-Edged Ore UI Dual-View Switcher (PRO COCKPIT default desktop | CLASSIC compact) -->
             <div class="inline-flex items-center bg-[#09090A] p-0.5 gap-0.5 border border-white/15 rounded-none" role="tablist" aria-label="Slot Machine View Mode">
-              <button type="button" id="casinoViewBtnClassic" onclick="switchCasinoViewMode('classic')"
-                class="voxel-keycap-base voxel-keycap-emerald px-2.5 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
+              <button type="button" id="casinoViewBtnClassic" onclick="switchCasinoViewMode('classic', true)"
+                class="voxel-keycap-base voxel-keycap-obsidian px-2.5 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                 CLASSIC
               </button>
-              <button type="button" id="casinoViewBtnCockpit" onclick="switchCasinoViewMode('cockpit')"
-                class="voxel-keycap-base voxel-keycap-obsidian px-2.5 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
+              <button type="button" id="casinoViewBtnCockpit" onclick="switchCasinoViewMode('cockpit', true)"
+                class="voxel-keycap-base voxel-keycap-emerald px-2.5 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                 PRO COCKPIT
               </button>
             </div>
@@ -9358,8 +9364,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         </div>
         <div class="casino-chrome-hairline"></div>
 
-        <!-- ==================== VIEW 1 (DEFAULT): CLASSIC REALM LOOT REEL (100% UNTOUCHED) ==================== -->
-        <div id="casinoView-classic">
+        <!-- ==================== VIEW 1 (COMPACT): CLASSIC REALM LOOT REEL ==================== -->
+        <div id="casinoView-classic" class="hidden">
         <!-- HERO HYBRID STAGE: INFLATABLE PUFFER CABINET + LIVE 3-DRUM VOXEL CYLINDER + ANIMATED PNEUMATIC LEVER (100% UNTOUCHED) -->
         <div class="relative px-3 sm:px-7 pt-3 pb-3 bg-[#0B0C0E] flex flex-col items-center">
           <div id="casinoHybridStage" class="relative w-full max-w-[660px] select-none" style="aspect-ratio: 1099 / 729;">
@@ -9395,16 +9401,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               class="pointer-events-none absolute left-0 top-0 h-full object-fill z-20 block"
               style="width: 79.62%;" />
 
-            <!-- LAYER 3 (z-30): PRESSABLE BONE-CREAM "SPIN" KEYCAP HOTSPOT OVER LOWER CHIN -->
+            <!-- LAYER 3 (z-30): PRESSABLE BONE-CREAM "SPIN" KEYCAP HOTSPOT OVER LOWER CHIN (Synced Depression) -->
             <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
-              class="absolute z-30 bg-transparent border-none outline-none focus:outline-none cursor-pointer"
+              class="cabinet-spin-plate absolute z-30 bg-transparent border-none outline-none focus:outline-none cursor-pointer"
               style="left: 55.2%; top: 77.6%; width: 10.6%; height: 11.4%;"
               aria-label="Spin Realm Loot Reel"></button>
 
-            <!-- LAYER 4 (z-30): SEPARATED ANIMATED PNEUMATIC PULL-LEVER (Right Side) -->
+            <!-- LAYER 4 (z-[15] tucked behind cabinet right bumper): SEPARATED ANIMATED PNEUMATIC PULL-LEVER (Anchored at 14% 84%) -->
             <button type="button" id="casinoLeverArmBtn" onclick="triggerCasinoSpin()" title="Pull the lever to spin"
-              class="absolute z-30 bg-transparent border-none p-0 cursor-pointer"
-              style="left: 76.0%; top: 20.4%; width: 20.4%; height: 56.2%;"
+              class="absolute z-[15] bg-transparent border-none p-0 cursor-pointer"
+              style="left: 74.8%; top: 20.4%; width: 20.4%; height: 56.2%;"
               aria-label="Pull lever">
               <img src="/assets/casino-kit/lever-puffer-arm.webp" alt="" class="w-full h-full object-contain block pointer-events-none" />
             </button>
@@ -9493,8 +9499,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         </div>
         </div><!-- /#casinoView-classic -->
 
-        <!-- ==================== VIEW 2: 12-COLUMN STAKE-STYLE PRO COCKPIT (0px Stepped-Voxel Ore UI) ==================== -->
-        <div id="casinoView-cockpit" class="hidden p-3 sm:p-4 bg-[#0B0C0E] rounded-none">
+        <!-- ==================== VIEW 2 (DEFAULT DESKTOP): 12-COLUMN STAKE-STYLE PRO COCKPIT (0px Stepped-Voxel Ore UI) ==================== -->
+        <div id="casinoView-cockpit" class="p-3 sm:p-4 bg-[#0B0C0E] rounded-none">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch rounded-none">
 
             <!-- LEFT RAIL (lg:col-span-3): Rarity & Multiplier Ladder + Live Realm Drops Ticker -->
@@ -9631,30 +9637,26 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                     class="pointer-events-none absolute left-0 top-0 h-full object-fill z-20 block"
                     style="width: 79.62%;" />
 
-                  <!-- LAYER 3 (z-30): Invisible SPIN Keycap Hotspot (No Highlight) -->
-                  <button type="button" id="cockpitSpinHotspot" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
-                    class="absolute z-30 bg-transparent border-none outline-none focus:outline-none cursor-pointer"
-                    style="left: 55.2%; top: 77.6%; width: 10.6%; height: 11.4%;"
-                    aria-label="Spin Realm Loot Reel"></button>
+                  <!-- LAYER 3 (z-30): SYNCED SPIN PLATE OVERLAY (Depresses translateY(2px) in sync with main spin deck/lever) -->
+                  <div id="cockpitSpinPlateOverlay" aria-hidden="true"
+                    class="cabinet-spin-plate pointer-events-none absolute z-30 bg-transparent"
+                    style="left: 55.2%; top: 77.6%; width: 10.6%; height: 11.4%;"></div>
 
-                  <!-- LAYER 4 (z-30): Animated Pneumatic Lever -->
+                  <!-- LAYER 4 (z-[15] tucked behind cabinet right bumper): ANIMATED 3D PULL-LEVER (Anchored at 14% 84%) -->
                   <button type="button" id="cockpitLeverArmBtn" onclick="triggerCasinoSpin()" title="Pull the lever to spin"
-                    class="absolute z-30 bg-transparent border-none p-0 cursor-pointer"
-                    style="left: 76.0%; top: 20.4%; width: 20.4%; height: 56.2%;"
+                    class="absolute z-[15] bg-transparent border-none p-0 cursor-pointer"
+                    style="left: 74.8%; top: 20.4%; width: 20.4%; height: 56.2%;"
                     aria-label="Pull lever">
                     <img src="/assets/casino-kit/lever-puffer-arm.webp" alt="" class="w-full h-full object-contain block pointer-events-none" />
                   </button>
                 </div>
 
-                <!-- Cockpit Outcome Strip -->
+                <!-- Cockpit Outcome Strip (Unified — duplicate PAYLINE READY badge removed) -->
                 <div class="voxel-ore-socket w-full mt-2 px-3 py-2 flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     <div id="cockpitResultTier" class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#6BC349]">READY TO SPIN</div>
-                    <div id="cockpitResultText" class="font-mc-ten text-sm text-[#F8FAFC] uppercase truncate">PRESS SPACE, PULL LEVER, OR CLICK SPIN</div>
+                    <div id="cockpitResultText" class="font-mc-ten text-sm text-[#F8FAFC] uppercase truncate">PRESS SPACE, PULL LEVER, OR HIT SPIN</div>
                   </div>
-                  <span id="cockpitPaylineBadge" class="px-2 py-0.5 bg-[#121707] border border-[#E2FD52]/60 font-mono text-[9px] font-bold uppercase text-[#E2FD52] shrink-0">
-                    PAYLINE READY
-                  </span>
                 </div>
               </div>
 
@@ -9667,7 +9669,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 <div class="grid grid-cols-3 gap-2 pb-1">
                   <button type="button" id="cockpitWagerToggleBtn" onclick="toggleCockpitWagerMode()"
                     class="voxel-keycap-base voxel-keycap-volt py-1.5 px-2 font-mojangles text-[10px] font-bold uppercase cursor-pointer">
-                    FREE SPIN
+                    MODE: FREE DAILY
                   </button>
                   <button type="button" id="cockpitTurboBtn" onclick="toggleCasinoTurbo()"
                     class="voxel-keycap-base voxel-keycap-obsidian py-1.5 px-2 font-mojangles text-[10px] font-bold uppercase cursor-pointer">
@@ -9765,10 +9767,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     const casinoUiState = {
       spinning: false,
       turbo: false,
-      activeView: 'classic',       // 'classic' | 'cockpit'
-      cockpitHighRoller: false,    // false = FREE SPIN / normal, true = 100 EM ROLL
+      activeView: 'cockpit',       // 'cockpit' | 'classic' (Pro Cockpit default desktop)
+      userPinnedView: false,
+      cockpitHighRoller: false,    // false = FREE DAILY / normal, true = 100 EM HIGH ROLL
       autoSpin: false,
       autoSpinTimer: null,
+      leverAnimTimer: null,
+      spinPlateTimer: null,
       sessionSpins: 0,
       sessionNetEm: 0,
       sessionBestMult: 1,
@@ -9785,13 +9790,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       audioCtx: null
     };
 
-    function switchCasinoViewMode(mode) {
-      const target = mode === 'cockpit' ? 'cockpit' : 'classic';
+    function switchCasinoViewMode(mode, isManual = false, silent = false) {
+      const target = mode === 'classic' ? 'classic' : 'cockpit';
       if (casinoUiState.spinning) return;
+      if (isManual) casinoUiState.userPinnedView = true;
       if (target !== 'cockpit' && casinoUiState.autoSpin) {
         toggleCockpitAutoSpin(false);
       }
       casinoUiState.activeView = target;
+
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      if (casinoUiState.cockpitHighRoller && Number(profile.emeralds || 0) < 100) {
+        casinoUiState.cockpitHighRoller = false;
+      }
 
       const classicEl = document.getElementById('casinoView-classic');
       const cockpitEl = document.getElementById('casinoView-cockpit');
@@ -9819,16 +9830,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const tEl = document.getElementById('cockpitResultTier');
         const bEl = document.getElementById('cockpitResultText');
         if (tEl) {
-          tEl.textContent = modeInfo.canSpin ? 'READY TO SPIN' : (modeInfo.cost >= 100 ? 'NEED 100 EM' : 'OUT OF FREE SPINS');
+          tEl.textContent = modeInfo.canSpin ? 'READY TO SPIN' : 'OUT OF FREE SPINS';
           tEl.style.color = modeInfo.canSpin ? '#6BC349' : '#DF4601';
         }
         if (bEl) {
           bEl.textContent = modeInfo.canSpin
-            ? 'PRESS SPACE, PULL LEVER, OR CLICK SPIN'
-            : (modeInfo.cost >= 100 ? 'CLICK 100 EM ROLL TO SWITCH BACK TO FREE SPIN' : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW');
+            ? 'PRESS SPACE, PULL LEVER, OR HIT SPIN'
+            : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
         }
       }
-      playUiSound('click');
+      if (!silent) playUiSound('click');
     }
 
     function syncCockpitSeed(val) {
@@ -9847,6 +9858,23 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function toggleCockpitWagerMode() {
       if (casinoUiState.spinning) return;
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      if (!casinoUiState.cockpitHighRoller && Number(profile.emeralds || 0) < 100) {
+        casinoUiState.cockpitHighRoller = false;
+        playUiSound('deny');
+        updateCasinoModalHeader();
+        const tEl = document.getElementById('cockpitResultTier');
+        const bEl = document.getElementById('cockpitResultText');
+        if (tEl) {
+          tEl.textContent = 'NEED 100 EM FOR HIGH ROLL';
+          tEl.style.color = '#DF4601';
+        }
+        if (bEl) {
+          bEl.textContent = 'STAYING ON MODE: FREE DAILY';
+        }
+        showToast('Need 100 EM for High Roll — staying on MODE: FREE DAILY');
+        return;
+      }
       casinoUiState.cockpitHighRoller = !casinoUiState.cockpitHighRoller;
       updateCasinoModalHeader();
       const modeInfo = resolveActiveSpinMode();
@@ -9854,14 +9882,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const bEl = document.getElementById('cockpitResultText');
       if (tEl) {
         tEl.textContent = casinoUiState.cockpitHighRoller
-          ? (modeInfo.canSpin ? '100 EM ROLL READY (2X EMERALDS)' : 'NEED 100 EM FOR HIGH ROLLER')
-          : (modeInfo.canSpin ? 'FREE SPIN MODE READY' : 'OUT OF FREE SPINS');
-        tEl.style.color = modeInfo.canSpin ? '#E2FD52' : '#DF4601';
+          ? 'MODE: 100 EM HIGH ROLL (2X EMERALDS)'
+          : (modeInfo.canSpin ? 'MODE: FREE DAILY' : 'OUT OF FREE SPINS');
+        tEl.style.color = casinoUiState.cockpitHighRoller ? '#E2FD52' : (modeInfo.canSpin ? '#6BC349' : '#DF4601');
       }
       if (bEl) {
         bEl.textContent = modeInfo.canSpin
-          ? 'PRESS SPACE, PULL LEVER, OR CLICK SPIN'
-          : (casinoUiState.cockpitHighRoller ? 'CLICK 100 EM ROLL TO SWITCH BACK TO FREE SPIN' : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW');
+          ? 'PRESS SPACE, PULL LEVER, OR HIT SPIN'
+          : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
       }
       playUiSound('click');
     }
@@ -9961,15 +9989,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function resolveActiveSpinMode() {
       const profile = getCasinoRosterProfile(state.activePlayer);
+      if (casinoUiState.cockpitHighRoller && Number(profile.emeralds || 0) < 100) {
+        casinoUiState.cockpitHighRoller = false;
+      }
       if (casinoUiState.activeView === 'cockpit' && casinoUiState.cockpitHighRoller) {
-        const canAfford = Number(profile.emeralds || 0) >= 100;
         return {
           mode: 'wager',
           cost: 100,
           payoutBoost: 2,
-          label: '100 EM ROLL',
+          label: '100 EM HIGH ROLL',
           badge: 'REALM LOOT REEL',
-          canSpin: canAfford
+          canSpin: true
         };
       }
       if (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') {
@@ -10149,6 +10179,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function updateCasinoModalHeader() {
       const profile = getCasinoRosterProfile(state.activePlayer);
+      if (casinoUiState.cockpitHighRoller && Number(profile.emeralds || 0) < 100) {
+        casinoUiState.cockpitHighRoller = false;
+      }
       const modeInfo = resolveActiveSpinMode();
       const nameEl = document.getElementById('casinoPlayerName');
       const balEl = document.getElementById('casinoBalanceLabel');
@@ -10170,7 +10203,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       const cockpitWagerBtn = document.getElementById('cockpitWagerToggleBtn');
       if (cockpitWagerBtn) {
-        cockpitWagerBtn.textContent = casinoUiState.cockpitHighRoller ? '100 EM ROLL' : 'FREE SPIN';
+        cockpitWagerBtn.textContent = casinoUiState.cockpitHighRoller ? 'MODE: 100 EM HIGH ROLL' : 'MODE: FREE DAILY';
+        cockpitWagerBtn.disabled = false;
       }
       const cockpitPrimaryBtn = document.getElementById('cockpitPrimarySpinBtn');
       if (cockpitPrimaryBtn) {
@@ -10190,20 +10224,33 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (!modal) return;
       modal.classList.remove('hidden');
 
-      updateCasinoModalHeader();
-      requestAnimationFrame(() => buildThreeVoxelDrums(null));
+      if (!casinoUiState.userPinnedView) {
+        const autoView = window.innerWidth >= 1024 ? 'cockpit' : 'classic';
+        switchCasinoViewMode(autoView, false, true);
+      } else {
+        updateCasinoModalHeader();
+        requestAnimationFrame(() => buildThreeVoxelDrums(null));
+      }
 
-      const tierEl = document.getElementById('casinoResultTier');
-      const textEl = document.getElementById('casinoResultText');
       const profile = getCasinoRosterProfile(state.activePlayer);
       const modeInfo = resolveActiveSpinMode();
-      if (tierEl) {
-        tierEl.textContent = modeInfo.canSpin ? 'READY TO SPIN' : 'OUT OF FREE SPINS';
-        tierEl.style.color = modeInfo.canSpin ? '#6BC349' : '#DF4601';
-      }
-      if (textEl) {
-        textEl.textContent = modeInfo.canSpin
+      ['casinoResultTier', 'cockpitResultTier'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = modeInfo.canSpin ? 'READY TO SPIN' : 'OUT OF FREE SPINS';
+          el.style.color = modeInfo.canSpin ? '#6BC349' : '#DF4601';
+        }
+      });
+      const classicText = document.getElementById('casinoResultText');
+      if (classicText) {
+        classicText.textContent = modeInfo.canSpin
           ? 'PULL THE LEVER OR CLICK SPIN'
+          : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
+      }
+      const cockpitText = document.getElementById('cockpitResultText');
+      if (cockpitText) {
+        cockpitText.textContent = modeInfo.canSpin
+          ? 'PRESS SPACE, PULL LEVER, OR HIT SPIN'
           : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
       }
       const proofEl = document.getElementById('casinoProofStrip');
@@ -10283,14 +10330,12 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const paylineCenter = document.getElementById('cockpitPaylineCenter');
       const paylineDiag1 = document.getElementById('cockpitPaylineDiag1');
       const paylineDiag2 = document.getElementById('cockpitPaylineDiag2');
-      const paylineBadge = document.getElementById('cockpitPaylineBadge');
 
       if (ptr) ptr.classList.remove('is-locked');
       if (isCockpit) {
         paylineCenter?.classList.remove('cockpit-payline-active');
         if (paylineDiag1) paylineDiag1.setAttribute('opacity', '0.18');
         if (paylineDiag2) paylineDiag2.setAttribute('opacity', '0.18');
-        if (paylineBadge) paylineBadge.textContent = 'SPINNING...';
       }
       if (tierEl) {
         tierEl.textContent = casinoUiState.turbo ? 'TURBO SPINNING...' : 'SPINNING...';
@@ -10298,12 +10343,24 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
       if (textEl) textEl.textContent = 'GOOD LUCK!';
 
-      // Phase 1 (220ms): Lever Pull
+      // Phase 1: Full 600ms 3D Lever Pull & Rebound + Synced SPIN Plate Depression
       if (leverEl) {
+        if (casinoUiState.leverAnimTimer) clearTimeout(casinoUiState.leverAnimTimer);
         leverEl.classList.remove('is-pulled');
         void leverEl.offsetWidth;
         leverEl.classList.add('is-pulled');
+        casinoUiState.leverAnimTimer = setTimeout(() => {
+          leverEl.classList.remove('is-pulled');
+        }, 620);
       }
+      if (casinoUiState.spinPlateTimer) clearTimeout(casinoUiState.spinPlateTimer);
+      const spinPlates = ['cockpitSpinPlateOverlay', 'casinoSpinActionBtn']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+      spinPlates.forEach(el => el.classList.add('is-depressed'));
+      casinoUiState.spinPlateTimer = setTimeout(() => {
+        spinPlates.forEach(el => el.classList.remove('is-depressed'));
+      }, 180);
       playCasinoPegTick(0.95);
 
       let spinData = null;
@@ -10388,9 +10445,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       };
       casinoUiState.rafId = requestAnimationFrame(monitorRightDrumTicks);
 
-      // Phase 2 (220ms): Rebound Lever + Launch 3-Drum Cascade
+      // Phase 2 (220ms): Launch 3-Drum Cascade (do NOT remove .is-pulled here so 600ms lever keyframe finishes cleanly)
       setTimeout(() => {
-        if (leverEl) leverEl.classList.remove('is-pulled');
         tracks.forEach((tr, idx) => {
           if (!tr) return;
           void tr.offsetHeight;
@@ -10430,9 +10486,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           if (isTripleMatch) {
             if (paylineDiag1) paylineDiag1.setAttribute('opacity', '0.85');
             if (paylineDiag2) paylineDiag2.setAttribute('opacity', '0.85');
-            if (paylineBadge) paylineBadge.textContent = '⚡ TRIPLE 2X PAYLINE!';
-          } else if (paylineBadge) {
-            paylineBadge.textContent = `${prize.tier} LOCKED`;
           }
         }
         playCasinoWinChord(isTripleMatch ? 'LEGENDARY' : prize.tier);
@@ -10442,25 +10495,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const boost = (modeInfo.payoutBoost || 1) * (isTripleMatch ? 2 : 1);
         const finalEm = Number(prize.emeralds || 0) * boost;
         const finalWoolongs = Number(prize.woolongs || 0);
-        if (modeInfo.mode !== 'practice') {
-          rec.emeralds = Number(rec.emeralds || 0) + finalEm;
-          if (finalWoolongs > 0) rec.woolongs = Number(rec.woolongs || 0) + finalWoolongs;
-          if (prize.multiplier && prize.multiplier > 1) {
-            rec.multiplier = Math.max(Number(rec.multiplier || 1), prize.multiplier);
-          }
-          if (prize.badge === 'GOLD_FRAME') rec.goldFrame = true;
-          if (prize.badge === 'DECREE_TOKEN') rec.decreeTokens = Number(rec.decreeTokens || 0) + 1;
-          if (modeInfo.mode === 'daily') rec.lastDailySpinAt = Date.now();
-          if (modeInfo.mode === 'quest' || modeInfo.mode === 'backpacker') {
-            casinoUiState.spinReason = 'daily';
-            casinoUiState.claimToken = '';
-          }
+        rec.emeralds = Number(rec.emeralds || 0) + finalEm;
+        if (finalWoolongs > 0) rec.woolongs = Number(rec.woolongs || 0) + finalWoolongs;
+        if (prize.multiplier && prize.multiplier > 1) {
+          rec.multiplier = Math.max(Number(rec.multiplier || 1), prize.multiplier);
+        }
+        if (prize.badge === 'GOLD_FRAME') rec.goldFrame = true;
+        if (prize.badge === 'DECREE_TOKEN') rec.decreeTokens = Number(rec.decreeTokens || 0) + 1;
+        if (modeInfo.mode === 'daily') rec.lastDailySpinAt = Date.now();
+        if (modeInfo.mode === 'quest' || modeInfo.mode === 'backpacker') {
+          casinoUiState.spinReason = 'daily';
+          casinoUiState.claimToken = '';
         }
         rec.nonce = spinData.nonce || nextNonce;
         casinoUiState.sessionSpins += 1;
-        if (modeInfo.mode !== 'practice') {
-          casinoUiState.sessionNetEm += (finalEm - Number(modeInfo.cost || 0));
-        }
+        casinoUiState.sessionNetEm += (finalEm - Number(modeInfo.cost || 0));
         const achievedMult = Math.max(boost, Number(prize.multiplier || 1));
         if (achievedMult > casinoUiState.sessionBestMult) casinoUiState.sessionBestMult = achievedMult;
 
@@ -10469,8 +10518,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         updateCockpitSessionPanel(prize, spinData, finalEm, Number(modeInfo.cost || 0), isTripleMatch);
 
         const tripleTag = isTripleMatch ? ' · ⚡ TRIPLE 2X!' : '';
-        const demoTag = modeInfo.mode === 'practice' ? ' · FREE SPIN' : '';
-        const tierLabel = `${prize.tier} DROP · ${prize.odds}% CHANCE${tripleTag}${demoTag}`;
+        const tierLabel = `${prize.tier} DROP · ${prize.odds}% CHANCE${tripleTag}`;
         const winDesc = boost > 1 && finalEm > 0 ? `+${finalEm.toLocaleString()} EM (${boost}X!)` : prize.label;
         const winLine = `${prize.itemTitle.toUpperCase()} — ${winDesc}`;
 
@@ -10487,9 +10535,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         if (proofEl) proofEl.textContent = `SPIN #${rec.nonce} · FAIR RESULT`;
 
         showToast(
-          modeInfo.mode === 'practice'
-            ? `🎰 Free Spin: ${prize.itemTitle} (${prize.tier}) — Complete a Quest for live Emeralds!`
-            : `🎰 ${state.activePlayer} won ${boost > 1 && finalEm > 0 ? '+' + finalEm.toLocaleString() + ' EM (' + boost + 'X!)' : prize.label} (${prize.tier})!`
+          `🎰 ${state.activePlayer} won ${boost > 1 && finalEm > 0 ? '+' + finalEm.toLocaleString() + ' EM (' + boost + 'X!)' : prize.label} (${prize.tier})!`
         );
         casinoUiState.spinning = false;
 
