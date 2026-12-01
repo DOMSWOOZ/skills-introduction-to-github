@@ -1170,7 +1170,7 @@
           class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
           <img src="/assets/workbench.png" alt="" class="w-4 h-4 pixel-art" />
           <span>Archive</span>
-          <span id="archiveCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">06</span>
+          <span id="archiveCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">07</span>
         </a>
 
         <!-- ADMIN-ONLY CONTROL PANEL (Strictly hidden unless active player holds Operator title) -->
@@ -1226,7 +1226,7 @@
               <span>Share</span>
             </button>
             <div class="bg-[#107C10] px-2.5 py-1 border border-white/20 flex items-center gap-2">
-              <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">537</span> </span>
+              <span class="font-mojangles text-xs uppercase text-white tabular-nums">DAY <span id="realmDayCounter">639</span> </span>
             </div>
           </div>
         </div>
@@ -2381,7 +2381,7 @@
               + ADD PHOTO
             </button>
             <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] font-mc-ten text-xs uppercase tracking-wider text-[#B8BCC4] tabular-nums">
-              <span id="archiveStatsBadge">[06 PHOTOS]</span>
+              <span id="archiveStatsBadge">[07 PHOTOS]</span>
               <span class="text-[#6B7280]">&#9881;</span>
             </div>
           </div>
@@ -3699,6 +3699,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           addedBy: 'ChibiZANIMUS'
         },
         {
+          id: 'arc-twin-zombie-horses',
+          title: 'Second Zombie Horse Captured — Twin Undead Stable!',
+          subtitle: 'DAY 639 CAPTURE · BY DOMSWOOZ AT THE OAK PADDOCK',
+          notes: 'DOMSWOOZ caught a second rare Zombie Horse and brought it right into the shaded oak-roof paddock outside the cathedral window to join Rob Zombie IV.',
+          src: '/assets/archive-twin-zombie-horses.webp',
+          x: 892, y: 63, z: -318,
+          badge: 'DOUBLE ZOMBIE HORSE',
+          theme: 'location',
+          zoneLabel: 'PADDOCK & RESCUES',
+          category: 'farm',
+          addedBy: 'DOMSWOOZ'
+        },
+        {
           id: 'arc-rose-window',
           title: 'Recessed Cathedral Circular Window & Stepped Gable Peak',
           subtitle: 'EAST WING FACADE · BY CHIBIZANIMUS & DOMSWOOZ',
@@ -4807,7 +4820,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         .sort((a, b) => b.votes.length - a.votes.length);
       const doneTasks = state.sharedTasks.filter(t => t.status === 'done');
 
-      let md = `### CHIBI~Zone Realm Command Board (Day 537)\n`;
+      let md = `### CHIBI~Zone Realm Command Board (Day 639)\n`;
       md += `**Active Priorities (Voted by Crew):**\n`;
       openTasks.forEach((t, i) => {
         const statusTag = t.status === 'in_progress' ? `*[${t.claimedBy} on it]*` : `**${t.votes.length} votes**`;
@@ -6851,6 +6864,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     function getArchiveItems() {
       if (!Array.isArray(state.archive) || state.archive.length === 0) {
         state.archive = JSON.parse(JSON.stringify(DEFAULT_STATE.archive));
+      } else {
+        DEFAULT_STATE.archive.forEach((defItem, defIdx) => {
+          if (!state.archive.some(existing => existing && existing.id === defItem.id)) {
+            const clone = JSON.parse(JSON.stringify(defItem));
+            const insertAt = Math.min(defIdx, state.archive.length);
+            state.archive.splice(insertAt, 0, clone);
+          }
+        });
       }
       // Auto-migrate any cached merged zone labels into 4 distinct corner dossiers
       state.archive.forEach(item => {
@@ -8563,7 +8584,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `chibi-zone-realm-backup-day537.json`;
+      a.download = `chibi-zone-realm-backup-day639.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Downloaded Realm backup file!');
