@@ -396,3 +396,214 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   BATCH 2: ORE RARITY FRAMES, CHAPTER HEADER, LAMP DISPLAY & REDSTONE KIT
+   ========================================================================== */
+
+.book-frame-ore-gold {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-ore-gold-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-ore-gold,
+.book-frame-ore-gold--authentic {
+  border-image-source: url('./borders/frame-ore-gold-book.svg');
+}
+
+.book-frame-ore-redstone {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-ore-redstone-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-ore-redstone,
+.book-frame-ore-redstone--authentic {
+  border-image-source: url('./borders/frame-ore-redstone-book.svg');
+}
+
+.book-frame-ore-diamond {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-ore-diamond-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-ore-diamond,
+.book-frame-ore-diamond--authentic {
+  border-image-source: url('./borders/frame-ore-diamond-book.svg');
+}
+
+.book-frame-ore-emerald {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-ore-emerald-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-ore-emerald,
+.book-frame-ore-emerald--authentic {
+  border-image-source: url('./borders/frame-ore-emerald-book.svg');
+}
+
+.book-frame-chapter-redstone {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-chapter-redstone-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-chapter-redstone,
+.book-frame-chapter-redstone--authentic {
+  border-image-source: url('./borders/frame-chapter-redstone-book.svg');
+}
+
+.book-frame-lamp-display {
+  border-radius: 0px; border-style: solid; border-width: 12px; border-color: transparent;
+  border-image-source: url('./borders/frame-redstone-lamp-display-ore.svg');
+  border-image-slice: 12; border-image-width: 12px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-lamp-display,
+.book-frame-lamp-display--authentic {
+  border-image-source: url('./borders/frame-redstone-lamp-display-book.svg');
+}
+
+.book-divider-redstone {
+  display: block;
+  width: 100%;
+  min-height: 12px;
+  border: 0;
+  background-color: transparent;
+  background-image: url('./elements/dividers/divider-redstone-wire-ore.svg');
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: auto 100%;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-divider-redstone,
+.book-divider-redstone--authentic {
+  background-image: url('./elements/dividers/divider-redstone-wire-book.svg');
+}
+
+.book-endpaper-redstone-bg {
+  background-color: #6F1D1B;
+  background-image: url('./elements/textures/tex-endpaper-redstone-book.svg');
+  background-repeat: repeat;
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+
+.book-endpaper-ore-bg {
+  background-color: #0D0E12;
+  background-image: url('./elements/textures/tex-endpaper-redstone-ore.svg');
+  background-repeat: repeat;
+  background-size: 64px 64px;
+  image-rendering: pixelated;
+}
+
+.book-dropcap {
+  float: left;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  margin-right: 10px;
+  margin-top: 2px;
+  background: #18181A;
+  border: 2px solid #09090A;
+  color: #EDEBE4;
+  font-family: 'MinecraftTen', 'Mojangles', sans-serif;
+  font-size: 22px;
+  line-height: 1;
+}
+.book-theme-authentic .book-dropcap {
+  background: #3B2D14;
+  border-color: #6E5B43;
+  color: #EAE1CE;
+}
+
+.book-dossier-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 12px;
+}
+.book-theme-authentic .book-dossier-row {
+  border-bottom-color: rgba(110, 91, 67, 0.28);
+}
+.book-dossier-row:last-child {
+  border-bottom: 0;
+}
+
+.book-loot-strip {
+  width: 328px;
+  max-width: 100%;
+  height: 48px;
+  padding: 6px;
+  background-image: url('./elements/sprites/diagram-loot-strip-8slot.svg');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  align-items: center;
+  justify-items: center;
+  image-rendering: pixelated;
+}
+
+/* ==========================================================================
+   BATCH 3: ACHIEVEMENTS FRAME, CRIMSON/SLATE CALLOUTS & BLUEPRINT GRID
+   ========================================================================== */
+
+.book-frame-achievement {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-achievement-list-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: round; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-achievement,
+.book-frame-achievement--authentic {
+  border-image-source: url('./borders/frame-achievement-list-book.svg');
+}
+
+.book-frame-callout--crimson {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-callout-crimson-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-callout--crimson,
+.book-frame-callout--crimson-authentic {
+  border-image-source: url('./borders/frame-callout-crimson-book.svg');
+}
+
+.book-frame-callout--slate {
+  border-radius: 0px; border-style: solid; border-width: 16px; border-color: transparent;
+  border-image-source: url('./borders/frame-callout-slate-ore.svg');
+  border-image-slice: 16; border-image-width: 16px; border-image-repeat: stretch; image-rendering: pixelated;
+}
+.book-theme-authentic .book-frame-callout--slate,
+.book-frame-callout--slate-authentic {
+  border-image-source: url('./borders/frame-callout-slate-book.svg');
+}
+
+.book-blueprint-bg {
+  background-color: #131B20;
+  background-image: url('./elements/textures/tex-construction-blueprint-ore.svg');
+  background-repeat: repeat;
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+}
+.book-theme-authentic .book-blueprint-bg,
+.book-blueprint-bg--authentic {
+  background-color: #DDD2BC;
+  background-image: url('./elements/textures/tex-construction-blueprint-book.svg');
+}
+
+.book-materials-grid {
+  width: 168px;
+  height: 88px;
+  padding: 6px;
+  background-image: url('./elements/sprites/diagram-materials-grid-4x2.svg');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  align-items: center;
+  justify-items: center;
+  image-rendering: pixelated;
+}
