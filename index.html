@@ -4220,6 +4220,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             crew: state.crew,
             memberRoles: state.memberRoles,
             roster: state.roster || {},
+            casinoHistory: Array.isArray(state.casinoHistory) ? state.casinoHistory.slice(0, 25) : [],
             sharedTasks: state.sharedTasks,
             landmarks: state.landmarks,
             archive: state.archive || DEFAULT_STATE.archive,
@@ -8906,6 +8907,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           if (data.crew) { state.crew = data.crew; changed = true; }
           if (data.roster && typeof data.roster === 'object') {
             state.roster = { ...(state.roster || {}), ...data.roster };
+            changed = true;
+          }
+          if (Array.isArray(data.casinoHistory) && data.casinoHistory.length > 0) {
+            state.casinoHistory = data.casinoHistory.slice(0, 25);
+            if (typeof renderCockpitRecentWins === 'function') renderCockpitRecentWins();
             changed = true;
           }
           if (data.memberRoles) {
