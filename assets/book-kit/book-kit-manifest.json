@@ -6,6 +6,7 @@
   "cornerRadius": "0px",
   "shapeRendering": "crispEdges",
   "stylesheet": "/assets/book-kit/chibi-book-ui.css",
+  "inlineStylesheet": "/assets/book-kit/chibi-book-ui-inline.css",
   "preview": "/assets/book-kit/preview.html",
   "palettes": {
     "authenticBook": {
