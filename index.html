@@ -1226,7 +1226,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="ore-slot p-3">
             <span class="block font-mono text-[11px] uppercase text-[#8E8E8E] mb-1">Roster Online</span>
-            <span class="font-mojangles text-2xl text-white tabular-nums">06 / 10</span>
+            <span id="heroStatRoster" class="font-mojangles text-2xl text-white tabular-nums">06 / 10</span>
           </div>
           <div class="ore-slot p-3">
             <span class="block font-mono text-[11px] uppercase text-[#8E8E8E] mb-1">Active Quests</span>
@@ -1322,7 +1322,7 @@
                 <img src="/assets/star-golden.png" alt="" class="w-4 h-4 pixel-art" />
                 <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">Realm Backpacker Standings</span>
               </div>
-              <span class="font-mojangles text-[11px] text-white">6 PLAYERS</span>
+              <span id="backpackCrewCountBadge" class="font-mojangles text-[11px] text-white">6 PLAYERS</span>
             </div>
             <div id="backpackLeaderboardList" class="p-3 flex flex-col gap-2"></div>
           </div>
@@ -5232,6 +5232,21 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       document.getElementById('heroStatDone').textContent = String(doneCount).padStart(2, '0');
       document.getElementById('heroStatVotes').textContent = String(totalVotes).padStart(2, '0');
 
+      const rosterStatEl = document.getElementById('heroStatRoster');
+      const totalCrewCount = Array.isArray(state.crew) ? state.crew.length : 6;
+      if (rosterStatEl) {
+        const gpsFresh = state.gpsBridgeStatus && Number(state.gpsBridgeStatus.onlineCount || 0) > 0 && (Date.now() - Number(state.lastGpsSyncAt || 0) < 5 * 60 * 1000);
+        if (gpsFresh) {
+          rosterStatEl.textContent = `${String(state.gpsBridgeStatus.onlineCount).padStart(2, '0')} / ${String(totalCrewCount).padStart(2, '0')}`;
+        } else {
+          rosterStatEl.textContent = `${String(totalCrewCount).padStart(2, '0')} / ${String(Math.max(10, totalCrewCount)).padStart(2, '0')}`;
+        }
+      }
+      const bpCrewBadge = document.getElementById('backpackCrewCountBadge');
+      if (bpCrewBadge) {
+        bpCrewBadge.textContent = `${totalCrewCount} PLAYERS`;
+      }
+
       const isUnlocked = !!unlockedVaults[state.activePlayer];
       const lockBadge = document.getElementById('vaultLockBadge');
       if (isUnlocked) {
@@ -8893,6 +8908,9 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         });
         if (res.ok) {
           const data = await res.json();
+          if (Array.isArray(data.crew) && typeof mergeDetectedCrewMembers === 'function') {
+            mergeDetectedCrewMembers(data.crew, true);
+          }
           state.crewBlips = { ...(state.crewBlips || {}), ...(data.crewBlips || {}) };
           state.lastGpsSyncAt = data.lastGpsSyncAt || now;
           state.gpsBridgeStatus = data.gpsBridgeStatus || null;
@@ -9613,10 +9631,38 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
 
     let lastProcessedBridgeTimestamp = 0;
 
+    let hasCompletedInitialServerSync = false;
+
+    function mergeDetectedCrewMembers(candidates = [], announce = false) {
+      if (!Array.isArray(state.crew)) state.crew = [...DEFAULT_STATE.crew];
+      if (!state.memberRoles || typeof state.memberRoles !== 'object') state.memberRoles = { ...DEFAULT_STATE.memberRoles };
+      if (!state.privateVaults || typeof state.privateVaults !== 'object') state.privateVaults = {};
+      const seen = new Set(state.crew.map(n => String(n || '').trim().toLowerCase()).filter(Boolean));
+      const added = [];
+      for (const raw of candidates) {
+        const clean = String(raw || '').trim().slice(0, 32);
+        if (!clean) continue;
+        const key = clean.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        state.crew.push(clean);
+        if (!state.memberRoles[clean]) state.memberRoles[clean] = 'Member';
+        if (!state.privateVaults[clean]) {
+          state.privateVaults[clean] = { pinHash: null, mustChangePin: false, encryptedPayload: null, itemCount: 0 };
+        }
+        if (typeof getCasinoRosterProfile === 'function') getCasinoRosterProfile(clean);
+        added.push(clean);
+      }
+      if (added.length > 0 && announce && typeof showToast === 'function') {
+        showToast(`Auto-added new Realm member(s) from GPS Bridge: ${added.join(', ')}`);
+      }
+      return added;
+    }
+
     async function syncFromServer() {
       if (window.__chibiServerStateDisabled) return;
       try {
-        const res = await fetch('/api/state');
+        const res = await fetch('/api/state', { cache: 'no-store' });
         if (res.status === 404 || res.status === 501) {
           window.__chibiServerStateDisabled = true;
           if (window.__chibiStatePollTimer) {
@@ -9630,7 +9676,16 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         if (data && !data.empty) {
           let nonGpsChanged = false;
           let gpsChanged = false;
-          if (data.crew) { state.crew = data.crew; nonGpsChanged = true; }
+          const activeBlipNames = (data.crewBlips && typeof data.crewBlips === 'object')
+            ? Object.entries(data.crewBlips).filter(([, b]) => b && !b.cleared).map(([name]) => name)
+            : [];
+          const incomingCrewList = [
+            ...(Array.isArray(data.crew) ? data.crew : []),
+            ...activeBlipNames
+          ];
+          const newlyAddedFromServer = mergeDetectedCrewMembers(incomingCrewList, hasCompletedInitialServerSync);
+          if (newlyAddedFromServer.length > 0) nonGpsChanged = true;
+          hasCompletedInitialServerSync = true;
           if (data.roster && typeof data.roster === 'object') {
             state.roster = { ...(state.roster || {}), ...data.roster };
             nonGpsChanged = true;

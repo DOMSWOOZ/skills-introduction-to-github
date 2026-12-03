@@ -73,13 +73,99 @@ function normalizeDim(dimRaw) {
   return 'Overworld';
 }
 
+export const DEFAULT_CREW = [
+  'DOMSWOOZ',
+  'ChibiZANIMUS',
+  'BruthaManD',
+  'JacobParties',
+  'SallyManDuur',
+  'GoodScroll6570',
+];
+
+function createDefaultRosterRecord() {
+  return {
+    emeralds: 0,
+    woolongs: 0,
+    spinTokens: 0,
+    highRollerPasses: 0,
+    multiplier: 1,
+    goldFrame: false,
+    equippedFrame: false,
+    equippedTitle: '',
+    equippedShulkerTint: '',
+    decreeTokens: 0,
+    nonce: 0,
+    totalSpins: 0,
+    allTimeNetEm: 0,
+    bestPayoutEm: 0,
+    lastDailySpinAt: 0,
+    inventory: [],
+    usedClaimTokens: [],
+  };
+}
+
+export function ensureCrewMembersInState(saved, candidateNames = []) {
+  if (!Array.isArray(saved.crew) || saved.crew.length === 0) {
+    saved.crew = [...DEFAULT_CREW];
+  } else {
+    saved.crew = [...saved.crew];
+  }
+  if (!saved.memberRoles || typeof saved.memberRoles !== 'object') {
+    saved.memberRoles = { DOMSWOOZ: 'Operator', ChibiZANIMUS: 'Operator' };
+  }
+  if (!saved.privateVaults || typeof saved.privateVaults !== 'object') {
+    saved.privateVaults = {};
+  }
+  if (!saved.roster || typeof saved.roster !== 'object') {
+    saved.roster = {};
+  }
+
+  const canonicalMap = new Map();
+  for (const existing of saved.crew) {
+    const clean = String(existing || '').trim().slice(0, 32);
+    if (clean) canonicalMap.set(clean.toLowerCase(), clean);
+  }
+
+  const newlyAdded = [];
+  for (const rawName of candidateNames) {
+    const clean = String(rawName || '').trim().slice(0, 32);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (canonicalMap.has(key)) continue;
+
+    saved.crew.push(clean);
+    canonicalMap.set(key, clean);
+    if (!saved.memberRoles[clean]) saved.memberRoles[clean] = 'Member';
+    if (!saved.privateVaults[clean]) {
+      saved.privateVaults[clean] = { pinHash: null, mustChangePin: false, encryptedPayload: null, itemCount: 0 };
+    }
+    if (!saved.roster[clean]) {
+      saved.roster[clean] = createDefaultRosterRecord();
+    }
+    newlyAdded.push(clean);
+  }
+
+  return { newlyAdded, canonicalMap };
+}
+
 export function applyGpsPacketToStateObj(saved, packet) {
   const ts = Number(packet?.timestamp || Date.now());
   const bridge = String(packet?.bridge || 'LIVE_BEHAVIOR_PACK');
   const players = Array.isArray(packet?.players) ? packet.players : [];
-  const onlineList = Array.isArray(packet?.online)
+  const rawOnlineList = Array.isArray(packet?.online)
     ? packet.online.map(String)
     : players.map((p) => p?.name).filter(Boolean);
+
+  const detectedNames = [
+    ...players.map((p) => p?.name).filter(Boolean),
+    ...rawOnlineList,
+  ];
+  const { newlyAdded, canonicalMap } = ensureCrewMembersInState(saved, detectedNames);
+
+  const onlineList = rawOnlineList.map((n) => {
+    const clean = String(n || '').trim().slice(0, 32);
+    return canonicalMap.get(clean.toLowerCase()) || clean;
+  }).filter(Boolean);
   const onlineSet = new Set(onlineList);
 
   if (!saved.crewBlips || typeof saved.crewBlips !== 'object') {
@@ -102,8 +188,9 @@ export function applyGpsPacketToStateObj(saved, packet) {
 
   for (const entry of players) {
     if (!entry || !entry.name) continue;
-    const pName = String(entry.name).trim().slice(0, 32);
-    if (!pName) continue;
+    const rawName = String(entry.name).trim().slice(0, 32);
+    if (!rawName) continue;
+    const pName = canonicalMap.get(rawName.toLowerCase()) || rawName;
     const x = Number(entry.x);
     const z = Number(entry.z);
     if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
@@ -128,6 +215,7 @@ export function applyGpsPacketToStateObj(saved, packet) {
     bridge,
     onlineCount: onlineSet.size,
     onlinePlayers: Array.from(onlineSet),
+    ...(newlyAdded.length > 0 ? { newlyAddedPlayers: newlyAdded } : {}),
     updatedAt: ts,
   };
   return saved;
@@ -144,6 +232,7 @@ export default async function handler(req, res) {
     const saved = (await readStoredState()) || {};
     return res.status(200).json({
       ok: true,
+      crew: saved.crew || DEFAULT_CREW,
       crewBlips: saved.crewBlips || {},
       lastGpsSyncAt: saved.lastGpsSyncAt || 0,
       gpsBridgeStatus: saved.gpsBridgeStatus || null,
@@ -164,12 +253,16 @@ export default async function handler(req, res) {
     }
 
     const existing = (await readStoredState()) || {};
+    const prevCrewSet = new Set((existing.crew || DEFAULT_CREW).map((n) => String(n).toLowerCase()));
     const updated = applyGpsPacketToStateObj({ ...existing }, incoming);
+    const newlyAdded = (updated.crew || []).filter((n) => !prevCrewSet.has(String(n).toLowerCase()));
     updated.updatedAt = Date.now();
     await writeStoredState(updated);
 
     return res.status(200).json({
       ok: true,
+      crew: updated.crew || DEFAULT_CREW,
+      newlyAdded,
       crewBlips: updated.crewBlips || {},
       lastGpsSyncAt: updated.lastGpsSyncAt || 0,
       gpsBridgeStatus: updated.gpsBridgeStatus || null,

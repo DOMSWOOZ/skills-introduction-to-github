@@ -9,8 +9,8 @@ import meHandler from './api/auth/me.js';
 import logoutHandler from './api/auth/logout.js';
 import backpackWebhookHandler, { parseAndVerifyClaimCode } from './api/backpack-webhook.js';
 import { executeProvablyFairRoll } from './api/casino/spin.js';
-import { applyGpsPacketToStateObj } from './api/gps-sync.js';
-import { mergeCrewBlipsSafely } from './api/state.js';
+import { applyGpsPacketToStateObj, ensureCrewMembersInState } from './api/gps-sync.js';
+import { mergeCrewBlipsSafely, mergeCrewArraysSafely, mergeRecordMapsSafely } from './api/state.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,7 +109,12 @@ function relayGpsPacketToCloud(packet) {
 function applyGpsSyncToStateFile({ players, online, bridge = 'BRIDGE_1_CONTENT_LOG', timestamp = Date.now() }) {
   try {
     const saved = readSavedStateFileSafe();
+    const prevSet = new Set((Array.isArray(saved.crew) ? saved.crew : []).map((n) => String(n).toLowerCase()));
     const updated = applyGpsPacketToStateObj(saved, { players, online, bridge, timestamp });
+    const newlyAdded = (updated.crew || []).filter((n) => !prevSet.has(String(n).toLowerCase()));
+    if (newlyAdded.length > 0 && prevSet.size > 0) {
+      console.log(`[BRIDGE #1 AUTO-ROSTER] Auto-added new Realm member(s): ${newlyAdded.join(', ')}`);
+    }
     fs.writeFileSync(STATE_FILE, JSON.stringify(updated), 'utf8');
     relayGpsPacketToCloud({ players, online, bridge, timestamp });
     return updated;
@@ -125,6 +130,7 @@ function applyBackpackSyncToStateFile({ player, levelId, filledSlots, foodId, cl
     if (fs.existsSync(STATE_FILE)) {
       saved = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     }
+    ensureCrewMembersInState(saved, [player]);
     if (!saved.backpackProgress) saved.backpackProgress = {};
     if (!saved.backpackProgress[player]) {
       saved.backpackProgress[player] = {
@@ -480,6 +486,7 @@ const server = http.createServer(async (req, res) => {
     const saved = readSavedStateFileSafe();
     return res.status(200).json({
       ok: true,
+      crew: saved.crew || undefined,
       crewBlips: saved.crewBlips || {},
       lastGpsSyncAt: saved.lastGpsSyncAt || 0,
       gpsBridgeStatus: saved.gpsBridgeStatus || null,
@@ -492,6 +499,8 @@ const server = http.createServer(async (req, res) => {
     req.on('end', () => {
       try {
         const incoming = body ? JSON.parse(body) : {};
+        const prev = readSavedStateFileSafe();
+        const prevSet = new Set((Array.isArray(prev.crew) ? prev.crew : []).map((n) => String(n).toLowerCase()));
         const updated = applyGpsSyncToStateFile({
           players: Array.isArray(incoming.players) ? incoming.players : [],
           online: Array.isArray(incoming.online) ? incoming.online : undefined,
@@ -501,8 +510,11 @@ const server = http.createServer(async (req, res) => {
         if (!updated) {
           return res.status(500).json({ ok: false, error: 'Failed to persist GPS state' });
         }
+        const newlyAdded = (updated.crew || []).filter((n) => !prevSet.has(String(n).toLowerCase()));
         return res.status(200).json({
           ok: true,
+          crew: updated.crew || undefined,
+          newlyAdded,
           crewBlips: updated.crewBlips || {},
           lastGpsSyncAt: updated.lastGpsSyncAt || 0,
           gpsBridgeStatus: updated.gpsBridgeStatus || null,
@@ -533,12 +545,17 @@ const server = http.createServer(async (req, res) => {
       try {
         const incoming = JSON.parse(body);
         const existing = readSavedStateFileSafe();
+        const mergedCrew = mergeCrewArraysSafely(existing.crew, incoming.crew);
         const mergedCrewBlips = mergeCrewBlipsSafely(existing.crewBlips, incoming.crewBlips);
         const incomingGpsTs = Number(incoming.lastGpsSyncAt || 0);
         const existingGpsTs = Number(existing.lastGpsSyncAt || 0);
         const merged = {
           ...existing,
           ...incoming,
+          crew: mergedCrew,
+          memberRoles: mergeRecordMapsSafely(existing.memberRoles, incoming.memberRoles),
+          privateVaults: mergeRecordMapsSafely(existing.privateVaults, incoming.privateVaults),
+          roster: mergeRecordMapsSafely(existing.roster, incoming.roster),
           crewBlips: mergedCrewBlips,
           lastGpsSyncAt: Math.max(incomingGpsTs, existingGpsTs),
           gpsBridgeStatus:

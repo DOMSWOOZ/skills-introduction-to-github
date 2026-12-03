@@ -3,6 +3,7 @@
 // Supports Upstash Redis / Vercel KV REST API when configured, with /tmp + in-memory fallback (always 200 OK JSON)
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEFAULT_CREW } from './gps-sync.js';
 
 const TMP_STATE_FILE = path.join('/tmp', 'chibi-realm-state.json');
 const REDIS_KEY = 'chibi_zone_realm_state_v1';
@@ -66,6 +67,33 @@ async function writeStoredState(merged) {
   }
 }
 
+export function mergeCrewArraysSafely(existingCrew, incomingCrew) {
+  const result = [];
+  const seen = new Set();
+  const sources = [
+    Array.isArray(existingCrew) && existingCrew.length > 0 ? existingCrew : DEFAULT_CREW,
+    Array.isArray(incomingCrew) ? incomingCrew : [],
+  ];
+  for (const list of sources) {
+    for (const raw of list) {
+      const clean = String(raw || '').trim().slice(0, 32);
+      if (!clean) continue;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(clean);
+    }
+  }
+  return result.length > 0 ? result : [...DEFAULT_CREW];
+}
+
+export function mergeRecordMapsSafely(existingMap, incomingMap) {
+  return {
+    ...(existingMap && typeof existingMap === 'object' ? existingMap : {}),
+    ...(incomingMap && typeof incomingMap === 'object' ? incomingMap : {}),
+  };
+}
+
 export function mergeCrewBlipsSafely(existingBlips, incomingBlips) {
   const result = { ...(existingBlips && typeof existingBlips === 'object' ? existingBlips : {}) };
   if (!incomingBlips || typeof incomingBlips !== 'object') return result;
@@ -115,12 +143,17 @@ export default async function handler(req, res) {
     }
 
     const existing = (await readStoredState()) || {};
+    const mergedCrew = mergeCrewArraysSafely(existing.crew, incoming.crew);
     const mergedCrewBlips = mergeCrewBlipsSafely(existing.crewBlips, incoming.crewBlips);
     const incomingGpsTs = Number(incoming.lastGpsSyncAt || 0);
     const existingGpsTs = Number(existing.lastGpsSyncAt || 0);
     const merged = {
       ...existing,
       ...incoming,
+      crew: mergedCrew,
+      memberRoles: mergeRecordMapsSafely(existing.memberRoles, incoming.memberRoles),
+      privateVaults: mergeRecordMapsSafely(existing.privateVaults, incoming.privateVaults),
+      roster: mergeRecordMapsSafely(existing.roster, incoming.roster),
       crewBlips: mergedCrewBlips,
       lastGpsSyncAt: Math.max(incomingGpsTs, existingGpsTs),
       gpsBridgeStatus:
