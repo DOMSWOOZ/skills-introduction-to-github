@@ -2202,14 +2202,14 @@
               <!-- ACTIVE TOOL HINT BANNER (Shown when Measure or Territory Polygon tool is active) -->
               <div id="radarActiveToolBanner" class="hidden pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 z-10 border border-[#E2FD52] bg-[#09090A]/95 px-3 py-1 font-mono text-[10px] text-[#E2FD52] whitespace-nowrap"></div>
 
-              <!-- CENTERED BOTTOM COORDINATE READOUT (Isle Maps Signature Style) -->
-              <div id="radarCursorHud" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 border border-white/20 bg-[#09090A]/95 px-3 py-1 font-mojangles text-xs text-[#EDEBE4] tabular-nums tracking-wider whitespace-nowrap">
+              <!-- CENTERED BOTTOM COORDINATE READOUT (Anchored Left-Bottom to prevent collision) -->
+              <div id="radarCursorHud" class="pointer-events-none absolute bottom-3 left-11 border border-white/20 bg-[#09090A]/95 px-3 py-1 font-mojangles text-xs text-[#EDEBE4] tabular-nums tracking-wider whitespace-nowrap">
                 (915, -295) <span class="text-white/40 mx-1">|</span> <span class="text-[#6BC349]">CHUNK [57, -19]</span>
               </div>
 
               <!-- BOTTOM-RIGHT COMPACT PLATFORM HINT -->
-              <div id="radarInputHintHud" class="pointer-events-none hidden xl:block absolute bottom-3 right-3 border border-white/15 bg-[#09090A]/90 px-2 py-1 font-mono text-[9px] text-white/55">
-                DRAG TO PAN · SCROLL TO ZOOM · SHIFT+CLICK TO SET LOCATION
+              <div id="radarInputHintHud" class="pointer-events-none hidden 2xl:block absolute bottom-3 right-3 border border-white/15 bg-[#09090A]/90 px-2 py-1 font-mono text-[9px] text-white/55 whitespace-nowrap">
+                DRAG PAN · WHEEL ZOOM · SHIFT+CLICK BLIP
               </div>
             </div>
           </div>
@@ -2223,9 +2223,12 @@
 
           <!-- Quick Player Check-In Card -->
           <div class="xb-panel p-3 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
-              <span id="radarWhoAmIBadge" class="font-mojangles text-xs uppercase text-[#6BC349]">YOUR LOCATION: DOMSWOOZ</span>
-              <div class="flex items-center gap-1">
+            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="radarWhoAmIBadge" class="font-mojangles text-xs uppercase text-[#6BC349] truncate">YOUR LOCATION: DOMSWOOZ</span>
+                <span id="radarLiveBridgeBadge" class="px-1.5 py-0.5 text-[9px] font-mono uppercase border border-white/15 bg-[#0A0A0C] text-white/50 whitespace-nowrap">MANUAL / READY</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="pasteCoordsAndCheckIn()"
                   class="ore-btn px-2 py-0.5 text-[10px] font-mono uppercase">Paste</button>
                 <button type="button" id="radarClearPlayerBtn" onclick="clearRadarPlayerBlip()"
@@ -2255,8 +2258,12 @@
               </button>
             </div>
 
-            <!-- Drawer View 1: Compact Waypoints List + Quick Exploration Filter Chips -->
+            <!-- Drawer View 1: Compact Waypoints List + Search + Exploration Filter Chips -->
             <div id="gpsDrawer-pins" class="p-2.5 flex flex-col gap-2 max-h-[460px] overflow-y-auto">
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="gpsSearchInput" oninput="setGpsSearchQuery(this.value)" placeholder="Search waypoints, coords, builder..."
+                  class="ore-slot ui-input w-full px-2.5 py-1.5 text-[11px] font-mono rounded-none" />
+              </div>
               <div id="gpsCategoryFilterBar" class="flex flex-wrap items-center gap-1 pb-1.5 border-b border-white/10 font-mono text-[9px] uppercase">
                 <button type="button" id="gpsCatFilter-all" onclick="setGpsCategoryFilter('all')" class="px-2 py-0.5 border border-[#6BC349] bg-[#3C8527]/35 text-[#6BC349] font-bold rounded-none cursor-pointer">ALL</button>
                 <button type="button" id="gpsCatFilter-citadel" onclick="setGpsCategoryFilter('citadel')" class="px-2 py-0.5 border border-white/15 bg-[#0A0A0C] text-white/55 hover:text-white rounded-none cursor-pointer">BASE</button>
@@ -2663,6 +2670,24 @@
                   <span class="font-sans text-xs uppercase tracking-tight">Inspect UI &amp; Add-On Source</span>
                   <img src="/assets/xbox-btn-y.svg" alt="Y" class="xb-glyph" />
                 </button>
+              </div>
+              <div class="ore-slot p-3 flex flex-col gap-2 font-mono text-[11px] text-[#E0E0E0] border-t border-white/10 mt-1">
+                <div class="text-[#E2FD52] font-bold uppercase">Live Automatic Crew GPS + Backpacker Behavior Pack (v1.1)</div>
+                <p class="text-[#A0A0A0] leading-relaxed">
+                  For live 3-second crew radar blips (X / Y / Z / Dimension / Heading) with zero manual typing, install the Behavior Pack or Full Suite below alongside <code class="text-[#6BC349]">node server.js</code>. Keeps the world 100% Survival (no cheats), though Bedrock Behavior Packs turn off Xbox Achievements.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <a href="/downloads/chibi-ultimate-backpacker-bp.mcpack" download="chibi-ultimate-backpacker-bp.mcpack"
+                    onclick="playUiSound('levelup'); showToast('Downloading Live GPS + Backpacker Behavior Pack (.mcpack)');"
+                    class="ore-btn py-2 px-3 text-center no-underline">
+                    <span class="font-mono text-[11px] font-semibold uppercase text-[#6BC349]">Live GPS + BP (.MCPACK v1.1)</span>
+                  </a>
+                  <a href="/downloads/chibi-ultimate-backpacker-suite.mcaddon" download="chibi-ultimate-backpacker-suite.mcaddon"
+                    onclick="playUiSound('levelup'); showToast('Downloading Full Realm Add-On Suite (.mcaddon)');"
+                    class="ore-btn py-2 px-3 text-center no-underline">
+                    <span class="font-mono text-[11px] font-semibold uppercase text-[#E2FD52]">Full BP + RP Suite (.MCADDON)</span>
+                  </a>
+                </div>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-white/10 mt-1">
                 <a href="/downloads/CHIBI_SWOOZ_OreUI_System_Guide.html" target="_blank"
@@ -5148,6 +5173,59 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }).join('');
     }
 
+    function deleteLandmark(id) {
+      const idx = state.landmarks.findIndex(l => l.id === id);
+      if (idx === -1) return;
+      const [removed] = state.landmarks.splice(idx, 1);
+      if (radarState.selectedId === id) {
+        radarState.selectedId = state.landmarks[0]?.id || null;
+      }
+      playUiSound('click');
+      saveState();
+      renderGpsTable();
+      showToast(`Deleted waypoint "${removed.name}"`);
+    }
+
+    function getCasinoRosterProfile(playerName) {
+      if (!state.roster || typeof state.roster !== 'object') state.roster = {};
+      const key = String(playerName || state.activePlayer || 'DOMSWOOZ').trim();
+      if (!state.roster[key]) {
+        state.roster[key] = {
+          emeralds: 0,
+          woolongs: 0,
+          multiplier: 1,
+          goldFrame: false,
+          equippedFrame: false,
+          equippedTitle: '',
+          equippedShulkerTint: '',
+          highRollerPasses: 0,
+          inventory: [],
+          decreeTokens: 0,
+          nonce: 0,
+          lastDailySpinAt: 0,
+          demoSpinsUsed: 0,
+          cockpitDemoSpinsUsed: 0,
+          usedClaimTokens: []
+        };
+      }
+      const rec = state.roster[key];
+      if (typeof rec.demoSpinsUsed !== 'number') rec.demoSpinsUsed = 0;
+      if (typeof rec.cockpitDemoSpinsUsed !== 'number') rec.cockpitDemoSpinsUsed = 0;
+      if (typeof rec.woolongs !== 'number') rec.woolongs = 0;
+      if (typeof rec.highRollerPasses !== 'number') rec.highRollerPasses = 0;
+      if (!Array.isArray(rec.inventory)) rec.inventory = [];
+      if (rec.goldFrame && !rec.inventory.includes('gilded_citizen_frame')) {
+        rec.inventory.push('gilded_citizen_frame');
+      }
+      if (typeof rec.equippedFrame !== 'boolean') {
+        rec.equippedFrame = !!rec.goldFrame;
+      }
+      rec.goldFrame = !!rec.equippedFrame;
+      if (typeof rec.equippedTitle !== 'string') rec.equippedTitle = '';
+      if (typeof rec.equippedShulkerTint !== 'string') rec.equippedShulkerTint = '';
+      return rec;
+    }
+
     function renderCrewStats() {
       const el = document.getElementById('crewStatsList');
       el.innerHTML = state.crew.map(name => {
@@ -5329,6 +5407,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       center: { x: DEFAULT_CITADEL.x, z: DEFAULT_CITADEL.z },
       playerPos: null,   // stored in Overworld coords { x, z }
       selectedId: null,
+      hoveredLandmarkId: null,
       hoverCoord: { x: DEFAULT_CITADEL.x, z: DEFAULT_CITADEL.z },
       dragging: false,
       dragMoved: false,
@@ -5338,6 +5417,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       ySlice: 'surface', // Overworld: 'surface' | 'y55' | 'y0' ; Nether: 'y122' | 'y75' | 'y35'
       showAllFloorsPins: false,
       categoryFilter: 'all', // 'all' | 'citadel' | 'portal' | 'canal' | 'farm' | 'poi'
+      searchQuery: '',
       measurePts: [],    // [{ x, z }, ...] in current mode coords
       zonePts: [],       // [{ x, z }, ...] in current mode coords
       zoneClosed: false,
@@ -5353,10 +5433,10 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       }
     };
 
-    // Exact world block bounds of exported uNmINeD lossless WebP/PNG layers (1px = 1 block, SWOOZY WORLD ORDER - Copy)
+    // Exact world block bounds of exported uNmINeD lossless WebP/PNG layers (1px = 1 block, 2560x2560 full explored Realm)
     const REALM_MAP_CONFIG = {
       overworld: {
-        bounds: { minX: 0, minZ: -512, maxX: 1536, maxZ: 1536 },
+        bounds: { minX: -512, minZ: -1024, maxX: 2048, maxZ: 1536 },
         floors: [
           { id: 'surface', label: 'SURF', title: 'Surface (Day / Night)' },
           { id: 'y55',     label: 'Y-55', title: 'Upper Mines & Subways (Y <= 55)' },
@@ -5798,10 +5878,25 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function matchesGpsCategoryFilter(lm) {
       const f = radarState.categoryFilter || 'all';
-      if (f === 'all') return true;
-      const cat = getLandmarkCategory(lm);
-      if (f === 'poi') return cat === 'village' || cat === 'cache';
-      return cat === f;
+      if (f !== 'all') {
+        const cat = getLandmarkCategory(lm);
+        if (f === 'poi') {
+          if (cat !== 'village' && cat !== 'cache') return false;
+        } else if (cat !== f) {
+          return false;
+        }
+      }
+      const q = (radarState.searchQuery || '').trim().toLowerCase();
+      if (q) {
+        const hay = `${lm.name || ''} ${lm.notes || ''} ${lm.dim || ''} ${lm.addedBy || ''} ${lm.x} ${lm.z}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function setGpsSearchQuery(q) {
+      radarState.searchQuery = String(q || '');
+      renderGpsTable();
     }
 
     function setGpsCategoryFilter(filterKey) {
@@ -5833,39 +5928,52 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       return true;
     }
 
-    // Collision-Free Pin Labels with Dark Recessed Tag Plates + Viewport Culling + 16x16 Minecraft PNG POI Icons + Y-Floor Filtering
-    function drawCollisionFreeLandmarks(ctx, landmarks, mode, selectedId, worldToScreen, canvasW, canvasH) {
-      const placedBoxes = [];
+    // Collision-Free Pin Labels with Pre-Registered Icon Bounds + 8 Candidate Positions + Hover/Zoom Clutter Guard
+    function drawCollisionFreeLandmarks(ctx, landmarks, mode, selectedId, worldToScreen, canvasW, canvasH, sharedPlacedBoxes = null) {
+      const placedBoxes = Array.isArray(sharedPlacedBoxes) ? sharedPlacedBoxes : [];
       const overlaps = (box) => placedBoxes.some(b =>
         box.x < b.x + b.w && box.x + box.w > b.x && box.y < b.y + b.h && box.y + box.h > b.y
       );
+      const inBounds = (box) =>
+        box.x >= 6 && box.y >= 6 && (box.x + box.w) <= (canvasW - 6) && (box.y + box.h) <= (canvasH - 6);
 
-      // Draw off-floor ghosted pins first, on-floor pins next, and selected pin last on top
+      // Draw off-floor ghosted pins first, on-floor pins next, hovered & selected pins last on top
       const sorted = [...landmarks].sort((a, b) => {
         if (a.id === selectedId) return 1;
         if (b.id === selectedId) return -1;
+        if (a.id === radarState.hoveredLandmarkId) return 1;
+        if (b.id === radarState.hoveredLandmarkId) return -1;
         const aOn = isLandmarkOnActiveFloor(a, mode, radarState.ySlice) ? 1 : 0;
         const bOn = isLandmarkOnActiveFloor(b, mode, radarState.ySlice) ? 1 : 0;
         return aOn - bOn;
       });
 
+      const projectedPins = [];
       sorted.forEach(lm => {
         const pt = projectCoord(lm, mode);
         const { sx, sy } = worldToScreen(pt.x, pt.z);
         if (sx < -60 || sx > canvasW + 60 || sy < -40 || sy > canvasH + 40) return;
         const isSelected = lm.id === selectedId;
-        const onFloor = isSelected || isLandmarkOnActiveFloor(lm, mode, radarState.ySlice);
+        const isHovered = lm.id === radarState.hoveredLandmarkId;
+        const onFloor = isSelected || isHovered || isLandmarkOnActiveFloor(lm, mode, radarState.ySlice);
+        projectedPins.push({ lm, pt, sx, sy, isSelected, isHovered, onFloor });
+        if (onFloor) {
+          // Reserve 26x26 icon footprint before placing any label plate so labels never bury nearby icons
+          placedBoxes.push({ x: sx - 13, y: sy - 13, w: 26, h: 26 });
+        }
+      });
+
+      // Pass 1: Draw all pin sockets & icons
+      projectedPins.forEach(({ lm, sx, sy, isSelected, isHovered, onFloor }) => {
         const cat = getLandmarkCategory(lm);
         const meta = WAYPOINT_SPRITES[cat] || WAYPOINT_SPRITES.village;
-
         ctx.save();
         ctx.globalAlpha = onFloor ? 1.0 : 0.25;
 
-        // Stepped-voxel 22x22 Ore UI socket with category-coded accent border + 16x16 Minecraft sprite
         ctx.fillStyle = '#09090A';
         ctx.fillRect(sx - 11, sy - 11, 22, 22);
-        ctx.strokeStyle = isSelected ? '#E2FD52' : meta.accent;
-        ctx.lineWidth = isSelected ? 2 : 1.5;
+        ctx.strokeStyle = isSelected ? '#E2FD52' : isHovered ? '#38BDF8' : meta.accent;
+        ctx.lineWidth = (isSelected || isHovered) ? 2 : 1.5;
         ctx.strokeRect(sx - 11, sy - 11, 22, 22);
 
         const iconImg = PIN_ICON_CACHE[cat];
@@ -5876,41 +5984,77 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           ctx.fillStyle = meta.accent;
           ctx.fillRect(sx - 4, sy - 4, 8, 8);
         }
+        ctx.restore();
+      });
 
-        // Skip label plates for dimmed off-floor pins so they never block active floor labels
-        if (!onFloor) {
-          ctx.restore();
-          return;
-        }
-
-        const shortName = lm.name.length > 24 ? lm.name.slice(0, 22) + '…' : lm.name;
+      // Pass 2: Place clean collision-free labels (selected & hovered first, then priority non-overlapping pins)
+      const labelOrder = [...projectedPins].reverse();
+      labelOrder.forEach(({ lm, pt, sx, sy, isSelected, isHovered, onFloor }) => {
+        if (!onFloor) return;
+        const mustShow = isSelected || isHovered;
+        const shortName = lm.name.length > 22 ? lm.name.slice(0, 20) + '…' : lm.name;
         const yTag = typeof lm.y === 'number' ? `, Y${lm.y}` : '';
         const label = `${shortName} [${pt.x}, ${pt.z}${yTag}]`;
-        ctx.font = isSelected ? 'bold 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
+        ctx.save();
+        ctx.font = mustShow ? 'bold 11px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
         const tw = ctx.measureText(label).width + 10;
         const th = 18;
 
         const candidates = [
-          { x: sx + 12, y: sy - th / 2 },
-          { x: sx - tw / 2, y: sy - th - 10 },
-          { x: sx - tw / 2, y: sy + 12 },
-          { x: sx - tw - 12, y: sy - th / 2 }
+          { x: sx + 15, y: sy - th / 2, leader: false },              // Right
+          { x: sx - tw / 2, y: sy - th - 15, leader: false },          // Top
+          { x: sx - tw / 2, y: sy + 15, leader: false },               // Bottom
+          { x: sx - tw - 15, y: sy - th / 2, leader: false },          // Left
+          { x: sx + 16, y: sy - th - 16, leader: true },               // Top-Right
+          { x: sx + 16, y: sy + 16, leader: true },                    // Bottom-Right
+          { x: sx - tw - 16, y: sy - th - 16, leader: true },          // Top-Left
+          { x: sx - tw - 16, y: sy + 16, leader: true }                // Bottom-Left
         ];
-        let box = candidates.find(c => !overlaps({ ...c, w: tw, h: th })) || candidates[0];
-        let guard = 0;
-        while (overlaps({ ...box, w: tw, h: th }) && guard < 8) {
-          box = { x: box.x, y: box.y + th + 3 };
-          guard++;
-        }
-        placedBoxes.push({ ...box, w: tw, h: th });
 
-        ctx.fillStyle = 'rgba(9, 9, 10, 0.92)';
+        let box = candidates.find(c => inBounds({ ...c, w: tw, h: th }) && !overlaps({ ...c, w: tw, h: th }));
+        if (!box) {
+          if (!mustShow && radarState.zoom < 1.35) {
+            ctx.restore();
+            return; // Keep dense Citadel pins uncrowded until zoomed in or hovered/selected
+          }
+          // Try stepped vertical search outside icon footprints
+          for (let step = 1; step <= 4 && !box; step++) {
+            const extra = [
+              { x: sx + 15, y: sy - th / 2 - step * 22, leader: true },
+              { x: sx + 15, y: sy - th / 2 + step * 22, leader: true },
+              { x: sx - tw - 15, y: sy - th / 2 - step * 22, leader: true }
+            ];
+            box = extra.find(c => inBounds({ ...c, w: tw, h: th }) && !overlaps({ ...c, w: tw, h: th }));
+          }
+          if (!box && mustShow) {
+            box = candidates[0];
+          }
+        }
+        if (!box) {
+          ctx.restore();
+          return;
+        }
+
+        placedBoxes.push({ x: box.x, y: box.y, w: tw, h: th });
+
+        if (box.leader) {
+          const anchorX = Math.max(box.x, Math.min(box.x + tw, sx));
+          const anchorY = Math.max(box.y, Math.min(box.y + th, sy));
+          ctx.strokeStyle = isSelected ? 'rgba(226, 253, 82, 0.75)' : 'rgba(237, 235, 228, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(anchorX, anchorY);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(9, 9, 10, 0.94)';
         ctx.fillRect(box.x, box.y, tw, th);
-        ctx.strokeStyle = isSelected ? '#E2FD52' : 'rgba(255,255,255,0.18)';
+        ctx.strokeStyle = isSelected ? '#E2FD52' : isHovered ? '#38BDF8' : 'rgba(255,255,255,0.22)';
         ctx.lineWidth = 1;
         ctx.strokeRect(box.x, box.y, tw, th);
 
-        ctx.fillStyle = isSelected ? '#E2FD52' : '#EDEBE4';
+        ctx.fillStyle = isSelected ? '#E2FD52' : isHovered ? '#38BDF8' : '#EDEBE4';
         ctx.fillText(label, box.x + 5, box.y + 12.5);
         ctx.restore();
       });
@@ -6076,9 +6220,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function projectCoord(coord, mode) {
+      const srcDim = String(coord?.dim || 'Overworld').toLowerCase();
+      const x = Number(coord?.x || 0);
+      const z = Number(coord?.z || 0);
+      if (srcDim.includes('nether')) {
+        return mode === 'nether'
+          ? { x: Math.round(x), y: coord?.y, z: Math.round(z) }
+          : { x: Math.round(x * 8), y: coord?.y, z: Math.round(z * 8) };
+      }
       return mode === 'nether'
-        ? toNetherCoord(coord)
-        : { x: Math.round(coord.x), y: coord.y, z: Math.round(coord.z) };
+        ? toNetherCoord({ x, y: coord?.y, z })
+        : { x: Math.round(x), y: coord?.y, z: Math.round(z) };
     }
 
     function computeNavTelemetry(from, to) {
@@ -6130,6 +6282,18 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       GoodScroll6570: '#10B981'
     };
 
+    const CREW_AVATAR_CACHE = {};
+    function getCrewAvatarImage(player) {
+      if (CREW_AVATAR_CACHE[player]) return CREW_AVATAR_CACHE[player];
+      const img = new Image();
+      img.onload = () => {
+        if (typeof state !== 'undefined' && state.activeTab === 'gps') renderRealmTacticalMap();
+      };
+      img.src = typeof getAvatar === 'function' ? getAvatar(player) : '/assets/avatar-swooz.png';
+      CREW_AVATAR_CACHE[player] = img;
+      return img;
+    }
+
     function getCrewBlipColor(player) {
       return CREW_BLIP_COLORS[player] || '#EDEBE4';
     }
@@ -6152,9 +6316,15 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       return state.crewBlips;
     }
 
+    function isCrewBlipLiveOnline(blip) {
+      if (!blip || typeof blip !== 'object' || blip.cleared) return false;
+      const ageMs = Date.now() - Number(blip.updatedAt || 0);
+      return Boolean(blip.online) && ageMs < 35000;
+    }
+
     function getActivePlayerBlip() {
-      const blips = getCrewBlipsMap();
-      return blips[state.activePlayer] || null;
+      const blip = getCrewBlipsMap()[state.activePlayer];
+      return blip && !blip.cleared ? blip : null;
     }
 
     function getSelectedVectorTarget() {
@@ -6162,8 +6332,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (radarState.selectedId.startsWith('player:')) {
         const pName = radarState.selectedId.slice(7);
         const blip = getCrewBlipsMap()[pName];
-        if (!blip) return null;
-        return { id: radarState.selectedId, name: `${pName} (CREW)`, x: blip.x, z: blip.z, isCrew: true, playerName: pName };
+        if (!blip || blip.cleared) return null;
+        return {
+          id: radarState.selectedId,
+          name: `${pName} (CREW)`,
+          x: blip.x,
+          y: blip.y,
+          z: blip.z,
+          dim: blip.dim || 'Overworld',
+          isCrew: true,
+          playerName: pName
+        };
       }
       return state.landmarks.find(l => l.id === radarState.selectedId) || null;
     }
@@ -6183,9 +6362,17 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ? { x: Math.round(x * 8), z: Math.round(z * 8) }
         : { x: Math.round(x), z: Math.round(z) };
       const blips = getCrewBlipsMap();
-      blips[state.activePlayer] = { x: owCoord.x, z: owCoord.z, updatedAt: Date.now() };
+      blips[state.activePlayer] = {
+        x: owCoord.x,
+        y: 64,
+        z: owCoord.z,
+        dim: 'Overworld',
+        online: false,
+        source: 'MANUAL',
+        updatedAt: Date.now()
+      };
       radarState.playerPos = owCoord;
-      radarState.center = projectCoord(owCoord, radarState.mode);
+      radarState.center = projectCoord(blips[state.activePlayer], radarState.mode);
       playUiSound('drawmap');
       saveState();
       showToast(`${state.activePlayer} checked in at [${Math.round(x)}, ${Math.round(z)}]`);
@@ -6193,7 +6380,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     function clearRadarPlayerBlip() {
       const blips = getCrewBlipsMap();
-      delete blips[state.activePlayer];
+      const playerName = state.activePlayer;
+      delete blips[playerName];
       radarState.playerPos = null;
       const xEl = document.getElementById('radarPlayerXInput');
       const zEl = document.getElementById('radarPlayerZInput');
@@ -6201,15 +6389,29 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (zEl) zEl.value = '';
       playUiSound('click');
       saveState();
-      showToast(`Cleared ${state.activePlayer}'s location.`);
+      try {
+        fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            crewBlips: { [playerName]: { cleared: true, updatedAt: Date.now() } }
+          })
+        }).catch(() => {});
+      } catch {}
+      showToast(`Cleared ${playerName}'s location.`);
     }
 
     function trackCrewMemberOnRadar(playerName) {
       const blip = getCrewBlipsMap()[playerName];
-      if (!blip) {
+      if (!blip || blip.cleared) {
         playUiSound('deny');
         showToast(`${playerName} hasn't set their map location yet.`);
         return;
+      }
+      const isNetherPlayer = String(blip.dim || 'Overworld').toLowerCase().includes('nether');
+      const targetMode = isNetherPlayer ? 'nether' : 'overworld';
+      if (radarState.mode !== targetMode) {
+        radarState.mode = targetMode;
       }
       if (playerName !== state.activePlayer) {
         radarState.selectedId = 'player:' + playerName;
@@ -6217,7 +6419,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       radarState.center = projectCoord(blip, radarState.mode);
       playUiSound('drawmap');
       renderRealmTacticalMap();
-      showToast(`Centered on ${playerName} [${blip.x}, ${blip.z}]`);
+      showToast(`Centered on ${playerName} [${Math.round(blip.x)}, ${Math.round(blip.z)}] (${blip.dim || 'Overworld'})`);
     }
 
     function renderCrewBlipsBar() {
@@ -6230,16 +6432,23 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         const isMe = name === state.activePlayer;
         const isTarget = radarState.selectedId === ('player:' + name);
         const safeName = name.replace(/'/g, "\\'");
-        if (blip) {
+        if (blip && !blip.cleared) {
           const pt = projectCoord(blip, radarState.mode);
-          const age = formatBlipAge(blip.updatedAt);
+          const isLive = isCrewBlipLiveOnline(blip);
+          const age = isLive ? 'LIVE' : formatBlipAge(blip.updatedAt);
+          const dimTag = String(blip.dim || 'Overworld').toLowerCase().includes('nether')
+            ? 'NETHER'
+            : String(blip.dim || 'Overworld').toLowerCase().includes('end')
+            ? 'END'
+            : '';
           return `
             <button type="button" onclick="trackCrewMemberOnRadar('${safeName}')"
               class="flex items-center gap-1.5 border ${isTarget ? 'border-[#E2FD52] bg-[#E2FD52]/15 text-[#E2FD52]' : isMe ? 'border-white/30 bg-[#1A1A20] text-white' : 'border-white/15 bg-[#121216] text-[#EDEBE4] hover:border-white/35'} px-2 py-1 transition-colors duration-150 cursor-pointer">
               <span class="inline-block w-2 h-2 shrink-0" style="background:${color}"></span>
               <span class="font-bold">${name}</span>
+              ${dimTag ? `<span class="text-[9px] px-1 bg-[#2A0E16] text-[#F43F5E] border border-[#F43F5E]/40">${dimTag}</span>` : ''}
               <span class="text-white/60 tabular-nums">[${pt.x}, ${pt.z}]</span>
-              <span class="text-[#10B981]">${age}</span>
+              <span class="${isLive ? 'text-[#6BC349] font-bold' : 'text-[#10B981]'}">${age}</span>
             </button>
           `;
         }
@@ -6325,6 +6534,19 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       radarState.playerPos = myBlip ? { x: myBlip.x, z: myBlip.z } : null;
       const whoBadge = document.getElementById('radarWhoAmIBadge');
       if (whoBadge) whoBadge.textContent = `YOUR LOCATION: ${state.activePlayer}`;
+      const liveBridgeBadge = document.getElementById('radarLiveBridgeBadge');
+      if (liveBridgeBadge) {
+        const crewBlipsMap = getCrewBlipsMap();
+        const anyLiveBlip = Object.values(crewBlipsMap).some(b => isCrewBlipLiveOnline(b) && (b.source === 'LIVE_BEHAVIOR_PACK' || b.source === 'BRIDGE_1_CONTENT_LOG'));
+        const recentSync = (Date.now() - Number(state.lastGpsSyncAt || 0)) < 35000;
+        if (anyLiveBlip || recentSync) {
+          liveBridgeBadge.className = 'px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase border border-[#6BC349]/70 bg-[#142414] text-[#6BC349] whitespace-nowrap';
+          liveBridgeBadge.textContent = '● LIVE GPS LINK';
+        } else {
+          liveBridgeBadge.className = 'px-1.5 py-0.5 text-[9px] font-mono uppercase border border-white/15 bg-[#0A0A0C] text-white/50 whitespace-nowrap';
+          liveBridgeBadge.textContent = 'MANUAL / READY';
+        }
+      }
       const chassisKeycap = document.getElementById('gpsChassisModeKeycapText');
       const chassisLed = document.getElementById('gpsChassisModeLed');
       if (chassisKeycap) {
@@ -6500,48 +6722,166 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ctx.restore();
       }
 
+      // Shared label/icon collision boxes across Pins AND Crew Blips
+      const sharedPlacedBoxes = [];
+
       // Plot Landmarks with Collision-Free Tag Plates (Respects Category Filter)
       if (radarState.layers.pins) {
         const visibleLandmarks = state.landmarks.filter(matchesGpsCategoryFilter);
-        drawCollisionFreeLandmarks(ctx, visibleLandmarks, radarState.mode, radarState.selectedId, worldToScreen, w, h);
+        drawCollisionFreeLandmarks(ctx, visibleLandmarks, radarState.mode, radarState.selectedId, worldToScreen, w, h, sharedPlacedBoxes);
       }
 
       // Draw Distance Measure & Territory Polygon Overlays
       drawMeasureAndZoneOverlays(ctx, worldToScreen);
 
-      // Plot All Checked-In Crew Radar Blips
+      // Plot All Checked-In & Live-Tracked Crew Radar Blips
       if (radarState.layers.crew) {
         const crewBlips = getCrewBlipsMap();
+        const crewList = [];
         Object.entries(crewBlips).forEach(([playerName, blip]) => {
-          if (!blip || typeof blip.x !== 'number' || typeof blip.z !== 'number') return;
+          if (!blip || blip.cleared || typeof blip.x !== 'number' || typeof blip.z !== 'number') return;
           const pPlayer = projectCoord(blip, radarState.mode);
           const { sx, sy } = worldToScreen(pPlayer.x, pPlayer.z);
+          if (sx < -60 || sx > w + 60 || sy < -40 || sy > h + 40) return;
+          crewList.push({ playerName, blip, pPlayer, sx, sy });
+          sharedPlacedBoxes.push({ x: sx - 14, y: sy - 14, w: 28, h: 28 });
+        });
+
+        const crewOverlaps = (box) => sharedPlacedBoxes.some(b =>
+          box.x < b.x + b.w && box.x + box.w > b.x && box.y < b.y + b.h && box.y + box.h > b.y
+        );
+        const crewInBounds = (box) =>
+          box.x >= 6 && box.y >= 6 && (box.x + box.w) <= (w - 6) && (box.y + box.h) <= (h - 6);
+
+        crewList.forEach(({ playerName, blip, pPlayer, sx, sy }) => {
           const color = getCrewBlipColor(playerName);
           const isMe = playerName === state.activePlayer;
           const isTarget = radarState.selectedId === ('player:' + playerName);
+          const isLive = isCrewBlipLiveOnline(blip);
+          const dimName = String(blip.dim || 'Overworld');
+          const otherDimTag = dimName.toLowerCase().includes('nether') && radarState.mode !== 'nether'
+            ? 'NETHER'
+            : dimName.toLowerCase().includes('end')
+            ? 'END'
+            : (dimName.toLowerCase().includes('overworld') && radarState.mode === 'nether' ? 'OW' : '');
 
           ctx.save();
-          ctx.strokeStyle = isTarget ? '#E2FD52' : color;
-          ctx.globalAlpha = isMe || isTarget ? 0.65 : 0.4;
-          ctx.lineWidth = isMe || isTarget ? 2 : 1.5;
-          ctx.beginPath();
-          ctx.arc(sx, sy, isMe ? 14 : 11, 0, Math.PI * 2);
-          ctx.stroke();
 
+          // Pulsing emerald / accent perimeter halo when streaming live or locked
+          if (isLive || isTarget || isMe) {
+            ctx.strokeStyle = isLive ? '#6BC349' : (isTarget ? '#E2FD52' : color);
+            ctx.globalAlpha = isLive ? 0.75 : 0.45;
+            ctx.lineWidth = isLive ? 2 : 1.5;
+            ctx.strokeRect(sx - 14, sy - 14, 28, 28);
+          }
+
+          // Directional facing arrow outside the stepped-voxel square frame using Bedrock yaw math
+          if (typeof blip.rotY === 'number' && !Number.isNaN(blip.rotY)) {
+            const rad = (blip.rotY * Math.PI) / 180;
+            const dx = -Math.sin(rad);
+            const dy = Math.cos(rad);
+            const tipX = sx + dx * 20;
+            const tipY = sy + dy * 20;
+            const baseX = sx + dx * 13;
+            const baseY = sy + dy * 13;
+            const perpX = -dy * 4.5;
+            const perpY = dx * 4.5;
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = isTarget ? '#E2FD52' : (isLive ? '#6BC349' : color);
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY);
+            ctx.lineTo(baseX + perpX, baseY + perpY);
+            ctx.lineTo(baseX - perpX, baseY - perpY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#09090A';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Stepped-voxel 22x22 player avatar portrait socket (0px corners)
           ctx.globalAlpha = 1;
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(sx, sy, isMe ? 5.5 : 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#0A0A0C';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+          ctx.fillStyle = '#09090A';
+          ctx.fillRect(sx - 11, sy - 11, 22, 22);
+          ctx.strokeStyle = isTarget ? '#E2FD52' : color;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx - 11, sy - 11, 22, 22);
 
-          const age = formatBlipAge(blip.updatedAt);
-          const tag = isMe ? `YOU (${playerName})` : playerName;
-          ctx.fillStyle = color;
-          ctx.font = 'bold 11px "JetBrains Mono", monospace';
-          ctx.fillText(`${tag} [${pPlayer.x}, ${pPlayer.z}]${age ? ` · ${age}` : ''}`, sx + 12, sy - 8);
+          const avatarImg = getCrewAvatarImage(playerName);
+          if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(avatarImg, sx - 9, sy - 9, 18, 18);
+          } else {
+            ctx.fillStyle = color;
+            ctx.fillRect(sx - 5, sy - 5, 10, 10);
+          }
+
+          // Clean dark tag plate with collision avoidance against both waypoints & other players
+          const age = isLive ? 'LIVE' : formatBlipAge(blip.updatedAt);
+          const ySuffix = typeof blip.y === 'number' ? `, Y${blip.y}` : '';
+          const tagPrefix = isMe ? `YOU (${playerName})` : playerName;
+          const mainTxt = `${tagPrefix} [${pPlayer.x}, ${pPlayer.z}${ySuffix}]${age ? ` · ${age}` : ''}`;
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          const mainW = ctx.measureText(mainTxt).width;
+          const dimW = otherDimTag ? ctx.measureText(otherDimTag).width + 10 : 0;
+          const plateW = mainW + 10 + (otherDimTag ? dimW + 4 : 0);
+          const plateH = 18;
+
+          const candidates = [
+            { x: sx - plateW / 2, y: sy - plateH - 22, leader: true },   // Above (preferred so doesn't collide with right pins)
+            { x: sx + 18, y: sy - plateH / 2, leader: false },           // Right
+            { x: sx - plateW - 18, y: sy - plateH / 2, leader: false },  // Left
+            { x: sx - plateW / 2, y: sy + 22, leader: true },            // Below
+            { x: sx + 18, y: sy - plateH - 24, leader: true },           // Top-Right
+            { x: sx - plateW - 18, y: sy - plateH - 24, leader: true },  // Top-Left
+            { x: sx + 18, y: sy + 24, leader: true },                    // Bottom-Right
+            { x: sx - plateW - 18, y: sy + 24, leader: true }            // Bottom-Left
+          ];
+          let chosen = candidates.find(c => crewInBounds({ ...c, w: plateW, h: plateH }) && !crewOverlaps({ ...c, w: plateW, h: plateH }));
+          for (let step = 1; step <= 4 && !chosen; step++) {
+            const extra = [
+              { x: sx - plateW / 2, y: sy - plateH - 22 - step * 22, leader: true },
+              { x: sx - plateW / 2, y: sy + 22 + step * 22, leader: true }
+            ];
+            chosen = extra.find(c => crewInBounds({ ...c, w: plateW, h: plateH }) && !crewOverlaps({ ...c, w: plateW, h: plateH }));
+          }
+          if (!chosen) {
+            chosen = {
+              x: Math.min(Math.max(6, sx + 16), Math.max(6, w - plateW - 6)),
+              y: Math.min(Math.max(6, sy - 22), Math.max(6, h - plateH - 6)),
+              leader: false
+            };
+          }
+          sharedPlacedBoxes.push({ x: chosen.x, y: chosen.y, w: plateW, h: plateH });
+
+          if (chosen.leader) {
+            const anchorX = Math.max(chosen.x, Math.min(chosen.x + plateW, sx));
+            const anchorY = Math.max(chosen.y, Math.min(chosen.y + plateH, sy));
+            ctx.strokeStyle = isLive ? 'rgba(107, 195, 73, 0.7)' : 'rgba(226, 253, 82, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(anchorX, anchorY);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = 'rgba(9, 9, 10, 0.94)';
+          ctx.fillRect(chosen.x, chosen.y, plateW, plateH);
+          ctx.strokeStyle = isLive ? '#6BC349' : (isTarget ? '#E2FD52' : color);
+          ctx.lineWidth = 1;
+          ctx.strokeRect(chosen.x, chosen.y, plateW, plateH);
+
+          ctx.fillStyle = isTarget ? '#E2FD52' : color;
+          ctx.fillText(mainTxt, chosen.x + 5, chosen.y + 12.5);
+
+          if (otherDimTag) {
+            const bx = chosen.x + 5 + mainW + 5;
+            ctx.fillStyle = otherDimTag === 'NETHER' ? '#7F1D1D' : '#1E1B4B';
+            ctx.fillRect(bx, chosen.y + 2, dimW, 14);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillText(otherDimTag, bx + 5, chosen.y + 12.5);
+          }
+
           ctx.restore();
         });
       }
@@ -6589,7 +6929,15 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         ? { x: Math.round(worldCoord.x * 8), z: Math.round(worldCoord.z * 8) }
         : { x: Math.round(worldCoord.x), z: Math.round(worldCoord.z) };
       const blips = getCrewBlipsMap();
-      blips[state.activePlayer] = { x: owCoord.x, z: owCoord.z, updatedAt: Date.now() };
+      blips[state.activePlayer] = {
+        x: owCoord.x,
+        y: 64,
+        z: owCoord.z,
+        dim: 'Overworld',
+        online: false,
+        source: 'MANUAL',
+        updatedAt: Date.now()
+      };
       radarState.playerPos = owCoord;
       const xEl = document.getElementById('radarPlayerXInput');
       const zEl = document.getElementById('radarPlayerZInput');
@@ -6601,26 +6949,30 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
     }
 
     function sendWorldCoordToLandmarkForm(worldCoord, focusName = true) {
-      const owCoord = radarState.mode === 'nether'
-        ? { x: Math.round(worldCoord.x * 8), z: Math.round(worldCoord.z * 8) }
-        : { x: Math.round(worldCoord.x), z: Math.round(worldCoord.z) };
+      const isNetherMode = radarState.mode === 'nether';
+      const targetX = Math.round(worldCoord.x);
+      const targetZ = Math.round(worldCoord.z);
       const xIn = document.getElementById('gpsXInput');
       const yIn = document.getElementById('gpsYInput');
       const zIn = document.getElementById('gpsZInput');
+      const dimIn = document.getElementById('gpsDimInput');
       const nameIn = document.getElementById('gpsNameInput');
-      if (xIn) xIn.value = String(owCoord.x);
-      if (zIn) zIn.value = String(owCoord.z);
-      if (yIn && !yIn.value) yIn.value = '64';
+      if (xIn) xIn.value = String(targetX);
+      if (zIn) zIn.value = String(targetZ);
+      if (dimIn) dimIn.value = isNetherMode ? 'Nether' : 'Overworld';
+      if (yIn && (!yIn.value || yIn.value === '64' || yIn.value === '75')) {
+        yIn.value = isNetherMode ? '75' : '64';
+      }
       setGpsDrawerTab('add');
       if (focusName && nameIn) nameIn.focus();
       playUiSound('click');
-      showToast(`Loaded [${owCoord.x}, ${owCoord.z}] into Log New Pin drawer!`);
+      showToast(`Loaded ${isNetherMode ? 'Nether' : 'Overworld'} [${targetX}, ${targetZ}] into Add Waypoint drawer!`);
     }
 
     function findCrewBlipHit(worldCoord, hitRadiusBlocks) {
       const blips = getCrewBlipsMap();
       for (const [playerName, blip] of Object.entries(blips)) {
-        if (!blip || playerName === state.activePlayer) continue;
+        if (!blip || blip.cleared || playerName === state.activePlayer) continue;
         const pt = projectCoord(blip, radarState.mode);
         if (Math.hypot(pt.x - worldCoord.x, pt.z - worldCoord.z) <= hitRadiusBlocks) {
           return playerName;
@@ -6760,9 +7112,18 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         radarState.hoverCoord = screenToWorld(e.clientX, e.clientY);
         const prev = pointers.get(e.pointerId);
         if (!prev) {
-          if (radarState.tool === 'measure' && radarState.measurePts.length === 1) {
-            renderRealmTacticalMap();
-          } else if (radarState.tool === 'zone' && radarState.zonePts.length >= 1 && !radarState.zoneClosed) {
+          const hitRadiusBlocks = 18 / radarState.zoom;
+          const visibleLms = state.landmarks.filter(matchesGpsCategoryFilter);
+          const hoveredLm = visibleLms.find(lm => {
+            const pt = projectCoord(lm, radarState.mode);
+            return Math.hypot(pt.x - radarState.hoverCoord.x, pt.z - radarState.hoverCoord.z) <= hitRadiusBlocks;
+          });
+          const nextHoverId = hoveredLm ? hoveredLm.id : null;
+          const hoverChanged = nextHoverId !== radarState.hoveredLandmarkId;
+          radarState.hoveredLandmarkId = nextHoverId;
+          canvas.style.cursor = nextHoverId ? 'pointer' : (radarState.tool === 'pan' ? 'grab' : 'crosshair');
+
+          if (hoverChanged || (radarState.tool === 'measure' && radarState.measurePts.length === 1) || (radarState.tool === 'zone' && radarState.zonePts.length >= 1 && !radarState.zoneClosed)) {
             renderRealmTacticalMap();
           } else {
             updateRadarHudControls();
@@ -6881,14 +7242,21 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const tbody = document.getElementById('gpsTableBody');
       const filteredLandmarks = state.landmarks.filter(matchesGpsCategoryFilter);
       tbody.innerHTML = filteredLandmarks.length === 0
-        ? `<div class="ore-slot p-3 text-center font-mono text-[11px] text-[#8E8E8E]">No waypoints in this category yet. Click <strong>+ Log New Pin</strong> to add one!</div>`
+        ? `<div class="ore-slot p-3 text-center font-mono text-[11px] text-[#8E8E8E]">No matching waypoints found. Try clearing search/filters or click <strong>+ Add Waypoint</strong>!</div>`
         : filteredLandmarks.map(l => {
-        const netherX = l.dim === 'Overworld' ? Math.round(l.x / 8) : l.x * 8;
-        const netherZ = l.dim === 'Overworld' ? Math.round(l.z / 8) : l.z * 8;
+        const dimLower = String(l.dim || 'Overworld').toLowerCase();
+        const isNether = dimLower.includes('nether');
+        const isEnd = dimLower.includes('end');
+        const leftTitle = isNether ? 'NETHER' : (isEnd ? 'THE END' : 'OVERWORLD');
+        const rightTitle = isNether ? 'OVERWORLD ×8' : (isEnd ? 'DIMENSION' : 'NETHER ÷8');
+        const rightVal = isNether
+          ? `X:${Math.round(l.x * 8)} Z:${Math.round(l.z * 8)}`
+          : (isEnd ? 'END ISLAND' : `X:${Math.round(l.x / 8)} Z:${Math.round(l.z / 8)}`);
         const coordStr = `${l.x}, ${l.y}, ${l.z}`;
         const isTracked = l.id === radarState.selectedId;
         const cat = getLandmarkCategory(l);
         const iconSrc = PIN_ICON_SRCS[cat] || PIN_ICON_SRCS.village;
+        const safeId = String(l.id).replace(/'/g, "\\'");
         return `
           <div class="ore-slot p-2.5 flex flex-col gap-2 ${isTracked ? 'border-[#E2FD52]' : ''}">
             <div class="flex items-start justify-between gap-2">
@@ -6902,22 +7270,24 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button onclick="trackLandmarkOnRadar('${l.id}')" class="ore-btn ${isTracked ? 'ore-btn-primary' : ''} px-2 py-1 text-[10px] font-mono font-semibold uppercase">
+                <button onclick="trackLandmarkOnRadar('${safeId}')" class="ore-btn ${isTracked ? 'ore-btn-primary' : ''} px-2 py-1 text-[10px] font-mono font-semibold uppercase">
                   ${isTracked ? 'Locked' : 'Track'}
                 </button>
                 <button onclick="copyCoords('${coordStr}')" class="ore-btn ore-btn-stone px-2 py-1 text-[10px] font-mono font-semibold uppercase">
                   Copy
                 </button>
+                <button onclick="deleteLandmark('${safeId}')" title="Delete Waypoint"
+                  class="ore-btn px-2 py-1 text-[10px] font-mono text-[#8E8E8E] hover:text-danger">✕</button>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-1.5 font-mojangles text-xs tabular-nums">
               <div class="bg-[#18181A] border border-white/10 px-2 py-1">
-                <span class="block font-mono text-[8px] uppercase text-[#8E8E8E]">OVERWORLD</span>
-                <span class="text-[#6BC349]">${coordStr}</span>
+                <span class="block font-mono text-[8px] uppercase text-[#8E8E8E]">${leftTitle}</span>
+                <span class="${isNether ? 'text-[#F43F5E]' : (isEnd ? 'text-[#A855F7]' : 'text-[#6BC349]')}">${coordStr}</span>
               </div>
               <div class="bg-[#18181A] border border-white/10 px-2 py-1">
-                <span class="block font-mono text-[8px] uppercase text-[#8E8E8E]">NETHER ÷8</span>
-                <span class="text-white">X:${netherX} Z:${netherZ}</span>
+                <span class="block font-mono text-[8px] uppercase text-[#8E8E8E]">${rightTitle}</span>
+                <span class="text-white">${rightVal}</span>
               </div>
             </div>
             ${l.notes ? `<div class="text-[11px] text-[#A0A0A0] leading-snug">${l.notes}</div>` : ''}
@@ -8734,35 +9104,52 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         if (!res.ok) return;
         const data = await res.json();
         if (data && !data.empty) {
-          let changed = false;
-          if (data.crew) { state.crew = data.crew; changed = true; }
+          let nonGpsChanged = false;
+          let gpsChanged = false;
+          if (data.crew) { state.crew = data.crew; nonGpsChanged = true; }
           if (data.roster && typeof data.roster === 'object') {
             state.roster = { ...(state.roster || {}), ...data.roster };
-            changed = true;
+            nonGpsChanged = true;
           }
           if (data.pinnedEvent !== undefined) {
             state.pinnedEvent = data.pinnedEvent;
-            changed = true;
+            nonGpsChanged = true;
           }
           if (Array.isArray(data.casinoHistory) && data.casinoHistory.length > 0) {
             state.casinoHistory = data.casinoHistory.slice(0, 25);
             if (typeof renderCockpitRecentWins === 'function') renderCockpitRecentWins();
-            changed = true;
+            nonGpsChanged = true;
           }
           if (data.memberRoles) {
             state.memberRoles = { ...DEFAULT_STATE.memberRoles, ...data.memberRoles };
-            changed = true;
+            nonGpsChanged = true;
           }
-          if (data.sharedTasks) { state.sharedTasks = data.sharedTasks; changed = true; }
-          if (data.landmarks) { state.landmarks = data.landmarks; changed = true; }
-          if (Array.isArray(data.archive) && data.archive.length > 0) { state.archive = data.archive; changed = true; }
+          if (data.sharedTasks) { state.sharedTasks = data.sharedTasks; nonGpsChanged = true; }
+          if (data.landmarks) { state.landmarks = data.landmarks; nonGpsChanged = true; }
+          if (Array.isArray(data.archive) && data.archive.length > 0) { state.archive = data.archive; nonGpsChanged = true; }
           if (data.crewBlips) {
-            state.crewBlips = { ...(state.crewBlips || {}), ...data.crewBlips };
-            changed = true;
+            const cleanedBlips = { ...(state.crewBlips || {}), ...data.crewBlips };
+            for (const [k, v] of Object.entries(cleanedBlips)) {
+              if (!v || v.cleared) delete cleanedBlips[k];
+            }
+            const nextStr = JSON.stringify(cleanedBlips);
+            const prevStr = JSON.stringify(state.crewBlips || {});
+            state.crewBlips = cleanedBlips;
+            if (nextStr !== prevStr) gpsChanged = true;
+          }
+          if (typeof data.lastGpsSyncAt === 'number' && data.lastGpsSyncAt !== state.lastGpsSyncAt) {
+            state.lastGpsSyncAt = data.lastGpsSyncAt;
+            gpsChanged = true;
+          }
+          if (data.gpsBridgeStatus !== undefined) {
+            const nextBridge = JSON.stringify(data.gpsBridgeStatus);
+            const prevBridge = JSON.stringify(state.gpsBridgeStatus || null);
+            state.gpsBridgeStatus = data.gpsBridgeStatus;
+            if (nextBridge !== prevBridge) gpsChanged = true;
           }
           if (data.privateVaults) {
             state.privateVaults = { ...state.privateVaults, ...data.privateVaults };
-            changed = true;
+            nonGpsChanged = true;
           }
           if (data.backpackProgress) {
             for (const [playerKey, serverBp] of Object.entries(data.backpackProgress)) {
@@ -8776,12 +9163,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
                   const nextVal = Number(slotVal || 0);
                   if (nextVal !== prevVal) {
                     localBp.levels[lvlKey] = nextVal;
-                    changed = true;
+                    nonGpsChanged = true;
                   }
                 }
               }
             }
-            changed = true;
           }
           if (data.lastSyncedBridgeEvent && data.lastSyncedBridgeEvent.timestamp > lastProcessedBridgeTimestamp) {
             const ev = data.lastSyncedBridgeEvent;
@@ -8798,9 +9184,16 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               );
             }
           }
-          if (changed) {
+          if (nonGpsChanged) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
+          } else if (gpsChanged) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (state.activeTab === 'gps') {
+              renderRealmTacticalMap();
+            } else {
+              renderAll();
+            }
           }
         }
       } catch (e) {}
@@ -10011,46 +10404,6 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         return { mode: 'practice', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: true };
       }
       return { mode: 'locked', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: false };
-    }
-
-    function getCasinoRosterProfile(playerName) {
-      if (!state.roster || typeof state.roster !== 'object') state.roster = {};
-      const key = String(playerName || state.activePlayer || 'DOMSWOOZ').trim();
-      if (!state.roster[key]) {
-        state.roster[key] = {
-          emeralds: 0,
-          woolongs: 0,
-          multiplier: 1,
-          goldFrame: false,
-          equippedFrame: false,
-          equippedTitle: '',
-          equippedShulkerTint: '',
-          highRollerPasses: 0,
-          inventory: [],
-          decreeTokens: 0,
-          nonce: 0,
-          lastDailySpinAt: 0,
-          demoSpinsUsed: 0,
-          cockpitDemoSpinsUsed: 0,
-          usedClaimTokens: []
-        };
-      }
-      const rec = state.roster[key];
-      if (typeof rec.demoSpinsUsed !== 'number') rec.demoSpinsUsed = 0;
-      if (typeof rec.cockpitDemoSpinsUsed !== 'number') rec.cockpitDemoSpinsUsed = 0;
-      if (typeof rec.woolongs !== 'number') rec.woolongs = 0;
-      if (typeof rec.highRollerPasses !== 'number') rec.highRollerPasses = 0;
-      if (!Array.isArray(rec.inventory)) rec.inventory = [];
-      if (rec.goldFrame && !rec.inventory.includes('gilded_citizen_frame')) {
-        rec.inventory.push('gilded_citizen_frame');
-      }
-      if (typeof rec.equippedFrame !== 'boolean') {
-        rec.equippedFrame = !!rec.goldFrame;
-      }
-      rec.goldFrame = !!rec.equippedFrame;
-      if (typeof rec.equippedTitle !== 'string') rec.equippedTitle = '';
-      if (typeof rec.equippedShulkerTint !== 'string') rec.equippedShulkerTint = '';
-      return rec;
     }
 
     function getCasinoAudioCtx() {

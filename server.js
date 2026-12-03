@@ -9,6 +9,8 @@ import meHandler from './api/auth/me.js';
 import logoutHandler from './api/auth/logout.js';
 import backpackWebhookHandler, { parseAndVerifyClaimCode } from './api/backpack-webhook.js';
 import { executeProvablyFairRoll } from './api/casino/spin.js';
+import { applyGpsPacketToStateObj } from './api/gps-sync.js';
+import { mergeCrewBlipsSafely } from './api/state.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,7 +76,48 @@ const MC_LOG_DIRS = [
 ].filter(Boolean);
 
 const processedLogSignatures = new Set();
+const fileReadOffsets = new Map();
+const fileLineRemainders = new Map();
 let lastSyncedBridgeEvent = null;
+let lastCloudGpsRelayAt = 0;
+
+function readSavedStateFileSafe() {
+  try {
+    if (fs.existsSync(STATE_FILE)) {
+      return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    }
+  } catch {}
+  return {};
+}
+
+function relayGpsPacketToCloud(packet) {
+  const configuredUrl = process.env.CHIBI_REMOTE_GPS_URL
+    || (process.env.CHIBI_CLOUD_GPS_RELAY === '1' ? 'https://chibi-zone-realm-board.vercel.app/api/gps-sync' : '');
+  if (!configuredUrl) return;
+  const now = Date.now();
+  if (now - lastCloudGpsRelayAt < 3000) return;
+  lastCloudGpsRelayAt = now;
+  try {
+    fetch(configuredUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(packet),
+    }).catch(() => {});
+  } catch {}
+}
+
+function applyGpsSyncToStateFile({ players, online, bridge = 'BRIDGE_1_CONTENT_LOG', timestamp = Date.now() }) {
+  try {
+    const saved = readSavedStateFileSafe();
+    const updated = applyGpsPacketToStateObj(saved, { players, online, bridge, timestamp });
+    fs.writeFileSync(STATE_FILE, JSON.stringify(updated), 'utf8');
+    relayGpsPacketToCloud({ players, online, bridge, timestamp });
+    return updated;
+  } catch (err) {
+    console.error('Failed to persist GPS sync packet:', err.message);
+    return null;
+  }
+}
 
 function applyBackpackSyncToStateFile({ player, levelId, filledSlots, foodId, claimCode, bridge }) {
   try {
@@ -119,6 +162,32 @@ function applyBackpackSyncToStateFile({ player, levelId, filledSlots, foodId, cl
   }
 }
 
+function processBackpackLogLine(fileName, line, resetCutoff) {
+  const markerIdx = line.indexOf('[CHIBI_BACKPACK_SYNC]');
+  if (markerIdx === -1) return;
+  const jsonStr = line.slice(markerIdx + '[CHIBI_BACKPACK_SYNC]'.length).trim();
+  const dedupeKey = `${fileName}::${jsonStr}`;
+  if (processedLogSignatures.has(dedupeKey)) return;
+  processedLogSignatures.add(dedupeKey);
+  try {
+    const pkt = JSON.parse(jsonStr);
+    if (pkt && pkt.timestamp && Number(pkt.timestamp) <= resetCutoff) {
+      return;
+    }
+    if (pkt && pkt.player && pkt.levelId) {
+      console.log(`[BRIDGE #1 AUTO-SYNC] Detected In-Game Completion: ${pkt.player} Level ${pkt.levelId} (${pkt.filledSlots} slots)`);
+      applyBackpackSyncToStateFile({
+        player: pkt.player,
+        levelId: Number(pkt.levelId),
+        filledSlots: Number(pkt.filledSlots),
+        foodId: pkt.foodId,
+        claimCode: pkt.claimCode,
+        bridge: 'BRIDGE_1_CONTENT_LOG',
+      });
+    }
+  } catch {}
+}
+
 function scanMinecraftContentLogs() {
   let resetCutoff = 0;
   try {
@@ -128,48 +197,93 @@ function scanMinecraftContentLogs() {
     }
   } catch {}
 
+  const GPS_MARKER = '[CHIBI_GPS_SYNC]';
+  const MAX_INITIAL_GPS_AGE_MS = 10 * 60 * 1000;
+  const now = Date.now();
+
   for (const dir of MC_LOG_DIRS) {
     if (!fs.existsSync(dir)) continue;
     try {
       const files = fs
         .readdirSync(dir)
         .filter((f) => f.toLowerCase().includes('contentlog') || f.endsWith('.txt') || f.endsWith('.log'))
-        .map((f) => ({ name: f, fullPath: path.join(dir, f), mtime: fs.statSync(path.join(dir, f)).mtimeMs }))
+        .map((f) => {
+          const fullPath = path.join(dir, f);
+          const stat = fs.statSync(fullPath);
+          return { name: f, fullPath, mtime: stat.mtimeMs, size: stat.size };
+        })
         .sort((a, b) => b.mtime - a.mtime)
         .slice(0, 3);
 
       for (const file of files) {
-        const content = fs.readFileSync(file.fullPath, 'utf8');
-        const lines = content.split(/\r?\n/);
+        const isFirstRead = !fileReadOffsets.has(file.fullPath);
+        let prevOffset = isFirstRead ? 0 : fileReadOffsets.get(file.fullPath);
+        if (file.size < prevOffset) {
+          prevOffset = 0;
+          fileLineRemainders.delete(file.fullPath);
+        }
+        if (file.size === prevOffset) continue;
+
+        const bytesToRead = file.size - prevOffset;
+        const buffer = Buffer.allocUnsafe(bytesToRead);
+        const fd = fs.openSync(file.fullPath, 'r');
+        try {
+          fs.readSync(fd, buffer, 0, bytesToRead, prevOffset);
+        } finally {
+          fs.closeSync(fd);
+        }
+        fileReadOffsets.set(file.fullPath, file.size);
+
+        const chunkText = (fileLineRemainders.get(file.fullPath) || '') + buffer.toString('utf8');
+        const endsWithNewline = chunkText.endsWith('\n') || chunkText.endsWith('\r');
+        const lines = chunkText.split(/\r?\n/);
+        if (!endsWithNewline) {
+          fileLineRemainders.set(file.fullPath, lines.pop() || '');
+        } else {
+          fileLineRemainders.delete(file.fullPath);
+        }
+
+        let newestGpsPkt = null;
         for (const line of lines) {
-          const markerIdx = line.indexOf('[CHIBI_BACKPACK_SYNC]');
-          if (markerIdx === -1) continue;
-          const jsonStr = line.slice(markerIdx + '[CHIBI_BACKPACK_SYNC]'.length).trim();
-          const dedupeKey = `${file.name}::${jsonStr}`;
-          if (processedLogSignatures.has(dedupeKey)) continue;
-          processedLogSignatures.add(dedupeKey);
-          try {
-            const pkt = JSON.parse(jsonStr);
-            if (pkt && pkt.timestamp && Number(pkt.timestamp) <= resetCutoff) {
-              continue;
-            }
-            if (pkt && pkt.player && pkt.levelId) {
-              console.log(`[BRIDGE #1 AUTO-SYNC] Detected In-Game Completion: ${pkt.player} Level ${pkt.levelId} (${pkt.filledSlots} slots)`);
-              applyBackpackSyncToStateFile({
-                player: pkt.player,
-                levelId: Number(pkt.levelId),
-                filledSlots: Number(pkt.filledSlots),
-                foodId: pkt.foodId,
-                claimCode: pkt.claimCode,
-                bridge: 'BRIDGE_1_CONTENT_LOG',
-              });
-            }
-          } catch {}
+          if (!line) continue;
+          if (line.includes('[CHIBI_BACKPACK_SYNC]')) {
+            processBackpackLogLine(file.name, line, resetCutoff);
+          }
+          const gpsIdx = line.indexOf(GPS_MARKER);
+          if (gpsIdx !== -1) {
+            const jsonStr = line.slice(gpsIdx + GPS_MARKER.length).trim();
+            try {
+              const gpsPkt = JSON.parse(jsonStr);
+              if (!gpsPkt || !Array.isArray(gpsPkt.players)) continue;
+              const pktTs = Number(gpsPkt.timestamp || now);
+              if (pktTs <= resetCutoff) continue;
+              if (isFirstRead && now - pktTs > MAX_INITIAL_GPS_AGE_MS) continue;
+              if (!newestGpsPkt || Number(gpsPkt.timestamp || 0) >= Number(newestGpsPkt.timestamp || 0)) {
+                newestGpsPkt = { ...gpsPkt, timestamp: pktTs };
+              }
+            } catch {}
+          }
+        }
+
+        if (newestGpsPkt) {
+          applyGpsSyncToStateFile({
+            players: newestGpsPkt.players,
+            online: newestGpsPkt.online,
+            bridge: 'BRIDGE_1_CONTENT_LOG',
+            timestamp: newestGpsPkt.timestamp,
+          });
+          const summary = newestGpsPkt.players
+            .map((p) => `${p.name}@(${p.x},${p.y},${p.z} ${p.dim || 'Overworld'})`)
+            .join(', ');
+          if (summary) {
+            console.log(`[BRIDGE #1 LIVE GPS] ${summary}`);
+          }
         }
       }
     } catch {}
   }
 }
+scanMinecraftContentLogs();
 setInterval(scanMinecraftContentLogs, 2500);
 
 function decorateReqRes(req, res) {
@@ -320,6 +434,44 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (cleanUrl === '/api/gps-sync' && req.method === 'GET') {
+    const saved = readSavedStateFileSafe();
+    return res.status(200).json({
+      ok: true,
+      crewBlips: saved.crewBlips || {},
+      lastGpsSyncAt: saved.lastGpsSyncAt || 0,
+      gpsBridgeStatus: saved.gpsBridgeStatus || null,
+    });
+  }
+
+  if (cleanUrl === '/api/gps-sync' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const incoming = body ? JSON.parse(body) : {};
+        const updated = applyGpsSyncToStateFile({
+          players: Array.isArray(incoming.players) ? incoming.players : [],
+          online: Array.isArray(incoming.online) ? incoming.online : undefined,
+          bridge: incoming.bridge || 'LIVE_BEHAVIOR_PACK',
+          timestamp: Number(incoming.timestamp || Date.now()),
+        });
+        if (!updated) {
+          return res.status(500).json({ ok: false, error: 'Failed to persist GPS state' });
+        }
+        return res.status(200).json({
+          ok: true,
+          crewBlips: updated.crewBlips || {},
+          lastGpsSyncAt: updated.lastGpsSyncAt || 0,
+          gpsBridgeStatus: updated.gpsBridgeStatus || null,
+        });
+      } catch {
+        return res.status(400).json({ ok: false, error: 'Invalid JSON' });
+      }
+    });
+    return;
+  }
+
   if (cleanUrl === '/api/state' && req.method === 'GET') {
     if (fs.existsSync(STATE_FILE)) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -338,13 +490,19 @@ const server = http.createServer(async (req, res) => {
     req.on('end', () => {
       try {
         const incoming = JSON.parse(body);
-        let existing = {};
-        if (fs.existsSync(STATE_FILE)) {
-          try { existing = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch {}
-        }
+        const existing = readSavedStateFileSafe();
+        const mergedCrewBlips = mergeCrewBlipsSafely(existing.crewBlips, incoming.crewBlips);
+        const incomingGpsTs = Number(incoming.lastGpsSyncAt || 0);
+        const existingGpsTs = Number(existing.lastGpsSyncAt || 0);
         const merged = {
           ...existing,
           ...incoming,
+          crewBlips: mergedCrewBlips,
+          lastGpsSyncAt: Math.max(incomingGpsTs, existingGpsTs),
+          gpsBridgeStatus:
+            incomingGpsTs > existingGpsTs && incoming.gpsBridgeStatus
+              ? incoming.gpsBridgeStatus
+              : (existing.gpsBridgeStatus || incoming.gpsBridgeStatus || null),
           resetCutoffTimestamp: incoming.resetCutoffTimestamp || existing.resetCutoffTimestamp || 0,
           lastSyncedBridgeEvent: incoming.lastSyncedBridgeEvent !== undefined ? incoming.lastSyncedBridgeEvent : existing.lastSyncedBridgeEvent
         };

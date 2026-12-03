@@ -66,6 +66,26 @@ async function writeStoredState(merged) {
   }
 }
 
+export function mergeCrewBlipsSafely(existingBlips, incomingBlips) {
+  const result = { ...(existingBlips && typeof existingBlips === 'object' ? existingBlips : {}) };
+  if (!incomingBlips || typeof incomingBlips !== 'object') return result;
+
+  for (const [player, blip] of Object.entries(incomingBlips)) {
+    if (blip === null || (typeof blip === 'object' && blip.cleared === true)) {
+      delete result[player];
+      continue;
+    }
+    if (typeof blip !== 'object') continue;
+    const prev = result[player];
+    const incomingTs = Number(blip.updatedAt || 0);
+    const prevTs = Number(prev?.updatedAt || 0);
+    if (!prev || incomingTs >= prevTs) {
+      result[player] = blip;
+    }
+  }
+  return result;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
 
@@ -95,9 +115,18 @@ export default async function handler(req, res) {
     }
 
     const existing = (await readStoredState()) || {};
+    const mergedCrewBlips = mergeCrewBlipsSafely(existing.crewBlips, incoming.crewBlips);
+    const incomingGpsTs = Number(incoming.lastGpsSyncAt || 0);
+    const existingGpsTs = Number(existing.lastGpsSyncAt || 0);
     const merged = {
       ...existing,
       ...incoming,
+      crewBlips: mergedCrewBlips,
+      lastGpsSyncAt: Math.max(incomingGpsTs, existingGpsTs),
+      gpsBridgeStatus:
+        incomingGpsTs > existingGpsTs && incoming.gpsBridgeStatus
+          ? incoming.gpsBridgeStatus
+          : (existing.gpsBridgeStatus || incoming.gpsBridgeStatus || null),
       resetCutoffTimestamp: incoming.resetCutoffTimestamp || existing.resetCutoffTimestamp || 0,
       lastSyncedBridgeEvent:
         incoming.lastSyncedBridgeEvent !== undefined
