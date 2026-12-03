@@ -5443,11 +5443,11 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           { id: 'y0',      label: 'Y-0',  title: 'Deepslate Caves & Diamond Shafts (Y <= 0)' }
         ],
         layers: {
-          day: '/assets/map/overworld-day.webp',
-          night: '/assets/map/overworld-night.webp',
-          y55: '/assets/map/overworld-y55.webp',
-          y0: '/assets/map/overworld-y0.webp',
-          water: '/assets/map/overworld-water.webp'
+          day: '/assets/map/overworld-day.webp?v=2560',
+          night: '/assets/map/overworld-night.webp?v=2560',
+          y55: '/assets/map/overworld-y55.webp?v=2560',
+          y0: '/assets/map/overworld-y0.webp?v=2560',
+          water: '/assets/map/overworld-water.webp?v=2560'
         }
       },
       nether: {
@@ -5515,9 +5515,9 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         };
         img.onerror = () => {
           // Automatic .png fallback if .webp asset is missing or unsupported
-          if (img.src.endsWith('.webp') && !img.dataset.pngFallback) {
+          if (src.includes('.webp') && !img.dataset.pngFallback) {
             img.dataset.pngFallback = '1';
-            img.src = src.replace(/\.webp$/, '.png');
+            img.src = src.replace(/\.webp(\?.*)?$/, '.png$1');
           }
         };
         img.src = src;
