@@ -620,127 +620,124 @@
       transform: scale(1);
     }
 
-    /* ==================== REALM ALBUM VAULT (REFERENCE-EXACT 3D ISOMETRIC SHULKER CAROUSEL) ==================== */
-    @keyframes vaultGlowPulse {
-      0%, 100% { box-shadow: 0 0 26px rgba(107, 195, 73, 0.48), 0 0 60px rgba(226, 253, 82, 0.14), 0 20px 42px rgba(0, 0, 0, 0.85); }
-      50%      { box-shadow: 0 0 38px rgba(107, 195, 73, 0.68), 0 0 76px rgba(226, 253, 82, 0.24), 0 20px 42px rgba(0, 0, 0, 0.85); }
-    }
+    /* ==================== REALM ALBUM VAULT (0PX SHARP STEPPED-VOXEL ISOMETRIC SHULKER CAROUSEL) ==================== */
     @keyframes vaultCardPopIn {
-      0%   { opacity: 0.45; transform: scale(0.95) translateY(6px); }
+      0%   { opacity: 0.65; transform: scale(0.97) translateY(4px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .vault-chamber {
-      background:
-        radial-gradient(ellipse 46% 52% at 50% 52%, rgba(107, 195, 73, 0.10) 0%, rgba(13, 13, 16, 0) 72%),
-        #0D0D10;
+      background-color: #0D0D10;
     }
     .vault-card {
       position: relative;
       cursor: pointer;
       outline: none;
       will-change: transform, opacity;
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, border-color 180ms ease;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, border-color 150ms ease;
     }
     .vault-card-side {
-      transform: scale(0.88);
+      transform: scale(0.90);
       opacity: 0.78;
     }
     .vault-card-side:hover,
     .vault-card-side:focus-visible {
-      transform: scale(0.92);
+      transform: scale(0.94);
       opacity: 1;
     }
     .vault-card-active {
       transform: scale(1.0);
       opacity: 1;
-      background: linear-gradient(180deg, #16181D 0%, #0E0F12 100%);
-      animation: vaultGlowPulse 3.2s ease-in-out infinite, vaultCardPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #14161B;
+      border: 2px solid #E2FD52;
+      animation: vaultCardPopIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .vault-card-active:active .vault-shulker-rig {
-      transform: translateY(3px);
+    .vault-card-active:active .vault-shulker-stage {
+      transform: translateY(2px);
     }
-    .vault-shulker-rig {
+    /* Crisp Non-Distorting 4-Corner Stepped L-Brackets (0px Sharp Ore UI Corners) */
+    .vault-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .vault-corner-tl { top: -2px; left: -2px; border-top: 5px solid #6BC349; border-left: 5px solid #6BC349; box-shadow: inset 2px 2px 0 #BBF7D0; }
+    .vault-corner-tr { top: -2px; right: -2px; border-top: 5px solid #6BC349; border-right: 5px solid #6BC349; box-shadow: inset -2px 2px 0 #BBF7D0; }
+    .vault-corner-bl { bottom: -2px; left: -2px; border-bottom: 5px solid #6BC349; border-left: 5px solid #6BC349; box-shadow: inset 2px -2px 0 #166534; }
+    .vault-corner-br { bottom: -2px; right: -2px; border-bottom: 5px solid #6BC349; border-right: 5px solid #6BC349; box-shadow: inset -2px -2px 0 #166534; }
+
+    /* Unified Coordinate Stage: Back Rim (z-10) + Unique Polaroid Fan (z-20) + Front Shell (z-30) */
+    .vault-shulker-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 260 / 210;
       transition: transform 140ms ease;
     }
     .vault-polaroid {
       position: absolute;
-      bottom: 88px;
+      bottom: 42%;
       left: 50%;
-      width: 148px;
-      height: 118px;
-      padding: 6px 6px 18px 6px;
-      background: #E8E4D8;
+      width: 48%;
+      height: 44%;
+      padding: 4px 4px 14px 4px;
+      background: #EDEBE4;
       border: 2px solid #09090A;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.72);
+      box-shadow: 3px 3px 0 #09090A;
       transform-origin: center bottom;
       will-change: transform;
+      z-index: 20;
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .vault-card-side .vault-polaroid {
-      width: 126px;
-      height: 100px;
-      bottom: 78px;
-      padding: 5px 5px 14px 5px;
+      width: 46%;
+      height: 42%;
+      padding: 3px 3px 10px 3px;
     }
-    .vault-polaroid-back {
-      z-index: 16;
-      transform: translate3d(-64%, -14px, 0) rotate(12deg);
-      transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms, box-shadow 260ms ease;
-    }
-    .vault-polaroid-left {
-      z-index: 18;
-      transform: translate3d(-84%, 2px, 0) rotate(-13deg);
-      transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1) 40ms, box-shadow 260ms ease;
-    }
-    .vault-polaroid-right {
-      z-index: 17;
-      transform: translate3d(-14%, 4px, 0) rotate(14deg);
-      transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1) 60ms, box-shadow 260ms ease;
-    }
-    .vault-polaroid-center {
-      z-index: 20;
-      transform: translate3d(-52%, -2px, 0) rotate(-6deg);
-      transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms, box-shadow 260ms ease;
-    }
-    .vault-card-active:hover .vault-polaroid-back,
-    .vault-card-active:focus-visible .vault-polaroid-back {
-      transform: translate3d(-66%, -28px, 0) rotate(15deg);
-    }
-    .vault-card-active:hover .vault-polaroid-left,
-    .vault-card-active:focus-visible .vault-polaroid-left {
-      transform: translate3d(-92%, -12px, 0) rotate(-17deg);
-      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.84);
-    }
-    .vault-card-active:hover .vault-polaroid-right,
-    .vault-card-active:focus-visible .vault-polaroid-right {
-      transform: translate3d(-6%, -10px, 0) rotate(18deg);
-      box-shadow: 0 14px 26px rgba(0, 0, 0, 0.84);
-    }
-    .vault-card-active:hover .vault-polaroid-center,
-    .vault-card-active:focus-visible .vault-polaroid-center {
-      transform: translate3d(-52%, -18px, 0) rotate(-4deg);
-      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.88);
-    }
-    .vault-xyz-plate {
-      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .vault-card-active:hover .vault-xyz-plate,
-    .vault-card-active:focus-visible .vault-xyz-plate {
-      transform: translateX(-50%) translateY(-2px) scale(1.03);
-    }
+
+    /* Exact Unique Count Fanning (Zero Duplicated Polaroids) */
+    .vault-fan-1.vault-slot-0 { z-index: 22; transform: translate3d(-50%, 0, 0) rotate(-3deg); }
+    .vault-card-active:hover .vault-fan-1.vault-slot-0,
+    .vault-card-active:focus-visible .vault-fan-1.vault-slot-0 { transform: translate3d(-50%, -14px, 0) rotate(0deg); }
+
+    .vault-fan-2.vault-slot-0 { z-index: 22; transform: translate3d(-72%, -2px, 0) rotate(-11deg); }
+    .vault-fan-2.vault-slot-1 { z-index: 21; transform: translate3d(-28%, 0, 0) rotate(10deg); }
+    .vault-card-active:hover .vault-fan-2.vault-slot-0,
+    .vault-card-active:focus-visible .vault-fan-2.vault-slot-0 { transform: translate3d(-80%, -14px, 0) rotate(-15deg); }
+    .vault-card-active:hover .vault-fan-2.vault-slot-1,
+    .vault-card-active:focus-visible .vault-fan-2.vault-slot-1 { transform: translate3d(-20%, -12px, 0) rotate(14deg); }
+
+    .vault-fan-3.vault-slot-0 { z-index: 23; transform: translate3d(-50%, -4px, 0) rotate(-2deg); }
+    .vault-fan-3.vault-slot-1 { z-index: 21; transform: translate3d(-84%, 2px, 0) rotate(-14deg); }
+    .vault-fan-3.vault-slot-2 { z-index: 22; transform: translate3d(-16%, 2px, 0) rotate(13deg); }
+    .vault-card-active:hover .vault-fan-3.vault-slot-0,
+    .vault-card-active:focus-visible .vault-fan-3.vault-slot-0 { transform: translate3d(-50%, -18px, 0) rotate(0deg); }
+    .vault-card-active:hover .vault-fan-3.vault-slot-1,
+    .vault-card-active:focus-visible .vault-fan-3.vault-slot-1 { transform: translate3d(-94%, -10px, 0) rotate(-18deg); }
+    .vault-card-active:hover .vault-fan-3.vault-slot-2,
+    .vault-card-active:focus-visible .vault-fan-3.vault-slot-2 { transform: translate3d(-6%, -10px, 0) rotate(17deg); }
+
+    .vault-fan-4.vault-slot-0 { z-index: 24; transform: translate3d(-60%, -6px, 0) rotate(-6deg); }
+    .vault-fan-4.vault-slot-1 { z-index: 22; transform: translate3d(-90%, 2px, 0) rotate(-16deg); }
+    .vault-fan-4.vault-slot-2 { z-index: 23; transform: translate3d(-34%, -2px, 0) rotate(5deg); }
+    .vault-fan-4.vault-slot-3 { z-index: 21; transform: translate3d(-10%, 4px, 0) rotate(16deg); }
+    .vault-card-active:hover .vault-fan-4.vault-slot-0,
+    .vault-card-active:focus-visible .vault-fan-4.vault-slot-0 { transform: translate3d(-64%, -18px, 0) rotate(-8deg); }
+    .vault-card-active:hover .vault-fan-4.vault-slot-1,
+    .vault-card-active:focus-visible .vault-fan-4.vault-slot-1 { transform: translate3d(-98%, -10px, 0) rotate(-20deg); }
+    .vault-card-active:hover .vault-fan-4.vault-slot-2,
+    .vault-card-active:focus-visible .vault-fan-4.vault-slot-2 { transform: translate3d(-30%, -15px, 0) rotate(7deg); }
+    .vault-card-active:hover .vault-fan-4.vault-slot-3,
+    .vault-card-active:focus-visible .vault-fan-4.vault-slot-3 { transform: translate3d(-2%, -8px, 0) rotate(20deg); }
+
     .vault-arrow-btn {
       background: transparent;
       border: none;
       transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 150ms ease;
     }
-    .vault-arrow-btn-prev:hover {
-      transform: translateX(-4px);
-    }
-    .vault-arrow-btn-next:hover {
-      transform: translateX(4px);
-    }
-    .vault-arrow-btn:active {
-      transform: scale(0.94);
-    }
+    .vault-arrow-btn-prev:hover { transform: translateX(-4px); }
+    .vault-arrow-btn-next:hover { transform: translateX(4px); }
+    .vault-arrow-btn:active { transform: scale(0.94); }
 
     /* ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER (#questSlotCasinoModal) ==================== */
     @keyframes leverPullAndRebound {
@@ -2338,10 +2335,10 @@
     <!-- ==================== TAB 4: SPATIAL RECON DOSSIER ARCHIVE (FLOW CONCEPT 4) ==================== -->
     <section id="view-gallery" class="hidden flex flex-col gap-3 pt-4">
 
-      <!-- REALM ALBUM VAULT: REFERENCE-EXACT ARCADE SHULKER STAGE -->
-      <div id="archiveVaultStage" class="vault-chamber relative border-2 border-[#23252C] rounded-none px-3 sm:px-6 pt-3 pb-6 overflow-hidden select-none mt-2">
+      <!-- REALM ALBUM VAULT: SHARP STEPPED-VOXEL SHULKER STAGE & ALL-PHOTOS GRID -->
+      <div id="archiveVaultStage" class="vault-chamber book-grid-bg relative border-2 border-[#23252C] rounded-none px-3 sm:px-6 pt-3 pb-6 overflow-hidden select-none mt-2">
 
-        <!-- Bottom-Left & Bottom-Right Stepped Amber Corner Flourishes (Reference Exact) -->
+        <!-- Bottom-Left & Bottom-Right Stepped Amber Corner Flourishes -->
         <svg class="pointer-events-none absolute bottom-2 left-2 w-6 h-6" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
           <path d="M2 8 H6 V18 H16 V22 H2 Z" fill="#A16E24"/>
           <rect x="8" y="12" width="4" height="4" fill="#A16E24"/>
@@ -2351,10 +2348,10 @@
           <rect x="8" y="12" width="4" height="4" fill="#A16E24"/>
         </svg>
 
-        <!-- TOP ARCADE BAR: < BACK TO LOBBY [ESC] | REALM ALBUM VAULT | [05 ONLINE] + LOG -->
-        <div class="relative z-20 flex flex-wrap items-start justify-between gap-3 pb-4">
+        <!-- TOP ARCADE BAR: < BACK TO LOBBY [ESC] | REALM ALBUM VAULT | VAULT/ALL PHOTOS + ADD PHOTO -->
+        <div class="relative z-20 flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-white/10">
           <!-- Top-Left Recessed Back Notch -->
-          <button type="button" onclick="switchTab('mission')"
+          <button type="button" onclick="switchTab('shared')"
             class="flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] hover:border-[#F59E0B] font-mc-ten text-xs tracking-wider uppercase text-[#B8BCC4] hover:text-white rounded-none cursor-pointer transition-colors">
             <span class="text-[#9CA3AF]">&larr;</span>
             <span>BACK TO LOBBY <span class="text-[#F59E0B]">[ESC]</span></span>
@@ -2363,7 +2360,7 @@
           <!-- Center Monumental Arcade Title -->
           <div class="text-center mx-auto order-3 sm:order-2 w-full sm:w-auto">
             <h2 class="font-mc-ten text-3xl sm:text-4xl lg:text-[42px] leading-none uppercase tracking-wider text-[#F59E0B]"
-              style="text-shadow: 3px 3px 0 #09090A, 0 0 22px rgba(245, 158, 11, 0.28);">
+              style="text-shadow: 3px 3px 0 #09090A;">
               REALM ALBUM VAULT
             </h2>
             <div class="font-mc-ten text-xs sm:text-sm uppercase tracking-[0.16em] text-[#4ADE80] mt-1">
@@ -2371,60 +2368,71 @@
             </div>
           </div>
 
-          <!-- Top-Right Online Status + Upload Button -->
-          <div class="flex items-center gap-2 order-2 sm:order-3">
+          <!-- Top-Right View Toggle + Upload Button + Photo Count -->
+          <div class="flex flex-wrap items-center gap-2 order-2 sm:order-3">
+            <div class="flex items-center border border-[#2A2D36] bg-[#0B0C10] p-0.5 font-mc-ten text-[11px] uppercase tracking-wider">
+              <button type="button" id="archiveModeBtn-carousel" onclick="setArchiveViewMode('carousel')"
+                class="px-2.5 py-1 bg-[#3C8527] text-white rounded-none cursor-pointer transition-colors">VAULT</button>
+              <button type="button" id="archiveModeBtn-grid" onclick="setArchiveViewMode('grid')"
+                class="px-2.5 py-1 text-[#9CA3AF] hover:text-white rounded-none cursor-pointer transition-colors">ALL PHOTOS</button>
+            </div>
             <button type="button" onclick="openArchiveUploadModal()"
               class="px-2.5 py-1.5 bg-[#121318] border border-[#4ADE80]/60 hover:border-[#E2FD52] hover:bg-[#192316] font-mc-ten text-[11px] uppercase tracking-wider text-[#E2FD52] rounded-none cursor-pointer transition-colors">
               + ADD PHOTO
             </button>
             <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#121318] border border-[#2A2D36] font-mc-ten text-xs uppercase tracking-wider text-[#B8BCC4] tabular-nums">
               <span id="archiveStatsBadge">[07 PHOTOS]</span>
-              <span class="text-[#6B7280]">&#9881;</span>
             </div>
           </div>
         </div>
 
-        <!-- MAIN CAROUSEL ROW: PREV [A] | 3-CARD ISOMETRIC SHULKER STAGE | [D] NEXT -->
-        <div class="relative z-20 flex items-center justify-between gap-2 sm:gap-5 mt-2">
-          <!-- Floating Left Pixel Arrow -->
-          <button type="button" onclick="stepVaultCarousel(-1)" aria-label="Previous Shulker Album"
-            class="vault-arrow-btn vault-arrow-btn-prev shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
-            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block" />
-            <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
-              PREV <span class="text-[#F59E0B]">[A]</span>
-            </span>
-          </button>
+        <!-- VIEW 1: 3-SLOT ISOMETRIC SHULKER CAROUSEL -->
+        <div id="archiveCarouselWrap" class="relative z-20 pt-3">
+          <!-- MAIN CAROUSEL ROW: PREV [A] | 3-CARD ISOMETRIC SHULKER STAGE | [D] NEXT -->
+          <div class="flex items-center justify-between gap-2 sm:gap-5">
+            <!-- Floating Left Pixel Arrow -->
+            <button type="button" onclick="stepVaultCarousel(-1)" aria-label="Previous Shulker Album"
+              class="vault-arrow-btn vault-arrow-btn-prev shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
+              <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block" />
+              <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
+                PREV <span class="text-[#F59E0B]">[A]</span>
+              </span>
+            </button>
 
-          <!-- 3-Slot Isometric Shulker Stage ([Prev] | [Active Center] | [Next]) -->
-          <div id="archiveVaultCarouselTrack" class="flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.16fr)_minmax(0,0.88fr)] items-center gap-4 lg:gap-6 py-3">
+            <!-- 3-Slot Isometric Shulker Stage ([Prev] | [Active Center] | [Next]) -->
+            <div id="archiveVaultCarouselTrack" class="flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.16fr)_minmax(0,0.88fr)] items-center gap-4 lg:gap-6 py-2">
+            </div>
+
+            <!-- Floating Right Pixel Arrow -->
+            <button type="button" onclick="stepVaultCarousel(1)" aria-label="Next Shulker Album"
+              class="vault-arrow-btn vault-arrow-btn-next shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
+              <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block scale-x-[-1]" />
+              <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
+                <span class="text-[#F59E0B]">[D]</span> NEXT
+              </span>
+            </button>
           </div>
 
-          <!-- Floating Right Pixel Arrow -->
-          <button type="button" onclick="stepVaultCarousel(1)" aria-label="Next Shulker Album"
-            class="vault-arrow-btn vault-arrow-btn-next shrink-0 flex flex-col items-center justify-center gap-1.5 px-1 sm:px-2 py-4 cursor-pointer">
-            <img src="/assets/vault-kit/pixel-arrow-btn.svg" alt="" class="w-9 h-10 sm:w-11 sm:h-12 pixel-art block scale-x-[-1]" />
-            <span class="font-mc-ten text-[11px] sm:text-xs tracking-wider uppercase text-[#B8BCC4] whitespace-nowrap">
-              <span class="text-[#F59E0B]">[D]</span> NEXT
-            </span>
-          </button>
+          <!-- BOTTOM PAGINATION DOTS + ACTIVE ALBUM FOOTER -->
+          <div class="mt-4 flex flex-col items-center justify-center gap-3">
+            <div id="vaultPaginationDots" class="flex items-center justify-center gap-2.5"></div>
+            <div id="vaultActiveFooter" class="w-full max-w-2xl bg-[#121318] border border-white/15 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 rounded-none"></div>
+          </div>
         </div>
 
-        <!-- BOTTOM CENTERED PAGINATION DOTS + [ENTER] SELECT ALBUM -->
-        <div class="relative z-20 mt-5 flex flex-col items-center justify-center gap-3">
-          <div id="vaultPaginationDots" class="flex items-center justify-center gap-2.5"></div>
-          <button type="button" onclick="openActiveVaultAlbum()"
-            class="font-mc-ten text-sm sm:text-base uppercase tracking-[0.12em] text-[#D0D1D4] hover:text-white cursor-pointer transition-colors">
-            <span class="text-[#F59E0B]">[ENTER]</span> SELECT ALBUM
-          </button>
+        <!-- VIEW 2: FILTERABLE ALL-PHOTOS GALLERY GRID -->
+        <div id="archiveGridWrap" class="hidden relative z-20 pt-4 flex flex-col gap-3">
+          <div id="archiveGridFilterBar" class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-white/10"></div>
+          <div id="archiveGridCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
       </div>
 
-      <!-- DOSSIER LIGHTBOX INSPECTOR MODAL (Sharp 0px Ore UI + Scale/Opacity Entrance) -->
+      <!-- DOSSIER LIGHTBOX INSPECTOR MODAL (Sharp 0px Ore UI) -->
       <div id="archiveLightboxBackdrop" onclick="if(event.target===this) closeArchiveLightbox()"
         class="hidden pointer-events-none fixed inset-0 z-50 bg-[#09090A]/90 flex items-center justify-center p-3 sm:p-6">
         <div id="archiveLightboxPanel"
           class="w-full max-w-4xl bg-[#18181A] border-2 border-[#E2FD52] rounded-none flex flex-col overflow-hidden"
-          style="box-shadow: 0 0 24px rgba(226, 253, 82, 0.22), inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
+          style="box-shadow: inset 2px 2px 0 #2E2F33, inset -2px -2px 0 #09090A;">
           <!-- Lightbox Top Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#09090A] border-b border-white/15">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -2444,6 +2452,10 @@
               <button type="button" id="lightboxJumpRadarBtn" onclick="jumpFromLightboxToRadar()"
                 class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono font-bold uppercase rounded-none cursor-pointer">
                 <span>🧭 SHOW ON MAP</span>
+              </button>
+              <button type="button" id="lightboxDeleteBtn" onclick="deleteCurrentArchivePhoto()" title="Delete Photo from Archive"
+                class="ore-btn px-2.5 py-1.5 text-xs font-mono text-[#9CA3AF] hover:text-danger rounded-none cursor-pointer">
+                DELETE ✕
               </button>
               <button type="button" onclick="closeArchiveLightbox()"
                 class="ore-btn px-2.5 py-1.5 text-xs font-mono text-white/80 hover:text-white rounded-none cursor-pointer">
@@ -2573,8 +2585,8 @@
     <section id="view-ops" class="hidden flex flex-col gap-4">
 
       <!-- Operator Back-End Header Banner -->
-      <div class="xb-panel p-5 flex flex-col gap-4">
-        <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="xb-panel p-5 flex flex-col gap-4 rounded-none">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex items-start gap-3.5">
             <div class="ore-slot p-2.5 flex items-center justify-center shrink-0">
               <img src="/assets/anvil.png" alt="Operator Console" class="w-11 h-11 pixel-art object-contain" />
@@ -2582,15 +2594,15 @@
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">Realm Admins Only</span>
-                <span class="font-mono text-[11px] uppercase tracking-wider text-warning">REALM MANAGEMENT &amp; TOOLS</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#E2FD52]">BUILD v1.1.0 · BEDROCK 1.26.66 · 10-PLAYER REALM</span>
               </div>
               <h2 class="font-mc-ten text-2xl text-white uppercase mt-1">Realm Admin Panel</h2>
               <p class="text-xs text-[#A0A0A0] mt-1 max-w-3xl leading-relaxed">
-                Workspace for <strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong> to manage Realm Add-Ons (<code class="text-white">.mcpack</code>), check PC auto-sync status, create player claim codes, and manage member roles.
+                Workspace for <strong>DOMSWOOZ</strong> &amp; <strong>ChibiZANIMUS</strong> to manage Realm Add-Ons (<code class="text-white">.mcpack / .mcaddon</code>), monitor live PC ContentLog GPS + Backpacker sync, issue player claim codes, and manage member roles.
               </p>
             </div>
           </div>
-          <div class="ore-slot px-4 py-3 text-right shrink-0">
+          <div class="ore-slot px-4 py-3 text-left md:text-right shrink-0">
             <span class="block font-mono text-[10px] uppercase text-[#8E8E8E]">SIGNED IN AS</span>
             <span id="opsClearanceBadge" class="font-mc-ten text-lg text-[#6BC349] uppercase">ADMIN: DOMSWOOZ</span>
           </div>
@@ -2638,108 +2650,215 @@
           </div>
         </nav>
 
-        <!-- OPS SUB-PAGE 1: /ops/addons (Resource Pack .mcpack + Player & Operator Guides) -->
-        <div id="ops-subpage-addons" class="flex flex-col gap-4">
+        <!-- OPS SUB-PAGE 1: /ops/addons (Balanced 2-Column Add-Ons, Live Telemetry & Guides Deck) -->
+        <div id="ops-subpage-addons" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-          <!-- 1. Realm Behavior Pack (.MCPACK) & Script API Deployment -->
-          <div class="book-frame-callout book-grid-bg rounded-none overflow-hidden">
-            <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">1. Realm Add-On &amp; Resource Pack (.MCPACK)</span>
+          <!-- LEFT 7 COLS: Active v1.1.0 Live GPS Suite + Achievement-Safe RP Option -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- Card 1: Full Live Crew GPS + Ultimate Backpacker Behavior Pack Suite (v1.1.0) -->
+            <div class="book-frame-callout book-grid-bg rounded-none overflow-hidden">
+              <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-[#E2FD52] font-bold">1. Live GPS + Backpacker Suite (.MCADDON / .MCPACK)</span>
+                </div>
+                <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">v1.1.0 READY</span>
               </div>
-              <span class="bg-[#107C10] px-1.5 py-0.5 border border-white/20 font-mojangles text-[10px] text-white">v1.0.0 READY</span>
-            </div>
-            <div class="p-4 flex flex-col gap-3 text-xs">
-              <p class="text-[#A0A0A0] leading-relaxed">
-                <strong>100% Xbox Live Achievement-Safe Setup (Recommended):</strong> Attach <strong>only the Resource Pack (<code class="text-[#6BC349]">chibi-ultimate-backpacker-rp.mcpack</code>)</strong> to your Survival Realm! In Minecraft Bedrock, <strong>Resource Packs NEVER disable Xbox Live Achievements</strong>, while still giving every player on Xbox, PlayStation, Switch, Mobile, or PC our custom <strong>Stepped-Voxel Ore UI × SWOOZ</strong> achievement toast popups in chat (<code class="text-white">!ubc1</code>..<code class="text-white">!ubc5</code>, <code class="text-white">!ubcmax</code>, or pasting any <code class="text-[#6BC349]">BP1-..</code> code)!
-              </p>
-              <div class="ore-slot p-3 flex flex-col gap-2 font-mono text-[11px] text-[#E0E0E0]">
-                <div>1. Click <strong>Download Resource Pack (.MCPACK · Xbox Achievements ON)</strong> below.</div>
-                <div>2. In Minecraft → <strong>CHIBI~Zone Realm Settings (Pencil Icon) → Edit World → Resource Packs</strong> → Activate <strong>CHIBI~Zone: Ultimate Backpacker RP</strong> (leave <em>Behavior Packs</em> empty so Xbox Achievements stay 100% ON!).</div>
-                <div>3. Type <code class="text-[#6BC349]">!ubc1</code>..<code class="text-[#6BC349]">!ubc5</code> or <code class="text-[#6BC349]">!ubcmax</code> (or paste a signed <code class="text-white">BP1-...</code> claim code from Roster &amp; Oaths) in normal Survival chat to trigger the custom achievement banner for everyone online!</div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <a href="/downloads/chibi-ultimate-backpacker-rp.mcpack" download="chibi-ultimate-backpacker-rp.mcpack"
-                  onclick="playUiSound('levelup'); showToast('Downloading Xbox-Achievement-Safe Resource Pack (chibi-ultimate-backpacker-rp.mcpack)');"
-                  class="ore-btn ore-btn-primary py-2.5 px-3 text-center no-underline">
-                  <span class="font-mc-ten text-xs uppercase text-white">Resource Pack (Achievements ON ✓)</span>
-                  <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
-                </a>
-                <button type="button" onclick="openBedrockScriptModal()" class="ore-btn ore-btn-stone py-2.5 px-3 font-semibold">
-                  <span class="font-sans text-xs uppercase tracking-tight">Inspect UI &amp; Add-On Source</span>
-                  <img src="/assets/xbox-btn-y.svg" alt="Y" class="xb-glyph" />
-                </button>
-              </div>
-              <div class="ore-slot p-3 flex flex-col gap-2 font-mono text-[11px] text-[#E0E0E0] border-t border-white/10 mt-1">
-                <div class="text-[#E2FD52] font-bold uppercase">Live Automatic Crew GPS + Backpacker Behavior Pack (v1.1)</div>
-                <p class="text-[#A0A0A0] leading-relaxed">
-                  For live 3-second crew radar blips (X / Y / Z / Dimension / Heading) with zero manual typing, install the Behavior Pack or Full Suite below alongside <code class="text-[#6BC349]">node server.js</code>. Keeps the world 100% Survival (no cheats), though Bedrock Behavior Packs turn off Xbox Achievements.
+              <div class="p-4 flex flex-col gap-3 text-xs">
+                <p class="text-[#C5D8E2] leading-relaxed">
+                  <strong>Recommended for Full Live Radar &amp; Auto-Tracking:</strong> Runs on stable <code class="text-[#6BC349]">@minecraft/server 1.14.0</code> (100% Survival — zero cheats/commands needed). Every 3 seconds it emits live crew <strong>X / Y / Z / Dimension / Heading</strong> radar packets (<code class="text-white">[CHIBI_GPS_SYNC]</code>) alongside 5-tier container progress (<code class="text-white">[CHIBI_BACKPACK_SYNC]</code>). <span class="text-[#A0A0A0]">Note: Bedrock Behavior Packs disable Xbox Achievements on the world.</span>
                 </p>
+                <div class="ore-slot p-3 flex flex-col gap-1.5 font-mono text-[11px] text-[#E0E0E0]">
+                  <div><span class="text-[#6BC349] font-bold">1.</span> Download <strong>Full BP + RP Suite (.MCADDON)</strong> (or Behavior Pack v1.1 only) below and double-click to import into Minecraft Bedrock.</div>
+                  <div><span class="text-[#6BC349] font-bold">2.</span> In Realm Settings → <strong>Behavior Packs &amp; Resource Packs</strong>, activate both <strong>CHIBI~Zone: Live GPS &amp; Ultimate Backpacker (v1.1)</strong> packs.</div>
+                  <div><span class="text-[#6BC349] font-bold">3.</span> Run <code class="text-[#E2FD52]">node server.js</code> on PC — it automatically tails <code class="text-white">%APPDATA%\Minecraft Bedrock\logs\ContentLog*.txt</code> and updates the World Map every ~2.5s.</div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  <a href="/downloads/chibi-ultimate-backpacker-bp.mcpack" download="chibi-ultimate-backpacker-bp.mcpack"
-                    onclick="playUiSound('levelup'); showToast('Downloading Live GPS + Backpacker Behavior Pack (.mcpack)');"
-                    class="ore-btn py-2 px-3 text-center no-underline">
-                    <span class="font-mono text-[11px] font-semibold uppercase text-[#6BC349]">Live GPS + BP (.MCPACK v1.1)</span>
-                  </a>
                   <a href="/downloads/chibi-ultimate-backpacker-suite.mcaddon" download="chibi-ultimate-backpacker-suite.mcaddon"
-                    onclick="playUiSound('levelup'); showToast('Downloading Full Realm Add-On Suite (.mcaddon)');"
-                    class="ore-btn py-2 px-3 text-center no-underline">
-                    <span class="font-mono text-[11px] font-semibold uppercase text-[#E2FD52]">Full BP + RP Suite (.MCADDON)</span>
+                    onclick="playUiSound('levelup'); showToast('Downloading Full Realm Add-On Suite (.mcaddon v1.1)');"
+                    class="ore-btn ore-btn-primary py-2.5 px-3 text-center no-underline">
+                    <span class="font-mc-ten text-xs uppercase text-white">Full BP + RP Suite (.MCADDON)</span>
+                    <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
+                  </a>
+                  <a href="/downloads/chibi-ultimate-backpacker-bp.mcpack" download="chibi-ultimate-backpacker-bp.mcpack"
+                    onclick="playUiSound('levelup'); showToast('Downloading Live GPS + Backpacker Behavior Pack (.mcpack v1.1)');"
+                    class="ore-btn ore-btn-stone py-2.5 px-3 text-center no-underline font-semibold">
+                    <span class="font-sans text-xs uppercase tracking-tight">Live GPS Behavior Pack (.MCPACK v1.1)</span>
+                    <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
                   </a>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-white/10 mt-1">
-                <a href="/downloads/CHIBI_SWOOZ_OreUI_System_Guide.html" target="_blank"
-                  onclick="playUiSound('coin'); showToast('Opening Horizontal Left/Right Guide Deck!');"
-                  class="ore-btn py-2 px-3 text-center no-underline">
-                  <span class="font-mono text-[11px] font-semibold uppercase text-[#6BC349]">Open Guide (Left ↔ Right Scroll)</span>
-                </a>
-                <a href="/downloads/CHIBI_SWOOZ_OreUI_System_Spec.pdf#view=Fit" download="CHIBI_SWOOZ_OreUI_System_Spec.pdf"
-                  onclick="playUiSound('click'); showToast('Downloading 6-Page System Guide (.PDF)!');"
-                  class="ore-btn py-2 px-3 text-center no-underline">
-                  <span class="font-mono text-[11px] font-semibold uppercase text-[#E0E0E0]">Download 6-Page Guide (.PDF)</span>
-                </a>
+            </div>
+
+            <!-- Card 2: Achievement-Safe Resource Pack Only -->
+            <div class="xb-panel rounded-none overflow-hidden">
+              <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <img src="/assets/enchanted-book.png" alt="" class="w-4 h-4 pixel-art" />
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">2. Vanilla Resource Pack Only (Achievements ON ✓)</span>
+                </div>
+                <span class="px-2 py-0.5 border border-[#6BC349]/50 bg-[#142014] font-mojangles text-[10px] text-[#6BC349]">v1.0.0 SAFE</span>
+              </div>
+              <div class="p-4 flex flex-col gap-3 text-xs">
+                <p class="text-[#A0A0A0] leading-relaxed">
+                  Want strict <strong>Xbox Achievements ON</strong> instead? Attach <strong>only the Resource Pack</strong> (<code class="text-white">chibi-ultimate-backpacker-rp.mcpack</code>) with Behavior Packs empty — players trigger Stepped-Voxel Ore UI achievement banners via chat (<code class="text-[#6BC349]">!ubc1</code>..<code class="text-[#6BC349]">!ubc5</code>, <code class="text-[#6BC349]">!ubcmax</code>, or signed <code class="text-white">BP1-...</code> codes).
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <a href="/downloads/chibi-ultimate-backpacker-rp.mcpack" download="chibi-ultimate-backpacker-rp.mcpack"
+                    onclick="playUiSound('levelup'); showToast('Downloading Achievement-Safe Resource Pack (.mcpack)');"
+                    class="ore-btn py-2 px-3 text-center no-underline">
+                    <span class="font-mono text-[11px] font-semibold uppercase text-[#6BC349]">Resource Pack (Achievements ON ✓)</span>
+                  </a>
+                  <button type="button" onclick="openBedrockScriptModal()" class="ore-btn ore-btn-stone py-2 px-3 font-semibold">
+                    <span class="font-sans text-xs uppercase tracking-tight">Inspect Live v1.1 Script Source</span>
+                    <img src="/assets/xbox-btn-y.svg" alt="Y" class="xb-glyph" />
+                  </button>
+                </div>
               </div>
             </div>
+
           </div>
 
+          <!-- RIGHT 5 COLS: Live Realm Build Telemetry + Map Exporter & Docs -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- Card 3: Live Realm Build & Telemetry Status -->
+            <div class="xb-panel rounded-none overflow-hidden">
+              <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-[#EDEBE4]">3. Live Realm Build &amp; Map Specs</span>
+                </div>
+                <span id="opsAddonGpsStatusBadge" class="px-2 py-0.5 text-[10px] font-mojangles uppercase border border-white/15 bg-[#0A0A0C] text-[#9CA3AF]">STANDBY</span>
+              </div>
+              <div class="p-4 flex flex-col gap-2.5 text-xs font-mono">
+                <div class="ore-slot p-2.5 flex items-center justify-between gap-2">
+                  <span class="text-[#8E8E8E] uppercase text-[10px]">PACK SCRIPT API</span>
+                  <span class="text-[#6BC349] font-bold">v1.1.0 (@minecraft/server 1.14.0)</span>
+                </div>
+                <div class="ore-slot p-2.5 flex items-center justify-between gap-2">
+                  <span class="text-[#8E8E8E] uppercase text-[10px]">BEDROCK WORLD</span>
+                  <span class="text-[#EDEBE4] tabular-nums">v1.26.66 · 10-Player Cap</span>
+                </div>
+                <div class="ore-slot p-2.5 flex items-center justify-between gap-2">
+                  <span class="text-[#8E8E8E] uppercase text-[10px]">REALM SEED</span>
+                  <button type="button" onclick="copyCoords('-8548472298884914117')" class="text-[#E2FD52] hover:underline tabular-nums cursor-pointer" title="Click to copy seed">-8548472298884914117 ⧉</button>
+                </div>
+                <div class="ore-slot p-2.5 flex items-center justify-between gap-2">
+                  <span class="text-[#8E8E8E] uppercase text-[10px]">MAP EXPORT</span>
+                  <span class="text-[#38BDF8] tabular-nums">2560×2560 (5 WebP Layers)</span>
+                </div>
+                <div class="ore-slot p-2.5 flex items-center justify-between gap-2">
+                  <span class="text-[#8E8E8E] uppercase text-[10px]">LIVE BOARD DATA</span>
+                  <span id="opsAddonCountsSummary" class="text-[#EDEBE4] tabular-nums">Loading...</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button type="button" onclick="switchTab('gps')" class="ore-btn ore-btn-primary py-2 px-3 text-[11px] font-mono uppercase">
+                    <span>Open World Map ↗</span>
+                  </button>
+                  <button type="button" onclick="navigateToOpsSubPage(event, 'sync')" class="ore-btn py-2 px-3 text-[11px] font-mono uppercase">
+                    <span>Sync Diagnostics →</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Operator Guides, Map Refresh & Deploy Quick Reference -->
+            <div class="xb-panel rounded-none overflow-hidden">
+              <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <img src="/assets/recipe-book.png" alt="" class="w-4 h-4 pixel-art" />
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">4. Operator Guides &amp; Commands</span>
+                </div>
+                <span class="font-mojangles text-[10px] text-[#E2FD52]">DOCS &amp; CLI</span>
+              </div>
+              <div class="p-4 flex flex-col gap-2.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <a href="/downloads/CHIBI_SWOOZ_OreUI_System_Guide.html" target="_blank"
+                    onclick="playUiSound('coin'); showToast('Opening Horizontal Left/Right Guide Deck!');"
+                    class="ore-btn py-2 px-3 text-center no-underline">
+                    <span class="font-mono text-[11px] font-semibold uppercase text-[#6BC349]">Guide Deck (HTML)</span>
+                  </a>
+                  <a href="/downloads/CHIBI_SWOOZ_OreUI_System_Spec.pdf#view=Fit" download="CHIBI_SWOOZ_OreUI_System_Spec.pdf"
+                    onclick="playUiSound('click'); showToast('Downloading 6-Page System Guide (.PDF)!');"
+                    class="ore-btn py-2 px-3 text-center no-underline">
+                    <span class="font-mono text-[11px] font-semibold uppercase text-[#E0E0E0]">6-Page Spec (.PDF)</span>
+                  </a>
+                </div>
+                <div class="ore-slot p-3 font-mono text-[10px] text-[#A0A0A0] flex flex-col gap-1.5 leading-relaxed">
+                  <div class="text-[#EDEBE4] font-bold uppercase">Refresh World Map After Exploring:</div>
+                  <div>Run <code class="text-[#6BC349]">export-realm-maps.bat</code> against a fresh Bedrock backup to regenerate all 5 <code class="text-white">2560×2560</code> WebP map layers.</div>
+                  <div class="text-[#EDEBE4] font-bold uppercase pt-1">Publish Local Commits to Vercel:</div>
+                  <code class="text-[#E2FD52] select-all break-all">git push origin HEAD:main HEAD:chibi-zone-realm</code>
+                </div>
+              </div>
+            </div>
+
+          </div>
         </div>
 
-        <!-- OPS SUB-PAGE 2: /ops/sync (PC ContentLog Watcher & Webhook Diagnostics) -->
-        <div id="ops-subpage-sync" class="hidden flex flex-col gap-4">
+        <!-- OPS SUB-PAGE 2: /ops/sync (2-Column PC ContentLog Watcher, Live GPS API & Cloud Relay) -->
+        <div id="ops-subpage-sync" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-          <!-- 2. Bridge #1: Local PC ContentLog Auto-Watcher & Webhook Simulator -->
-          <div class="book-frame-callout book-grid-bg rounded-none overflow-hidden">
+          <!-- LEFT 7 COLS: Local PC ContentLog Auto-Watcher + Webhook Simulators -->
+          <div class="lg:col-span-7 book-frame-callout book-grid-bg rounded-none overflow-hidden">
             <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <img src="/assets/conduit-128.png" alt="" class="w-4 h-4 object-contain" />
-                <span class="font-mono text-[11px] uppercase tracking-wider text-[#A0A0A0]">2. PC Log Watcher &amp; Sync</span>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">PC ContentLog Watcher &amp; Live API Bridges</span>
               </div>
               <span class="font-mojangles text-[10px] text-[#6BC349]">POLLING: 2.5s</span>
             </div>
             <div class="p-4 flex flex-col gap-3 text-xs">
               <p class="text-[#A0A0A0] leading-relaxed">
-                While your desktop PC is running <code class="text-white">node server.js</code> and logged into the Realm, it tails <code class="text-white">%LOCALAPPDATA%\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\logs\ContentLog*.txt</code> for <code class="text-[#6BC349]">[CHIBI_BACKPACK_SYNC]</code> packets and updates player containers automatically.
+                While <code class="text-white">node server.js</code> runs on Windows, it incrementally byte-tails <code class="text-white">%APPDATA%\Minecraft Bedrock\logs\ContentLog*.txt</code> for both <code class="text-[#E2FD52]">[CHIBI_GPS_SYNC]</code> (live crew X/Y/Z/Dim/Yaw) and <code class="text-[#6BC349]">[CHIBI_BACKPACK_SYNC]</code> packets in real time.
               </p>
-              <div class="ore-slot p-3 flex flex-col gap-1.5 font-mono text-[11px]">
-                <div class="flex items-center justify-between">
-                  <span class="text-[#8E8E8E]">SYNC ADDRESS:</span>
+              <div class="ore-slot p-3 flex flex-col gap-2 font-mono text-[11px]">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[#8E8E8E]">LIVE GPS ENDPOINT:</span>
+                  <code class="text-[#E2FD52]">GET / POST /api/gps-sync</code>
+                </div>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[#8E8E8E]">GPS BRIDGE STATUS:</span>
+                  <span id="opsSyncGpsStatusLabel" class="text-[#6BC349] font-mojangles">READY</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 flex-wrap border-t border-white/10 pt-2">
+                  <span class="text-[#8E8E8E]">BACKPACKER ENDPOINT:</span>
                   <code class="text-white">POST /api/backpack-webhook</code>
                 </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-[#8E8E8E]">LAST UPDATE:</span>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[#8E8E8E]">LAST CONTAINER SYNC:</span>
                   <span id="opsLastBridgeEventLabel" class="text-[#6BC349] font-mojangles">READY</span>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button type="button" onclick="simulateLiveWebhookTrigger()" class="ore-btn ore-btn-primary py-2 px-3 text-xs font-mono uppercase">
-                  <span>Send Test Update</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="simulateLiveGpsPing()" class="ore-btn ore-btn-primary py-2 px-3 text-[11px] font-mono uppercase">
+                  <span>Test Live GPS Ping</span>
+                </button>
+                <button type="button" onclick="simulateLiveWebhookTrigger()" class="ore-btn py-2 px-3 text-[11px] font-mono uppercase">
+                  <span>Test Backpack Sync</span>
                   <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
                 </button>
-                <button type="button" onclick="generateSampleClaimCodeForActiveTier(); switchTab('backpack');" class="ore-btn py-2 px-3 text-xs font-mono uppercase">
-                  <span>Generate Sample Claim Code</span>
+                <button type="button" onclick="generateSampleClaimCodeForActiveTier(); switchTab('backpack');" class="ore-btn py-2 px-3 text-[11px] font-mono uppercase">
+                  <span>Claim Code</span>
                 </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT 5 COLS: Live Crew GPS Snapshot & Cloud Relay Config -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="xb-panel rounded-none overflow-hidden">
+              <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#EDEBE4]">Tracked Crew Positions</span>
+                <span class="font-mojangles text-[10px] text-[#6BC349]">LIVE RADAR FEED</span>
+              </div>
+              <div class="p-4 flex flex-col gap-3 text-xs">
+                <div id="opsSyncCrewBlipsList" class="flex flex-col gap-1.5 font-mono text-[11px]"></div>
+                <div class="ore-slot p-2.5 font-mono text-[10px] text-[#9CA3AF] leading-relaxed">
+                  <span class="text-[#E2FD52] font-bold">Optional Cloud Relay:</span> Start local server with <code class="text-white">CHIBI_CLOUD_GPS_RELAY=1 node server.js</code> to forward local ContentLog GPS packets up to Vercel <code class="text-[#6BC349]">/api/gps-sync</code> for remote friends.
+                </div>
               </div>
             </div>
           </div>
@@ -3173,13 +3292,13 @@
   </div>
   </div>
 
-  <!-- ==================== BEDROCK SCRIPT API (@minecraft/server) MODAL ==================== -->
+  <!-- ==================== BEDROCK SCRIPT API (@minecraft/server 1.14.0 v1.1.0) MODAL ==================== -->
   <div id="bedrockScriptModal" class="hidden pointer-events-none fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-    <div class="xb-panel max-w-2xl w-full overflow-hidden border-white/25">
+    <div class="xb-panel max-w-2xl w-full overflow-hidden border-white/25 rounded-none">
       <div class="p-3 border-b border-white/10 bg-[#141415] flex items-center justify-between">
         <div class="flex items-center gap-2">
           <img src="/assets/container-shulker.png" alt="" class="w-5 h-5 pixel-art" />
-          <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Bedrock Add-On Container Watcher</span>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-[#6BC349]">Bedrock v1.1.0 Live GPS &amp; Container Script</span>
         </div>
         <button onclick="closeBedrockScriptModal()" class="ore-btn px-2 py-1 text-xs font-mono">
           <span>CLOSE</span>
@@ -3188,63 +3307,63 @@
       </div>
       <div class="p-5 flex flex-col gap-4 max-h-[80vh] overflow-y-auto text-xs">
         <p class="text-[#A0A0A0] leading-relaxed">
-          Drop this script into a Bedrock Behavior Pack (<code class="text-white">scripts/main.js</code>) or Dedicated Server to automatically inspect any Barrel, Double Chest, Ender Chest, Shulker Box, or Hopper when a player interacts with it, fire the in-game <code class="text-[#6BC349]">/title @a title "ULTIMATE BACKPACKER"</code> celebration on every PC/Console/Mobile screen, and sync directly to <code class="text-white">/api/backpack-webhook</code>:
+          Packaged inside <code class="text-white">behavior_pack/chibi_ultimate_backpacker_bp/scripts/main.js</code> using stable <code class="text-[#6BC349]">@minecraft/server 1.14.0</code> (no Beta APIs or cheats). Broadcasts 3-second <code class="text-[#E2FD52]">[CHIBI_GPS_SYNC]</code> packets (saved to <code class="text-white">cz_last_gps_v1</code>) plus 5-tier <code class="text-[#6BC349]">[CHIBI_BACKPACK_SYNC]</code> container telemetry for <code class="text-white">server.js</code>:
         </p>
         <pre id="bedrockScriptCodeBlock" class="ore-slot p-3 font-mono text-[11px] text-[#E0E0E0] overflow-x-auto leading-relaxed select-all">import { world, system } from "@minecraft/server";
 
-const TRACKED_FOODS = new Set([
-  "minecraft:spider_eye", "minecraft:sweet_berries", "minecraft:cooked_salmon",
-  "minecraft:cooked_beef", "minecraft:golden_carrot", "minecraft:baked_potato",
-  "minecraft:bread", "minecraft:cooked_porkchop", "minecraft:golden_apple",
-  "minecraft:enchanted_golden_apple", "minecraft:dried_kelp"
-]);
+// 1. Live Crew GPS Radar Broadcaster (Every 60 ticks / 3 seconds)
+const lastGpsStateByPlayer = new Map();
+let lastGpsBroadcastAt = 0;
 
-world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
-  system.run(() =&gt; {
-    const inv = block.getComponent("minecraft:inventory")?.container;
-    if (!inv) return;
-    const totalSlots = inv.size; // 27 (Barrel/Shulker) or 54 (Double Chest) or 5 (Hopper)
-    let maxedFoodSlots = 0;
-    let totalFoodCount = 0;
-    let detectedFoodId = null;
+function normalizeDimensionName(dimId) {
+  const id = String(dimId || "minecraft:overworld").toLowerCase();
+  if (id.includes("nether")) return "Nether";
+  if (id.includes("end")) return "End";
+  return "Overworld";
+}
 
-    for (let i = 0; i &lt; totalSlots; i++) {
-      const item = inv.getItem(i);
-      if (item &amp;&amp; TRACKED_FOODS.has(item.typeId)) {
-        detectedFoodId = item.typeId;
-        totalFoodCount += item.amount;
-        if (item.amount === 64) maxedFoodSlots++;
-      }
+function broadcastLiveCrewGps(force = false) {
+  const allPlayers = world.getAllPlayers();
+  const now = Date.now();
+  const players = [];
+  let shouldEmit = Boolean(force) || (now - lastGpsBroadcastAt &gt;= 20000 &amp;&amp; allPlayers.length &gt; 0);
+
+  for (const p of allPlayers) {
+    const loc = p?.location;
+    if (!loc) continue;
+    const entry = {
+      name: p.name,
+      x: Math.round(loc.x),
+      y: Math.round(loc.y),
+      z: Math.round(loc.z),
+      dim: normalizeDimensionName(p.dimension?.id),
+      rotY: Math.round(p.getRotation?.().y || 0)
+    };
+    players.push(entry);
+    const prev = lastGpsStateByPlayer.get(p.name);
+    if (!prev || Math.hypot(entry.x - prev.x, entry.z - prev.z) &gt;= 2 || entry.dim !== prev.dim) {
+      shouldEmit = true;
     }
+  }
+  if (!shouldEmit) return;
+  lastGpsBroadcastAt = now;
+  lastGpsStateByPlayer.clear();
+  for (const e of players) lastGpsStateByPlayer.set(e.name, e);
+  console.warn("[CHIBI_GPS_SYNC]" + JSON.stringify({
+    type: "CHIBI_GPS_SYNC", players, online: players.map(p =&gt; p.name), timestamp: now
+  }));
+}
 
-    // Level 1 (Barrel 27x64), Level 2 (Double Chest 54x64), Level 4 (Shulker 27x64)
-    if ((totalSlots === 27 || totalSlots === 54) &amp;&amp; maxedFoodSlots === totalSlots) {
-      const tierCode = block.typeId.includes("barrel") ? "T1|BARREL VAULT COMPLETE"
-        : block.typeId.includes("shulker") ? "T4|SHULKER EXPEDITION COMPLETE"
-        : "T2|DOUBLE CHEST DEPOT COMPLETE";
-      const gs = block.typeId.includes("barrel") ? 150 : (block.typeId.includes("shulker") ? 200 : 250);
-      player.runCommandAsync(`title @a subtitle ${totalSlots}/${totalSlots} Stacks Synced • +${gs}G Earned`);
-      player.runCommandAsync(`title @a title SWOOZ_ACH|${tierCode}`);
-      player.runCommandAsync(`playsound random.levelup @a ~ ~ ~ 1 1.2`);
-    }
-
-    // Level 5 (Hopper / Dropper Automated Pipeline: 13+ food items moving through)
-    if ((block.typeId.includes("hopper") || block.typeId.includes("dropper")) &amp;&amp; totalFoodCount &gt;= 13) {
-      player.runCommandAsync(`title @a subtitle All 5 Container Levels Complete • +1,000 EM Earned`);
-      player.runCommandAsync(`title @a title SWOOZ_ACH|5OF5|ULTIMATE BACKPACKER (5/5)`);
-      player.runCommandAsync(`playsound ui.toast.challenge_complete @a`);
-    }
-  });
-});</pre>
-        <div class="flex items-center justify-between gap-3">
+system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
+// Full 620-line v1.1.0 script (incl. 5-level Backpacker + World Ledger) is bundled in the .mcpack / .mcaddon download.</pre>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
           <button onclick="copyBedrockScriptCode()" class="ore-btn ore-btn-primary px-4 py-2 font-mono uppercase">
-            <span>Copy Add-On Script</span>
+            <span>Copy v1.1 GPS Snippet</span>
             <img src="/assets/xbox-btn-a.svg" alt="A" class="xb-glyph" />
           </button>
-          <button onclick="simulateLiveWebhookTrigger()" class="ore-btn ore-btn-stone px-4 py-2 font-mono font-semibold uppercase">
-            <span>Test Live Sync</span>
-            <img src="/assets/xbox-btn-x.svg" alt="X" class="xb-glyph" />
-          </button>
+          <a href="/downloads/chibi-ultimate-backpacker-bp.mcpack" download="chibi-ultimate-backpacker-bp.mcpack" class="ore-btn ore-btn-stone px-4 py-2 font-mono font-semibold uppercase no-underline">
+            <span>Download Full .MCPACK (v1.1)</span>
+          </a>
         </div>
       </div>
     </div>
@@ -7305,7 +7424,8 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
 
     // ==================== SPATIAL RECON DOSSIER ALBUM SYSTEM (FLOW CONCEPT 4) ====================
     const archiveUiState = {
-      viewMode: 'holo', // 'holo' | 'grid'
+      viewMode: 'carousel', // 'carousel' | 'grid'
+      gridAlbumFilter: 'all',
       activeAlbumId: null,
       hoveredAlbumId: null,
       lightboxAlbumId: null,
@@ -7469,43 +7589,46 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         }
       }
       const txt = `${album.label || ''} ${album.category || ''}`.toLowerCase();
-      if (txt.includes('nether') || txt.includes('portal') || txt.includes('obsidian')) return SHULKER_VAULT_PALETTES.purple;
-      if (txt.includes('canal') || txt.includes('paddock') || txt.includes('rose') || txt.includes('farm') || txt.includes('build')) return SHULKER_VAULT_PALETTES.amber;
-      if (txt.includes('crew') || txt.includes('lore') || txt.includes('rescue') || txt.includes('expedition') || txt.includes('village')) return SHULKER_VAULT_PALETTES.emerald;
+      if (txt.includes('nether') || txt.includes('portal') || txt.includes('summit') || txt.includes('y=96') || txt.includes('vault')) return SHULKER_VAULT_PALETTES.purple;
+      if (txt.includes('paddock') || txt.includes('rescue') || txt.includes('farm') || txt.includes('zombie') || txt.includes('horse') || txt.includes('crew') || txt.includes('lore')) return SHULKER_VAULT_PALETTES.emerald;
+      if (txt.includes('rose') || txt.includes('citadel') || txt.includes('lava') || txt.includes('facade')) return SHULKER_VAULT_PALETTES.amber;
+      if (txt.includes('lagoon') || txt.includes('canal') || txt.includes('expedition') || txt.includes('village')) return SHULKER_VAULT_PALETTES.cyan;
       return SHULKER_VAULT_PALETTES.cyan;
     }
 
     function renderShulkerBackSvg(p) {
       return `
-        <svg viewBox="0 0 260 96" class="w-full h-auto block pixel-art" shape-rendering="crispEdges" aria-hidden="true">
-          <!-- Isometric Open-Top Back Rim & Deep Inner Cavity -->
-          <polygon points="130,8 22,48 34,54 130,20 226,54 238,48" fill="${p.rimTop}" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
-          <polygon points="130,20 34,54 130,90 226,54" fill="#0B0E12"/>
-          <polygon points="130,28 46,58 130,88 214,58" fill="#050709"/>
+        <svg viewBox="0 0 260 210" class="w-full h-full block pixel-art" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- Back-Left & Back-Right Outer Rim -->
+          <polygon points="130,48 22,86 34,91 130,57 226,91 238,86" fill="${p.rimTop}" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
+          <!-- Deep Inner Shulker Cavity (Shared 130,48..130,124 Diamond + Recessed Interior Walls) -->
+          <polygon points="130,57 34,91 130,125 226,91" fill="#0B0E12"/>
+          <polygon points="130,57 34,91 34,154 130,188" fill="#050709"/>
+          <polygon points="130,57 226,91 226,154 130,188" fill="#07090C"/>
         </svg>
       `;
     }
 
     function renderShulkerFrontSvg(p) {
       return `
-        <svg viewBox="0 0 260 154" class="w-full h-auto block pixel-art" shape-rendering="crispEdges" aria-hidden="true">
-          <!-- Ground Isometric Drop Shadow -->
-          <polygon points="136,150 18,110 136,78 242,110" fill="#050608" opacity="0.72"/>
+        <svg viewBox="0 0 260 210" class="w-full h-full block pixel-art" shape-rendering="crispEdges" aria-hidden="true">
+          <!-- Crisp Isometric Ground Shadow (No Blurry Shadow) -->
+          <polygon points="130,208 26,170 130,134 234,170" fill="#050608"/>
           <!-- FRONT-LEFT ISOMETRIC FACE (Lit Side) -->
-          <polygon points="22,6 142,42 142,144 22,106" fill="${p.leftFace}" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
-          <polygon points="24,8 140,43 140,52 24,17" fill="${p.leftLip}"/>
+          <polygon points="22,86 130,124 130,204 22,166" fill="${p.leftFace}" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
+          <polygon points="24,88 128,125 128,134 24,97" fill="${p.leftLip}"/>
           <!-- Stepped Shulker U-Notch Seam (Front-Left) -->
-          <path d="M24,66 L58,76 L58,54 L106,68 L106,90 L140,101 L140,111 L98,98 L98,76 L66,66 L66,88 L24,76 Z" fill="${p.leftSeam}"/>
-          <path d="M24,76 L66,88 L66,66 L98,76 L98,98 L140,111 L140,116 L94,102 L94,80 L70,73 L70,95 L24,81 Z" fill="${p.leftHighlight}"/>
-          <polygon points="26,86 138,120 138,140 26,104" fill="${p.leftLower}"/>
+          <path d="M24,132 L54,142 L54,122 L96,137 L96,157 L128,168 L128,176 L90,163 L90,143 L60,133 L60,152 L24,140 Z" fill="${p.leftSeam}"/>
+          <path d="M24,140 L60,152 L60,133 L90,143 L90,163 L128,176 L128,181 L86,167 L86,147 L64,139 L64,158 L24,145 Z" fill="${p.leftHighlight}"/>
+          <polygon points="25,148 127,184 127,201 25,165" fill="${p.leftLower}"/>
 
           <!-- FRONT-RIGHT ISOMETRIC FACE (Shaded Side) -->
-          <polygon points="142,42 238,6 238,104 142,144" fill="${p.rightFace}" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
-          <polygon points="144,43 236,8 236,17 144,52" fill="${p.rightLip}"/>
+          <polygon points="130,124 238,86 238,166 130,204" fill="${p.rightFace}" stroke="#09090A" stroke-width="3" stroke-linejoin="miter"/>
+          <polygon points="132,125 236,88 236,97 132,134" fill="${p.rightLip}"/>
           <!-- Stepped Shulker U-Notch Seam (Front-Right) -->
-          <path d="M144,101 L172,90 L172,66 L208,52 L208,76 L236,65 L236,75 L202,88 L202,64 L178,73 L178,97 L144,110 Z" fill="${p.rightSeam}"/>
-          <path d="M144,110 L178,97 L178,73 L202,64 L202,88 L236,75 L236,80 L198,94 L198,70 L182,76 L182,100 L144,115 Z" fill="${p.rightHighlight}"/>
-          <polygon points="145,119 235,84 235,102 145,140" fill="${p.rightLower}"/>
+          <path d="M132,168 L164,157 L164,137 L206,122 L206,142 L236,132 L236,140 L200,152 L200,133 L170,143 L170,163 L132,176 Z" fill="${p.rightSeam}"/>
+          <path d="M132,176 L170,163 L170,143 L200,133 L200,152 L236,140 L236,145 L196,158 L196,139 L174,147 L174,167 L132,181 Z" fill="${p.rightHighlight}"/>
+          <polygon points="133,184 235,148 235,165 133,201" fill="${p.rightLower}"/>
         </svg>
       `;
     }
@@ -7547,6 +7670,63 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       openArchiveLightbox(album.id, 0);
     }
 
+    function setArchiveViewMode(mode) {
+      archiveUiState.viewMode = mode === 'grid' ? 'grid' : 'carousel';
+      playUiSound('click');
+      renderArchiveSystem();
+    }
+
+    function setArchiveGridFilter(albumId) {
+      archiveUiState.gridAlbumFilter = albumId || 'all';
+      playUiSound('click');
+      renderArchiveSystem();
+    }
+
+    function jumpActiveVaultAlbumToMap() {
+      const albums = buildArchiveDossierAlbums();
+      if (!albums.length) return;
+      const idx = typeof archiveUiState.vaultIndex === 'number' ? archiveUiState.vaultIndex : 0;
+      const album = albums[idx] || albums[0];
+      const hasCoord = typeof album.x === 'number' && typeof album.z === 'number';
+      if (!hasCoord) {
+        playUiSound('deny');
+        showToast('This album has no World Map coordinates yet.');
+        return;
+      }
+      radarState.mode = 'overworld';
+      radarState.center = { x: album.x, z: album.z };
+      radarState.zoom = 1.8;
+      if (typeof album.y === 'number') {
+        radarState.ySlice = album.y >= 56 ? 'surface' : album.y >= 1 ? 'y55' : 'y0';
+      }
+      switchTab('gps');
+      showToast(`Centered World Map on ${album.label} [${album.x}, ${album.y ?? 64}, ${album.z}]`);
+    }
+
+    function deleteCurrentArchivePhoto() {
+      const albums = buildArchiveDossierAlbums();
+      const album = albums.find(a => a.id === archiveUiState.lightboxAlbumId);
+      const item = album && album.items[archiveUiState.lightboxIndex];
+      if (!item) return;
+
+      const list = getArchiveItems();
+      const idx = list.findIndex(x => x.id === item.id);
+      if (idx === -1) return;
+      const [removed] = list.splice(idx, 1);
+      playUiSound('click');
+      saveState();
+
+      const updatedAlbums = buildArchiveDossierAlbums();
+      const sameAlbum = updatedAlbums.find(a => a.id === archiveUiState.lightboxAlbumId);
+      if (sameAlbum && sameAlbum.items.length > 0) {
+        archiveUiState.lightboxIndex = Math.min(archiveUiState.lightboxIndex, sameAlbum.items.length - 1);
+        renderArchiveLightboxContent();
+      } else {
+        closeArchiveLightbox();
+      }
+      showToast(`Deleted "${removed.title}" from Archive`);
+    }
+
     function renderVaultCardHtml(album, albumIdx, role) {
       const isActive = role === 'active';
       const p = resolveShulkerPalette(album);
@@ -7556,28 +7736,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const coordText = hasCoord ? `XYZ: ${album.x} / ${album.y ?? 64} / ${album.z}` : 'XYZ: REALM ARCHIVE';
       const safeId = album.id.replace(/'/g, "\\'");
 
-      // 3-4 crisp white-bordered polaroids bursting out of the open isometric Shulker Box
-      const p0 = album.items[0];
-      const p1 = album.items[1] || p0;
-      const p2 = album.items[2] || p1;
-      const p3 = album.items[3] || p0;
-
-      const polaroidsHtml = `
-        ${isActive ? `
-          <div class="vault-polaroid vault-polaroid-back rounded-none">
-            <img src="${p3.src}" alt="" class="w-full h-full object-cover block border border-[#09090A]" />
-          </div>
-        ` : ''}
-        <div class="vault-polaroid vault-polaroid-left rounded-none">
-          <img src="${p1.src}" alt="" class="w-full h-full object-cover block border border-[#09090A]" />
+      // Render ONLY unique photos (up to 4) - never duplicate polaroids!
+      const uniquePhotos = album.items.slice(0, 4);
+      const fanCls = `vault-fan-${Math.max(1, uniquePhotos.length)}`;
+      const polaroidsHtml = uniquePhotos.map((photo, idx) => `
+        <div class="vault-polaroid ${fanCls} vault-slot-${idx} rounded-none">
+          <img src="${photo.src}" alt="${photo.title || ''}" class="w-full h-full object-cover block border border-[#09090A]" />
         </div>
-        <div class="vault-polaroid vault-polaroid-right rounded-none">
-          <img src="${p2.src}" alt="" class="w-full h-full object-cover block border border-[#09090A]" />
-        </div>
-        <div class="vault-polaroid vault-polaroid-center rounded-none">
-          <img src="${p0.src}" alt="${p0.title}" class="w-full h-full object-cover block border border-[#09090A]" />
-        </div>
-      `;
+      `).join('');
 
       const clickHandler = isActive
         ? `openArchiveLightbox('${safeId}', 0)`
@@ -7589,7 +7755,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         : `background:${p.frameBg}; border: 2px solid ${p.frameBorder};`;
 
       return `
-        <div class="vault-card ${isActive ? 'vault-card-active' : 'vault-card-side'} ${responsiveVis} flex-col items-center justify-end rounded-none px-4 pt-6 pb-5 ${isActive ? 'min-h-[410px] sm:min-h-[440px]' : 'min-h-[360px]'}"
+        <div class="vault-card ${isActive ? 'vault-card-active' : 'vault-card-side'} ${responsiveVis} flex-col items-center justify-between rounded-none px-4 pt-5 pb-4 ${isActive ? 'min-h-[395px] sm:min-h-[420px]' : 'min-h-[345px]'}"
           style="${sideStyle}"
           tabindex="0"
           role="button"
@@ -7598,51 +7764,95 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickHandler};}">
 
           ${isActive ? `
-            <!-- Glowing #E2FD52 Outer Focus Frame + 4 Thick Stepped #4ADE80 Emerald Corner Brackets -->
-            <img src="/assets/vault-kit/vault-active-frame.svg" alt="" aria-hidden="true"
-              class="pointer-events-none absolute inset-0 w-full h-full object-fill z-40" />
-
-            <!-- Top-Right Square Capture Count Stamp (Reference Exact: Big 06 over CAPTURES) -->
-            <div class="absolute top-3.5 right-3.5 z-40 px-2.5 py-1.5 bg-[#12170D]/95 border-2 border-[#E2FD52] text-center leading-none rounded-none"
-              style="box-shadow: 0 0 12px rgba(226, 253, 82, 0.28);">
-              <div class="font-mc-ten text-xl text-[#E2FD52] tabular-nums leading-none">${countNum}</div>
-              <div class="font-mojangles text-[8px] text-[#EDEBE4] uppercase tracking-wider mt-0.5">${countWord}</div>
-            </div>
+            <!-- Crisp Non-Distorting 4-Corner Stepped Emerald L-Brackets -->
+            <span class="vault-corner vault-corner-tl" aria-hidden="true"></span>
+            <span class="vault-corner vault-corner-tr" aria-hidden="true"></span>
+            <span class="vault-corner vault-corner-bl" aria-hidden="true"></span>
+            <span class="vault-corner vault-corner-br" aria-hidden="true"></span>
           ` : ''}
 
-          <!-- 3/4 Isometric Open-Top Shulker Cartridge + Bursting Fanned Polaroids -->
-          <div class="vault-shulker-rig relative mx-auto w-full ${isActive ? 'max-w-[270px] h-[295px]' : 'max-w-[225px] h-[250px]'} flex flex-col justify-end">
-            <!-- Back Open Shulker Rim & Dark Cavity (z-10) -->
-            <div class="relative z-10 w-full -mb-[54px]">
-              ${renderShulkerBackSvg(p)}
-            </div>
-
-            <!-- Fanned White-Bordered Polaroids Popping Out of Open Shulker Cavity (z-16..20) -->
-            ${polaroidsHtml}
-
-            <!-- Front 3/4 Isometric Shulker Shell Body (z-30, cleanly overlaps bottom of polaroids) -->
-            <div class="relative z-30 w-full">
-              ${renderShulkerFrontSvg(p)}
-
-              ${isActive ? `
-                <!-- Compact Metallic Steel Riveted XYZ Plate Over Bottom-Front Rim -->
-                <div class="vault-xyz-plate absolute left-1/2 -translate-x-1/2 bottom-[8px] w-[78%] h-[28px] flex items-center justify-center px-3 z-40"
-                  style="background-image:url('/assets/vault-kit/xyz-riveted-plate.svg');background-size:100% 100%;">
-                  <span class="font-mono text-[10px] font-bold tracking-tight uppercase truncate tabular-nums text-[#09090A]">
-                    ${coordText}
-                  </span>
-                </div>
-              ` : ''}
-            </div>
+          <!-- Top-Right Square Capture Count Stamp (Visible on ALL cards) -->
+          <div class="absolute top-3 right-3 z-40 px-2 py-1 ${isActive ? 'bg-[#12170D] border-2 border-[#E2FD52]' : 'bg-[#0B0C10] border border-white/20'} text-center leading-none rounded-none">
+            <div class="font-mc-ten ${isActive ? 'text-lg text-[#E2FD52]' : 'text-sm text-[#EDEBE4]'} tabular-nums leading-none">${countNum}</div>
+            <div class="font-mojangles text-[8px] ${isActive ? 'text-[#EDEBE4]' : 'text-[#9CA3AF]'} uppercase tracking-wider mt-0.5">${countWord}</div>
           </div>
 
-          <!-- Clean Centered Blocky Album Title (Reference Exact — Zero Extra Clutter!) -->
-          <h3 class="relative z-30 mt-2 font-mc-ten ${isActive ? 'text-2xl text-white' : 'text-lg text-[#D0D1D4]'} uppercase tracking-wider text-center truncate w-full"
-            style="text-shadow: 2px 2px 0 #09090A;">
-            ${album.label}
-          </h3>
+          <!-- Unified 260x210 Isometric Shulker Stage (Back Cavity z-10 + Unique Polaroids z-20 + Front Shell z-30) -->
+          <div class="vault-shulker-stage mx-auto ${isActive ? 'max-w-[260px] mt-4' : 'max-w-[215px] mt-3'}">
+            <div class="absolute inset-0 z-10 pointer-events-none">${renderShulkerBackSvg(p)}</div>
+            ${polaroidsHtml}
+            <div class="absolute inset-0 z-30 pointer-events-none">${renderShulkerFrontSvg(p)}</div>
+          </div>
+
+          <!-- Clean Steel Riveted XYZ Plate Positioned BELOW Shulker Base (Never Clipping Shulker Tip!) -->
+          <div class="w-full flex flex-col items-center gap-2 mt-1 relative z-30">
+            <div class="w-[84%] max-w-[230px] h-[26px] flex items-center justify-center px-3"
+              style="background-image:url('/assets/vault-kit/xyz-riveted-plate.svg');background-size:100% 100%;">
+              <span class="font-mono text-[10px] font-bold tracking-tight uppercase truncate tabular-nums text-[#09090A]">
+                ${coordText}
+              </span>
+            </div>
+            <h3 class="font-mc-ten ${isActive ? 'text-2xl text-white' : 'text-lg text-[#D0D1D4]'} uppercase tracking-wider text-center truncate w-full leading-none"
+              style="text-shadow: 2px 2px 0 #09090A;">
+              ${album.label}
+            </h3>
+          </div>
         </div>
       `;
+    }
+
+    function renderArchiveGridView(albums) {
+      const filterBar = document.getElementById('archiveGridFilterBar');
+      const cardsEl = document.getElementById('archiveGridCards');
+      if (!filterBar || !cardsEl) return;
+
+      const curFilter = archiveUiState.gridAlbumFilter || 'all';
+      filterBar.innerHTML = [
+        `<button type="button" onclick="setArchiveGridFilter('all')" class="px-2.5 py-1 font-mc-ten text-[11px] uppercase border rounded-none cursor-pointer ${curFilter === 'all' ? 'border-[#E2FD52] bg-[#3C8527] text-white' : 'border-white/15 bg-[#121318] text-[#9CA3AF] hover:text-white'}">ALL ALBUMS</button>`,
+        ...albums.map(alb => {
+          const active = curFilter === alb.id;
+          const safeId = alb.id.replace(/'/g, "\\'");
+          return `<button type="button" onclick="setArchiveGridFilter('${safeId}')" class="px-2.5 py-1 font-mc-ten text-[11px] uppercase border rounded-none cursor-pointer ${active ? 'border-[#E2FD52] bg-[#3C8527] text-white' : 'border-white/15 bg-[#121318] text-[#9CA3AF] hover:text-white'}">${alb.label} (${alb.items.length})</button>`;
+        })
+      ].join('');
+
+      const targetAlbums = curFilter === 'all' ? albums : albums.filter(a => a.id === curFilter);
+      const cards = [];
+      targetAlbums.forEach(alb => {
+        const safeAlbId = alb.id.replace(/'/g, "\\'");
+        alb.items.forEach((item, idx) => {
+          const hasCoord = typeof item.x === 'number' && typeof item.z === 'number';
+          const coordBadge = hasCoord ? `${item.x}, ${item.y ?? 64}, ${item.z}` : 'REALM LOG';
+          const spriteMeta = WAYPOINT_SPRITES[alb.category] || WAYPOINT_SPRITES.citadel;
+          cards.push(`
+            <div onclick="openArchiveLightbox('${safeAlbId}', ${idx})"
+              class="ore-slot border border-white/15 hover:border-[#E2FD52] bg-[#121318] flex flex-col justify-between overflow-hidden rounded-none cursor-pointer transition-colors group">
+              <div class="relative aspect-[16/10] bg-[#09090A] overflow-hidden border-b border-white/10">
+                <img src="${item.src}" alt="${item.title || ''}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200" />
+                <span class="absolute top-2 left-2 px-1.5 py-0.5 bg-[#09090A]/90 border border-[#6BC349]/70 font-mojangles text-[10px] text-[#6BC349] tabular-nums">
+                  ${coordBadge}
+                </span>
+                ${item.badge ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 bg-[#09090A]/90 border border-[#E2FD52] font-mojangles text-[9px] text-[#E2FD52] uppercase">${item.badge}</span>` : ''}
+              </div>
+              <div class="p-3 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono text-[#9CA3AF] uppercase">
+                  <span class="flex items-center gap-1.5 text-[#EDEBE4] truncate">
+                    <img src="${spriteMeta.src}" alt="" class="w-3.5 h-3.5 pixel-art" />
+                    <span class="truncate">${alb.label}</span>
+                  </span>
+                  <span class="text-[#6BC349] shrink-0">♥ ${item.vouches || 1}</span>
+                </div>
+                <h4 class="font-mc-ten text-sm text-white uppercase leading-snug line-clamp-1">${item.title}</h4>
+                <div class="font-mono text-[10px] text-[#8E8E8E] truncate">BY ${item.addedBy || 'DOMSWOOZ'}</div>
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      cardsEl.innerHTML = cards.length > 0
+        ? cards.join('')
+        : `<div class="col-span-full ore-slot p-6 text-center font-mono text-xs text-[#8E8E8E]">No photos in this album yet. Click <strong>+ ADD PHOTO</strong> to upload one!</div>`;
     }
 
     function renderArchiveSystem() {
@@ -7663,6 +7873,24 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       const tabArchiveCount = document.getElementById('archiveCountBadge') || document.querySelector('#tab-gallery span.font-mojangles');
       if (tabArchiveCount) {
         tabArchiveCount.textContent = String(items.length).padStart(2, '0');
+      }
+
+      const isGrid = archiveUiState.viewMode === 'grid';
+      document.getElementById('archiveCarouselWrap')?.classList.toggle('hidden', isGrid);
+      document.getElementById('archiveGridWrap')?.classList.toggle('hidden', !isGrid);
+      const carouselBtn = document.getElementById('archiveModeBtn-carousel');
+      const gridBtn = document.getElementById('archiveModeBtn-grid');
+      if (carouselBtn && gridBtn) {
+        carouselBtn.className = !isGrid
+          ? 'px-2.5 py-1 bg-[#3C8527] text-white rounded-none cursor-pointer transition-colors'
+          : 'px-2.5 py-1 text-[#9CA3AF] hover:text-white rounded-none cursor-pointer transition-colors';
+        gridBtn.className = isGrid
+          ? 'px-2.5 py-1 bg-[#3C8527] text-white rounded-none cursor-pointer transition-colors'
+          : 'px-2.5 py-1 text-[#9CA3AF] hover:text-white rounded-none cursor-pointer transition-colors';
+      }
+
+      if (isGrid) {
+        renderArchiveGridView(albums);
       }
 
       const track = document.getElementById('archiveVaultCarouselTrack');
@@ -7686,7 +7914,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
         }
       }
 
-      // Clean Centered 8x8px Square Arcade Pagination Dots (Amber Active, Grey Inactive)
+      // Clean Centered 8x8px Square Arcade Pagination Dots + Active Album Context Footer
       const dotsEl = document.getElementById('vaultPaginationDots');
       if (dotsEl && albums.length > 0) {
         dotsEl.innerHTML = albums.map((alb, i) => {
@@ -7697,6 +7925,32 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               style="${active ? 'box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);' : ''}"></button>
           `;
         }).join('');
+      }
+
+      const footerEl = document.getElementById('vaultActiveFooter');
+      if (footerEl && albums.length > 0) {
+        const activeAlb = albums[archiveUiState.vaultIndex] || albums[0];
+        const leadItem = activeAlb.items[0];
+        const authors = Array.from(new Set(activeAlb.items.map(x => x.addedBy).filter(Boolean))).join(', ') || 'DOMSWOOZ';
+        const hasCoord = typeof activeAlb.x === 'number' && typeof activeAlb.z === 'number';
+        footerEl.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-[#6BC349] truncate">
+              ${activeAlb.items.length} ${activeAlb.items.length === 1 ? 'CAPTURE' : 'CAPTURES'} · BY ${authors}
+            </div>
+            <div class="font-mono text-xs text-[#EDEBE4] truncate mt-0.5">${leadItem ? leadItem.title : activeAlb.label}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openActiveVaultAlbum()" class="ore-btn ore-btn-primary px-3 py-1.5 font-mc-ten text-xs uppercase rounded-none cursor-pointer">
+              <span>OPEN ALBUM [ENTER]</span>
+            </button>
+            ${hasCoord ? `
+              <button type="button" onclick="jumpActiveVaultAlbumToMap()" class="ore-btn px-3 py-1.5 font-mc-ten text-xs uppercase rounded-none cursor-pointer">
+                <span>SHOW ON MAP ↗</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
       }
 
       if (!archiveUiState.eventsBound) {
@@ -7716,13 +7970,13 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
             return;
           }
 
-          const uploadModal = document.getElementById('archiveUploadBackdrop');
+          const uploadModal = document.getElementById('archiveUploadModal');
           if (uploadModal && !uploadModal.classList.contains('hidden')) {
             if (e.key === 'Escape') closeArchiveUploadModal();
             return;
           }
 
-          if (state.activeTab === 'gallery') {
+          if (state.activeTab === 'gallery' && archiveUiState.viewMode !== 'grid') {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
               e.preventDefault();
               stepVaultCarousel(-1);
@@ -7734,7 +7988,7 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
               openActiveVaultAlbum();
             } else if (e.key === 'Escape') {
               e.preventDefault();
-              switchTab('mission');
+              switchTab('shared');
             }
           }
         });
@@ -8439,6 +8693,42 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       showToast(`Verified In-Game Claim Code for ${matchedMember}: ${lvl.shortName} (${clampedSlots}/${lvl.slots} @ 64x)!`);
     }
 
+    async function simulateLiveGpsPing() {
+      const playerName = state.activePlayer || 'DOMSWOOZ';
+      const now = Date.now();
+      const payload = {
+        players: [
+          { name: playerName, x: 915, y: 63, z: -295, dim: 'Overworld', rotY: 180 }
+        ],
+        online: [playerName],
+        bridge: 'BRIDGE_1_CONTENT_LOG',
+        timestamp: now
+      };
+      try {
+        const res = await fetch('/api/gps-sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          state.crewBlips = { ...(state.crewBlips || {}), ...(data.crewBlips || {}) };
+          state.lastGpsSyncAt = data.lastGpsSyncAt || now;
+          state.gpsBridgeStatus = data.gpsBridgeStatus || null;
+          playUiSound('drawmap');
+          saveState();
+          showToast(`Live GPS ping synced for ${playerName} at [915, 63, -295]`);
+          return;
+        }
+      } catch (e) {}
+      const blips = getCrewBlipsMap();
+      blips[playerName] = { x: 915, y: 63, z: -295, dim: 'Overworld', rotY: 180, online: true, source: 'BRIDGE_1_CONTENT_LOG', updatedAt: now };
+      state.lastGpsSyncAt = now;
+      playUiSound('drawmap');
+      saveState();
+      showToast(`Simulated GPS ping saved locally for ${playerName}`);
+    }
+
     async function simulateLiveWebhookTrigger() {
       const bp = getPlayerBackpack(state.activePlayer);
       const lvl = BACKPACK_LEVELS.find(l => l.id === bp.activeLevel) || BACKPACK_LEVELS[0];
@@ -8896,6 +9186,59 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) =&gt; {
       if (badgeEl) {
         badgeEl.textContent = `ADMIN: ${state.activePlayer}`;
         badgeEl.className = 'font-mc-ten text-lg text-[#6BC349] uppercase';
+      }
+
+      // Populate Live Realm Telemetry & GPS Bridge Counters across /ops/addons and /ops/sync
+      const crewBlipsMap = typeof getCrewBlipsMap === 'function' ? getCrewBlipsMap() : {};
+      const livePlayers = Object.entries(crewBlipsMap).filter(([, b]) => typeof isCrewBlipLiveOnline === 'function' && isCrewBlipLiveOnline(b));
+      const anyRecentSync = (Date.now() - Number(state.lastGpsSyncAt || 0)) < 35000;
+      const isGpsLive = livePlayers.length > 0 || anyRecentSync;
+
+      const addonGpsBadge = document.getElementById('opsAddonGpsStatusBadge');
+      if (addonGpsBadge) {
+        addonGpsBadge.className = isGpsLive
+          ? 'px-2 py-0.5 text-[10px] font-mojangles uppercase border border-[#6BC349]/70 bg-[#142414] text-[#6BC349]'
+          : 'px-2 py-0.5 text-[10px] font-mojangles uppercase border border-white/15 bg-[#0A0A0C] text-[#9CA3AF]';
+        addonGpsBadge.textContent = isGpsLive ? `● LIVE (${livePlayers.length} ONLINE)` : 'STANDBY';
+      }
+
+      const addonCountsEl = document.getElementById('opsAddonCountsSummary');
+      if (addonCountsEl) {
+        const qCount = Array.isArray(state.sharedTasks) ? state.sharedTasks.length : 0;
+        const lCount = Array.isArray(state.landmarks) ? state.landmarks.length : 0;
+        const aCount = Array.isArray(state.archive) ? state.archive.length : 0;
+        const cCount = Array.isArray(state.crew) ? state.crew.length : 0;
+        addonCountsEl.textContent = `${qCount} Quests · ${lCount} Pins · ${aCount} Photos · ${cCount}/10 Crew`;
+      }
+
+      const syncGpsLabel = document.getElementById('opsSyncGpsStatusLabel');
+      if (syncGpsLabel) {
+        syncGpsLabel.textContent = isGpsLive
+          ? `● LIVE (${livePlayers.length} ONLINE)`
+          : (state.lastGpsSyncAt ? `LAST PING ${formatBlipAge(state.lastGpsSyncAt)}` : 'READY');
+      }
+
+      const syncBlipsEl = document.getElementById('opsSyncCrewBlipsList');
+      if (syncBlipsEl) {
+        syncBlipsEl.innerHTML = state.crew.map(name => {
+          const b = crewBlipsMap[name];
+          const live = typeof isCrewBlipLiveOnline === 'function' && isCrewBlipLiveOnline(b);
+          if (b && !b.cleared) {
+            return `
+              <div class="ore-slot px-2.5 py-1.5 flex items-center justify-between gap-2">
+                <span class="font-bold text-white truncate">${name}</span>
+                <span class="text-[#9CA3AF] tabular-nums">[${b.x}, ${b.y ?? 64}, ${b.z}] ${b.dim || 'Overworld'}</span>
+                <span class="${live ? 'text-[#6BC349] font-bold' : 'text-[#8E8E8E]'} shrink-0">${live ? 'LIVE' : formatBlipAge(b.updatedAt)}</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="ore-slot px-2.5 py-1.5 flex items-center justify-between gap-2 opacity-50">
+              <span class="text-[#9CA3AF]">${name}</span>
+              <span class="text-[#6B7280]">NOT CHECKED IN</span>
+            </div>
+          `;
+        }).join('');
       }
 
       // Populate Operator Claim Code Generator selects
