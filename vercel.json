@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/quests", "destination": "/index.html" },
+    { "source": "/market", "destination": "/index.html" },
     { "source": "/vault", "destination": "/index.html" },
     { "source": "/gps", "destination": "/index.html" },
     { "source": "/backpacker", "destination": "/index.html" },

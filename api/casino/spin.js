@@ -11,76 +11,128 @@ export const SERVER_SEED_HASH = crypto
   .update(SERVER_SEED)
   .digest('hex');
 
+export const REEL_SYMBOLS = [
+  'common_emerald_stack',
+  'uncommon_lapis_gold',
+  'rare_quest_multiplier',
+  'epic_golden_apple',
+  'legendary_nether_star',
+  'mythic_woolong',
+];
+
 export const CASINO_LOOT_TABLE = [
+  {
+    id: 'no_match',
+    tier: 'MISS',
+    matchType: 'MISS',
+    label: 'No Match',
+    itemTitle: 'Empty Pull',
+    odds: 42,
+    min: 0.0,
+    max: 0.42,
+    emeralds: 0,
+    woolongs: 0,
+    multiplier: 1,
+    badge: null,
+    accent: '#9CA3AF',
+    icon: '/assets/casino-kit/socket-common.svg',
+    sprite: '/assets/casino-kit/loot-emerald.svg',
+  },
+  {
+    id: 'double_match',
+    tier: '2× MATCH',
+    matchType: 'DOUBLE',
+    label: '+65 (Any 2 Match)',
+    itemTitle: '2-Reel Pair',
+    odds: 36,
+    min: 0.42,
+    max: 0.78,
+    emeralds: 65,
+    woolongs: 0,
+    multiplier: 1,
+    badge: null,
+    accent: '#94A3B8',
+    icon: '/assets/casino-kit/socket-common.svg',
+    sprite: '/assets/casino-kit/loot-emerald.svg',
+  },
   {
     id: 'common_emerald_stack',
     tier: 'COMMON',
-    label: '+75 EM',
+    matchType: 'TRIPLE',
+    label: '+150',
     itemTitle: 'Emerald Stack',
-    odds: 50,
-    min: 0.0,
-    max: 0.50,
-    emeralds: 75,
+    odds: 11,
+    min: 0.78,
+    max: 0.89,
+    emeralds: 150,
+    woolongs: 0,
     multiplier: 1,
     badge: null,
     accent: '#6BC349',
     icon: '/assets/casino-kit/socket-common.svg',
-    sprite: '/assets/first-diamond.png',
+    sprite: '/assets/casino-kit/loot-emerald.svg',
   },
   {
     id: 'uncommon_lapis_gold',
     tier: 'UNCOMMON',
-    label: '+175 EM',
+    matchType: 'TRIPLE',
+    label: '+300',
     itemTitle: 'Lapis & Gold',
-    odds: 25,
-    min: 0.50,
-    max: 0.75,
-    emeralds: 175,
+    odds: 5.5,
+    min: 0.89,
+    max: 0.945,
+    emeralds: 300,
+    woolongs: 0,
     multiplier: 1,
     badge: null,
     accent: '#38BDF8',
     icon: '/assets/casino-kit/socket-uncommon.svg',
-    sprite: '/assets/container-barrel.png',
+    sprite: '/assets/casino-kit/loot-lapis-gold.svg',
   },
   {
     id: 'rare_quest_multiplier',
     tier: 'RARE',
-    label: '2x Next Quest Multiplier',
+    matchType: 'TRIPLE',
+    label: '+200 + 2× Next Quest',
     itemTitle: 'Diamond Multiplier',
-    odds: 15,
-    min: 0.75,
-    max: 0.90,
-    emeralds: 0,
+    odds: 3,
+    min: 0.945,
+    max: 0.975,
+    emeralds: 200,
+    woolongs: 0,
     multiplier: 2,
     badge: '2X_MULT',
     accent: '#22D3EE',
     icon: '/assets/casino-kit/socket-rare.svg',
-    sprite: '/assets/conduit-128.png',
+    sprite: '/assets/casino-kit/loot-diamond.svg',
   },
   {
     id: 'epic_golden_apple',
     tier: 'EPIC',
-    label: '+500 EM + Gold Roster Frame',
+    matchType: 'TRIPLE',
+    label: '+650 + Gilded Frame',
     itemTitle: 'Enchanted Golden Apple',
-    odds: 8,
-    min: 0.90,
-    max: 0.98,
-    emeralds: 500,
+    odds: 1.5,
+    min: 0.975,
+    max: 0.99,
+    emeralds: 650,
+    woolongs: 0,
     multiplier: 1,
     badge: 'GOLD_FRAME',
     accent: '#C084FC',
     icon: '/assets/casino-kit/socket-epic.svg',
-    sprite: '/assets/enchanted-book.png',
+    sprite: '/assets/casino-kit/loot-golden-apple.svg',
   },
   {
     id: 'legendary_nether_star',
     tier: 'LEGENDARY',
-    label: '+1,250 EM + Realm Decree Token',
+    matchType: 'TRIPLE',
+    label: '+1,500 + Decree Token',
     itemTitle: 'Nether Star',
-    odds: 1.5,
-    min: 0.98,
-    max: 0.995,
-    emeralds: 1250,
+    odds: 0.7,
+    min: 0.99,
+    max: 0.997,
+    emeralds: 1500,
     woolongs: 0,
     multiplier: 1,
     badge: 'DECREE_TOKEN',
@@ -91,12 +143,13 @@ export const CASINO_LOOT_TABLE = [
   {
     id: 'mythic_woolong',
     tier: 'MYTHIC',
-    label: '+1 WOOLONG (₩) + 2,500 EM',
+    matchType: 'TRIPLE',
+    label: '+1 Space Coin + 3,000',
     itemTitle: 'Space Woolong Coin',
-    odds: 0.5,
-    min: 0.995,
+    odds: 0.3,
+    min: 0.997,
     max: 1.01,
-    emeralds: 2500,
+    emeralds: 3000,
     woolongs: 1,
     multiplier: 1,
     badge: 'WOOLONG_VIP',
@@ -124,6 +177,43 @@ export function mapRollToPrize(r) {
   return CASINO_LOOT_TABLE[0];
 }
 
+export function deriveThreeReelsFromHash(hmacHex, prize) {
+  const byteA = parseInt(hmacHex.slice(8, 10), 16) || 0;
+  const byteB = parseInt(hmacHex.slice(10, 12), 16) || 1;
+  const byteC = parseInt(hmacHex.slice(12, 14), 16) || 2;
+  const byteD = parseInt(hmacHex.slice(14, 16), 16) || 3;
+
+  if (prize.matchType === 'TRIPLE') {
+    return {
+      reels: [prize.id, prize.id, prize.id],
+      matchType: 'TRIPLE',
+      matchedIndices: [0, 1, 2],
+    };
+  }
+
+  if (prize.matchType === 'DOUBLE') {
+    // Pick a common/mid pair symbol + 1 distinct non-matching symbol
+    const pairPool = ['common_emerald_stack', 'uncommon_lapis_gold', 'rare_quest_multiplier', 'epic_golden_apple'];
+    const pairIdx = byteA % pairPool.length;
+    const pairSym = pairPool[pairIdx];
+    const diffPool = REEL_SYMBOLS.filter((s) => s !== pairSym);
+    const diffSym = diffPool[byteB % diffPool.length];
+    const oddPos = byteC % 3; // 0 -> [1,2], 1 -> [0,2], 2 -> [0,1]
+    const reels = [pairSym, pairSym, pairSym];
+    reels[oddPos] = diffSym;
+    const matchedIndices = [0, 1, 2].filter((idx) => idx !== oddPos);
+    return { reels, matchType: 'DOUBLE', matchedIndices };
+  }
+
+  // MISS: 3 distinct symbols on center row
+  const s0 = REEL_SYMBOLS[byteA % REEL_SYMBOLS.length];
+  const rest1 = REEL_SYMBOLS.filter((s) => s !== s0);
+  const s1 = rest1[byteB % rest1.length];
+  const rest2 = rest1.filter((s) => s !== s1);
+  const s2 = rest2[(byteC + byteD) % rest2.length];
+  return { reels: [s0, s1, s2], matchType: 'MISS', matchedIndices: [] };
+}
+
 export function executeProvablyFairRoll({
   playerId = 'DOMSWOOZ',
   clientSeed = 'chibi-realm-default',
@@ -134,28 +224,17 @@ export function executeProvablyFairRoll({
 }) {
   const cleanPlayer = String(playerId || 'DOMSWOOZ').trim().slice(0, 32);
   const cleanClientSeed = String(clientSeed || 'chibi-realm-default').trim().slice(0, 64);
-  const reason = ['daily', 'quest', 'backpacker', 'wager', 'practice'].includes(spinReason) ? spinReason : 'daily';
+  const reason = ['daily', 'token', 'high_roller_pass', 'quest', 'backpacker', 'wager'].includes(spinReason) ? spinReason : 'daily';
   const now = Date.now();
 
-  // Eligibility check (daily: 24h cooldown; practice/free demo: strictly 1 spin per player)
   if (reason === 'daily') {
     const lastSpinAt = Number(existingPlayerLedger?.lastDailySpinAt || dailySpinLedger.get(cleanPlayer) || 0);
     if (lastSpinAt > 0 && now - lastSpinAt < DAY_MS) {
       return {
         ok: false,
         status: 429,
-        error: 'Daily spin already used today. Come back tomorrow!',
+        error: 'Daily spin already used today. Use a Spin Token, 100 Emeralds, or come back tomorrow!',
         nextSpinAt: lastSpinAt + DAY_MS,
-      };
-    }
-  } else if (reason === 'practice') {
-    const usedDemo = Number(existingPlayerLedger?.demoSpinsUsed || demoSpinLedger.get(cleanPlayer) || 0);
-    if (usedDemo >= 10) {
-      return {
-        ok: false,
-        status: 429,
-        demoUsed: true,
-        error: 'Free spins used up. Earn Emeralds from quests or come back tomorrow!',
       };
     }
   } else if (reason === 'quest' || reason === 'backpacker') {
@@ -189,8 +268,6 @@ export function executeProvablyFairRoll({
 
   if (reason === 'daily') {
     dailySpinLedger.set(cleanPlayer, now);
-  } else if (reason === 'practice') {
-    demoSpinLedger.set(cleanPlayer, Number(demoSpinLedger.get(cleanPlayer) || 0) + 1);
   }
 
   // Stake-style HMAC-SHA256 provably fair roll
@@ -199,14 +276,22 @@ export function executeProvablyFairRoll({
     .update(`${cleanPlayer}:${cleanClientSeed}:${finalNonce}`)
     .digest('hex');
 
-  const rollValue = parseInt(hmac.slice(0, 8), 16) / 0xffffffff;
+  let rollValue = parseInt(hmac.slice(0, 8), 16) / 0xffffffff;
+  // High-Roller Casino Pass eliminates Miss outcomes (guarantees >= 2-Match or Triple win)
+  if (reason === 'high_roller_pass' && rollValue < 0.42) {
+    rollValue = 0.42 + (rollValue / 0.42) * 0.57;
+  }
   const prize = mapRollToPrize(rollValue);
+  const { reels, matchType, matchedIndices } = deriveThreeReelsFromHash(hmac, prize);
 
   return {
     ok: true,
     status: 200,
     playerId: cleanPlayer,
     prize,
+    reels,
+    matchType,
+    matchedIndices,
     rollValue,
     proofHash: hmac,
     serverSeedHash: SERVER_SEED_HASH.slice(0, 16),
@@ -251,6 +336,9 @@ export default function handler(req, res) {
     ok: true,
     playerId: result.playerId,
     prize: result.prize,
+    reels: result.reels,
+    matchType: result.matchType,
+    matchedIndices: result.matchedIndices,
     rollValue: result.rollValue,
     proofHash: result.proofHash,
     serverSeedHash: result.serverSeedHash,

@@ -815,18 +815,12 @@
       justify-content: center;
       transition: border-color 180ms ease, box-shadow 220ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .voxel-drum-slat.is-right-winner .voxel-drum-socket {
+    .voxel-drum-slat.is-right-winner .voxel-drum-socket,
+    .voxel-drum-slat.is-matched-winner .voxel-drum-socket {
       border: 3px solid #E2FD52;
       background: #1B210B;
       box-shadow: 0 0 22px rgba(226, 253, 82, 0.85), inset 0 0 10px rgba(226, 253, 82, 0.45);
       transform: scale(1.08);
-    }
-    @keyframes rightPointerPulse {
-      0%, 100% { transform: translateY(-50%) translateX(0px); filter: drop-shadow(0 0 8px rgba(226, 253, 82, 0.85)); }
-      50%      { transform: translateY(-50%) translateX(-3px); filter: drop-shadow(0 0 14px rgba(226, 253, 82, 1)); }
-    }
-    #casinoRightPaylinePointer.is-locked {
-      animation: rightPointerPulse 1.1s ease-in-out infinite;
     }
     @keyframes casinoConfettiFall {
       0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
@@ -1133,6 +1127,13 @@
           <span id="sharedCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-black/40 border border-white/20 text-white tabular-nums">05</span>
         </a>
 
+        <a href="/market" onclick="navigateToPage(event, 'market')" id="tab-market" aria-selected="false"
+          class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
+          <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-4 h-4 pixel-art" />
+          <span>Market</span>
+          <span id="marketCountBadge" class="px-1.5 py-0.5 text-[10px] font-mojangles bg-[#142014] text-[#6BC349] border border-[#6BC349]/50 tabular-nums">15</span>
+        </a>
+
         <a href="/vault" onclick="navigateToPage(event, 'vault')" id="tab-vault" aria-selected="false"
           class="xb-tab font-mono text-xs uppercase tracking-wider whitespace-nowrap">
           <img src="/assets/ender-chest.png" alt="" class="w-4 h-4 pixel-art" />
@@ -1198,12 +1199,18 @@
             </button>
             <button type="button" onclick="openEmeraldExchangeModal()"
               class="px-2.5 py-1 bg-[#19150A] border border-[#FBBF24]/70 hover:border-[#E2FD52] hover:bg-[#241E0E] flex items-center gap-1.5 rounded-none cursor-pointer transition-colors"
-              title="Space Woolongs · Open Emerald Exchange Shop">
+              title="Space Woolongs · Open Realm Market">
               <span id="telemetryPlayerWoolongs" class="font-mojangles text-xs uppercase text-[#FDE68A] tabular-nums inline-flex items-center gap-1">0<img src="/assets/casino-kit/loot-woolong.svg" alt="Space Woolongs" class="inline-block w-4 h-4 object-contain shrink-0" style="image-rendering: pixelated;" /></span>
+            </button>
+            <button type="button" onclick="openQuestSlotCasinoModal('daily')"
+              class="px-2.5 py-1 bg-[#12161E] border border-[#38BDF8]/60 hover:border-[#E2FD52] flex items-center gap-1.5 rounded-none cursor-pointer transition-colors font-mojangles text-xs text-[#38BDF8] tabular-nums"
+              title="Quest-Earned Loot Reel Spin Tokens">
+              <span>🎟</span>
+              <span id="telemetryPlayerSpinTokens">0 TOKENS</span>
             </button>
             <button id="telemetryDailySpinPill" type="button" onclick="openQuestSlotCasinoModal('daily')"
               class="px-2.5 py-1 bg-[#14170D] border-2 border-[#E2FD52] hover:bg-[#222912] font-mojangles text-xs uppercase text-[#E2FD52] rounded-none cursor-pointer transition-colors flex items-center gap-1.5 tabular-nums">
-              <span>🎰 DAILY REALM SPIN</span>
+              <span>🎰 REALM LOOT REEL</span>
             </button>
             <button type="button" onclick="openShareModal()"
               class="px-2.5 py-1 bg-[#18181A] border border-white/25 hover:border-[#6BC349] font-mojangles text-xs uppercase text-[#F3F4F6] rounded-none cursor-pointer transition-colors flex items-center gap-1.5" title="Share Realm Board">
@@ -1909,6 +1916,46 @@
       </div>
     </div>
 
+      <!-- DAILY CHECK-IN STREAK & SIDE QUESTS HUB (Links Activity -> Emeralds + Spin Tokens -> Market & Loot Reel) -->
+      <div id="questEcosystemHub" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Left 6 Cols: 7-Day Daily Check-In Streak -->
+        <div class="lg:col-span-6 book-frame-primary rounded-none bg-[#121214] p-4 flex flex-col justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+            <div class="flex items-center gap-2.5">
+              <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-5 h-5 pixel-art" />
+              <div>
+                <h3 class="font-mc-ten text-base text-white uppercase leading-none">7-Day Check-In Streak</h3>
+                <p class="font-mono text-[10px] text-[#9CA3AF] mt-1">Claim daily Emeralds + bonus Spin Tokens on Days 3, 5, and 7.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="streakDayBadge" class="px-2 py-0.5 bg-[#142014] border border-[#6BC349]/70 font-mojangles text-[11px] text-[#6BC349] tabular-nums">DAY 0 / 7</span>
+              <button type="button" id="claimStreakBtn" onclick="claimDailyCheckInStreak()" class="ore-btn ore-btn-primary px-3 py-1.5 font-mc-ten text-xs uppercase rounded-none cursor-pointer">
+                <span>CLAIM CHECK-IN</span>
+              </button>
+            </div>
+          </div>
+          <div id="dailyStreakTrackGrid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Right 6 Cols: Daily Side Quests (+ Bonus Spin Token Every 2 Claimed) -->
+        <div class="lg:col-span-6 book-frame-primary rounded-none bg-[#121214] p-4 flex flex-col justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+            <div class="flex items-center gap-2.5">
+              <img src="/assets/enchanted-book.png" alt="" class="w-5 h-5 pixel-art" />
+              <div>
+                <h3 class="font-mc-ten text-base text-white uppercase leading-none">Daily Side Quests</h3>
+                <p class="font-mono text-[10px] text-[#9CA3AF] mt-1">Complete quick Realm &amp; web tasks. Every 2 claimed grants +1 Spin Token!</p>
+              </div>
+            </div>
+            <span id="sideQuestTokenProgressBadge" class="px-2 py-0.5 bg-[#12161E] border border-[#38BDF8]/70 font-mojangles text-[10px] text-[#38BDF8] tabular-nums">
+              NEXT TOKEN: 0 / 2
+            </span>
+          </div>
+          <div id="dailySideQuestsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
       <!-- Main 12-Col Split: Proposal & Crew Huddle Left (4 cols) + Quest Inspector Right (8 cols) matching 2-Col Xbox Dashboard -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
 
@@ -2003,6 +2050,90 @@
         </div>
 
       </div>
+    </section>
+
+    <!-- ==================== TAB: DEDICATED EMERALD MARKETPLACE (/market) ==================== -->
+    <section id="view-market" class="hidden flex flex-col gap-4">
+
+      <!-- Top Marketplace Balance & Actions Header -->
+      <div class="book-frame-gold book-knot-bg rounded-none bg-[#121214] p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="ore-slot p-2.5 bg-[#18181A] border border-[#6BC349]/70 shrink-0 rounded-none">
+              <img src="/assets/casino-kit/loot-emerald.svg" alt="Emerald Market" class="w-9 h-9 object-contain pixel-art" />
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-[#107C10] px-2 py-0.5 border border-white/20 font-mojangles text-[10px] text-white uppercase">EMERALD ECOSYSTEM</span>
+                <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E2FD52]">SUPPLY DROPS · PRESTIGE · TREASURY</span>
+              </div>
+              <h2 class="font-mc-ten text-2xl sm:text-3xl text-[#EDEBE4] uppercase tracking-wide leading-none mt-1">
+                CHIBI~ZONE REALM MARKETPLACE
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="ore-slot px-3 py-2 border border-[#6BC349]/70 bg-[#111A11] rounded-none">
+              <span class="block font-mono text-[10px] uppercase text-[#9CA3AF]">PLAYER</span>
+              <span id="marketPlayerName" class="font-mojangles text-sm sm:text-base font-bold text-[#F3F4F6] uppercase">DOMSWOOZ</span>
+            </div>
+            <div class="ore-slot px-3 py-2 border border-[#6BC349]/70 bg-[#111A11] rounded-none">
+              <span class="block font-mono text-[10px] uppercase text-[#9CA3AF]">EMERALDS</span>
+              <span id="marketBalanceValue" class="font-mojangles text-base sm:text-lg font-bold text-[#6BC349] tabular-nums inline-flex items-center">0</span>
+            </div>
+            <div class="ore-slot px-3 py-2 border border-[#FBBF24]/70 bg-[#19150A] rounded-none">
+              <span class="block font-mono text-[10px] uppercase text-[#9CA3AF]">SPACE COINS</span>
+              <span id="marketWoolongValue" class="font-mojangles text-base sm:text-lg font-bold text-[#FDE047] tabular-nums inline-flex items-center">0</span>
+            </div>
+            <div class="ore-slot px-3 py-2 border border-[#38BDF8]/70 bg-[#11151E] rounded-none">
+              <span class="block font-mono text-[10px] uppercase text-[#9CA3AF]">SPIN TOKENS</span>
+              <span id="marketSpinTokensValue" class="font-mojangles text-base sm:text-lg font-bold text-[#38BDF8] tabular-nums">0</span>
+            </div>
+            <button type="button" onclick="openQuestSlotCasinoModal('daily')"
+              class="ore-btn ore-btn-primary px-3.5 py-2.5 font-mc-ten text-xs uppercase rounded-none cursor-pointer">
+              <span>🎰 LOOT REEL</span>
+            </button>
+          </div>
+        </div>
+        <div id="marketActiveBoostersBar" class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Centerpiece: Community Treasury Goal + Top 3 Contributors Podium -->
+      <div id="marketCommunityGoalDeck" class="book-frame-gold book-grid-bg rounded-none bg-[#121214] p-4 sm:p-5"></div>
+
+      <!-- Filter Bar + Full Marketplace Catalog Grid -->
+      <div class="xb-panel p-3 sm:p-4 flex flex-col gap-4 rounded-none">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <div id="marketCategoryFilters" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setMarketCategoryFilter('all')" id="mktFilter-all" class="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase rounded-none">ALL ITEMS</button>
+            <button type="button" onclick="setMarketCategoryFilter('supply')" id="mktFilter-supply" class="ore-btn px-3 py-1.5 text-xs font-mono uppercase rounded-none">SUPPLY DROPS</button>
+            <button type="button" onclick="setMarketCategoryFilter('prestige')" id="mktFilter-prestige" class="ore-btn px-3 py-1.5 text-xs font-mono uppercase rounded-none">PRESTIGE</button>
+            <button type="button" onclick="setMarketCategoryFilter('boosters')" id="mktFilter-boosters" class="ore-btn px-3 py-1.5 text-xs font-mono uppercase rounded-none">BOOSTERS</button>
+            <button type="button" onclick="setMarketCategoryFilter('decrees')" id="mktFilter-decrees" class="ore-btn px-3 py-1.5 text-xs font-mono uppercase rounded-none">DECREES</button>
+            <button type="button" onclick="setMarketCategoryFilter('mythic')" id="mktFilter-mythic" class="ore-btn px-3 py-1.5 text-xs font-mono uppercase rounded-none">MYTHIC</button>
+          </div>
+          <span class="font-mono text-[11px] text-[#9CA3AF]">Earned from Quests, Daily Check-Ins, Backpacker Tiers &amp; Loot Reel</span>
+        </div>
+
+        <div id="marketCatalogContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- Citadel Supply Drops Delivery Queue -->
+      <div class="xb-panel p-4 flex flex-col gap-3 rounded-none">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+          <div class="flex items-center gap-2">
+            <img src="/assets/container-shulker.png" alt="" class="w-4 h-4 pixel-art" />
+            <h3 class="font-mc-ten text-lg text-[#EDEBE4] uppercase">Citadel Supply Delivery Queue</h3>
+          </div>
+          <span id="marketOrdersCountBadge" class="font-mojangles text-[11px] text-[#6BC349] uppercase tabular-nums">0 PENDING</span>
+        </div>
+        <p class="font-mono text-[11px] text-[#9CA3AF]">
+          Redeemed in-game Survival item vouchers appear here for DOMSWOOZ / ChibiZANIMUS (or any builder fulfilling Citadel drops) to hand off in-game and mark delivered.
+        </p>
+        <div id="marketOrdersQueueList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
     </section>
 
     <!-- ==================== TAB 2: PRIVATE ENDER VAULT (PIN-LOCKED PER PLAYER) ==================== -->
@@ -3948,7 +4079,17 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         'JacobParties':   { foodId: 'golden_carrot', foodLocked: true,  activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
         'SallyManDuur':   { foodId: 'cooked_salmon', foodLocked: false, activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } },
         'GoodScroll6570': { foodId: 'baked_potato',  foodLocked: false, activeLevel: 1, levels: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } }
-      }
+      },
+      communityGoal: {
+        id: 'goal-citadel-mega-event-v1',
+        title: 'Citadel Mega-Build & Double-Bounty Weekend',
+        targetEm: 10000,
+        totalDonated: 0,
+        contributions: {},
+        completed: false,
+        rewardsDistributed: false
+      },
+      marketOrders: []
     };
 
     // ==================== CHIBIZANIMUS'S "ULTIMATE BACKPACKER" 5-LEVEL ACHIEVEMENT DEFINITIONS ====================
@@ -4511,6 +4652,7 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
     // ==================== MULTI-PAGE WEBSITE ROUTER (/quests, /vault, /gps, /backpacker, /archive, /ops/*) ====================
     const PAGE_ROUTES = {
       shared:   { path: '/quests',     title: 'CHIBI~ZONE — Quests & Realm Board' },
+      market:   { path: '/market',     title: 'CHIBI~ZONE — Realm Marketplace' },
       vault:    { path: '/vault',      title: 'CHIBI~ZONE — Private Ender Stash' },
       gps:      { path: '/gps',        title: 'CHIBI~ZONE — World Map' },
       backpack: { path: '/backpacker', title: 'CHIBI~ZONE — Ultimate Backpacker' },
@@ -4528,6 +4670,7 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
     const PATH_TO_TAB = {
       '/': 'shared',
       '/quests': 'shared',
+      '/market': 'market',
       '/vault': 'vault',
       '/gps': 'gps',
       '/backpacker': 'shared',
@@ -4631,6 +4774,7 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       }
       const tabSounds = {
         shared: 'enchant',
+        market: 'villager',
         vault: 'ender_open',
         gps: 'drawmap',
         backpack: 'toast',
@@ -4640,6 +4784,7 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       playUiSound(tabSounds[tab] || 'drawer_open');
       const labels = {
         shared: 'LOADING QUESTS...',
+        market: 'OPENING REALM MARKETPLACE...',
         vault: 'OPENING PRIVATE ENDER STASH...',
         gps: 'OPENING WORLD MAP...',
         backpack: 'OPENING ULTIMATE BACKPACKER...',
@@ -4703,16 +4848,17 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         const baseQuestEm = 150 + (bountyVotes * 25);
         const questBonusEm = baseQuestEm * mult;
         playerRec.emeralds = Number(playerRec.emeralds || 0) + questBonusEm;
+        playerRec.spinTokens = Number(playerRec.spinTokens || 0) + 1;
         if (mult > 1) {
           playerRec.multiplier = 1;
-          showToast(`<span>Quest Completed (${mult}x Bounty Charter):</span> ${renderEmeraldAmount(questBonusEm, 'w-3.5 h-3.5', { prefix: '+' })} <span>· Opening Loot Reel!</span>`, true);
+          showToast(`<span>Quest Completed (${mult}x Bounty Charter):</span> ${renderEmeraldAmount(questBonusEm, 'w-3.5 h-3.5', { prefix: '+' })} <span>+1 Spin Token!</span>`, true);
         } else {
-          showToast(`<span>Quest Completed: ${escapeCurrencyHtml(task.title)}</span> ${renderEmeraldAmount(questBonusEm, 'w-3.5 h-3.5', { prefix: '+' })} <span>· Opening Loot Reel!</span>`, true);
+          showToast(`<span>Quest Completed: ${escapeCurrencyHtml(task.title)}</span> ${renderEmeraldAmount(questBonusEm, 'w-3.5 h-3.5', { prefix: '+' })} <span>+1 Spin Token!</span>`, true);
         }
         saveState();
         setTimeout(() => {
           if (typeof openQuestSlotCasinoModal === 'function') {
-            openQuestSlotCasinoModal('quest', `QUEST:${task.id}`, `QUEST COMPLETE: ${task.title}`);
+            openQuestSlotCasinoModal('token', `QUEST:${task.id}`, `QUEST COMPLETE: ${task.title}`);
           }
         }, 420);
         return;
@@ -5120,7 +5266,17 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       if (teleWoEl && typeof getCasinoRosterProfile === 'function') {
         teleWoEl.innerHTML = renderCurrencyAmount(getCasinoRosterProfile(state.activePlayer).woolongs || 0, 'woolong', 'w-4 h-4');
       }
-      ['shared', 'vault', 'gps', 'gallery', 'ops'].forEach(t => {
+      const teleTokEl = document.getElementById('telemetryPlayerSpinTokens');
+      if (teleTokEl && typeof getCasinoRosterProfile === 'function') {
+        const toks = Number(getCasinoRosterProfile(state.activePlayer).spinTokens || 0);
+        teleTokEl.textContent = `${toks} ${toks === 1 ? 'TOKEN' : 'TOKENS'}`;
+      }
+      const mktBadge = document.getElementById('marketCountBadge');
+      if (mktBadge && typeof EMERALD_SHOP_CATEGORIES !== 'undefined') {
+        const totalItems = EMERALD_SHOP_CATEGORIES.reduce((s, c) => s + (Array.isArray(c.items) ? c.items.length : 0), 0);
+        mktBadge.textContent = String(totalItems).padStart(2, '0');
+      }
+      ['shared', 'market', 'vault', 'gps', 'gallery', 'ops'].forEach(t => {
         const btn = document.getElementById('tab-' + t);
         const view = document.getElementById('view-' + t);
         if (!btn || !view) return;
@@ -5160,6 +5316,8 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         renderEmeraldExchangeModal();
       }
       renderSharedTasks();
+      if (typeof renderQuestEcosystemHub === 'function') renderQuestEcosystemHub();
+      if (typeof renderMarketPage === 'function') renderMarketPage();
       renderCrewStats();
       renderPrivateVault();
       renderGpsTable();
@@ -5318,6 +5476,16 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
           equippedTitle: '',
           equippedShulkerTint: '',
           highRollerPasses: 0,
+          spinTokens: 0,
+          streakCount: 0,
+          lastCheckInDate: '',
+          sideQuestsClaimedDate: '',
+          sideQuestsClaimedIds: [],
+          sideQuestTokenProgress: 0,
+          totalSpins: 0,
+          allTimeNetEm: 0,
+          bestPayoutEm: 0,
+          claimedGoalMilestones: [],
           inventory: [],
           decreeTokens: 0,
           nonce: 0,
@@ -5332,6 +5500,16 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       if (typeof rec.cockpitDemoSpinsUsed !== 'number') rec.cockpitDemoSpinsUsed = 0;
       if (typeof rec.woolongs !== 'number') rec.woolongs = 0;
       if (typeof rec.highRollerPasses !== 'number') rec.highRollerPasses = 0;
+      if (typeof rec.spinTokens !== 'number') rec.spinTokens = 0;
+      if (typeof rec.streakCount !== 'number') rec.streakCount = 0;
+      if (typeof rec.lastCheckInDate !== 'string') rec.lastCheckInDate = '';
+      if (typeof rec.sideQuestsClaimedDate !== 'string') rec.sideQuestsClaimedDate = '';
+      if (!Array.isArray(rec.sideQuestsClaimedIds)) rec.sideQuestsClaimedIds = [];
+      if (typeof rec.sideQuestTokenProgress !== 'number') rec.sideQuestTokenProgress = 0;
+      if (typeof rec.totalSpins !== 'number') rec.totalSpins = 0;
+      if (typeof rec.allTimeNetEm !== 'number') rec.allTimeNetEm = 0;
+      if (typeof rec.bestPayoutEm !== 'number') rec.bestPayoutEm = 0;
+      if (!Array.isArray(rec.claimedGoalMilestones)) rec.claimedGoalMilestones = [];
       if (!Array.isArray(rec.inventory)) rec.inventory = [];
       if (rec.goldFrame && !rec.inventory.includes('gilded_citizen_frame')) {
         rec.inventory.push('gilded_citizen_frame');
@@ -8471,9 +8649,12 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
           const mult = Number(rec.multiplier || 1);
           earnedEm = baseEm * mult;
           rec.emeralds = Number(rec.emeralds || 0) + earnedEm;
+          rec.spinTokens = Number(rec.spinTokens || 0) + 1;
           if (mult > 1) {
             rec.multiplier = 1;
-            showToast(`<span>2× Quest Bounty Charter Active:</span> ${renderEmeraldAmount(earnedEm, 'w-3.5 h-3.5', { prefix: '+' })}`, true);
+            showToast(`<span>2× Quest Bounty Charter Active:</span> ${renderEmeraldAmount(earnedEm, 'w-3.5 h-3.5', { prefix: '+' })} <span>+1 Spin Token!</span>`, true);
+          } else {
+            showToast(`<span>Tier ${levelId} Cleared:</span> ${renderEmeraldAmount(earnedEm, 'w-3.5 h-3.5', { prefix: '+' })} <span>+1 Spin Token!</span>`, true);
           }
           saveState();
         }
@@ -9458,6 +9639,14 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
             state.pinnedEvent = data.pinnedEvent;
             nonGpsChanged = true;
           }
+          if (data.communityGoal && typeof data.communityGoal === 'object') {
+            state.communityGoal = { ...DEFAULT_STATE.communityGoal, ...data.communityGoal };
+            nonGpsChanged = true;
+          }
+          if (Array.isArray(data.marketOrders)) {
+            state.marketOrders = data.marketOrders;
+            nonGpsChanged = true;
+          }
           if (Array.isArray(data.casinoHistory) && data.casinoHistory.length > 0) {
             state.casinoHistory = data.casinoHistory.slice(0, 25);
             if (typeof renderCockpitRecentWins === 'function') renderCockpitRecentWins();
@@ -9562,7 +9751,7 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
     // =========================================================
     // AUTO-DETECTING BLUETOOTH GAMEPAD, SAMSUNG DeX & KBM ROVING SPATIAL NAVIGATION
     // =========================================================
-    const TAB_ORDER = ['shared', 'vault', 'gps', 'backpack', 'gallery'];
+    const TAB_ORDER = ['shared', 'market', 'vault', 'gps', 'gallery'];
     let lastGamepadBtnState = {};
     let lastAxisMoveTime = 0;
 
@@ -9978,11 +10167,7 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
 
                 <!-- Horizontal Center Payline Hairline -->
                 <div class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] z-[25] opacity-55"
-                  style="background: linear-gradient(90deg, rgba(107,195,73,0.3) 0%, #E2FD52 50%, #E2FD52 100%);"></div>
-
-                <!-- RIGHT-EDGE STEPPED-PIXEL #E2FD52 PAYLINE POINTER (Locks onto Drum 3!) -->
-                <img id="casinoRightPaylinePointer" src="/assets/casino-kit/payline-right-pointer.svg" alt="" aria-hidden="true"
-                  class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-30 w-5 sm:w-6 h-7 sm:h-8 pixel-art block" />
+                  style="background: linear-gradient(90deg, rgba(107,195,73,0.4) 0%, #E2FD52 50%, rgba(107,195,73,0.4) 100%);"></div>
               </div>
 
               <!-- LAYER 2 (z-20): COLLECTIBLE TOY-VINYL x ORE UI CABINET SHELL (Alpha Viewport Cutout) -->
@@ -10005,15 +10190,14 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
                 </div>
               </div>
 
-              <!-- LAYER 3 (z-30): TACTILE 3D BONE-CREAM "SPIN" KEYCAP IN LOWER CHIN -->
-              <button type="button" id="casinoSpinActionBtn" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
-                class="cabinet-spin-plate voxel-keycap-base voxel-keycap-bone absolute z-30 cursor-pointer font-mojangles text-xs sm:text-sm font-bold tracking-widest uppercase"
-                style="left: 65.7%; top: 76.8%; width: 19.1%; height: 11.2%;"
-                aria-label="Spin Realm Loot Reel">SPIN</button>
+              <!-- LAYER 3 (z-30): NON-CLICKABLE LED COST / TOKEN READOUT PLATE IN LOWER CHIN -->
+              <div id="casinoSpinCostReadout"
+                class="voxel-ore-socket absolute z-30 flex items-center justify-center px-1.5 font-mojangles text-[9px] sm:text-[10px] font-bold tracking-wider uppercase text-[#E2FD52] tabular-nums pointer-events-none select-none rounded-none"
+                style="left: 65.7%; top: 76.8%; width: 19.1%; height: 11.2%;">1 FREE</div>
 
-              <!-- LAYER 4 (z-24 anchored over right emerald pivot collar): ANIMATED SPRING LEVER ARM -->
+              <!-- LAYER 4 (z-24 anchored over right emerald pivot collar): ANIMATED SPRING LEVER ARM (ONLY SPIN TRIGGER) -->
               <button type="button" id="casinoLeverArmBtn" title="Pull the lever down to spin"
-                class="absolute bg-transparent border-none p-0 cursor-grab active:cursor-grabbing"
+                class="absolute bg-transparent border-none p-0 cursor-grab active:cursor-grabbing outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0"
                 style="left: 94.5%; top: 27.7%; width: 26.28%; height: 56.24%; z-index: 24;"
                 aria-label="Pull lever">
                 <img src="/assets/casino-kit/lever-voxel-vinyl.svg" alt="" class="w-full h-full object-contain block pointer-events-none" />
@@ -10031,14 +10215,14 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
                   READY TO SPIN
                 </div>
                 <div id="casinoResultText" class="font-mc-ten text-sm sm:text-base text-[#F8FAFC] uppercase truncate mt-0.5">
-                  PULL THE LEVER OR CLICK SPIN
+                  PULL THE LEVER OR PRESS SPACE
                 </div>
               </div>
               <div class="flex items-center gap-2.5 shrink-0 pb-1">
-                <button type="button" id="casinoModePill" onclick="triggerCasinoSpin()"
-                  class="voxel-keycap-base voxel-keycap-volt px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase tabular-nums cursor-pointer">
+                <span id="casinoModePill"
+                  class="voxel-ore-socket px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase text-[#E2FD52] tabular-nums select-none">
                   FREE DAILY
-                </button>
+                </span>
                 <button type="button" id="casinoTurboBtn" onclick="toggleCasinoTurbo()"
                   class="voxel-keycap-base voxel-keycap-obsidian px-3 py-1 font-mojangles text-[10px] font-bold tracking-wider uppercase cursor-pointer">
                   ⚡ FAST: OFF
@@ -10069,38 +10253,40 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
             </div>
           </div>
 
-          <!-- Collapsible Prize Odds Table (50% / 25% / 15% / 8% / 1.5% / 0.5%) -->
+          <!-- Collapsible True 3-Reel Risk/Reward Odds Table -->
           <div id="casinoOddsDrawer" class="hidden mt-3 pt-3 border-t border-white/10">
-            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 font-mono text-[10px] tabular-nums">
-              <div class="cockpit-ladder-row p-2.5 border-[#6BC349]/55">
-                <div class="flex justify-between font-bold text-[#6BC349]"><span>COMMON</span><span>50%</span></div>
-                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+75 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /></div>
-                <div class="text-[#9CA3AF] text-[9px]">Emerald Stack</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[10px] tabular-nums">
+              <div class="cockpit-ladder-row p-2 border-[#6BC349]/55">
+                <div class="flex justify-between font-bold text-[#6BC349]"><span>3× COMMON</span><span>11%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+150 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /></div>
               </div>
-              <div class="cockpit-ladder-row p-2.5 border-[#38BDF8]/55">
-                <div class="flex justify-between font-bold text-[#38BDF8]"><span>UNCOMMON</span><span>25%</span></div>
-                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+175 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /></div>
-                <div class="text-[#9CA3AF] text-[9px]">Lapis &amp; Gold</div>
+              <div class="cockpit-ladder-row p-2 border-[#38BDF8]/55">
+                <div class="flex justify-between font-bold text-[#38BDF8]"><span>3× UNCOMMON</span><span>5.5%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+300 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /></div>
               </div>
-              <div class="cockpit-ladder-row p-2.5 border-[#22D3EE]/55">
-                <div class="flex justify-between font-bold text-[#22D3EE]"><span>RARE</span><span>15%</span></div>
-                <div class="text-[#F8FAFC] font-semibold mt-1">2x Next Quest</div>
-                <div class="text-[#9CA3AF] text-[9px]">Diamond Multiplier</div>
+              <div class="cockpit-ladder-row p-2 border-[#22D3EE]/55">
+                <div class="flex justify-between font-bold text-[#22D3EE]"><span>3× RARE</span><span>3%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+200 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /> + 2x</div>
               </div>
-              <div class="cockpit-ladder-row p-2.5 border-[#C084FC]/55">
-                <div class="flex justify-between font-bold text-[#C084FC]"><span>EPIC</span><span>8%</span></div>
-                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+500 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /> + Frame</div>
-                <div class="text-[#9CA3AF] text-[9px]">Enchanted Golden Apple</div>
+              <div class="cockpit-ladder-row p-2 border-[#C084FC]/55">
+                <div class="flex justify-between font-bold text-[#C084FC]"><span>3× EPIC</span><span>1.5%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+650 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /> + Frame</div>
               </div>
-              <div class="cockpit-ladder-row p-2.5 border-[#E2FD52]/70">
-                <div class="flex justify-between font-bold text-[#E2FD52]"><span>LEGENDARY</span><span>1.5%</span></div>
-                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+1,250 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /> + Decree</div>
-                <div class="text-[#9CA3AF] text-[9px]">Nether Star</div>
+              <div class="cockpit-ladder-row p-2 border-[#E2FD52]/70">
+                <div class="flex justify-between font-bold text-[#E2FD52]"><span>3× LEGENDARY</span><span>0.7%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+1,500 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /> + Decree</div>
               </div>
-              <div class="cockpit-ladder-row p-2.5 border-[#FDE047]/80">
-                <div class="flex justify-between font-bold text-[#FDE047]"><span>MYTHIC</span><span>0.5%</span></div>
-                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+1 <img src="/assets/casino-kit/loot-woolong.svg" alt="Space Woolongs" class="w-3.5 h-3.5 pixel-art inline-block" /> + 2,500 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /></div>
-                <div class="text-[#9CA3AF] text-[9px]">Space Coin</div>
+              <div class="cockpit-ladder-row p-2 border-[#FDE047]/80">
+                <div class="flex justify-between font-bold text-[#FDE047]"><span>3× MYTHIC</span><span>0.3%</span></div>
+                <div class="text-[#F8FAFC] font-semibold mt-1 flex items-center gap-1">+1 <img src="/assets/casino-kit/loot-woolong.svg" alt="Space Woolongs" class="w-3.5 h-3.5 pixel-art inline-block" /> + 3,000 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /></div>
+              </div>
+              <div class="cockpit-ladder-row p-2 border-[#9CA3AF]/40">
+                <div class="flex justify-between font-bold text-[#EDEBE4]"><span>2-MATCH</span><span>36%</span></div>
+                <div class="text-[#6BC349] font-semibold mt-1 flex items-center gap-1">+65 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3.5 h-3.5 pixel-art inline-block" /></div>
+              </div>
+              <div class="cockpit-ladder-row p-2 border-[#DF4601]/45">
+                <div class="flex justify-between font-bold text-[#DF4601]"><span>MISS</span><span>42%</span></div>
+                <div class="text-[#9CA3AF] font-semibold mt-1">No Match (Paid: 100)</div>
               </div>
             </div>
           </div>
@@ -10116,68 +10302,85 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
               <div class="cockpit-rail-panel p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
                   <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">PRIZE TIERS</span>
-                  <span class="font-mono text-[9px] uppercase text-[#6BC349]">3 MATCH = 2X</span>
+                  <span class="font-mono text-[9px] uppercase text-[#6BC349]">3-REEL HORIZONTAL</span>
                 </div>
-                <div id="cockpitRarityLadder" class="flex flex-col gap-1.5 font-mono text-[10px] tabular-nums">
-                  <div class="cockpit-ladder-row px-2.5 py-1.5 flex items-center justify-between gap-2 border-[#FDE047]/60" data-cockpit-tier="MYTHIC">
+                <div id="cockpitRarityLadder" class="flex flex-col gap-1 font-mono text-[10px] tabular-nums">
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2 border-[#FDE047]/60" data-cockpit-tier="MYTHIC">
                     <div class="flex items-center gap-2 min-w-0">
-                      <img src="/assets/casino-kit/loot-woolong.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
+                      <img src="/assets/casino-kit/loot-woolong.svg" alt="" class="w-4 h-4 pixel-art shrink-0" />
                       <div class="min-w-0">
-                        <div class="font-bold text-[#FDE047] leading-tight">MYTHIC</div>
-                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">1 <img src="/assets/casino-kit/loot-woolong.svg" alt="Space Woolongs" class="w-3 h-3 pixel-art inline-block" /> + 2,500 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
+                        <div class="font-bold text-[#FDE047] leading-tight">3× MYTHIC</div>
+                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">1 <img src="/assets/casino-kit/loot-woolong.svg" alt="Space Woolongs" class="w-3 h-3 pixel-art inline-block" /> + 3,000 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
                       </div>
                     </div>
-                    <span class="px-1.5 py-0.5 bg-[#2A1E05] border border-[#FDE047]/80 text-[#FDE047] font-bold text-[9px] shrink-0">0.5%</span>
+                    <span class="px-1.5 py-0.5 bg-[#2A1E05] border border-[#FDE047]/80 text-[#FDE047] font-bold text-[9px] shrink-0">0.3%</span>
                   </div>
-                  <div class="cockpit-ladder-row px-2.5 py-1.5 flex items-center justify-between gap-2" data-cockpit-tier="LEGENDARY">
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2" data-cockpit-tier="LEGENDARY">
                     <div class="flex items-center gap-2 min-w-0">
-                      <img src="/assets/casino-kit/loot-nether-star.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
+                      <img src="/assets/casino-kit/loot-nether-star.svg" alt="" class="w-4 h-4 pixel-art shrink-0" />
                       <div class="min-w-0">
-                        <div class="font-bold text-[#E2FD52] leading-tight">LEGENDARY</div>
-                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">1,250 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /> + Decree</div>
+                        <div class="font-bold text-[#E2FD52] leading-tight">3× LEGENDARY</div>
+                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">1,500 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /> + Decree</div>
                       </div>
                     </div>
-                    <span class="px-1.5 py-0.5 bg-[#1B210B] border border-[#E2FD52]/70 text-[#E2FD52] font-bold text-[9px] shrink-0">1.5%</span>
+                    <span class="px-1.5 py-0.5 bg-[#1B210B] border border-[#E2FD52]/70 text-[#E2FD52] font-bold text-[9px] shrink-0">0.7%</span>
                   </div>
-                  <div class="cockpit-ladder-row px-2.5 py-2 flex items-center justify-between gap-2" data-cockpit-tier="EPIC">
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2" data-cockpit-tier="EPIC">
                     <div class="flex items-center gap-2 min-w-0">
-                      <img src="/assets/casino-kit/loot-golden-apple.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
+                      <img src="/assets/casino-kit/loot-golden-apple.svg" alt="" class="w-4 h-4 pixel-art shrink-0" />
                       <div class="min-w-0">
-                        <div class="font-bold text-[#C084FC] leading-tight">EPIC</div>
-                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">500 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /> + Frame</div>
+                        <div class="font-bold text-[#C084FC] leading-tight">3× EPIC</div>
+                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">650 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /> + Frame</div>
                       </div>
                     </div>
-                    <span class="px-1.5 py-0.5 bg-[#190F22] border border-[#C084FC]/60 text-[#C084FC] font-bold text-[9px] shrink-0">8%</span>
+                    <span class="px-1.5 py-0.5 bg-[#190F22] border border-[#C084FC]/60 text-[#C084FC] font-bold text-[9px] shrink-0">1.5%</span>
                   </div>
-                  <div class="cockpit-ladder-row px-2.5 py-2 flex items-center justify-between gap-2" data-cockpit-tier="RARE">
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2" data-cockpit-tier="RARE">
                     <div class="flex items-center gap-2 min-w-0">
-                      <img src="/assets/casino-kit/loot-diamond.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
+                      <img src="/assets/casino-kit/loot-diamond.svg" alt="" class="w-4 h-4 pixel-art shrink-0" />
                       <div class="min-w-0">
-                        <div class="font-bold text-[#22D3EE] leading-tight">RARE</div>
-                        <div class="text-[9px] text-[#EDEBE4] truncate">2x Next Quest</div>
+                        <div class="font-bold text-[#22D3EE] leading-tight">3× RARE</div>
+                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">200 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /> + 2x Quest</div>
                       </div>
                     </div>
-                    <span class="px-1.5 py-0.5 bg-[#0B181C] border border-[#22D3EE]/60 text-[#22D3EE] font-bold text-[9px] shrink-0">15%</span>
+                    <span class="px-1.5 py-0.5 bg-[#0B181C] border border-[#22D3EE]/60 text-[#22D3EE] font-bold text-[9px] shrink-0">3%</span>
                   </div>
-                  <div class="cockpit-ladder-row px-2.5 py-2 flex items-center justify-between gap-2" data-cockpit-tier="UNCOMMON">
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2" data-cockpit-tier="UNCOMMON">
                     <div class="flex items-center gap-2 min-w-0">
-                      <img src="/assets/casino-kit/loot-lapis-gold.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
+                      <img src="/assets/casino-kit/loot-lapis-gold.svg" alt="" class="w-4 h-4 pixel-art shrink-0" />
                       <div class="min-w-0">
-                        <div class="font-bold text-[#38BDF8] leading-tight">UNCOMMON</div>
-                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">175 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
+                        <div class="font-bold text-[#38BDF8] leading-tight">3× UNCOMMON</div>
+                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">300 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
                       </div>
                     </div>
-                    <span class="px-1.5 py-0.5 bg-[#0D151D] border border-[#38BDF8]/60 text-[#38BDF8] font-bold text-[9px] shrink-0">25%</span>
+                    <span class="px-1.5 py-0.5 bg-[#0D151D] border border-[#38BDF8]/60 text-[#38BDF8] font-bold text-[9px] shrink-0">5.5%</span>
                   </div>
-                  <div class="cockpit-ladder-row px-2.5 py-2 flex items-center justify-between gap-2" data-cockpit-tier="COMMON">
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2" data-cockpit-tier="COMMON">
                     <div class="flex items-center gap-2 min-w-0">
-                      <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-5 h-5 pixel-art shrink-0" />
+                      <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-4 h-4 pixel-art shrink-0" />
                       <div class="min-w-0">
-                        <div class="font-bold text-[#6BC349] leading-tight">COMMON</div>
-                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">75 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
+                        <div class="font-bold text-[#6BC349] leading-tight">3× COMMON</div>
+                        <div class="text-[9px] text-[#EDEBE4] flex items-center gap-1">150 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
                       </div>
                     </div>
-                    <span class="px-1.5 py-0.5 bg-[#121D12] border border-[#6BC349]/60 text-[#6BC349] font-bold text-[9px] shrink-0">50%</span>
+                    <span class="px-1.5 py-0.5 bg-[#121D12] border border-[#6BC349]/60 text-[#6BC349] font-bold text-[9px] shrink-0">11%</span>
+                  </div>
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2" data-cockpit-tier="DOUBLE">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <img src="/assets/casino-kit/loot-emerald.svg" alt="" class="w-4 h-4 pixel-art shrink-0" />
+                      <div class="min-w-0">
+                        <div class="font-bold text-[#EDEBE4] leading-tight">2-MATCH</div>
+                        <div class="text-[9px] text-[#9CA3AF] flex items-center gap-1">65 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
+                      </div>
+                    </div>
+                    <span class="px-1.5 py-0.5 bg-[#181A20] border border-white/25 text-[#EDEBE4] font-bold text-[9px] shrink-0">36%</span>
+                  </div>
+                  <div class="cockpit-ladder-row px-2.5 py-1 flex items-center justify-between gap-2 border-[#DF4601]/40" data-cockpit-tier="MISS">
+                    <div class="min-w-0">
+                      <div class="font-bold text-[#DF4601] leading-tight">MISS (NO MATCH)</div>
+                      <div class="text-[9px] text-[#9CA3AF] flex items-center gap-1">Paid Spin Cost: 100 <img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="w-3 h-3 pixel-art inline-block" /></div>
+                    </div>
+                    <span class="px-1.5 py-0.5 bg-[#21110B] border border-[#DF4601]/50 text-[#DF4601] font-bold text-[9px] shrink-0">42%</span>
                   </div>
                 </div>
               </div>
@@ -10220,23 +10423,15 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
                       <div class="pointer-events-none absolute inset-0 z-20"
                         style="background: linear-gradient(180deg, rgba(4,5,7,0.96) 0%, rgba(4,5,7,0.52) 18%, rgba(4,5,7,0) 35%, rgba(4,5,7,0) 65%, rgba(4,5,7,0.54) 82%, rgba(4,5,7,0.97) 100%);"></div>
 
-                      <!-- Glowing #E2FD52 / #6BC349 Horizontal & Diagonal SVG Payline Vectors -->
+                      <!-- Horizontal 3-Reel Center Payline Only (Zero Diagonal X Lines) -->
                       <svg id="cockpitPaylineSvg" viewBox="0 0 300 200" preserveAspectRatio="none"
                         class="pointer-events-none absolute inset-0 w-full h-full z-[25]">
-                        <line id="cockpitPaylineDiag1" x1="8" y1="26" x2="292" y2="174"
-                          stroke="#6BC349" stroke-width="2" stroke-dasharray="6 4" opacity="0.18" />
-                        <line id="cockpitPaylineDiag2" x1="8" y1="174" x2="292" y2="26"
-                          stroke="#6BC349" stroke-width="2" stroke-dasharray="6 4" opacity="0.18" />
-                        <line id="cockpitPaylineCenter" x1="4" y1="100" x2="282" y2="100"
-                          stroke="#E2FD52" stroke-width="2.5" opacity="0.45" />
-                        <circle cx="50" cy="100" r="3" fill="#6BC349" opacity="0.7" />
-                        <circle cx="150" cy="100" r="3" fill="#6BC349" opacity="0.7" />
-                        <circle cx="250" cy="100" r="4" fill="#E2FD52" opacity="0.95" />
+                        <line id="cockpitPaylineCenter" x1="4" y1="100" x2="296" y2="100"
+                          stroke="#E2FD52" stroke-width="2.5" opacity="0.50" />
+                        <circle cx="50" cy="100" r="3.5" fill="#E2FD52" opacity="0.85" />
+                        <circle cx="150" cy="100" r="3.5" fill="#E2FD52" opacity="0.85" />
+                        <circle cx="250" cy="100" r="3.5" fill="#E2FD52" opacity="0.85" />
                       </svg>
-
-                      <!-- Right-Edge Payline Pointer -->
-                      <img id="cockpitRightPaylinePointer" src="/assets/casino-kit/payline-right-pointer.svg" alt="" aria-hidden="true"
-                        class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 z-30 w-5 h-7 pixel-art block" />
                     </div>
 
                     <!-- LAYER 2 (z-20): COLLECTIBLE TOY-VINYL x ORE UI CABINET ART -->
@@ -10259,15 +10454,14 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
                       </div>
                     </div>
 
-                    <!-- LAYER 3 (z-30): TACTILE 3D BONE-CREAM "SPIN" KEYCAP IN LOWER CHIN -->
-                    <button type="button" id="cockpitSpinPlateOverlay" onclick="triggerCasinoSpin()" title="Click SPIN or pull the lever"
-                      class="cabinet-spin-plate voxel-keycap-base voxel-keycap-bone absolute z-30 cursor-pointer font-mojangles text-[11px] sm:text-xs font-bold tracking-widest uppercase"
-                      style="left: 65.7%; top: 76.8%; width: 19.1%; height: 11.2%;"
-                      aria-label="Spin Realm Loot Reel">SPIN</button>
+                    <!-- LAYER 3 (z-30): NON-CLICKABLE LED COST / TOKEN READOUT PLATE IN LOWER CHIN -->
+                    <div id="cockpitSpinCostReadout"
+                      class="voxel-ore-socket absolute z-30 flex items-center justify-center px-1.5 font-mojangles text-[9px] sm:text-[10px] font-bold tracking-wider uppercase text-[#E2FD52] tabular-nums pointer-events-none select-none rounded-none"
+                      style="left: 65.7%; top: 76.8%; width: 19.1%; height: 11.2%;">1 FREE</div>
 
-                    <!-- LAYER 4 (z-24 anchored over right emerald pivot collar): ANIMATED SPRING LEVER ARM -->
+                    <!-- LAYER 4 (z-24 anchored over right emerald pivot collar): ANIMATED SPRING LEVER ARM (ONLY SPIN TRIGGER) -->
                     <button type="button" id="cockpitLeverArmBtn" title="Pull the lever down to spin"
-                      class="absolute bg-transparent border-none p-0 cursor-grab active:cursor-grabbing"
+                      class="absolute bg-transparent border-none p-0 cursor-grab active:cursor-grabbing outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0"
                       style="left: 94.5%; top: 27.7%; width: 26.28%; height: 56.24%; z-index: 24;"
                       aria-label="Pull lever">
                       <img src="/assets/casino-kit/lever-voxel-vinyl.svg" alt="" class="w-full h-full object-contain block pointer-events-none" />
@@ -10326,11 +10520,11 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
                 </div>
               </div>
 
-              <!-- Your Session (Flat Read-Only Telemetry Rows) -->
+              <!-- Persistent All-Time Stats (Saved Per Player Profile) -->
               <div class="cockpit-rail-panel p-3 flex-1 flex flex-col gap-2">
                 <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">YOUR SESSION</span>
-                  <span class="font-mono text-[9px] text-[#9CA3AF]">ACTIVE</span>
+                  <span class="font-mojangles text-[10px] font-bold uppercase tracking-wider text-[#EDEBE4]">YOUR ALL-TIME STATS</span>
+                  <span class="font-mono text-[9px] text-[#6BC349]">PERSISTENT</span>
                 </div>
                 <div class="flex flex-col font-mono text-xs tabular-nums">
                   <div class="flex justify-between items-center py-1.5 border-b border-white/10">
@@ -10338,12 +10532,12 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
                     <strong id="cockpitStatSpins" class="text-[#F8FAFC]">0</strong>
                   </div>
                   <div class="flex justify-between items-center py-1.5 border-b border-white/10">
-                    <span class="text-[10px] uppercase text-[#9CA3AF]">SESSION NET</span>
+                    <span class="text-[10px] uppercase text-[#9CA3AF]">ALL-TIME NET</span>
                     <strong id="cockpitStatNetEm" class="text-[#6BC349] inline-flex items-center gap-1">+0<img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="inline-block w-3.5 h-3.5 object-contain" style="image-rendering: pixelated;" /></strong>
                   </div>
                   <div class="flex justify-between items-center py-1.5">
-                    <span class="text-[10px] uppercase text-[#9CA3AF]">BEST BONUS</span>
-                    <strong id="cockpitStatBestMult" class="text-[#E2FD52]">1x</strong>
+                    <span class="text-[10px] uppercase text-[#9CA3AF]">BEST PAYOUT</span>
+                    <strong id="cockpitStatBestMult" class="text-[#E2FD52] inline-flex items-center gap-1">0<img src="/assets/casino-kit/loot-emerald.svg" alt="Emeralds" class="inline-block w-3.5 h-3.5 object-contain" style="image-rendering: pixelated;" /></strong>
                   </div>
                 </div>
               </div>
@@ -10415,13 +10609,52 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
   <script>
     // ==================== HYBRID INFLATABLE COUTURE x 3-DRUM VOXEL CYLINDER ENGINE ====================
     const CASINO_CLIENT_LOOT_TABLE = [
-      { id: 'common_emerald_stack',  tier: 'COMMON',    label: '+75',                           itemTitle: 'Emerald Stack',          odds: 50,  min: 0.00,  max: 0.50,  emeralds: 75,   woolongs: 0, multiplier: 1, badge: null,           accent: '#6BC349', sprite: '/assets/casino-kit/loot-emerald.svg' },
-      { id: 'uncommon_lapis_gold',   tier: 'UNCOMMON',  label: '+175',                          itemTitle: 'Lapis & Gold',           odds: 25,  min: 0.50,  max: 0.75,  emeralds: 175,  woolongs: 0, multiplier: 1, badge: null,           accent: '#38BDF8', sprite: '/assets/casino-kit/loot-lapis-gold.svg' },
-      { id: 'rare_quest_multiplier', tier: 'RARE',      label: '2x Next Quest Multiplier',        itemTitle: 'Diamond Multiplier',     odds: 15,  min: 0.75,  max: 0.90,  emeralds: 0,    woolongs: 0, multiplier: 2, badge: '2X_MULT',      accent: '#22D3EE', sprite: '/assets/casino-kit/loot-diamond.svg' },
-      { id: 'epic_golden_apple',     tier: 'EPIC',      label: '+500 + Gold Roster Frame',        itemTitle: 'Enchanted Golden Apple', odds: 8,   min: 0.90,  max: 0.98,  emeralds: 500,  woolongs: 0, multiplier: 1, badge: 'GOLD_FRAME',   accent: '#C084FC', sprite: '/assets/casino-kit/loot-golden-apple.svg' },
-      { id: 'legendary_nether_star', tier: 'LEGENDARY', label: '+1,250 + Realm Decree Token',    itemTitle: 'Nether Star',            odds: 1.5, min: 0.98,  max: 0.995, emeralds: 1250, woolongs: 0, multiplier: 1, badge: 'DECREE_TOKEN', accent: '#E2FD52', sprite: '/assets/casino-kit/loot-nether-star.svg' },
-      { id: 'mythic_woolong',        tier: 'MYTHIC',    label: '+1 + 2,500',                    itemTitle: 'Space Coin',             odds: 0.5, min: 0.995, max: 1.01,  emeralds: 2500, woolongs: 1, multiplier: 1, badge: 'WOOLONG_VIP',  accent: '#FDE047', sprite: '/assets/casino-kit/loot-woolong.svg' }
+      { id: 'no_match',              tier: 'MISS',      matchType: 'MISS',   label: 'No Match',                        itemTitle: 'No Match',               odds: 42,  min: 0.00,  max: 0.42,  emeralds: 0,    woolongs: 0, multiplier: 1, badge: null,           accent: '#DF4601', sprite: '/assets/casino-kit/loot-emerald.svg' },
+      { id: 'double_match',          tier: 'DOUBLE',    matchType: 'DOUBLE', label: '+65',                             itemTitle: '2-Reel Match',           odds: 36,  min: 0.42,  max: 0.78,  emeralds: 65,   woolongs: 0, multiplier: 1, badge: 'DOUBLE_MATCH', accent: '#EDEBE4', sprite: '/assets/casino-kit/loot-emerald.svg' },
+      { id: 'common_emerald_stack',  tier: 'COMMON',    matchType: 'TRIPLE', label: '+150',                            itemTitle: 'Emerald Stack',          odds: 11,  min: 0.78,  max: 0.89,  emeralds: 150,  woolongs: 0, multiplier: 1, badge: null,           accent: '#6BC349', sprite: '/assets/casino-kit/loot-emerald.svg' },
+      { id: 'uncommon_lapis_gold',   tier: 'UNCOMMON',  matchType: 'TRIPLE', label: '+300',                            itemTitle: 'Lapis & Gold',           odds: 5.5, min: 0.89,  max: 0.945, emeralds: 300,  woolongs: 0, multiplier: 1, badge: null,           accent: '#38BDF8', sprite: '/assets/casino-kit/loot-lapis-gold.svg' },
+      { id: 'rare_quest_multiplier', tier: 'RARE',      matchType: 'TRIPLE', label: '+200 + 2x Next Quest Multiplier', itemTitle: 'Diamond Multiplier',     odds: 3,   min: 0.945, max: 0.975, emeralds: 200,  woolongs: 0, multiplier: 2, badge: '2X_MULT',      accent: '#22D3EE', sprite: '/assets/casino-kit/loot-diamond.svg' },
+      { id: 'epic_golden_apple',     tier: 'EPIC',      matchType: 'TRIPLE', label: '+650 + Gold Roster Frame',        itemTitle: 'Enchanted Golden Apple', odds: 1.5, min: 0.975, max: 0.99,  emeralds: 650,  woolongs: 0, multiplier: 1, badge: 'GOLD_FRAME',   accent: '#C084FC', sprite: '/assets/casino-kit/loot-golden-apple.svg' },
+      { id: 'legendary_nether_star', tier: 'LEGENDARY', matchType: 'TRIPLE', label: '+1,500 + Realm Decree Token',    itemTitle: 'Nether Star',            odds: 0.7, min: 0.99,  max: 0.997, emeralds: 1500, woolongs: 0, multiplier: 1, badge: 'DECREE_TOKEN', accent: '#E2FD52', sprite: '/assets/casino-kit/loot-nether-star.svg' },
+      { id: 'mythic_woolong',        tier: 'MYTHIC',    matchType: 'TRIPLE', label: '+1 + 3,000',                      itemTitle: 'Space Coin',             odds: 0.3, min: 0.997, max: 1.01,  emeralds: 3000, woolongs: 1, multiplier: 1, badge: 'WOOLONG_VIP',  accent: '#FDE047', sprite: '/assets/casino-kit/loot-woolong.svg' }
     ];
+
+    const CASINO_SYMBOL_POOL = CASINO_CLIENT_LOOT_TABLE.filter(e => e.matchType === 'TRIPLE');
+
+    function deriveThreeReelsFromHash(prize, hashHex) {
+      const ids = CASINO_SYMBOL_POOL.map(s => s.id);
+      const b0 = parseInt(hashHex.slice(8, 10), 16) || 0;
+      const b1 = parseInt(hashHex.slice(10, 12), 16) || 1;
+      const b2 = parseInt(hashHex.slice(12, 14), 16) || 2;
+      if (prize.matchType === 'TRIPLE') {
+        return {
+          reels: [prize.id, prize.id, prize.id],
+          matchType: 'TRIPLE',
+          matchedIndices: [0, 1, 2]
+        };
+      }
+      if (prize.matchType === 'DOUBLE') {
+        const pairIdx = b0 % 4;
+        const pairSym = ids[pairIdx];
+        const diffSym = ids[(pairIdx + 1 + (b1 % (ids.length - 1))) % ids.length];
+        const oddSlot = b2 % 3;
+        const reels = [pairSym, pairSym, pairSym];
+        reels[oddSlot] = diffSym;
+        return {
+          reels,
+          matchType: 'DOUBLE',
+          matchedIndices: [0, 1, 2].filter(i => i !== oddSlot)
+        };
+      }
+      const s0 = ids[b0 % ids.length];
+      let s1 = ids[b1 % ids.length];
+      if (s1 === s0) s1 = ids[(b1 + 1) % ids.length];
+      let s2 = ids[b2 % ids.length];
+      while (s2 === s0 || s2 === s1) {
+        s2 = ids[(ids.indexOf(s2) + 1) % ids.length];
+      }
+      return { reels: [s0, s1, s2], matchType: 'MISS', matchedIndices: [] };
+    }
 
     function formatPrizeRewardHtml(prize, boost = 1, sizeClass = 'w-3.5 h-3.5') {
       const em = Number(prize?.emeralds || 0) * (boost || 1);
@@ -10557,11 +10790,13 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
     }
 
     function getCockpitReadyStatusLine(modeInfo) {
-      if (!modeInfo || !modeInfo.canSpin) return 'OUT OF SPINS — COMPLETE A QUEST TO EARN A PULL';
+      if (!modeInfo || !modeInfo.canSpin) return 'NEED 100 OR A SPIN TOKEN — COMPLETE QUESTS OR CHECK IN';
       if (modeInfo.mode === 'daily') return 'PULL LEVER [SPACE] TO SPIN · 1 FREE DAILY READY';
+      if (modeInfo.mode === 'token') return 'PULL LEVER [SPACE] TO SPIN · QUEST SPIN TOKEN READY';
+      if (modeInfo.mode === 'high_roller_pass') return 'PULL LEVER [SPACE] TO SPIN · HIGH-ROLLER PASS (NO MISSES)';
       if (modeInfo.mode === 'wager') return `<span class="inline-flex items-center gap-1 justify-center"><span>PULL LEVER [SPACE] TO SPIN ·</span> ${renderEmeraldAmount(modeInfo.cost, 'w-3.5 h-3.5')} <span>SPIN</span></span>`;
       if (modeInfo.mode === 'quest' || modeInfo.mode === 'backpacker') return 'PULL LEVER [SPACE] TO SPIN · FREE REWARD READY';
-      return 'PULL LEVER [SPACE] TO SPIN · FREE SPIN READY';
+      return 'PULL LEVER [SPACE] TO SPIN';
     }
 
     function renderCockpitRecentWins() {
@@ -10629,10 +10864,12 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
             pulledByDrag = true;
             active = false;
             resetSpring();
+            lastPointerSpinAt = Date.now();
             triggerCasinoSpin();
           }
         });
 
+        let lastPointerSpinAt = 0;
         const endPull = (e) => {
           if (!active && !pulledByDrag) return;
           const wasTap = active && !pulledByDrag && lastDeg < 8;
@@ -10640,33 +10877,39 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
           resetSpring();
           try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
           if (wasTap) {
+            lastPointerSpinAt = Date.now();
             triggerCasinoSpin();
           }
           pulledByDrag = false;
         };
         btn.addEventListener('pointerup', endPull);
         btn.addEventListener('pointercancel', endPull);
+        btn.addEventListener('click', () => {
+          if (Date.now() - lastPointerSpinAt < 450) return;
+          if (!casinoUiState.spinning) triggerCasinoSpin();
+        });
       });
     }
 
-    function updateCockpitSessionPanel(prize = null, spinData = null, finalEm = 0, wagerCost = 0, isTripleMatch = false) {
+    function updateCockpitSessionPanel(prize = null, spinData = null, finalEm = 0, wagerCost = 0, matchType = 'MISS') {
       const profile = getCasinoRosterProfile(state.activePlayer);
       const nonceEl = document.getElementById('cockpitNonceDisplay');
       if (nonceEl) nonceEl.textContent = String(profile.nonce || 0);
 
       const spinsEl = document.getElementById('cockpitStatSpins');
       const netEl = document.getElementById('cockpitStatNetEm');
-      const multEl = document.getElementById('cockpitStatBestMult');
-      if (spinsEl) spinsEl.textContent = String(casinoUiState.sessionSpins);
+      const bestEl = document.getElementById('cockpitStatBestMult');
+      const totalSpins = Number(profile.totalSpins || 0);
+      const net = Number(profile.allTimeNetEm || 0);
+      const bestPay = Number(profile.bestPayoutEm || 0);
+      if (spinsEl) spinsEl.textContent = String(totalSpins);
       if (netEl) {
-        const net = casinoUiState.sessionNetEm;
-        const netWo = Number(casinoUiState.sessionWoolongs || 0);
-        netEl.innerHTML = netWo > 0
-          ? `<span class="inline-flex items-center gap-1.5">${renderEmeraldAmount(net, 'w-3.5 h-3.5', { signed: true })} ${renderCurrencyAmount(netWo, 'woolong', 'w-3.5 h-3.5', { prefix: '+' })}</span>`
-          : renderEmeraldAmount(net, 'w-3.5 h-3.5', { signed: true });
+        netEl.innerHTML = renderEmeraldAmount(net, 'w-3.5 h-3.5', { signed: true });
         netEl.style.color = net >= 0 ? '#6BC349' : '#DF4601';
       }
-      if (multEl) multEl.textContent = `${casinoUiState.sessionBestMult}x`;
+      if (bestEl) {
+        bestEl.innerHTML = renderEmeraldAmount(bestPay, 'w-3.5 h-3.5');
+      }
 
       if (spinData) {
         const srvEl = document.getElementById('cockpitServerHash');
@@ -10681,8 +10924,9 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
 
       // Highlight matching row in Left Rail Rarity Ladder
       if (prize) {
+        const hitTier = matchType === 'DOUBLE' ? 'DOUBLE' : (matchType === 'MISS' ? 'MISS' : prize.tier);
         document.querySelectorAll('#cockpitRarityLadder .cockpit-ladder-row').forEach(row => {
-          row.classList.toggle('is-hit', row.getAttribute('data-cockpit-tier') === prize.tier);
+          row.classList.toggle('is-hit', row.getAttribute('data-cockpit-tier') === hitTier);
         });
       }
       renderCockpitRecentWins();
@@ -10705,48 +10949,31 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
 
     function resolveActiveSpinMode() {
       const profile = getCasinoRosterProfile(state.activePlayer);
-      if (casinoUiState.cockpitHighRoller && Number(profile.emeralds || 0) < 100) {
-        casinoUiState.cockpitHighRoller = false;
-      }
-      if (casinoUiState.activeView === 'cockpit' && casinoUiState.cockpitHighRoller) {
-        return {
-          mode: 'wager',
-          cost: 100,
-          payoutBoost: 2,
-          label: `${renderEmeraldAmount(100, 'w-3.5 h-3.5')} HIGH ROLL`,
-          badge: 'REALM LOOT REEL',
-          canSpin: true
-        };
-      }
-      if (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') {
-        return { mode: casinoUiState.spinReason, cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE REWARD', badge: 'REWARD SPIN', canSpin: true };
-      }
-      if (Number(profile.highRollerPasses || 0) > 0) {
-        return {
-          mode: 'high_roller_pass',
-          cost: 0,
-          payoutBoost: 1,
-          boostedOdds: true,
-          label: `HIGH-ROLLER PASS (${profile.highRollerPasses})`,
-          badge: 'HIGH-ROLLER PASS',
-          canSpin: true
-        };
-      }
+      const spinTokens = Number(profile.spinTokens || 0);
+      const passes = Number(profile.highRollerPasses || 0);
+      const emeralds = Number(profile.emeralds || 0);
       const DAY_MS = 24 * 60 * 60 * 1000;
       const dailyReady = !profile.lastDailySpinAt || (Date.now() - profile.lastDailySpinAt >= DAY_MS);
+
+      if (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') {
+        return { mode: casinoUiState.spinReason, cost: 0, tokenCost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE REWARD', readoutHtml: '1 FREE', badge: 'REWARD SPIN', canSpin: true };
+      }
+      if (casinoUiState.spinReason === 'token' && spinTokens > 0) {
+        return { mode: 'token', cost: 0, tokenCost: 1, payoutBoost: 1, boostedOdds: false, label: `SPIN TOKEN (${spinTokens})`, readoutHtml: '1 TOKEN', badge: 'QUEST TOKEN', canSpin: true };
+      }
+      if (passes > 0) {
+        return { mode: 'high_roller_pass', cost: 0, tokenCost: 0, payoutBoost: 1, boostedOdds: true, label: `HIGH-ROLLER PASS (${passes})`, readoutHtml: 'PASS READY', badge: 'HIGH-ROLLER PASS', canSpin: true };
+      }
       if (dailyReady) {
-        return { mode: 'daily', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE DAILY', badge: 'REALM LOOT REEL', canSpin: true };
+        return { mode: 'daily', cost: 0, tokenCost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE DAILY', readoutHtml: 'FREE DAILY', badge: 'REALM LOOT REEL', canSpin: true };
       }
-      if (Number(profile.emeralds || 0) >= 25) {
-        return { mode: 'wager', cost: 25, payoutBoost: 1, boostedOdds: false, label: `${renderEmeraldAmount(25, 'w-3.5 h-3.5')} SPIN`, badge: 'REALM LOOT REEL', canSpin: true };
+      if (spinTokens > 0) {
+        return { mode: 'token', cost: 0, tokenCost: 1, payoutBoost: 1, boostedOdds: false, label: `SPIN TOKEN (${spinTokens})`, readoutHtml: '1 TOKEN', badge: 'QUEST TOKEN', canSpin: true };
       }
-      const freeCount = casinoUiState.activeView === 'cockpit'
-        ? Number(profile.cockpitDemoSpinsUsed || 0)
-        : Number(profile.demoSpinsUsed || 0);
-      if (freeCount < 5) {
-        return { mode: 'practice', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: true };
+      if (emeralds >= 100) {
+        return { mode: 'wager', cost: 100, tokenCost: 0, payoutBoost: 1, boostedOdds: false, label: `<span class="inline-flex items-center gap-1">${renderEmeraldAmount(100, 'w-3 h-3')} SPIN</span>`, readoutHtml: `<span class="inline-flex items-center gap-1">${renderEmeraldAmount(100, 'w-3 h-3')}</span>`, badge: 'REALM LOOT REEL', canSpin: true };
       }
-      return { mode: 'locked', cost: 0, payoutBoost: 1, boostedOdds: false, label: 'FREE SPIN', badge: 'REALM LOOT REEL', canSpin: false };
+      return { mode: 'locked', cost: 100, tokenCost: 0, payoutBoost: 1, boostedOdds: false, label: 'NEED 100 OR TOKEN', readoutHtml: `<span class="inline-flex items-center gap-1 text-[#DF4601]">${renderEmeraldAmount(100, 'w-3 h-3')} REQ</span>`, badge: 'EARN TOKENS', canSpin: false };
     }
 
     function getCasinoAudioCtx() {
@@ -10824,11 +11051,8 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
     }
 
     function pickWeightedFillerTile() {
-      const r = Math.random();
-      for (const entry of CASINO_CLIENT_LOOT_TABLE) {
-        if (r >= entry.min && r < entry.max) return entry;
-      }
-      return CASINO_CLIENT_LOOT_TABLE[0];
+      if (!CASINO_SYMBOL_POOL.length) return CASINO_CLIENT_LOOT_TABLE[2];
+      return CASINO_SYMBOL_POOL[Math.floor(Math.random() * CASINO_SYMBOL_POOL.length)];
     }
 
     function getActiveSlatHeight(viewMode = casinoUiState.activeView) {
@@ -10846,8 +11070,6 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
     function buildThreeVoxelDrums(winningPrize = null) {
       const isCockpit = casinoUiState.activeView === 'cockpit';
       const prefix = isCockpit ? 'cockpitDrumTrack' : 'casinoDrumTrack';
-      const ptrId = isCockpit ? 'cockpitRightPaylinePointer' : 'casinoRightPaylinePointer';
-      // Populate all 3 vertical voxel drums; Drum 2 (Right) lands on the exact server-authoritative prize at winSlatIndex!
       for (let d = 0; d < 3; d++) {
         const track = document.getElementById(`${prefix}${d}`);
         if (!track) continue;
@@ -10856,21 +11078,18 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
           let item;
           if (!winningPrize && i <= 3) {
             const restGrid = [
-              [0, 1, 0, 2],
-              [1, 2, 3, 0],
-              [3, 4, 4, 2]
+              [1, 0, 2, 3],
+              [2, 0, 1, 4],
+              [3, 0, 5, 1]
             ];
-            item = CASINO_CLIENT_LOOT_TABLE[restGrid[d][i % 4]];
-          } else if (d === 2 && i === casinoUiState.winSlatIndex && winningPrize) {
+            item = CASINO_SYMBOL_POOL[restGrid[d][i % 4]] || CASINO_SYMBOL_POOL[0];
+          } else if (i === casinoUiState.winSlatIndex && winningPrize) {
             item = winningPrize;
-          } else if (d < 2 && i === casinoUiState.winSlatIndex && winningPrize) {
-            item = Math.random() < 0.35 ? winningPrize : pickWeightedFillerTile();
           } else {
             item = pickWeightedFillerTile();
           }
-          const isRestHighlight = !winningPrize && d === 2 && i === 1;
           html.push(`
-            <div class="voxel-drum-slat ${isRestHighlight ? 'is-right-winner' : ''}" data-slat-idx="${i}">
+            <div class="voxel-drum-slat" data-slat-idx="${i}">
               <div class="voxel-drum-socket rounded-none">
                 <img src="${item.sprite}" alt="${item.itemTitle}" class="w-10 h-10 sm:w-12 sm:h-12 pixel-art object-contain block" />
               </div>
@@ -10882,8 +11101,6 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         track.style.transition = 'none';
         track.style.transform = `translate3d(0, ${getDrumRestOffset(1, casinoUiState.activeView).toFixed(1)}px, 0)`;
       }
-      const ptr = document.getElementById(ptrId);
-      if (ptr) ptr.classList.toggle('is-locked', !winningPrize);
     }
 
     function toggleCasinoOddsTable() {
@@ -10902,6 +11119,8 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       const balEl = document.getElementById('casinoBalanceLabel');
       const reasonEl = document.getElementById('casinoReasonBadge');
       const modePill = document.getElementById('casinoModePill');
+      const cockpitReadout = document.getElementById('cockpitSpinCostReadout');
+      const classicReadout = document.getElementById('casinoSpinCostReadout');
       if (nameEl) nameEl.textContent = state.activePlayer;
       if (balEl) balEl.innerHTML = renderEmeraldAmount(profile.emeralds || 0, 'w-3.5 h-3.5');
       const woolongEl = document.getElementById('casinoWoolongLabel');
@@ -10910,14 +11129,15 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       if (teleEm) teleEm.innerHTML = renderEmeraldAmount(profile.emeralds || 0, 'w-4 h-4');
       const teleWo = document.getElementById('telemetryPlayerWoolongs');
       if (teleWo) teleWo.innerHTML = renderCurrencyAmount(profile.woolongs || 0, 'woolong', 'w-4 h-4');
-      if (reasonEl) reasonEl.textContent = (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') ? casinoUiState.bannerReason : modeInfo.badge;
-      if (modePill) {
-        modePill.innerHTML = modeInfo.label;
-        modePill.disabled = !modeInfo.canSpin;
-        modePill.classList.toggle('opacity-50', !modeInfo.canSpin);
-        modePill.classList.toggle('cursor-not-allowed', !modeInfo.canSpin);
-        modePill.classList.toggle('cursor-pointer', modeInfo.canSpin);
+      const teleTok = document.getElementById('telemetryPlayerSpinTokens');
+      if (teleTok) {
+        const toks = Number(profile.spinTokens || 0);
+        teleTok.textContent = `${toks} ${toks === 1 ? 'TOKEN' : 'TOKENS'}`;
       }
+      if (reasonEl) reasonEl.textContent = (casinoUiState.spinReason === 'quest' || casinoUiState.spinReason === 'backpacker') ? casinoUiState.bannerReason : modeInfo.badge;
+      if (modePill) modePill.innerHTML = modeInfo.label;
+      if (cockpitReadout) cockpitReadout.innerHTML = modeInfo.readoutHtml || '1 FREE';
+      if (classicReadout) classicReadout.innerHTML = modeInfo.readoutHtml || '1 FREE';
       updateCockpitSessionPanel();
     }
 
@@ -10955,36 +11175,52 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       const classicText = document.getElementById('casinoResultText');
       if (classicText) {
         classicText.textContent = modeInfo.canSpin
-          ? 'PULL THE LEVER OR CLICK SPIN'
-          : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
+          ? 'PULL THE LEVER OR PRESS SPACE'
+          : 'COMPLETE QUESTS, CHECK-INS, OR EARN 100 EMERALDS';
       }
       const cockpitText = document.getElementById('cockpitResultText');
       if (cockpitText) {
         cockpitText.textContent = modeInfo.canSpin
           ? 'GRAB THE ORANGE LEVER OR PRESS SPACE'
-          : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
+          : 'COMPLETE QUESTS, CHECK-INS, OR EARN 100 EMERALDS';
       }
       const proofEl = document.getElementById('casinoProofStrip');
       if (proofEl) proofEl.textContent = `SPIN ${profile.nonce || 0} · FAIR PLAY`;
       playUiSound('drawer_open');
     }
 
-    function closeQuestSlotCasinoModal() {
+    function closeQuestSlotCasinoModal(silent = false) {
       if (casinoUiState.spinning) return;
       if (casinoUiState.autoSpin) toggleCockpitAutoSpin(false);
       const modal = document.getElementById('questSlotCasinoModal');
       if (modal) modal.classList.add('hidden', 'pointer-events-none');
-      playUiSound('click');
+      if (!silent) playUiSound('click');
     }
 
-    async function fallbackOfflineProvablyFairRoll(playerId, clientSeed, nonce) {
+    async function fallbackOfflineProvablyFairRoll(playerId, clientSeed, nonce, spinReason = 'daily') {
       const payload = `OFFLINE_FALLBACK:${playerId}:${clientSeed}:${nonce}:${Date.now()}`;
       const bytes = new TextEncoder().encode(payload);
       const digestBuf = await crypto.subtle.digest('SHA-256', bytes);
       const hex = Array.from(new Uint8Array(digestBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      const rollValue = parseInt(hex.slice(0, 8), 16) / 0xffffffff;
+      let rollValue = parseInt(hex.slice(0, 8), 16) / 0xffffffff;
+      if (spinReason === 'high_roller_pass' && rollValue < 0.42) {
+        rollValue = 0.42 + (rollValue / 0.42) * 0.58;
+      }
       const prize = CASINO_CLIENT_LOOT_TABLE.find(e => rollValue >= e.min && rollValue < e.max) || CASINO_CLIENT_LOOT_TABLE[0];
-      return { ok: true, offlineFallback: true, playerId, prize, rollValue, proofHash: hex, nonce, timestamp: Date.now() };
+      const threeReel = deriveThreeReelsFromHash(prize, hex);
+      return {
+        ok: true,
+        offlineFallback: true,
+        playerId,
+        prize,
+        reels: threeReel.reels,
+        matchType: threeReel.matchType,
+        matchedIndices: threeReel.matchedIndices,
+        rollValue,
+        proofHash: hex,
+        nonce,
+        timestamp: Date.now()
+      };
     }
 
     async function triggerCasinoSpin() {
@@ -10996,12 +11232,8 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       if (!modeInfo.canSpin) {
         if (casinoUiState.autoSpin) toggleCockpitAutoSpin(false);
         playUiSound('deny');
-        const msgTierHtml = modeInfo.cost >= 100
-          ? `<span class="inline-flex items-center gap-1">NEED ${renderEmeraldAmount(100, 'w-3.5 h-3.5')}</span>`
-          : 'OUT OF FREE SPINS';
-        const msgBody = modeInfo.cost >= 100
-          ? 'SWITCH TO FREE SPIN OR EARN MORE EMERALDS'
-          : 'COMPLETE A QUEST FOR EMERALDS OR RETURN TOMORROW';
+        const msgTierHtml = `<span class="inline-flex items-center gap-1">NEED ${renderEmeraldAmount(100, 'w-3.5 h-3.5')} OR 1 SPIN TOKEN</span>`;
+        const msgBody = 'COMPLETE QUESTS OR CHECK-INS TO EARN FREE SPIN TOKENS';
         ['casinoResultTier', 'cockpitResultTier'].forEach(id => {
           const el = document.getElementById(id);
           if (el) { el.innerHTML = msgTierHtml; el.style.color = '#DF4601'; }
@@ -11010,40 +11242,13 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
           const el = document.getElementById(id);
           if (el) el.textContent = msgBody;
         });
-        if (modeInfo.cost >= 100) {
-          showToast(`<span>Need at least</span> ${renderEmeraldAmount(100, 'w-3.5 h-3.5')} <span>for a High Roll!</span>`, true);
-        } else {
-          showToast('Out of free spins! Earn Emeralds from quests or come back tomorrow.');
-        }
+        showToast(`<span>Need</span> ${renderEmeraldAmount(100, 'w-3.5 h-3.5')} <span>or 1 Spin Token from Quests/Check-In!</span>`, true);
         return;
       }
 
-      const clientSeed = (document.getElementById(isCockpit ? 'cockpitClientSeedInput' : 'casinoClientSeedInput')?.value || 'chibi-lucky').trim();
+      const seedInputEl = document.getElementById(isCockpit ? 'cockpitClientSeedInput' : 'casinoClientSeedInput');
+      const clientSeed = String(seedInputEl?.value || 'chibi-lucky').trim() || 'chibi-lucky';
       const nextNonce = Number(profile.nonce || 0) + 1;
-
-      // Reserve the free spin immediately so rapid clicks cannot bypass the 5-spin limit
-      if (modeInfo.mode === 'practice') {
-        if (isCockpit) {
-          profile.cockpitDemoSpinsUsed = Number(profile.cockpitDemoSpinsUsed || 0) + 1;
-        } else {
-          profile.demoSpinsUsed = Number(profile.demoSpinsUsed || 0) + 1;
-        }
-        saveState();
-      }
-
-      // Deduct High-Roller Pass upfront if using a shop pass
-      if (modeInfo.mode === 'high_roller_pass' && Number(profile.highRollerPasses || 0) > 0) {
-        profile.highRollerPasses = Math.max(0, Number(profile.highRollerPasses || 0) - 1);
-        saveState();
-        updateCasinoModalHeader();
-      }
-
-      // Deduct wager upfront if spinning in 25 EM or 100 EM mode
-      if (modeInfo.mode === 'wager' && modeInfo.cost > 0) {
-        profile.emeralds = Math.max(0, Number(profile.emeralds || 0) - modeInfo.cost);
-        saveState();
-        updateCasinoModalHeader();
-      }
 
       casinoUiState.spinning = true;
       const stageEl = document.getElementById(isCockpit ? 'cockpitHybridStage' : 'casinoHybridStage');
@@ -11053,26 +11258,17 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       }
       const trackPrefix = isCockpit ? 'cockpitDrumTrack' : 'casinoDrumTrack';
       const leverEl = document.getElementById(isCockpit ? 'cockpitLeverArmBtn' : 'casinoLeverArmBtn');
-      const ptr = document.getElementById(isCockpit ? 'cockpitRightPaylinePointer' : 'casinoRightPaylinePointer');
       const tierEl = document.getElementById(isCockpit ? 'cockpitResultTier' : 'casinoResultTier');
       const textEl = document.getElementById(isCockpit ? 'cockpitResultText' : 'casinoResultText');
       const paylineCenter = document.getElementById('cockpitPaylineCenter');
-      const paylineDiag1 = document.getElementById('cockpitPaylineDiag1');
-      const paylineDiag2 = document.getElementById('cockpitPaylineDiag2');
 
-      if (ptr) ptr.classList.remove('is-locked');
-      if (isCockpit) {
-        paylineCenter?.classList.remove('cockpit-payline-active');
-        if (paylineDiag1) paylineDiag1.setAttribute('opacity', '0.18');
-        if (paylineDiag2) paylineDiag2.setAttribute('opacity', '0.18');
-      }
+      if (isCockpit) paylineCenter?.classList.remove('cockpit-payline-active');
       if (tierEl) {
         tierEl.textContent = casinoUiState.turbo ? 'FAST SPINNING...' : 'SPINNING...';
         tierEl.style.color = '#E2FD52';
       }
       if (textEl) textEl.textContent = 'GOOD LUCK!';
 
-      // Phase 1: Full 600ms 3D Lever Pull & Rebound + Synced SPIN Plate Depression
       if (leverEl) {
         if (casinoUiState.leverAnimTimer) clearTimeout(casinoUiState.leverAnimTimer);
         leverEl.classList.remove('is-pulled');
@@ -11082,14 +11278,6 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
           leverEl.classList.remove('is-pulled');
         }, 620);
       }
-      if (casinoUiState.spinPlateTimer) clearTimeout(casinoUiState.spinPlateTimer);
-      const spinPlates = ['cockpitSpinPlateOverlay', 'casinoSpinActionBtn']
-        .map(id => document.getElementById(id))
-        .filter(Boolean);
-      spinPlates.forEach(el => el.classList.add('is-depressed'));
-      casinoUiState.spinPlateTimer = setTimeout(() => {
-        spinPlates.forEach(el => el.classList.remove('is-depressed'));
-      }, 180);
       playCasinoPegTick(0.95);
 
       let spinData = null;
@@ -11108,39 +11296,28 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         if (resp.ok) {
           spinData = await resp.json();
         } else {
-          spinData = await fallbackOfflineProvablyFairRoll(state.activePlayer, clientSeed, nextNonce);
+          spinData = await fallbackOfflineProvablyFairRoll(state.activePlayer, clientSeed, nextNonce, modeInfo.mode);
         }
       } catch {
-        spinData = await fallbackOfflineProvablyFairRoll(state.activePlayer, clientSeed, nextNonce);
+        spinData = await fallbackOfflineProvablyFairRoll(state.activePlayer, clientSeed, nextNonce, modeInfo.mode);
       }
 
-      // Resolve client-side sprite match for the server-returned prize
       const rawPrize = spinData.prize || CASINO_CLIENT_LOOT_TABLE[0];
-      let prize = CASINO_CLIENT_LOOT_TABLE.find(p => p.id === rawPrize.id) || { ...CASINO_CLIENT_LOOT_TABLE[0], ...rawPrize };
-      // Boost Rare/Epic odds when spinning with an active High-Roller Casino Pass
-      if (modeInfo.boostedOdds && prize.tier === 'COMMON') {
-        const rollBoost = Math.random();
-        const targetTier = rollBoost < 0.06 ? 'LEGENDARY' : (rollBoost < 0.34 ? 'EPIC' : 'RARE');
-        prize = CASINO_CLIENT_LOOT_TABLE.find(p => p.tier === targetTier) || CASINO_CLIENT_LOOT_TABLE[2];
-      }
-
-      // Build all 3 drums & check for 2-of-a-kind Tease or 3-of-a-kind Triple Match
-      const drum0Target = Math.random() < 0.42 ? prize : pickWeightedFillerTile();
-      const drum1Target = Math.random() < 0.42 ? prize : (Math.random() < 0.35 ? drum0Target : pickWeightedFillerTile());
-      const isTwoMatchTease = drum0Target.id === drum1Target.id;
-      const isTripleMatch = drum0Target.id === prize.id && drum1Target.id === prize.id;
+      const prize = CASINO_CLIENT_LOOT_TABLE.find(p => p.id === rawPrize.id) || { ...CASINO_CLIENT_LOOT_TABLE[0], ...rawPrize };
+      const fallbackReels = deriveThreeReelsFromHash(prize, spinData.proofHash || '0123456789abcdef0123456789abcdef');
+      const reelIds = Array.isArray(spinData.reels) && spinData.reels.length === 3 ? spinData.reels : fallbackReels.reels;
+      const matchType = spinData.matchType || prize.matchType || fallbackReels.matchType || 'MISS';
+      const matchedIndices = Array.isArray(spinData.matchedIndices) ? spinData.matchedIndices : fallbackReels.matchedIndices;
+      const drumTargets = reelIds.map(id => CASINO_SYMBOL_POOL.find(p => p.id === id) || CASINO_SYMBOL_POOL[0]);
+      const isTripleMatch = matchType === 'TRIPLE';
+      const isTwoMatchTease = drumTargets[0].id === drumTargets[1].id;
 
       for (let d = 0; d < 3; d++) {
         const track = document.getElementById(`${trackPrefix}${d}`);
         if (!track) continue;
         const html = [];
         for (let i = 0; i < casinoUiState.slatsPerDrum; i++) {
-          let item;
-          if (i === casinoUiState.winSlatIndex) {
-            item = d === 0 ? drum0Target : d === 1 ? drum1Target : prize;
-          } else {
-            item = pickWeightedFillerTile();
-          }
+          const item = (i === casinoUiState.winSlatIndex) ? drumTargets[d] : pickWeightedFillerTile();
           html.push(`
             <div class="voxel-drum-slat" data-slat-idx="${i}">
               <div class="voxel-drum-socket rounded-none">
@@ -11159,12 +11336,11 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       const tracks = [0, 1, 2].map(d => document.getElementById(`${trackPrefix}${d}`));
       const activeSlatH = getActiveSlatHeight(casinoUiState.activeView);
       const exactWinY = getDrumRestOffset(casinoUiState.winSlatIndex, casinoUiState.activeView);
-      const jitterY = exactWinY + ((Math.random() * 0.56 - 0.28) * activeSlatH);
       const speedScale = casinoUiState.turbo ? 0.5 : 1.0;
-      const teaseExtra = isTwoMatchTease && !casinoUiState.turbo ? 550 : 0;
+      const teaseExtra = isTwoMatchTease && !casinoUiState.turbo ? 420 : 0;
       const dur0 = Math.round(1350 * speedScale);
       const dur1 = Math.round(1900 * speedScale);
-      const dur2 = Math.round(2650 * speedScale) + teaseExtra;
+      const dur2 = Math.round(2550 * speedScale) + teaseExtra;
 
       casinoUiState.lastTickSlat = -1;
       const monitorRightDrumTicks = () => {
@@ -11173,27 +11349,23 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         const curSlat = Math.floor(-m.m42 / activeSlatH);
         if (curSlat !== casinoUiState.lastTickSlat) {
           casinoUiState.lastTickSlat = curSlat;
-          const teaseBoost = isTwoMatchTease && curSlat > 18 ? 0.35 : 0;
-          playCasinoPegTick(teaseBoost);
+          playCasinoPegTick(isTwoMatchTease && curSlat > 18 ? 0.35 : 0);
         }
         casinoUiState.rafId = requestAnimationFrame(monitorRightDrumTicks);
       };
       casinoUiState.rafId = requestAnimationFrame(monitorRightDrumTicks);
 
-      // Phase 2 (220ms): Launch 3-Drum Cascade (do NOT remove .is-pulled here so 600ms lever keyframe finishes cleanly)
       setTimeout(() => {
         tracks.forEach((tr, idx) => {
           if (!tr) return;
           void tr.offsetHeight;
           tr.classList.add('is-spinning');
           const dur = idx === 0 ? dur0 : idx === 1 ? dur1 : dur2;
-          const destY = idx === 2 ? jitterY : exactWinY;
           tr.style.transition = `transform ${dur}ms cubic-bezier(0.08, 0.88, 0.18, 1)`;
-          tr.style.transform = `translate3d(0, ${destY.toFixed(1)}px, 0)`;
+          tr.style.transform = `translate3d(0, ${exactWinY.toFixed(1)}px, 0)`;
         });
       }, 220);
 
-      // Staggered Left -> Center Locks + Mechanical Cabinet Recoil + 2-of-a-Kind Suspense Tease
       const pulseCabinetRecoil = () => {
         if (!stageEl) return;
         stageEl.classList.remove('is-drum-lock');
@@ -11206,84 +11378,116 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         pulseCabinetRecoil();
         playCasinoPegTick(0.65);
         if (isTwoMatchTease && tierEl && textEl) {
-          tierEl.textContent = '🔥 TWO MATCHING — ONE MORE FOR 2X!';
-          tierEl.style.color = '#DF4601';
-          textEl.textContent = `ALMOST A ${drum0Target.itemTitle.toUpperCase()} TRIPLE...`;
+          tierEl.textContent = 'TWO REELS LOCKED — SPINNING REEL 3...';
+          tierEl.style.color = '#E2FD52';
+          textEl.textContent = `CHECKING ${drumTargets[0].itemTitle.toUpperCase()} MATCH...`;
         }
       }, 220 + dur1);
 
-      // Phase 4: Right-Socket Lock + Payline Flash + Confetti + Roster Credit
       setTimeout(() => {
         cancelAnimationFrame(casinoUiState.rafId);
         if (stageEl) {
           stageEl.classList.remove('is-spinning');
           pulseCabinetRecoil();
-          stageEl.classList.add('is-win-burst');
-          setTimeout(() => stageEl.classList.remove('is-win-burst'), 1350);
-        }
-        if (tracks[2]) {
-          tracks[2].classList.remove('is-spinning');
-          tracks[2].style.transition = 'transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1)';
-          tracks[2].style.transform = `translate3d(0, ${exactWinY.toFixed(1)}px, 0)`;
-          const winSlat = tracks[2].querySelector(`.voxel-drum-slat[data-slat-idx="${casinoUiState.winSlatIndex}"]`);
-          if (winSlat) winSlat.classList.add('is-right-winner');
-        }
-        if (ptr) ptr.classList.add('is-locked');
-        if (isCockpit) {
-          paylineCenter?.classList.add('cockpit-payline-active');
-          if (isTripleMatch) {
-            if (paylineDiag1) paylineDiag1.setAttribute('opacity', '0.85');
-            if (paylineDiag2) paylineDiag2.setAttribute('opacity', '0.85');
+          if (matchType !== 'MISS') {
+            stageEl.classList.add('is-win-burst');
+            setTimeout(() => stageEl.classList.remove('is-win-burst'), 1350);
           }
         }
-        playCasinoWinChord(isTripleMatch ? 'LEGENDARY' : prize.tier);
-        spawnCasinoVoxelConfetti(prize.accent);
+        tracks.forEach((tr, dIdx) => {
+          if (!tr) return;
+          tr.classList.remove('is-spinning');
+          tr.style.transition = 'transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+          tr.style.transform = `translate3d(0, ${exactWinY.toFixed(1)}px, 0)`;
+          if (matchedIndices.includes(dIdx)) {
+            const winSlat = tr.querySelector(`.voxel-drum-slat[data-slat-idx="${casinoUiState.winSlatIndex}"]`);
+            if (winSlat) winSlat.classList.add('is-matched-winner');
+          }
+        });
+        if (isCockpit && matchType !== 'MISS') {
+          paylineCenter?.classList.add('cockpit-payline-active');
+        }
+        if (matchType === 'MISS') {
+          playUiSound('deny');
+        } else {
+          playCasinoWinChord(isTripleMatch ? prize.tier : 'COMMON');
+          spawnCasinoVoxelConfetti(prize.accent);
+        }
 
         const rec = getCasinoRosterProfile(state.activePlayer);
-        const boost = (modeInfo.payoutBoost || 1) * (isTripleMatch ? 2 : 1);
+        const boost = modeInfo.payoutBoost || 1;
         const finalEm = Number(prize.emeralds || 0) * boost;
         const finalWoolongs = Number(prize.woolongs || 0);
-        rec.emeralds = Number(rec.emeralds || 0) + finalEm;
-        if (finalWoolongs > 0) rec.woolongs = Number(rec.woolongs || 0) + finalWoolongs;
-        if (prize.multiplier && prize.multiplier > 1) {
-          rec.multiplier = Math.max(Number(rec.multiplier || 1), prize.multiplier);
+        const wagerEmCost = modeInfo.mode === 'wager' ? Number(modeInfo.cost || 100) : 0;
+
+        if (!spinData.offlineFallback && spinData.updatedProfile) {
+          const sp = spinData.updatedProfile;
+          rec.emeralds = Number(sp.emeralds || 0);
+          rec.woolongs = Number(sp.woolongs || 0);
+          rec.multiplier = Number(sp.multiplier || 1);
+          rec.goldFrame = !!sp.goldFrame;
+          rec.decreeTokens = Number(sp.decreeTokens || 0);
+          rec.highRollerPasses = Number(sp.highRollerPasses || 0);
+          rec.spinTokens = Number(sp.spinTokens || 0);
+          rec.lastDailySpinAt = Number(sp.lastDailySpinAt || rec.lastDailySpinAt || 0);
+          rec.totalSpins = Number(sp.totalSpins || 0);
+          rec.allTimeNetEm = Number(sp.allTimeNetEm || 0);
+          rec.bestPayoutEm = Number(sp.bestPayoutEm || 0);
+          rec.nonce = Number(sp.nonce || nextNonce);
+        } else {
+          if (modeInfo.mode === 'wager') {
+            rec.emeralds = Math.max(0, Number(rec.emeralds || 0) - wagerEmCost);
+          } else if (modeInfo.mode === 'token') {
+            rec.spinTokens = Math.max(0, Number(rec.spinTokens || 0) - 1);
+          } else if (modeInfo.mode === 'high_roller_pass') {
+            rec.highRollerPasses = Math.max(0, Number(rec.highRollerPasses || 0) - 1);
+          } else if (modeInfo.mode === 'daily') {
+            rec.lastDailySpinAt = Date.now();
+          }
+          rec.emeralds = Number(rec.emeralds || 0) + finalEm;
+          if (finalWoolongs > 0) rec.woolongs = Number(rec.woolongs || 0) + finalWoolongs;
+          if (prize.multiplier && prize.multiplier > 1) {
+            rec.multiplier = Math.max(Number(rec.multiplier || 1), prize.multiplier);
+          }
+          if (prize.badge === 'GOLD_FRAME') rec.goldFrame = true;
+          if (prize.badge === 'DECREE_TOKEN') rec.decreeTokens = Number(rec.decreeTokens || 0) + 1;
+          rec.nonce = spinData.nonce || nextNonce;
+          rec.totalSpins = Number(rec.totalSpins || 0) + 1;
+          rec.allTimeNetEm = Number(rec.allTimeNetEm || 0) + (finalEm - wagerEmCost);
+          rec.bestPayoutEm = Math.max(Number(rec.bestPayoutEm || 0), finalEm);
         }
-        if (prize.badge === 'GOLD_FRAME') rec.goldFrame = true;
-        if (prize.badge === 'DECREE_TOKEN') rec.decreeTokens = Number(rec.decreeTokens || 0) + 1;
-        if (modeInfo.mode === 'daily') rec.lastDailySpinAt = Date.now();
-        if (modeInfo.mode === 'quest' || modeInfo.mode === 'backpacker') {
+
+        if (modeInfo.mode === 'token' || modeInfo.mode === 'quest' || modeInfo.mode === 'backpacker') {
           casinoUiState.spinReason = 'daily';
           casinoUiState.claimToken = '';
         }
-        rec.nonce = spinData.nonce || nextNonce;
-        casinoUiState.sessionSpins += 1;
-        casinoUiState.sessionNetEm += (finalEm - Number(modeInfo.cost || 0));
-        if (finalWoolongs > 0) casinoUiState.sessionWoolongs = Number(casinoUiState.sessionWoolongs || 0) + finalWoolongs;
-        const achievedMult = Math.max(boost, Number(prize.multiplier || 1));
-        if (achievedMult > casinoUiState.sessionBestMult) casinoUiState.sessionBestMult = achievedMult;
 
-        if (!Array.isArray(state.casinoHistory)) state.casinoHistory = [];
-        state.casinoHistory.unshift({
-          player: state.activePlayer,
-          tier: prize.tier,
-          title: prize.itemTitle,
-          sprite: prize.sprite,
-          accent: prize.accent,
-          rewardText: finalWoolongs > 0
-            ? `+${finalWoolongs} ₩ + ${finalEm.toLocaleString()} EM`
-            : (finalEm > 0 ? `+${finalEm.toLocaleString()} EM${isTripleMatch ? ' (2X)' : ''}` : prize.label),
-          ts: Date.now()
-        });
-        if (state.casinoHistory.length > 25) state.casinoHistory.length = 25;
+        if (matchType !== 'MISS') {
+          if (!Array.isArray(state.casinoHistory)) state.casinoHistory = [];
+          state.casinoHistory.unshift({
+            player: state.activePlayer,
+            tier: prize.tier,
+            title: prize.itemTitle,
+            sprite: prize.sprite,
+            accent: prize.accent,
+            rewardText: finalWoolongs > 0
+              ? `+${finalWoolongs} ₩ + ${finalEm.toLocaleString()} EM`
+              : (finalEm > 0 ? `+${finalEm.toLocaleString()} EM${isTripleMatch ? ' (3X MATCH)' : ''}` : prize.label),
+            ts: Date.now()
+          });
+          if (state.casinoHistory.length > 25) state.casinoHistory.length = 25;
+        }
 
         saveState();
+        renderAll();
         updateCasinoModalHeader();
-        updateCockpitSessionPanel(prize, spinData, finalEm, Number(modeInfo.cost || 0), isTripleMatch);
+        updateCockpitSessionPanel(prize, spinData, finalEm, wagerEmCost, matchType);
 
-        const tripleTag = isTripleMatch ? ' · ⚡ TRIPLE 2X!' : '';
-        const tierLabel = `${prize.tier} DROP · ${prize.odds}% CHANCE${tripleTag}`;
-        const winDescHtml = formatPrizeRewardHtml(prize, boost, 'w-4 h-4');
-        const winLineHtml = `<span class="inline-flex items-center gap-1.5 flex-wrap justify-center"><span>${escapeCurrencyHtml(prize.itemTitle.toUpperCase())} —</span> ${winDescHtml}</span>`;
+        const matchTag = isTripleMatch ? ' · 3-REEL MATCH!' : (matchType === 'DOUBLE' ? ' · 2-REEL MATCH' : ' · NO MATCH');
+        const tierLabel = `${prize.tier} · ${prize.odds}% CHANCE${matchTag}`;
+        const winLineHtml = matchType === 'MISS'
+          ? `<span>NO MATCH — TRY ANOTHER PULL</span>`
+          : `<span class="inline-flex items-center gap-1.5 flex-wrap justify-center"><span>${escapeCurrencyHtml(prize.itemTitle.toUpperCase())} —</span> ${formatPrizeRewardHtml(prize, boost, 'w-4 h-4')}</span>`;
 
         ['casinoResultTier', 'cockpitResultTier'].forEach(id => {
           const el = document.getElementById(id);
@@ -11297,13 +11501,16 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         const proofEl = document.getElementById('casinoProofStrip');
         if (proofEl) proofEl.textContent = `SPIN ${rec.nonce} · FAIR PLAY`;
 
-        showToast(
-          `<span>🎰 ${escapeCurrencyHtml(state.activePlayer)} won</span> ${formatPrizeRewardHtml(prize, boost, 'w-3.5 h-3.5')} <span>(${escapeCurrencyHtml(prize.tier)})!</span>`,
-          true
-        );
+        if (matchType === 'MISS') {
+          showToast('No match on this spin — complete Quests or check in to earn Spin Tokens!');
+        } else {
+          showToast(
+            `<span>🎰 ${escapeCurrencyHtml(state.activePlayer)} won</span> ${formatPrizeRewardHtml(prize, boost, 'w-3.5 h-3.5')} <span>(${escapeCurrencyHtml(prize.tier)})!</span>`,
+            true
+          );
+        }
         casinoUiState.spinning = false;
 
-        // Continue Auto-Spin in PRO COCKPIT if active and eligible
         if (casinoUiState.autoSpin && casinoUiState.activeView === 'cockpit') {
           const nextMode = resolveActiveSpinMode();
           if (nextMode.canSpin) {
@@ -11357,10 +11564,73 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       'Custom Event...'
     ];
 
+    let activeMarketCategory = 'all';
+
     const EMERALD_SHOP_CATEGORIES = [
       {
+        id: 'supply',
+        title: 'Category 1 · Citadel Supply Drops (Survival Vouchers)',
+        subtitle: 'Redeem Emeralds for real Survival gear handed off at Spawn or Lakeside Citadel.',
+        items: [
+          {
+            id: 'supply_mending_pack',
+            name: 'Mending Book Supply Drop',
+            cost: 300,
+            type: 'supply',
+            icon: '/assets/enchanted-book.png',
+            badge: 'SURVIVAL DROP',
+            description: 'Voucher for 1× Mending I enchanted book handed off at Lakeside Citadel Hall.'
+          },
+          {
+            id: 'supply_elytra_rockets',
+            name: 'Flight Supply (64× Rockets)',
+            cost: 250,
+            type: 'supply',
+            icon: '/assets/casino-kit/loot-lapis-gold.svg',
+            badge: 'FLIGHT SUPPLY',
+            description: 'Voucher for 2× Stacks of Flight Duration-3 Fireworks + Repair Leather.'
+          },
+          {
+            id: 'supply_armor_trim',
+            name: 'Smithing Trim Template Drop',
+            cost: 450,
+            type: 'supply',
+            icon: '/assets/casino-kit/loot-diamond.svg',
+            badge: 'TRIM VOUCHER',
+            description: 'Voucher for your choice of Realm Armor Trim Smithing Template (Silence, Spire, or Tide).'
+          },
+          {
+            id: 'supply_shulker_crate',
+            name: 'Dyed Shulker Crate Drop',
+            cost: 600,
+            type: 'supply',
+            icon: '/assets/container-shulker.png',
+            badge: 'SHULKER CRATE',
+            description: 'Voucher for 1× fresh Shulker Box dyed to match your builder faction color.'
+          },
+          {
+            id: 'supply_beacon_loan',
+            name: 'Haste II Beacon Setup Drop',
+            cost: 500,
+            type: 'supply',
+            icon: '/assets/conduit-128.png',
+            badge: 'BEACON LOAN',
+            description: 'Weekend Haste II Beacon pyramid loan for your active Community Quest excavation site.'
+          },
+          {
+            id: 'supply_netherite_template',
+            name: 'Netherite Upgrade Template',
+            cost: 850,
+            type: 'supply',
+            icon: '/assets/casino-kit/loot-nether-star.svg',
+            badge: 'NETHERITE DROP',
+            description: 'Voucher for 1× Netherite Upgrade Smithing Template from the Citadel Vault.'
+          }
+        ]
+      },
+      {
         id: 'prestige',
-        title: 'Category 1 · Profile & Roster Prestige',
+        title: 'Category 2 · Profile & Roster Prestige',
         subtitle: 'Instant web unlocks equipped across Builders Roster, Quest cards, and Shulker Albums.',
         items: [
           {
@@ -11394,8 +11664,8 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       },
       {
         id: 'boosters',
-        title: 'Category 2 · Quest & Casino Boosters',
-        subtitle: 'Multiply your next Emerald haul or upgrade your next Realm Loot Reel spins.',
+        title: 'Category 3 · Quest & Loot Reel Boosters',
+        subtitle: 'Multiply Emerald payouts or stock up on Spin Tokens & High-Roller Passes.',
         items: [
           {
             id: 'quest_bounty_2x',
@@ -11413,13 +11683,22 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
             type: 'booster',
             icon: '/assets/casino-kit/loot-lapis-gold.svg',
             badge: '3 BOOSTED SPINS',
-            description: 'Grants 3 free High-Roller spins on the Realm Loot Reel with boosted Rare, Epic, and Legendary odds.'
+            description: 'Grants 3 High-Roller spins on the Realm Loot Reel (zero Misses, guaranteed 2-Match or Triple).'
+          },
+          {
+            id: 'spin_token_pack_3',
+            name: '3× Loot Reel Spin Tokens',
+            cost: 250,
+            type: 'booster',
+            icon: '/assets/casino-kit/loot-emerald.svg',
+            badge: '3× TOKENS',
+            description: 'Adds 3 standard Spin Tokens directly to your balance for discounted pulls on the 3-reel machine.'
           }
         ]
       },
       {
         id: 'decrees',
-        title: 'Category 3 · Realm-Wide Decrees & Mini-Events',
+        title: 'Category 4 · Realm-Wide Decrees & Mini-Events',
         subtitle: 'Community-wide vanilla server announcements and build priorities.',
         items: [
           {
@@ -11444,8 +11723,8 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       },
       {
         id: 'mythic',
-        title: 'Category 4 · Mythic Prestige Exchange',
-        subtitle: 'Ultra-rare rewards unlocked exclusively with Mythic Space Coins.',
+        title: 'Category 5 · Mythic Space Coin Exchange',
+        subtitle: 'Ultra-rare prestige unlocks redeemed exclusively with Mythic Space Coins.',
         items: [
           {
             id: 'mythic_space_cowboy',
@@ -11456,6 +11735,16 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
             icon: '/assets/casino-kit/loot-woolong.svg',
             badge: 'MYTHIC PRESTIGE',
             description: 'Equips the exclusive gold [SPACE COWBOY] title badge across the Builders Roster and Quest cards.'
+          },
+          {
+            id: 'mythic_sovereign_bundle',
+            name: 'Realm Sovereign Bundle',
+            cost: 1,
+            currency: 'woolong',
+            type: 'bundle',
+            icon: '/assets/casino-kit/loot-woolong.svg',
+            badge: 'MYTHIC TREASURY',
+            description: 'Exchange 1 Space Coin for 1,000 Emeralds + 5 Spin Tokens + 2 High-Roller Passes instantly.'
           }
         ]
       }
@@ -11491,11 +11780,492 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
     }
 
     function openEmeraldExchangeModal() {
-      const modal = document.getElementById('emeraldExchangeModal');
-      if (!modal) return;
-      renderEmeraldExchangeModal();
-      modal.classList.remove('hidden');
-      playUiSound('drawer_open');
+      const casinoModal = document.getElementById('questSlotCasinoModal');
+      if (casinoModal && !casinoModal.classList.contains('hidden') && typeof closeQuestSlotCasinoModal === 'function') {
+        closeQuestSlotCasinoModal(true);
+      }
+      const legacyModal = document.getElementById('emeraldExchangeModal');
+      if (legacyModal && !legacyModal.classList.contains('hidden')) {
+        legacyModal.classList.add('hidden');
+      }
+      switchTab('market');
+    }
+
+    function setMarketCategoryFilter(catId) {
+      activeMarketCategory = catId || 'all';
+      playUiSound('click');
+      ['all', 'supply', 'prestige', 'boosters', 'decrees', 'mythic'].forEach(id => {
+        const btn = document.getElementById('mktFilter-' + id);
+        if (!btn) return;
+        btn.className = id === activeMarketCategory
+          ? 'ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase rounded-none'
+          : 'ore-btn px-3 py-1.5 text-xs font-mono uppercase rounded-none';
+      });
+      renderMarketPage();
+    }
+
+    function getLocalDayKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getYesterdayDayKey() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return getLocalDayKey(d);
+    }
+
+    const DAILY_STREAK_REWARDS = [
+      { day: 1, emeralds: 50,  tokens: 0 },
+      { day: 2, emeralds: 75,  tokens: 0 },
+      { day: 3, emeralds: 100, tokens: 1 },
+      { day: 4, emeralds: 125, tokens: 0 },
+      { day: 5, emeralds: 150, tokens: 1 },
+      { day: 6, emeralds: 200, tokens: 0 },
+      { day: 7, emeralds: 300, tokens: 2 }
+    ];
+
+    const DAILY_SIDE_QUESTS = [
+      { id: 'sq_photo',       title: 'Archive Capture',  desc: 'Post or view a Realm memory in Archive',   emeralds: 50 },
+      { id: 'sq_waypoint',    title: 'Map Scout',        desc: 'Coordinate or verify a World Map pin',      emeralds: 50 },
+      { id: 'sq_treasury',    title: 'Treasury Patron',  desc: 'Contribute to the Community Treasury Goal', emeralds: 60 },
+      { id: 'sq_vote_bounty', title: 'Crew Booster',     desc: 'Vote or update an active Community Quest',  emeralds: 40 }
+    ];
+
+    function renderQuestEcosystemHub() {
+      const streakGrid = document.getElementById('dailyStreakTrackGrid');
+      const sqListEl = document.getElementById('dailySideQuestsList');
+      if (!streakGrid || !sqListEl) return;
+
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const todayKey = getLocalDayKey();
+      const yesterdayKey = getYesterdayDayKey();
+      const claimedToday = profile.lastCheckInDate === todayKey;
+      const effectiveStreak = claimedToday
+        ? Math.max(1, Number(profile.streakCount || 1))
+        : (profile.lastCheckInDate === yesterdayKey ? Number(profile.streakCount || 0) : 0);
+      const nextDayIndex = claimedToday ? effectiveStreak : ((effectiveStreak % 7) + 1);
+
+      const badgeEl = document.getElementById('streakDayBadge');
+      if (badgeEl) badgeEl.textContent = `DAY ${effectiveStreak} / 7`;
+
+      const claimBtn = document.getElementById('claimStreakBtn');
+      if (claimBtn) {
+        if (claimedToday) {
+          claimBtn.disabled = true;
+          claimBtn.className = 'ore-btn px-3 py-1.5 font-mc-ten text-xs uppercase rounded-none opacity-55 cursor-not-allowed';
+          claimBtn.innerHTML = '<span>CLAIMED TODAY ✓</span>';
+        } else {
+          claimBtn.disabled = false;
+          claimBtn.className = 'ore-btn ore-btn-primary px-3 py-1.5 font-mc-ten text-xs uppercase rounded-none cursor-pointer';
+          claimBtn.innerHTML = `<span>CLAIM DAY ${nextDayIndex}</span>`;
+        }
+      }
+
+      streakGrid.innerHTML = DAILY_STREAK_REWARDS.map(step => {
+        const isDone = step.day <= effectiveStreak;
+        const isNext = !claimedToday && step.day === nextDayIndex;
+        const borderCls = isDone
+          ? 'border-[#6BC349] bg-[#132214]'
+          : (isNext ? 'border-[#E2FD52] bg-[#1E2110]' : 'border-white/15 bg-[#16171C]');
+        return `
+          <div class="ore-slot p-2 border ${borderCls} flex flex-col items-center justify-between text-center gap-1 rounded-none">
+            <span class="font-mono text-[9px] uppercase ${isDone ? 'text-[#6BC349]' : (isNext ? 'text-[#E2FD52]' : 'text-[#9CA3AF]')}">D${step.day}</span>
+            <span class="font-mojangles text-[11px] font-bold text-[#EDEBE4] tabular-nums inline-flex items-center">
+              ${renderEmeraldAmount(step.emeralds, 'w-3 h-3', { prefix: '+' })}
+            </span>
+            ${step.tokens > 0
+              ? `<span class="px-1 py-0.5 bg-[#12161E] border border-[#38BDF8]/60 font-mojangles text-[8px] text-[#38BDF8] uppercase">+${step.tokens} TOK</span>`
+              : `<span class="font-mojangles text-[8px] ${isDone ? 'text-[#6BC349]' : 'text-white/35'}">${isDone ? '✓' : '—'}</span>`}
+          </div>
+        `;
+      }).join('');
+
+      if (profile.sideQuestsClaimedDate !== todayKey) {
+        profile.sideQuestsClaimedDate = todayKey;
+        profile.sideQuestsClaimedIds = [];
+      }
+      const claimedIds = Array.isArray(profile.sideQuestsClaimedIds) ? profile.sideQuestsClaimedIds : [];
+      const tokenProg = Number(profile.sideQuestTokenProgress || 0);
+      const tokBadge = document.getElementById('sideQuestTokenProgressBadge');
+      if (tokBadge) tokBadge.textContent = `NEXT TOKEN: ${tokenProg % 2} / 2`;
+
+      sqListEl.innerHTML = DAILY_SIDE_QUESTS.map(sq => {
+        const isClaimed = claimedIds.includes(sq.id);
+        return `
+          <div class="ore-slot p-2.5 border ${isClaimed ? 'border-[#6BC349]/60 bg-[#132014]' : 'border-white/15 bg-[#16171C]'} flex items-center justify-between gap-2 rounded-none">
+            <div class="min-w-0">
+              <div class="font-mc-ten text-xs uppercase text-[#EDEBE4] truncate">${escapeHtmlInline(sq.title)}</div>
+              <div class="font-mono text-[10px] text-[#9CA3AF] truncate mt-0.5">${escapeHtmlInline(sq.desc)}</div>
+              <div class="mt-1 inline-flex items-center gap-1.5 font-mojangles text-[11px] text-[#6BC349]">
+                ${renderEmeraldAmount(sq.emeralds, 'w-3 h-3', { prefix: '+' })}
+              </div>
+            </div>
+            <button type="button" onclick="claimDailySideQuest('${sq.id}')" ${isClaimed ? 'disabled' : ''}
+              class="ore-btn ${isClaimed ? 'opacity-55 cursor-not-allowed' : 'ore-btn-primary cursor-pointer'} px-2.5 py-1.5 font-mojangles text-[10px] uppercase rounded-none shrink-0">
+              ${isClaimed ? 'DONE ✓' : 'CLAIM'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimDailyCheckInStreak() {
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const todayKey = getLocalDayKey();
+      if (profile.lastCheckInDate === todayKey) {
+        playUiSound('deny');
+        showToast('Daily check-in already claimed for today.');
+        return;
+      }
+      const yesterdayKey = getYesterdayDayKey();
+      const prevStreak = profile.lastCheckInDate === yesterdayKey ? Number(profile.streakCount || 0) : 0;
+      const nextDay = (prevStreak % 7) + 1;
+      const reward = DAILY_STREAK_REWARDS.find(r => r.day === nextDay) || DAILY_STREAK_REWARDS[0];
+      profile.streakCount = nextDay;
+      profile.lastCheckInDate = todayKey;
+      profile.emeralds = Number(profile.emeralds || 0) + reward.emeralds;
+      if (reward.tokens > 0) profile.spinTokens = Number(profile.spinTokens || 0) + reward.tokens;
+      playVillagerTradeChime();
+      saveState();
+      renderAll();
+      const tokText = reward.tokens > 0 ? ` <span>+ ${reward.tokens} Spin ${reward.tokens === 1 ? 'Token' : 'Tokens'}!</span>` : '';
+      showToast(`<span>Day ${nextDay} Streak Claimed:</span> ${renderEmeraldAmount(reward.emeralds, 'w-3.5 h-3.5', { prefix: '+' })}${tokText}`, true);
+    }
+
+    function claimDailySideQuest(sqId) {
+      const sq = DAILY_SIDE_QUESTS.find(item => item.id === sqId);
+      if (!sq) return;
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const todayKey = getLocalDayKey();
+      if (profile.sideQuestsClaimedDate !== todayKey) {
+        profile.sideQuestsClaimedDate = todayKey;
+        profile.sideQuestsClaimedIds = [];
+      }
+      if (profile.sideQuestsClaimedIds.includes(sq.id)) {
+        playUiSound('deny');
+        return;
+      }
+      profile.sideQuestsClaimedIds.push(sq.id);
+      profile.emeralds = Number(profile.emeralds || 0) + sq.emeralds;
+      profile.sideQuestTokenProgress = Number(profile.sideQuestTokenProgress || 0) + 1;
+      let earnedToken = false;
+      if (profile.sideQuestTokenProgress >= 2) {
+        profile.sideQuestTokenProgress = profile.sideQuestTokenProgress % 2;
+        profile.spinTokens = Number(profile.spinTokens || 0) + 1;
+        earnedToken = true;
+      }
+      playUiSound(earnedToken ? 'levelup' : 'coin');
+      saveState();
+      renderAll();
+      showToast(`<span>${escapeCurrencyHtml(sq.title)} Claimed:</span> ${renderEmeraldAmount(sq.emeralds, 'w-3.5 h-3.5', { prefix: '+' })}${earnedToken ? ' <span>+1 Bonus Spin Token!</span>' : ''}`, true);
+    }
+
+    const COMMUNITY_GOAL_MILESTONES = [
+      { threshold: 250,  tokens: 1, passes: 0, label: '250 Donor Tier: +1 Spin Token' },
+      { threshold: 750,  tokens: 2, passes: 0, label: '750 Donor Tier: +2 Spin Tokens' },
+      { threshold: 1500, tokens: 0, passes: 1, label: '1,500 Donor Tier: +1 High-Roller Pass' }
+    ];
+
+    function renderCommunityGoalDeck() {
+      const deckEl = document.getElementById('marketCommunityGoalDeck');
+      if (!deckEl) return;
+      if (!state.communityGoal || typeof state.communityGoal !== 'object') {
+        state.communityGoal = { ...DEFAULT_STATE.communityGoal };
+      }
+      const goal = state.communityGoal;
+      const targetEm = Math.max(1000, Number(goal.targetEm || 10000));
+      const totalDonated = Math.max(0, Number(goal.totalDonated || 0));
+      const pct = Math.min(100, Math.round((totalDonated / targetEm) * 100));
+      const contribs = (goal.contributions && typeof goal.contributions === 'object') ? goal.contributions : {};
+      const myDonated = Number(contribs[state.activePlayer] || 0);
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const myEm = Number(profile.emeralds || 0);
+
+      const leaderboard = (Array.isArray(state.crew) ? state.crew : Object.keys(contribs))
+        .map(name => ({ name, donated: Number(contribs[name] || 0) }))
+        .sort((a, b) => b.donated - a.donated);
+
+      const podiumSpec = [
+        { rank: 1, label: '#1 TOP PATRON', border: 'border-[#E2FD52] bg-[#1E210E]', rewardHtml: `${renderEmeraldAmount(1000, 'w-3 h-3', { prefix: '+' })} ${renderCurrencyAmount(1, 'woolong', 'w-3 h-3', { prefix: '+' })}` },
+        { rank: 2, label: '#2 SILVER PATRON', border: 'border-[#C5D8E2] bg-[#171A20]', rewardHtml: `${renderEmeraldAmount(500, 'w-3 h-3', { prefix: '+' })} <span>+2 TOKENS</span>` },
+        { rank: 3, label: '#3 BRONZE PATRON', border: 'border-[#DF4601] bg-[#21130D]', rewardHtml: `${renderEmeraldAmount(250, 'w-3 h-3', { prefix: '+' })} <span>+1 TOKEN</span>` }
+      ];
+
+      const podiumHtml = podiumSpec.map((slot, idx) => {
+        const entry = leaderboard[idx] || { name: 'UNCLAIMED', donated: 0 };
+        const hasValidPlayer = entry.name !== 'UNCLAIMED' && entry.donated > 0;
+        return `
+          <div class="ore-slot p-3 border ${slot.border} flex items-center justify-between gap-2.5 rounded-none">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${hasValidPlayer
+                ? `<img src="${getAvatar(entry.name)}" alt="" class="w-8 h-8 object-cover border border-white/25 pixel-art shrink-0 bg-[#141415]" />`
+                : `<div class="w-8 h-8 bg-[#141415] border border-white/15 flex items-center justify-center font-mojangles text-xs text-white/40 shrink-0">#${slot.rank}</div>`}
+              <div class="min-w-0">
+                <div class="font-mono text-[9px] uppercase tracking-wider text-[#E2FD52]">${slot.label}</div>
+                <div class="font-mc-ten text-sm uppercase text-[#EDEBE4] truncate">${escapeHtmlInline(hasValidPlayer ? entry.name : 'OPEN PODIUM')}</div>
+                <div class="font-mojangles text-[10px] text-[#9CA3AF] inline-flex items-center gap-1 flex-wrap mt-0.5">${slot.rewardHtml}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 font-mojangles text-sm font-bold text-[#6BC349] tabular-nums">
+              ${renderEmeraldAmount(entry.donated, 'w-3.5 h-3.5')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const claimedMilestones = Array.isArray(profile.claimedGoalMilestones) ? profile.claimedGoalMilestones : [];
+      const milestoneBadges = COMMUNITY_GOAL_MILESTONES.map(ms => {
+        const hit = claimedMilestones.includes(ms.threshold) || myDonated >= ms.threshold;
+        return `<span class="px-2 py-0.5 font-mojangles text-[10px] uppercase border rounded-none ${hit ? 'bg-[#107C10] border-[#6BC349] text-white' : 'bg-[#16171C] border-white/15 text-[#9CA3AF]'}">${hit ? '✓ ' : ''}${ms.threshold.toLocaleString()} → ${ms.tokens ? `+${ms.tokens} TOKEN` : `+${ms.passes} PASS`}</span>`;
+      }).join('');
+
+      deckEl.innerHTML = `
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 bg-[#26280E] border border-[#E2FD52] font-mojangles text-[10px] uppercase text-[#E2FD52]">COMMUNITY TREASURY GOAL</span>
+                <span class="px-2 py-0.5 font-mojangles text-[10px] uppercase border ${goal.goalReachedRewarded ? 'bg-[#107C10] border-[#6BC349] text-white' : 'bg-[#16171C] border-white/20 text-[#9CA3AF]'}">
+                  ${goal.goalReachedRewarded ? 'GOAL UNLOCKED ✓' : `${pct}% FUNDED`}
+                </span>
+              </div>
+              <h3 class="font-mc-ten text-xl sm:text-2xl text-[#EDEBE4] uppercase mt-1.5">${escapeHtmlInline(goal.title || 'Citadel Feast & Nether Highway Expansion')}</h3>
+              <p class="font-mono text-xs text-[#9CA3AF] mt-1 max-w-3xl">
+                Pool crew Emeralds together to fund a server-wide Realm Event &amp; upgrade! Reaching <strong class="text-[#EDEBE4] tabular-nums">${targetEm.toLocaleString()}</strong> automatically rewards the Top 3 Highest Contributors and pins the unlocked event.
+              </p>
+            </div>
+            <div class="ore-slot px-4 py-2.5 border border-[#6BC349]/70 bg-[#111A11] text-right shrink-0 rounded-none">
+              <span class="block font-mono text-[10px] uppercase text-[#9CA3AF]">TREASURY VAULT</span>
+              <div class="font-mojangles text-lg sm:text-xl font-bold text-[#6BC349] tabular-nums inline-flex items-center gap-1">
+                ${renderEmeraldAmount(totalDonated, 'w-4 h-4')}
+                <span class="text-[#9CA3AF] text-xs">/ ${targetEm.toLocaleString()}</span>
+              </div>
+              <div class="font-mono text-[10px] text-[#E2FD52] mt-0.5 inline-flex items-center gap-1 justify-end">
+                <span>YOUR CONTRIBUTION:</span> ${renderEmeraldAmount(myDonated, 'w-3 h-3')}
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="relative w-full h-5 bg-[#0B0B0D] border-2 border-[#09090A] overflow-hidden">
+              <div class="h-full bg-[#6BC349] transition-all duration-300" style="width:${pct}%;box-shadow: inset 0 2px 0 #A3E4B7, inset 0 -2px 0 #1D4D13;"></div>
+              <div class="absolute inset-0 grid grid-cols-4 pointer-events-none">
+                <div class="border-r border-[#09090A]/80"></div>
+                <div class="border-r border-[#09090A]/80"></div>
+                <div class="border-r border-[#09090A]/80"></div>
+                <div></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#9CA3AF] tabular-nums">
+              <span>PERSONAL MILESTONES:</span>
+              <div class="flex flex-wrap items-center gap-1.5">${milestoneBadges}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch pt-2 border-t border-white/10">
+            <div class="lg:col-span-5 ore-slot p-3.5 bg-[#15161B] border border-white/15 flex flex-col justify-between gap-3 rounded-none">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-[#E2FD52]">CONTRIBUTE TO TREASURY (${escapeHtmlInline(state.activePlayer)})</div>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  ${[50, 100, 250, 500].map(amt => `
+                    <button type="button" onclick="donateToCommunityGoal(${amt})" ${myEm < amt ? 'disabled' : ''}
+                      class="ore-btn ${myEm >= amt ? 'ore-btn-primary cursor-pointer' : 'opacity-45 cursor-not-allowed'} px-2.5 py-1.5 font-mojangles text-xs rounded-none inline-flex items-center">
+                      ${renderEmeraldAmount(amt, 'w-3.5 h-3.5', { prefix: '+' })}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <form onsubmit="donateCustomCommunityGoal(event)" class="flex items-center gap-2">
+                <input id="customGoalDonateInput" type="number" min="10" step="10" placeholder="Custom amount..."
+                  class="ore-slot ui-input flex-1 px-2.5 py-1.5 text-xs font-mono text-[#EDEBE4] rounded-none" />
+                <button type="submit" class="ore-btn ore-btn-primary px-3 py-1.5 font-mc-ten text-xs uppercase rounded-none cursor-pointer shrink-0">
+                  DONATE
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 flex flex-col gap-2">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[#9CA3AF]">TOP 3 HIGHEST CONTRIBUTORS PODIUM (AUTO-REWARD AT GOAL)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${podiumHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function donateCustomCommunityGoal(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('customGoalDonateInput');
+      const amt = Math.floor(Number(input?.value || 0));
+      if (!amt || amt < 1) {
+        playUiSound('deny');
+        showToast('Enter a positive Emerald amount to contribute.');
+        return;
+      }
+      donateToCommunityGoal(amt);
+    }
+
+    function donateToCommunityGoal(amount) {
+      const amt = Math.floor(Number(amount || 0));
+      if (amt <= 0) return;
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const currentEm = Number(profile.emeralds || 0);
+      if (currentEm < amt) {
+        playUiSound('deny');
+        showToast(`<span>Need</span> ${renderEmeraldAmount(amt - currentEm, 'w-3.5 h-3.5')} <span>more to donate.</span>`, true);
+        return;
+      }
+      if (!state.communityGoal || typeof state.communityGoal !== 'object') {
+        state.communityGoal = { ...DEFAULT_STATE.communityGoal };
+      }
+      const goal = state.communityGoal;
+      if (!goal.contributions || typeof goal.contributions !== 'object') goal.contributions = {};
+
+      profile.emeralds = currentEm - amt;
+      goal.totalDonated = Number(goal.totalDonated || 0) + amt;
+      goal.contributions[state.activePlayer] = Number(goal.contributions[state.activePlayer] || 0) + amt;
+      const myTotal = goal.contributions[state.activePlayer];
+
+      if (!Array.isArray(profile.claimedGoalMilestones)) profile.claimedGoalMilestones = [];
+      let milestoneText = '';
+      for (const ms of COMMUNITY_GOAL_MILESTONES) {
+        if (myTotal >= ms.threshold && !profile.claimedGoalMilestones.includes(ms.threshold)) {
+          profile.claimedGoalMilestones.push(ms.threshold);
+          if (ms.tokens > 0) profile.spinTokens = Number(profile.spinTokens || 0) + ms.tokens;
+          if (ms.passes > 0) profile.highRollerPasses = Number(profile.highRollerPasses || 0) + ms.passes;
+          milestoneText = ` · ${ms.label}!`;
+        }
+      }
+
+      const targetEm = Math.max(1000, Number(goal.targetEm || 10000));
+      if (goal.totalDonated >= targetEm && !goal.goalReachedRewarded) {
+        goal.goalReachedRewarded = true;
+        const ranked = Object.entries(goal.contributions)
+          .filter(([, v]) => Number(v) > 0)
+          .sort((a, b) => Number(b[1]) - Number(a[1]));
+        if (ranked[0]) {
+          const r1 = getCasinoRosterProfile(ranked[0][0]);
+          r1.emeralds = Number(r1.emeralds || 0) + 1000;
+          r1.woolongs = Number(r1.woolongs || 0) + 1;
+        }
+        if (ranked[1]) {
+          const r2 = getCasinoRosterProfile(ranked[1][0]);
+          r2.emeralds = Number(r2.emeralds || 0) + 500;
+          r2.spinTokens = Number(r2.spinTokens || 0) + 2;
+        }
+        if (ranked[2]) {
+          const r3 = getCasinoRosterProfile(ranked[2][0]);
+          r3.emeralds = Number(r3.emeralds || 0) + 250;
+          r3.spinTokens = Number(r3.spinTokens || 0) + 1;
+        }
+        state.pinnedEvent = {
+          title: goal.title || 'Citadel Feast & Nether Highway Expansion',
+          schedule: 'GOAL UNLOCKED · TREASURY FUNDED',
+          host: ranked[0] ? `#1 ${ranked[0][0]}` : state.activePlayer,
+          createdAt: Date.now()
+        };
+        playUiSound('levelup');
+      } else {
+        playVillagerTradeChime();
+      }
+
+      saveState();
+      renderAll();
+      showToast(`<span>Contributed</span> ${renderEmeraldAmount(amt, 'w-3.5 h-3.5')} <span>to the Treasury Vault!</span>${milestoneText}`, true);
+    }
+
+    function markMarketOrderDelivered(orderId) {
+      if (!Array.isArray(state.marketOrders)) return;
+      const ord = state.marketOrders.find(o => o.id === orderId);
+      if (!ord || ord.status === 'delivered') return;
+      ord.status = 'delivered';
+      ord.deliveredBy = state.activePlayer;
+      ord.deliveredAt = Date.now();
+      playUiSound('levelup');
+      saveState();
+      renderMarketPage();
+      showToast(`Supply Drop "${ord.itemName}" marked delivered to ${ord.player}!`);
+    }
+
+    function renderMarketOrdersQueue() {
+      const listEl = document.getElementById('marketOrdersQueueList');
+      const countBadge = document.getElementById('marketOrdersCountBadge');
+      if (!listEl) return;
+      const orders = Array.isArray(state.marketOrders) ? state.marketOrders : [];
+      const pendingCount = orders.filter(o => o.status !== 'delivered').length;
+      if (countBadge) countBadge.textContent = `${pendingCount} PENDING`;
+
+      if (orders.length === 0) {
+        listEl.innerHTML = `
+          <div class="md:col-span-2 ore-slot p-4 text-center font-mono text-xs text-[#9CA3AF] rounded-none">
+            No Survival Supply Drop vouchers redeemed yet. Purchase a Supply Drop above to queue an in-game handoff!
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = orders.slice(0, 12).map(ord => {
+        const isDelivered = ord.status === 'delivered';
+        return `
+          <div class="ore-slot p-3 border ${isDelivered ? 'border-[#6BC349]/40 bg-[#111A11]' : 'border-[#E2FD52]/70 bg-[#1B1D12]'} flex items-center justify-between gap-3 rounded-none">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-1.5 py-0.5 font-mojangles text-[9px] uppercase border rounded-none ${isDelivered ? 'bg-[#107C10] border-[#6BC349] text-white' : 'bg-[#26280E] border-[#E2FD52] text-[#E2FD52]'}">
+                  ${isDelivered ? 'DELIVERED ✓' : 'PENDING HANDOFF'}
+                </span>
+                <span class="font-mc-ten text-sm uppercase text-[#EDEBE4] truncate">${escapeHtmlInline(ord.itemName)}</span>
+              </div>
+              <div class="font-mono text-[10px] text-[#9CA3AF] mt-1">
+                Ordered by <strong class="text-[#6BC349]">${escapeHtmlInline(ord.player)}</strong> · ${escapeHtmlInline(new Date(ord.createdAt || Date.now()).toLocaleDateString())}
+                ${isDelivered && ord.deliveredBy ? ` · Fulfilled by ${escapeHtmlInline(ord.deliveredBy)}` : ''}
+              </div>
+            </div>
+            ${!isDelivered ? `
+              <button type="button" onclick="markMarketOrderDelivered('${escapeHtmlInline(ord.id)}')"
+                class="ore-btn ore-btn-primary px-2.5 py-1.5 font-mojangles text-[10px] uppercase rounded-none shrink-0 cursor-pointer">
+                MARK DELIVERED ✓
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMarketPage() {
+      const mktView = document.getElementById('view-market');
+      if (!mktView) return;
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const pName = document.getElementById('marketPlayerName');
+      const balEl = document.getElementById('marketBalanceValue');
+      const woEl = document.getElementById('marketWoolongValue');
+      const tokEl = document.getElementById('marketSpinTokensValue');
+      const boostBar = document.getElementById('marketActiveBoostersBar');
+      const catalogEl = document.getElementById('marketCatalogContainer');
+
+      if (pName) pName.textContent = state.activePlayer;
+      if (balEl) balEl.innerHTML = renderEmeraldAmount(Number(profile.emeralds || 0), 'w-4 h-4');
+      if (woEl) woEl.innerHTML = renderCurrencyAmount(Number(profile.woolongs || 0), 'woolong', 'w-4 h-4');
+      if (tokEl) tokEl.textContent = `${Number(profile.spinTokens || 0)} TOKENS`;
+
+      if (boostBar) {
+        const pills = [];
+        if (profile.equippedFrame) pills.push('<span class="px-2 py-0.5 bg-[#2A200B] border border-[#F59E0B] font-mojangles text-[10px] uppercase text-[#E2FD52] rounded-none">GILDED FRAME ACTIVE</span>');
+        if (profile.equippedTitle) pills.push(`<span class="px-2 py-0.5 bg-[#122014] border border-[#6BC349] font-mojangles text-[10px] uppercase text-[#6BC349] rounded-none">TITLE: [${escapeHtmlInline(profile.equippedTitle)}]</span>`);
+        if (Number(profile.multiplier || 1) >= 2) pills.push('<span class="px-2 py-0.5 bg-[#0E2A30] border border-[#22D3EE] font-mojangles text-[10px] uppercase text-[#22D3EE] rounded-none">2× BOUNTY READY</span>');
+        if (Number(profile.highRollerPasses || 0) > 0) pills.push(`<span class="px-2 py-0.5 bg-[#26280E] border border-[#E2FD52] font-mojangles text-[10px] uppercase text-[#E2FD52] rounded-none">HIGH-ROLLER SPINS: ${profile.highRollerPasses}</span>`);
+        boostBar.innerHTML = pills.length
+          ? pills.join('')
+          : '<span class="font-mono text-[11px] text-[#9CA3AF]">No active cosmetics or boosters equipped yet. Purchase items below to power up your profile!</span>';
+      }
+
+      renderCommunityGoalDeck();
+      if (catalogEl) catalogEl.innerHTML = buildEmeraldCatalogSectionsHtml(activeMarketCategory);
+      renderMarketOrdersQueue();
     }
 
     function closeEmeraldExchangeModal() {
@@ -11653,10 +12423,20 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
       }
 
       if (!catalogEl) return;
+      catalogEl.innerHTML = buildEmeraldCatalogSectionsHtml('all');
+    }
 
+    function buildEmeraldCatalogSectionsHtml(filterCategory = 'all') {
+      const profile = getCasinoRosterProfile(state.activePlayer);
+      const emeralds = Number(profile.emeralds || 0);
+      const woolongs = Number(profile.woolongs || 0);
+      const inventory = Array.isArray(profile.inventory) ? profile.inventory : [];
       const openQuests = (state.sharedTasks || []).filter(t => t.status !== 'done');
+      const categoriesToRender = filterCategory === 'all'
+        ? EMERALD_SHOP_CATEGORIES
+        : EMERALD_SHOP_CATEGORIES.filter(c => c.id === filterCategory);
 
-      catalogEl.innerHTML = EMERALD_SHOP_CATEGORIES.map((cat, catIdx) => {
+      return categoriesToRender.map((cat, catIdx) => {
         const cardsHtml = cat.items.map(item => {
           const isOwned = inventory.includes(item.id);
           const currencyType = item.currency === 'woolong' ? 'woolong' : 'emerald';
@@ -11754,6 +12534,14 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
               statusChip = `<span class="px-2 py-0.5 bg-[#26280E] border border-[#E2FD52] font-mojangles text-[10px] uppercase text-[#E2FD52] rounded-none">${passes} SPINS LEFT</span>`;
             }
             actionHtml = renderPurchaseButtonHtml(item, canAfford, passes > 0 ? `<span>BUY +3 MORE (</span>${renderEmeraldAmount(item.cost, 'w-3.5 h-3.5')}<span>)</span>` : null);
+          } else if (item.id === 'spin_token_pack_3') {
+            const toks = Number(profile.spinTokens || 0);
+            if (toks > 0) {
+              statusChip = `<span class="px-2 py-0.5 bg-[#12161E] border border-[#38BDF8] font-mojangles text-[10px] uppercase text-[#38BDF8] rounded-none">${toks} TOKENS OWNED</span>`;
+            }
+            actionHtml = renderPurchaseButtonHtml(item, canAfford);
+          } else if (item.type === 'supply' || item.type === 'bundle') {
+            actionHtml = renderPurchaseButtonHtml(item, canAfford);
           } else if (item.id === 'weekend_mini_event') {
             extraControlsHtml = `
               <div class="mt-2.5 space-y-1.5">
@@ -11926,6 +12714,27 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         if (!profile.inventory.includes(item.id)) profile.inventory.push(item.id);
         profile.equippedTitle = 'SPACE COWBOY';
         profile.lastSelectedTitle = 'SPACE COWBOY';
+      } else if (item.id === 'mythic_sovereign_bundle') {
+        profile.woolongs = currentWoolongs - item.cost;
+        if (!profile.inventory.includes(item.id)) profile.inventory.push(item.id);
+        profile.emeralds = Number(profile.emeralds || 0) + 1000;
+        profile.spinTokens = Number(profile.spinTokens || 0) + 5;
+        profile.highRollerPasses = Number(profile.highRollerPasses || 0) + 2;
+        toastMsg = `<span>Redeemed Realm Sovereign Bundle:</span> ${renderEmeraldAmount(1000, 'w-3.5 h-3.5', { prefix: '+' })} <span>+5 Spin Tokens +2 High-Roller Passes!</span>`;
+        toastIsHtml = true;
+      } else if (item.type === 'supply') {
+        profile.emeralds = currentEm - item.cost;
+        if (!Array.isArray(state.marketOrders)) state.marketOrders = [];
+        state.marketOrders.unshift({
+          id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          itemId: item.id,
+          itemName: item.name,
+          player: state.activePlayer,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        toastMsg = `Queued "${item.name}" in the Citadel Supply Delivery Queue!`;
+        toastIsHtml = false;
       } else {
         profile.emeralds = currentEm - item.cost;
         if (!profile.inventory.includes(item.id)) profile.inventory.push(item.id);
@@ -11942,6 +12751,10 @@ system.runInterval(() =&gt; broadcastLiveCrewGps(false), 60);
         } else if (item.id === 'high_roller_pass') {
           profile.highRollerPasses = Number(profile.highRollerPasses || 0) + 3;
           toastMsg = `Added +3 High-Roller Casino Spins (${profile.highRollerPasses} total)!`;
+          toastIsHtml = false;
+        } else if (item.id === 'spin_token_pack_3') {
+          profile.spinTokens = Number(profile.spinTokens || 0) + 3;
+          toastMsg = `Added +3 Loot Reel Spin Tokens (${profile.spinTokens} total)!`;
           toastIsHtml = false;
         }
       }

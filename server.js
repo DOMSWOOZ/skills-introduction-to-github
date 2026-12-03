@@ -345,25 +345,61 @@ const server = http.createServer(async (req, res) => {
       if (!saved.roster) saved.roster = {};
       const pid = String(req.body.playerId || 'DOMSWOOZ').trim().slice(0, 32);
       if (!saved.roster[pid]) {
-        saved.roster[pid] = { emeralds: 0, woolongs: 0, multiplier: 1, goldFrame: false, decreeTokens: 0, nonce: 0, lastDailySpinAt: 0, usedClaimTokens: [] };
+        saved.roster[pid] = {
+          emeralds: 0,
+          woolongs: 0,
+          spinTokens: 0,
+          highRollerPasses: 0,
+          multiplier: 1,
+          goldFrame: false,
+          decreeTokens: 0,
+          nonce: 0,
+          totalSpins: 0,
+          allTimeNetEm: 0,
+          bestPayoutEm: 0,
+          lastDailySpinAt: 0,
+          usedClaimTokens: []
+        };
+      }
+      const rec = saved.roster[pid];
+      const spinReason = String(req.body.spinReason || 'daily');
+      let wagerCost = 0;
+
+      if (spinReason === 'wager') {
+        if (Number(rec.emeralds || 0) < 100) {
+          return res.status(400).json({ ok: false, error: 'Need at least 100 Emeralds for a paid pull.' });
+        }
+        wagerCost = 100;
+      } else if (spinReason === 'token') {
+        if (Number(rec.spinTokens || 0) < 1) {
+          return res.status(400).json({ ok: false, error: 'No Spin Tokens available.' });
+        }
+      } else if (spinReason === 'high_roller_pass') {
+        if (Number(rec.highRollerPasses || 0) < 1) {
+          return res.status(400).json({ ok: false, error: 'No High-Roller Passes available.' });
+        }
       }
 
       const result = executeProvablyFairRoll({
         playerId: pid,
         clientSeed: req.body.clientSeed || 'chibi-realm-default',
         nonce: req.body.nonce,
-        spinReason: req.body.spinReason || 'daily',
+        spinReason,
         claimToken: req.body.claimToken || '',
-        existingPlayerLedger: saved.roster[pid],
+        existingPlayerLedger: rec,
       });
 
       if (!result.ok) {
         return res.status(result.status || 400).json(result);
       }
 
-      // Server-authoritative credit to state.roster[playerId]
-      const rec = saved.roster[pid];
-      rec.emeralds = Number(rec.emeralds || 0) + Number(result.prize.emeralds || 0);
+      // Server-authoritative debit + credit to state.roster[playerId]
+      if (wagerCost > 0) rec.emeralds = Math.max(0, Number(rec.emeralds || 0) - wagerCost);
+      if (spinReason === 'token') rec.spinTokens = Math.max(0, Number(rec.spinTokens || 0) - 1);
+      if (spinReason === 'high_roller_pass') rec.highRollerPasses = Math.max(0, Number(rec.highRollerPasses || 0) - 1);
+
+      const wonEm = Number(result.prize.emeralds || 0);
+      rec.emeralds = Number(rec.emeralds || 0) + wonEm;
       rec.woolongs = Number(rec.woolongs || 0) + Number(result.prize.woolongs || 0);
       if (result.prize.multiplier && result.prize.multiplier > 1) {
         rec.multiplier = Math.max(Number(rec.multiplier || 1), result.prize.multiplier);
@@ -371,6 +407,9 @@ const server = http.createServer(async (req, res) => {
       if (result.prize.badge === 'GOLD_FRAME') rec.goldFrame = true;
       if (result.prize.badge === 'DECREE_TOKEN') rec.decreeTokens = Number(rec.decreeTokens || 0) + 1;
       rec.nonce = result.nonce;
+      rec.totalSpins = Number(rec.totalSpins || 0) + 1;
+      rec.allTimeNetEm = Number(rec.allTimeNetEm || 0) + (wonEm - wagerCost);
+      rec.bestPayoutEm = Math.max(Number(rec.bestPayoutEm || 0), wonEm);
       if (result.spinReason === 'daily') rec.lastDailySpinAt = result.timestamp;
       if (result.claimToken) {
         if (!Array.isArray(rec.usedClaimTokens)) rec.usedClaimTokens = [];
@@ -382,6 +421,9 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         playerId: pid,
         prize: result.prize,
+        reels: result.reels,
+        matchType: result.matchType,
+        matchedIndices: result.matchedIndices,
         rollValue: result.rollValue,
         proofHash: result.proofHash,
         serverSeedHash: result.serverSeedHash,
