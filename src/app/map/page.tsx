@@ -11,6 +11,13 @@ import type { AtlasPinDto, PinCategory, PinDimension } from "@/lib/data-store";
 const MAP_ORIGIN_X = -512;
 const MAP_ORIGIN_Z = -1024;
 const MAP_SIZE = 2560;
+const MAP_CANVAS_PX = 760;
+const MIN_ZOOM = 0.65;
+const MAX_ZOOM = 4.5;
+
+function clampZoom(z: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +z.toFixed(3)));
+}
 
 type MapLayer = "day" | "night" | "y55" | "y0";
 
@@ -40,16 +47,69 @@ function WorldAtlasInner() {
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  // Interactive pan & zoom state centered on Lakeside Citadel (915, -295)
-  const [zoom, setZoom] = useState(1.45);
-  const [pan, setPan] = useState({ x: -115, y: 120 });
-  const dragRef = useRef<{ active: boolean; startX: number; startY: number; origX: number; origY: number }>({
+  // Interactive pan & zoom state (atomic so wheel/pinch/button zoom stays cursor-locked)
+  const [view, setView] = useState({ zoom: 1.45, x: -75, y: 145 });
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStartRef = useRef<{ dist: number; zoom: number; midX: number; midY: number; origX: number; origY: number } | null>(null);
+  const dragRef = useRef<{ active: boolean; pointerId: number | null; startX: number; startY: number; origX: number; origY: number }>({
     active: false,
+    pointerId: null,
     startX: 0,
     startY: 0,
     origX: 0,
     origY: 0,
   });
+
+  const zoomAtPoint = useCallback((nextZoomRaw: number, clientX?: number, clientY?: number) => {
+    setView((prev) => {
+      const nextZoom = clampZoom(nextZoomRaw);
+      if (nextZoom === prev.zoom) return prev;
+      const ratio = nextZoom / prev.zoom;
+      let cx = 0;
+      let cy = 0;
+      if (
+        typeof clientX === "number" &&
+        typeof clientY === "number" &&
+        viewportRef.current
+      ) {
+        const rect = viewportRef.current.getBoundingClientRect();
+        cx = clientX - (rect.left + rect.width / 2);
+        cy = clientY - (rect.top + rect.height / 2);
+      }
+      return {
+        zoom: nextZoom,
+        x: Math.round(cx - ratio * (cx - prev.x)),
+        y: Math.round(cy - ratio * (cy - prev.y)),
+      };
+    });
+  }, []);
+
+  // Non-passive mouse-wheel & trackpad scroll zoom directly on the map viewport
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const sensitivity = e.ctrlKey ? 0.006 : 0.0014;
+      const factor = Math.exp(-e.deltaY * sensitivity);
+      setView((prev) => {
+        const nextZoom = clampZoom(prev.zoom * factor);
+        if (nextZoom === prev.zoom) return prev;
+        const ratio = nextZoom / prev.zoom;
+        const rect = el.getBoundingClientRect();
+        const cx = e.clientX - (rect.left + rect.width / 2);
+        const cy = e.clientY - (rect.top + rect.height / 2);
+        return {
+          zoom: nextZoom,
+          x: Math.round(cx - ratio * (cx - prev.x)),
+          y: Math.round(cy - ratio * (cy - prev.y)),
+        };
+      });
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   // New pin form state
   const [title, setTitle] = useState("");
@@ -76,10 +136,11 @@ function WorldAtlasInner() {
   const focusCoords = useCallback((wx: number, wz: number) => {
     const nx = (wx - MAP_ORIGIN_X) / MAP_SIZE;
     const nz = (wz - MAP_ORIGIN_Z) / MAP_SIZE;
-    setZoom(1.85);
-    setPan({
-      x: Math.round((0.5 - nx) * 760),
-      y: Math.round((0.5 - nz) * 520),
+    const targetZoom = 1.9;
+    setView({
+      zoom: targetZoom,
+      x: Math.round((0.5 - nx) * MAP_CANVAS_PX * targetZoom),
+      y: Math.round((0.5 - nz) * MAP_CANVAS_PX * targetZoom),
     });
   }, []);
 
@@ -251,20 +312,22 @@ function WorldAtlasInner() {
               </button>
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.25).toFixed(2)))}
+                onClick={() => zoomAtPoint(view.zoom / 1.25)}
                 className="ore-btn px-2.5 py-1 text-xs font-mono"
                 aria-label="Zoom out"
+                title="Zoom out (or scroll down on map)"
               >
                 −
               </button>
               <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums w-11 text-center">
-                {zoom.toFixed(2)}×
+                {view.zoom.toFixed(2)}×
               </span>
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.min(3.2, +(z + 0.25).toFixed(2)))}
+                onClick={() => zoomAtPoint(view.zoom * 1.25)}
                 className="ore-btn px-2.5 py-1 text-xs font-mono"
                 aria-label="Zoom in"
+                title="Zoom in (or scroll up on map)"
               >
                 +
               </button>
@@ -273,34 +336,92 @@ function WorldAtlasInner() {
 
           {/* Interactive World Render Viewport */}
           <div
-            className="ore-panel relative w-full h-[460px] sm:h-[540px] overflow-hidden bg-[#070709] select-none cursor-grab active:cursor-grabbing"
+            ref={viewportRef}
+            className="ore-panel relative w-full h-[460px] sm:h-[540px] overflow-hidden bg-[#070709] select-none touch-none cursor-grab active:cursor-grabbing"
+            onDoubleClick={(e) => {
+              zoomAtPoint(view.zoom * 1.4, e.clientX, e.clientY);
+            }}
             onPointerDown={(e) => {
-              dragRef.current = {
-                active: true,
-                startX: e.clientX,
-                startY: e.clientY,
-                origX: pan.x,
-                origY: pan.y,
-              };
+              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              if (pointersRef.current.size === 2) {
+                const pts = Array.from(pointersRef.current.values());
+                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+                dragRef.current.active = false;
+                pinchStartRef.current = {
+                  dist,
+                  zoom: view.zoom,
+                  midX: (pts[0].x + pts[1].x) / 2,
+                  midY: (pts[0].y + pts[1].y) / 2,
+                  origX: view.x,
+                  origY: view.y,
+                };
+              } else {
+                pinchStartRef.current = null;
+                dragRef.current = {
+                  active: true,
+                  pointerId: e.pointerId,
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  origX: view.x,
+                  origY: view.y,
+                };
+              }
             }}
             onPointerMove={(e) => {
-              if (!dragRef.current.active) return;
-              setPan({
-                x: dragRef.current.origX + (e.clientX - dragRef.current.startX),
-                y: dragRef.current.origY + (e.clientY - dragRef.current.startY),
-              });
+              if (!pointersRef.current.has(e.pointerId)) return;
+              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              if (pointersRef.current.size === 2 && pinchStartRef.current && viewportRef.current) {
+                const pts = Array.from(pointersRef.current.values());
+                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+                const ps = pinchStartRef.current;
+                const nextZoom = clampZoom(ps.zoom * (dist / ps.dist));
+                const ratio = nextZoom / ps.zoom;
+                const rect = viewportRef.current.getBoundingClientRect();
+                const cx = ps.midX - (rect.left + rect.width / 2);
+                const cy = ps.midY - (rect.top + rect.height / 2);
+                setView({
+                  zoom: nextZoom,
+                  x: Math.round(cx - ratio * (cx - ps.origX)),
+                  y: Math.round(cy - ratio * (cy - ps.origY)),
+                });
+                return;
+              }
+              if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+              const dx = e.clientX - dragRef.current.startX;
+              const dy = e.clientY - dragRef.current.startY;
+              setView((prev) => ({
+                ...prev,
+                x: dragRef.current.origX + dx,
+                y: dragRef.current.origY + dy,
+              }));
             }}
-            onPointerUp={() => {
-              dragRef.current.active = false;
+            onPointerUp={(e) => {
+              pointersRef.current.delete(e.pointerId);
+              if (pointersRef.current.size < 2) pinchStartRef.current = null;
+              if (dragRef.current.pointerId === e.pointerId) {
+                dragRef.current.active = false;
+                dragRef.current.pointerId = null;
+              }
             }}
-            onPointerLeave={() => {
+            onPointerCancel={(e) => {
+              pointersRef.current.delete(e.pointerId);
+              pinchStartRef.current = null;
               dragRef.current.active = false;
+              dragRef.current.pointerId = null;
+            }}
+            onPointerLeave={(e) => {
+              pointersRef.current.delete(e.pointerId);
+              if (pointersRef.current.size === 0) {
+                pinchStartRef.current = null;
+                dragRef.current.active = false;
+                dragRef.current.pointerId = null;
+              }
             }}
           >
             <div
               className="absolute inset-0 flex items-center justify-center"
               style={{
-                transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.zoom})`,
                 transformOrigin: "center center",
               }}
             >
@@ -340,7 +461,7 @@ function WorldAtlasInner() {
                         style={{
                           left: `${leftPct}%`,
                           top: `${topPct}%`,
-                          transform: `translate(-50%, -50%) scale(${1 / zoom})`,
+                          transform: `translate(-50%, -50%) scale(${1 / view.zoom})`,
                         }}
                         className={`absolute z-20 flex items-center gap-1.5 px-2 py-1 border text-left cursor-pointer transition-colors ${
                           isSelected
@@ -359,7 +480,7 @@ function WorldAtlasInner() {
             </div>
 
             <div className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 bg-[#0A0A0C]/85 border border-[#26262E] font-mono text-[10px] text-[#9CA3AF]">
-              DRAG TO PAN · CLICK ANY PIN FOR NETHER ÷8 COORDS
+              DRAG TO PAN · SCROLL OR PINCH TO ZOOM · DOUBLE-CLICK TO FOCUS
             </div>
           </div>
 
