@@ -1,0 +1,454 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRealm } from "@/components/RealmProvider";
+import { EmeraldAmount, SpaceCoinAmount } from "@/components/CurrencyDisplay";
+import { DAILY_STREAK_REWARDS } from "@/lib/slot-engine";
+import type { AtlasPinDto, ArchiveMemoryDto, MarketItemDto, SpinRecordDto } from "@/lib/data-store";
+
+export default function HomeDashboardPage() {
+  const { me, refreshMe, notify } = useRealm();
+  const [claiming, setClaiming] = useState(false);
+  const [pins, setPins] = useState<AtlasPinDto[]>([]);
+  const [memories, setMemories] = useState<ArchiveMemoryDto[]>([]);
+  const [items, setItems] = useState<MarketItemDto[]>([]);
+  const [recentSpins, setRecentSpins] = useState<SpinRecordDto[]>([]);
+
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/atlas").then((r) => r.json()).catch(() => ({ pins: [] })),
+      fetch("/api/archive").then((r) => r.json()).catch(() => ({ memories: [] })),
+      fetch("/api/market").then((r) => r.json()).catch(() => ({ items: [] })),
+      fetch("/api/slot/spin").then((r) => r.json()).catch(() => ({ recent: [] })),
+    ]).then(([a, ar, m, s]) => {
+      if (Array.isArray(a.pins)) setPins(a.pins);
+      if (Array.isArray(ar.memories)) setMemories(ar.memories);
+      if (Array.isArray(m.items)) setItems(m.items);
+      if (Array.isArray(s.recent)) setRecentSpins(s.recent);
+    });
+  }, []);
+
+  const profile = me?.profile || null;
+  const checkedIn = Boolean(me?.checkedInToday);
+  const effectiveStreak = profile?.streakDays || 0;
+  const nextDay = checkedIn ? effectiveStreak : (effectiveStreak % 7) + 1;
+
+  async function handleClaimCheckIn() {
+    setClaiming(true);
+    try {
+      const res = await fetch("/api/checkin", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Could not claim check-in.", "error");
+        return;
+      }
+      await refreshMe();
+      notify(
+        `Day ${data.dayClaimed} claimed: +${data.emeraldsAwarded} Emeralds & +${data.spinTokensAwarded} Spin ${
+          data.spinTokensAwarded === 1 ? "Token" : "Tokens"
+        }!`,
+        "emerald"
+      );
+    } finally {
+      setClaiming(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Compact Realm Status Header */}
+      <section className="ore-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349]/60 font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">
+              VANILLA SURVIVAL REALM
+            </span>
+            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+              SPAWN: 915, 63, -295
+            </span>
+          </div>
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-2 leading-none">
+            LAKESIDE CITADEL HUB
+          </h1>
+          <p className="text-sm text-[#9CA3AF] mt-2 max-w-2xl">
+            Check in daily for Loot Reel spins, pin bases &amp; Nether portals on the World Atlas, archive builds, and redeem Emeralds for real-world drops.
+          </p>
+        </div>
+
+        {/* Live Member Metrics Strip */}
+        <div className="grid grid-cols-3 gap-2 shrink-0">
+          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
+            <div className="micro-label text-[10px]">Emeralds</div>
+            <div className="text-lg font-bold text-[#6BC349] mt-0.5">
+              <EmeraldAmount amount={profile?.emeraldBalance || 0} size="md" />
+            </div>
+          </div>
+          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
+            <div className="micro-label text-[10px]">Spin Tokens</div>
+            <div className="font-mojangles text-lg font-bold text-[#E2FD52] tabular-nums mt-0.5">
+              {profile?.spinTokens || 0}
+            </div>
+          </div>
+          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
+            <div className="micro-label text-[10px]">Space Coins</div>
+            <div className="text-lg font-bold text-[#FDE047] mt-0.5">
+              <SpaceCoinAmount amount={profile?.spaceCoins || 0} size="md" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Primary Retention Loop: Daily Check-In + 7-Day Streak & Daily Bonus Quests */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-8 ore-panel p-5 flex flex-col justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#26262E]">
+            <div className="flex items-center gap-3">
+              <div className="ore-slot p-2">
+                <img
+                  src="/assets/casino-kit/loot-emerald.svg"
+                  alt=""
+                  className="w-6 h-6 pixel-art"
+                />
+              </div>
+              <div>
+                <div className="micro-label text-[#6BC349]">DAILY LOGIN REWARD</div>
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
+                  7-DAY CHECK-IN STREAK
+                </h2>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 ore-slot font-mojangles text-xs text-[#9CA3AF] tabular-nums">
+                DAY {effectiveStreak} / 7
+              </span>
+              {checkedIn ? (
+                <Link
+                  href="/play"
+                  className="ore-btn ore-btn-volt px-4 py-2 font-mc-ten text-xs uppercase"
+                >
+                  GO SPIN LOOT REEL →
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled={claiming || !profile?.inviteVerified}
+                  onClick={handleClaimCheckIn}
+                  className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase"
+                >
+                  {claiming ? "Claiming..." : `CLAIM DAY ${nextDay}`}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 text-xs text-[#9CA3AF]">
+            <span>
+              Check in once per UTC day to build your streak — Day 7 drops{" "}
+              <strong className="text-[#E2FD52]">+200 Emeralds &amp; 3 Spin Tokens</strong>.
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            {DAILY_STREAK_REWARDS.map((step) => {
+              const isDone = checkedIn
+                ? step.day <= effectiveStreak
+                : step.day <= effectiveStreak && effectiveStreak < 7;
+              const isNext = !checkedIn && step.day === nextDay;
+              return (
+                <div
+                  key={step.day}
+                  className={`p-2.5 border flex flex-col items-center justify-center text-center gap-1.5 ${
+                    step.day === 7 ? "col-span-2 sm:col-span-1" : ""
+                  } ${
+                    isNext
+                      ? "border-[#E2FD52] bg-[#1E2110]"
+                      : isDone
+                      ? "border-[#6BC349]/70 bg-[#122013]"
+                      : "border-[#26262E] bg-[#16161A]"
+                  }`}
+                >
+                  <span
+                    className={`font-mono text-[10px] uppercase ${
+                      isNext
+                        ? "text-[#E2FD52] font-bold"
+                        : isDone
+                        ? "text-[#6BC349]"
+                        : "text-[#9CA3AF]"
+                    }`}
+                  >
+                    D{step.day}
+                  </span>
+                  <EmeraldAmount
+                    amount={step.emeralds}
+                    prefix="+"
+                    size="sm"
+                    className="text-xs text-[#F3F4F6]"
+                  />
+                  <span className="px-1.5 py-0.5 bg-[#0E0E12] border border-[#26262E] font-mojangles text-[10px] text-[#E2FD52] tabular-nums whitespace-nowrap">
+                    +{step.spinTokens} {step.spinTokens === 1 ? "SPIN" : "SPINS"}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Daily Contribution Bonus Card */}
+        <div className="lg:col-span-4 ore-panel p-5 flex flex-col justify-between gap-3">
+          <div className="pb-3 border-b border-[#26262E]">
+            <div className="micro-label text-[#E2FD52]">DAILY ACTIVITY BONUSES</div>
+            <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
+              CONTRIBUTE TO EARN
+            </h2>
+            <p className="text-xs text-[#9CA3AF] mt-1">
+              Earn capped daily bonus Emeralds + Spin Tokens by keeping the World Atlas and Archive alive.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <Link
+              href="/map"
+              className="ore-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img src="/assets/conduit-128.png" alt="" className="w-6 h-6 pixel-art shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-mono font-semibold text-[#F3F4F6]">
+                    Log an Atlas Coordinate
+                  </div>
+                  <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1.5 mt-0.5">
+                    <EmeraldAmount amount={25} prefix="+" size="sm" className="text-[#6BC349]" />
+                    <span className="font-mojangles text-[#E2FD52]">+1 SPIN</span>
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`px-2 py-0.5 font-mono text-[10px] uppercase border shrink-0 ${
+                  me?.canClaimAtlasBonus
+                    ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
+                    : "border-[#26262E] text-[#6B7280]"
+                }`}
+              >
+                {me?.canClaimAtlasBonus ? "READY" : "DONE ✓"}
+              </span>
+            </Link>
+
+            <Link
+              href="/archive"
+              className="ore-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img src="/assets/workbench.png" alt="" className="w-6 h-6 pixel-art shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-mono font-semibold text-[#F3F4F6]">
+                    Share an Archive Memory
+                  </div>
+                  <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1.5 mt-0.5">
+                    <EmeraldAmount amount={25} prefix="+" size="sm" className="text-[#6BC349]" />
+                    <span className="font-mojangles text-[#E2FD52]">+1 SPIN</span>
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`px-2 py-0.5 font-mono text-[10px] uppercase border shrink-0 ${
+                  me?.canClaimArchiveBonus
+                    ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
+                    : "border-[#26262E] text-[#6B7280]"
+                }`}
+              >
+                {me?.canClaimArchiveBonus ? "READY" : "DONE ✓"}
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 4-Pillar Quick-Jump Cards */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Link
+          href="/map"
+          className="ore-panel p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <img src="/assets/conduit-128.png" alt="" className="w-8 h-8 pixel-art" />
+            <span className="font-mojangles text-xs text-[#6BC349] tabular-nums">
+              {pins.length} PINS
+            </span>
+          </div>
+          <div>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">WORLD ATLAS</h3>
+            <p className="text-xs text-[#9CA3AF] mt-1">
+              Base coordinates, farms, Nether ÷8 portals, and shared hubs on the live Overworld render.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/archive"
+          className="ore-panel p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <img src="/assets/workbench.png" alt="" className="w-8 h-8 pixel-art" />
+            <span className="font-mojangles text-xs text-[#6BC349] tabular-nums">
+              {memories.length} PHOTOS
+            </span>
+          </div>
+          <div>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">REALM ARCHIVE</h3>
+            <p className="text-xs text-[#9CA3AF] mt-1">
+              Build showcases, funny signs, and group captures linked straight back to map coordinates.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/play"
+          className="ore-panel p-4 hover:border-[#E2FD52] transition-colors flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <img
+              src="/assets/casino-kit/loot-nether-star.svg"
+              alt=""
+              className="w-8 h-8 pixel-art"
+            />
+            <span className="font-mojangles text-xs text-[#E2FD52] tabular-nums">
+              {profile?.spinTokens || 0} READY
+            </span>
+          </div>
+          <div>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">LOOT REEL</h3>
+            <p className="text-xs text-[#9CA3AF] mt-1">
+              Pull the 3-reel lever with daily Spin Tokens or optional 100-Emerald re-spins.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/market"
+          className="ore-panel p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <img src="/assets/chest.png" alt="" className="w-8 h-8 pixel-art" />
+            <span className="font-mojangles text-xs text-[#6BC349] tabular-nums">
+              {items.length} DROPS
+            </span>
+          </div>
+          <div>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">MARKETPLACE</h3>
+            <p className="text-xs text-[#9CA3AF] mt-1">
+              Spend earned Emeralds on real-world items, digital gift codes, and Realm perks.
+            </p>
+          </div>
+        </Link>
+      </section>
+
+      {/* Bottom Split: Featured Real-World Drops + Latest Archive & Wins */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-7 ore-panel p-5 flex flex-col gap-4">
+          <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
+            <div>
+              <div className="micro-label">FEATURED DROPS</div>
+              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
+                REAL-WORLD MARKETPLACE
+              </h2>
+            </div>
+            <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
+              View All →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {items.slice(0, 2).map((item) => (
+              <Link
+                key={item.id}
+                href="/market"
+                className="ore-slot p-3.5 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-14 h-14 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className={
+                        item.imageUrl.startsWith("/assets/") && !item.imageUrl.includes("/archive/")
+                          ? "w-9 h-9 object-contain pixel-art"
+                          : "w-full h-full object-cover"
+                      }
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
+                      {item.itemType.replace("_", " ")} ·{" "}
+                      {item.stock < 0 ? "OPEN" : `${item.stock} LEFT`}
+                    </span>
+                    <h3 className="font-mc-ten text-sm uppercase text-[#F3F4F6] mt-0.5 leading-snug">
+                      {item.title}
+                    </h3>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-[#26262E] pt-2.5 text-xs">
+                  <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349]" />
+                  <span className="font-mono text-[11px] text-[#9CA3AF]">Redeem →</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 ore-panel p-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
+            <div>
+              <div className="micro-label">LIVE FEED</div>
+              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
+                RECENT MEMORIES &amp; WINS
+              </h2>
+            </div>
+            <Link href="/archive" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
+              Archive →
+            </Link>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            {memories.slice(0, 2).map((m) => (
+              <Link
+                key={m.id}
+                href="/archive"
+                className="ore-slot p-2.5 hover:border-[#6BC349] transition-colors flex items-center gap-3"
+              >
+                <img
+                  src={m.imageUrl}
+                  alt={m.title}
+                  className="w-12 h-12 object-cover border border-[#26262E] shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#F3F4F6] truncate">{m.title}</div>
+                  <div className="font-mono text-[10px] text-[#9CA3AF] mt-0.5">
+                    {m.authorGamertag} · {m.album}
+                  </div>
+                </div>
+              </Link>
+            ))}
+
+            {recentSpins.slice(0, 2).map((s) => (
+              <div
+                key={s.id}
+                className="ore-slot px-3 py-2 flex items-center justify-between text-xs font-mono tabular-nums"
+              >
+                <span className="text-[#9CA3AF] truncate">
+                  <strong className="text-[#F3F4F6]">{s.gamertag}</strong> · {s.tier}
+                </span>
+                {s.payoutEm > 0 ? (
+                  <EmeraldAmount amount={s.payoutEm} prefix="+" size="sm" className="text-[#6BC349]" />
+                ) : (
+                  <span className="text-[#6B7280]">NO MATCH</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

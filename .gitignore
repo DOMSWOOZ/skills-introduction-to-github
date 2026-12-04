@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+.next/
+out/
+
+# Local env & dev database
+.env
+.env.local
+.env*.local
+.dev-data/
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Misc
+.DS_Store
+*.log
+.vercel
+
+*.tsbuildinfo

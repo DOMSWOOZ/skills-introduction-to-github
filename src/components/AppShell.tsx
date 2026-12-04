@@ -1,0 +1,340 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import { useRealm } from "./RealmProvider";
+import { EmeraldAmount } from "./CurrencyDisplay";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Home", icon: "/assets/star-golden.png" },
+  { href: "/map", label: "World Atlas", icon: "/assets/conduit-128.png" },
+  { href: "/archive", label: "Archive", icon: "/assets/workbench.png" },
+  { href: "/play", label: "Loot Reel", icon: "/assets/casino-kit/loot-emerald.svg" },
+  { href: "/market", label: "Market", icon: "/assets/chest.png" },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { me, loading, refreshMe, notify, switchDevProfile } = useRealm();
+  const [inviteCode, setInviteCode] = useState("");
+  const [gamertag, setGamertag] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const profile = me?.profile || null;
+  const isOperator = profile?.role === "OPERATOR";
+  const needsOnboarding = Boolean(me?.authenticated && profile && !profile.inviteVerified);
+
+  async function handleDiscordSignIn() {
+    if (me?.authMode === "dev-preview") {
+      await switchDevProfile("dev-domswooz");
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      await authClient.signIn.social({
+        provider: "discord",
+        callbackURL: pathname || "/",
+      });
+    } catch {
+      notify("Discord OAuth sign-in failed. Check Discord credentials.", "error");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleSignOut() {
+    setMenuOpen(false);
+    if (me?.authMode === "dev-preview") {
+      await switchDevProfile("signed-out");
+      return;
+    }
+    await authClient.signOut();
+    await refreshMe();
+    notify("Signed out.", "emerald");
+  }
+
+  async function handleCompleteOnboarding(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inviteCode, gamertag }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Invalid invite code.", "error");
+        return;
+      }
+      setInviteCode("");
+      setGamertag("");
+      await refreshMe();
+      notify(`Welcome to CHiBi~ZONE, ${data.profile.gamertag}!`, "emerald");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-[#F3F4F6] pb-16 md:pb-0">
+      {/* Ultra-Clean Minimal Stepped-Voxel Sticky Header */}
+      <header className="sticky top-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-b border-[#26262E]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          {/* Refreshed Minimal Stepped-Voxel Logo */}
+          <Link href="/" className="flex items-center shrink-0 select-none">
+            <img
+              src="/assets/chibi-zone-v2-logo.svg"
+              alt="CHiBi~ZONE"
+              className="h-8 sm:h-9 w-auto object-contain pixel-art"
+            />
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+            {NAV_ITEMS.map((item) => {
+              const active =
+                item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`px-3 py-1.5 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] border transition-colors ${
+                    active
+                      ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                      : "bg-transparent border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#18181C] hover:border-[#26262E]"
+                  }`}
+                >
+                  <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+
+            {isOperator && (
+              <Link
+                href="/admin"
+                className={`px-3 py-1.5 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] border transition-colors ${
+                  pathname?.startsWith("/admin")
+                    ? "bg-[#22250F] border-[#E2FD52] text-[#E2FD52]"
+                    : "bg-transparent border-transparent text-[#E2FD52]/80 hover:text-[#E2FD52] hover:bg-[#18181C] hover:border-[#26262E]"
+                }`}
+              >
+                <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain" />
+                <span>Admin</span>
+              </Link>
+            )}
+          </nav>
+
+          {/* Right Live Balance + Auth Controls */}
+          <div className="flex items-center gap-2 shrink-0">
+            {profile && profile.inviteVerified && (
+              <div className="hidden sm:flex items-center gap-1.5">
+                <Link
+                  href="/market"
+                  className="px-2.5 py-1 bg-[#121214] border border-[#26262E] hover:border-[#6BC349] text-xs text-[#6BC349] transition-colors"
+                  title="Emerald Balance — Open Marketplace"
+                >
+                  <EmeraldAmount amount={profile.emeraldBalance} size="sm" />
+                </Link>
+                <Link
+                  href="/play"
+                  className="px-2.5 py-1 bg-[#121214] border border-[#26262E] hover:border-[#E2FD52] font-mojangles text-xs text-[#E2FD52] tabular-nums transition-colors"
+                  title="Available Loot Reel Spin Tokens"
+                >
+                  {profile.spinTokens} {profile.spinTokens === 1 ? "SPIN" : "SPINS"}
+                </Link>
+              </div>
+            )}
+
+            {loading ? (
+              <div className="w-24 h-8 bg-[#18181C] border border-[#26262E]" />
+            ) : me?.authenticated && profile ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((o) => !o)}
+                  className="ore-btn px-2.5 py-1.5 text-xs font-mono"
+                >
+                  <img
+                    src={profile.avatarUrl || "/assets/creeper-128.png"}
+                    alt=""
+                    className="w-5 h-5 pixel-art object-cover border border-[#26262E]"
+                  />
+                  <span className="max-w-[110px] truncate text-[#F3F4F6]">
+                    {profile.gamertag || profile.discordUsername}
+                  </span>
+                </button>
+
+                {menuOpen && (
+                  <div className="absolute right-0 mt-1.5 w-60 ore-panel p-2 z-50 flex flex-col gap-1.5">
+                    <div className="px-2 py-1.5 border-b border-[#26262E]">
+                      <div className="text-xs font-mono text-[#F3F4F6] truncate">
+                        {profile.gamertag || "Unlinked Gamertag"}
+                      </div>
+                      <div className="text-[11px] font-mono text-[#9CA3AF] truncate">
+                        @{profile.discordUsername} · {profile.role}
+                      </div>
+                    </div>
+
+                    <div className="sm:hidden flex items-center justify-between px-2 py-1 text-xs">
+                      <EmeraldAmount amount={profile.emeraldBalance} size="sm" className="text-[#6BC349]" />
+                      <span className="font-mojangles text-[#E2FD52]">{profile.spinTokens} SPINS</span>
+                    </div>
+
+                    {isOperator && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setMenuOpen(false)}
+                        className="md:hidden ore-btn px-2.5 py-1.5 text-xs font-mono justify-start text-[#E2FD52]"
+                      >
+                        Operator Admin Panel
+                      </Link>
+                    )}
+
+                    {me.authMode === "dev-preview" && (
+                      <div className="border-t border-[#26262E] pt-1.5 flex flex-col gap-1">
+                        <span className="px-2 micro-label text-[10px]">Local Preview Switch</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            switchDevProfile("dev-domswooz");
+                          }}
+                          className="ore-btn px-2 py-1 text-[11px] font-mono justify-start"
+                        >
+                          Operator (DOMSWOOZ)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            switchDevProfile("dev-member");
+                          }}
+                          className="ore-btn px-2 py-1 text-[11px] font-mono justify-start"
+                        >
+                          Member (BruthaManD)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            switchDevProfile("dev-newcomer");
+                          }}
+                          className="ore-btn px-2 py-1 text-[11px] font-mono justify-start"
+                        >
+                          Newcomer (Invite Gate)
+                        </button>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="ore-btn px-2.5 py-1.5 text-xs font-mono text-[#DF4601] border-t border-[#26262E] mt-1"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={handleDiscordSignIn}
+                className="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase tracking-wider"
+              >
+                {authBusy ? "Connecting..." : "Sign in with Discord"}
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">{children}</main>
+
+      {/* Mobile Bottom Tab Bar (< md) */}
+      <nav
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-t border-[#26262E] grid grid-cols-5"
+        aria-label="Mobile Navigation"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`py-2 flex flex-col items-center justify-center gap-1 text-[10px] font-mono uppercase border-t-2 transition-colors ${
+                active
+                  ? "border-[#6BC349] text-[#F3F4F6] bg-[#141A14]"
+                  : "border-transparent text-[#9CA3AF]"
+              }`}
+            >
+              <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain" />
+              <span>{item.label === "World Atlas" ? "Atlas" : item.label === "Loot Reel" ? "Reel" : item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* First-Time Realm Invite Code & Gamertag Gate */}
+      {needsOnboarding && (
+        <div className="fixed inset-0 z-50 bg-[#0A0A0C]/90 flex items-center justify-center p-4">
+          <div className="ore-panel max-w-md w-full p-6 border-[#6BC349]">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#26262E]">
+              <img src="/assets/ender-chest.png" alt="" className="w-8 h-8 pixel-art" />
+              <div>
+                <div className="micro-label text-[#6BC349]">REALM MEMBER VERIFICATION</div>
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6]">
+                  JOIN CHiBi~ZONE
+                </h2>
+              </div>
+            </div>
+            <p className="text-xs text-[#9CA3AF] mt-4 leading-relaxed">
+              Enter the shared <strong className="text-[#F3F4F6]">Realm Invite Code</strong> from Discord and your exact <strong className="text-[#F3F4F6]">Minecraft Gamertag</strong> to unlock Daily Check-Ins, World Atlas pins, Archive uploads, and the Marketplace.
+            </p>
+            <form onSubmit={handleCompleteOnboarding} className="mt-4 flex flex-col gap-3">
+              <div>
+                <label className="micro-label block mb-1.5">Realm Invite Code</label>
+                <input
+                  type="text"
+                  required
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="e.g. CHIBI2026"
+                  className="ore-input w-full px-3 py-2 text-sm font-mono uppercase"
+                />
+              </div>
+              <div>
+                <label className="micro-label block mb-1.5">Minecraft Gamertag</label>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={24}
+                  value={gamertag}
+                  onChange={(e) => setGamertag(e.target.value)}
+                  placeholder="Your in-game Bedrock name"
+                  className="ore-input w-full px-3 py-2 text-sm font-mono"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="ore-btn ore-btn-primary w-full py-2.5 mt-1 font-mc-ten text-sm uppercase"
+              >
+                {submitting ? "Verifying..." : "Unlock Realm Access"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

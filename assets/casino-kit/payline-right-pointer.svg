@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 32" shape-rendering="crispEdges">
-  <!-- Stepped-Pixel Left-Pointing #E2FD52 Payline Pointer (Right Inner Rim) -->
-  <path d="M18 2 H24 V30 H18 V26 H12 V22 H6 V18 H2 V14 H6 V10 H12 V6 H18 Z" fill="#09090A"/>
-  <path d="M18 4 H22 V28 H18 V24 H12 V20 H6 V18 H4 V14 H6 V12 H12 V8 H18 Z" fill="#E2FD52"/>
-  <rect x="18" y="6" width="3" height="20" fill="#FFFFFF" opacity="0.55"/>
-</svg>

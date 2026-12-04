@@ -1,0 +1,583 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { KeyRound, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { useRealm } from "@/components/RealmProvider";
+import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import type {
+  MarketItemDto,
+  MarketItemType,
+  MarketOrderDto,
+  OrderStatus,
+  RealmProfileDto,
+} from "@/lib/data-store";
+
+export default function AdminPanelPage() {
+  const { me, notify } = useRealm();
+  const [tab, setTab] = useState<"inventory" | "orders" | "settings">("inventory");
+  const [items, setItems] = useState<MarketItemDto[]>([]);
+  const [orders, setOrders] = useState<MarketOrderDto[]>([]);
+  const [members, setMembers] = useState<RealmProfileDto[]>([]);
+  const [inviteCode, setInviteCode] = useState("");
+  const [newInviteCode, setNewInviteCode] = useState("");
+
+  // New Marketplace item form
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [itemType, setItemType] = useState<MarketItemType>("PHYSICAL");
+  const [priceEm, setPriceEm] = useState("1500");
+  const [stock, setStock] = useState("3");
+  const [variantsCsv, setVariantsCsv] = useState("S, M, L, XL");
+  const [imageUrl, setImageUrl] = useState("/assets/chest.png");
+  const [uploading, setUploading] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  // Per-order tracking draft
+  const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({});
+
+  const isOperator = me?.profile?.role === "OPERATOR";
+
+  const loadAdminData = useCallback(async () => {
+    if (!isOperator) return;
+    const [iRes, oRes, sRes, mRes] = await Promise.all([
+      fetch("/api/market?all=1", { cache: "no-store" }),
+      fetch("/api/orders?scope=all", { cache: "no-store" }),
+      fetch("/api/admin/settings", { cache: "no-store" }),
+      fetch("/api/admin/members", { cache: "no-store" }),
+    ]);
+    const [iData, oData, sData, mData] = await Promise.all([
+      iRes.json().catch(() => ({})),
+      oRes.json().catch(() => ({})),
+      sRes.json().catch(() => ({})),
+      mRes.json().catch(() => ({})),
+    ]);
+    if (iData.ok && Array.isArray(iData.items)) setItems(iData.items);
+    if (oData.ok && Array.isArray(oData.orders)) {
+      setOrders(oData.orders);
+      const drafts: Record<string, string> = {};
+      oData.orders.forEach((o: MarketOrderDto) => {
+        drafts[o.id] = o.trackingNote || "";
+      });
+      setTrackingDrafts(drafts);
+    }
+    if (sData.ok && sData.inviteCode) {
+      setInviteCode(sData.inviteCode);
+      setNewInviteCode(sData.inviteCode);
+    }
+    if (mData.ok && Array.isArray(mData.members)) setMembers(mData.members);
+  }, [isOperator]);
+
+  useEffect(() => {
+    loadAdminData();
+  }, [loadAdminData]);
+
+  if (!isOperator) {
+    return (
+      <div className="ore-panel p-8 max-w-lg mx-auto text-center flex flex-col items-center gap-3">
+        <ShieldAlert className="w-8 h-8 text-[#DF4601]" />
+        <h1 className="font-mc-ten text-xl uppercase text-[#F3F4F6]">OPERATOR ACCESS ONLY</h1>
+        <p className="text-xs text-[#9CA3AF]">
+          Only Realm Operators (DOMSWOOZ &amp; ChibiZANIMUS) can manage Marketplace stock, order fulfillment, and the Realm Invite Code.
+        </p>
+      </div>
+    );
+  }
+
+  async function handleItemImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("scope", "market");
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Upload failed.", "error");
+        return;
+      }
+      setImageUrl(data.url);
+      notify("Product image uploaded!", "emerald");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleCreateItem(e: React.FormEvent) {
+    e.preventDefault();
+    setCreating(true);
+    try {
+      const variants = variantsCsv
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const res = await fetch("/api/admin/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          description,
+          itemType,
+          priceEm: Number(priceEm),
+          stock: Number(stock),
+          variants,
+          imageUrl,
+          active: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Could not create item.", "error");
+        return;
+      }
+      setTitle("");
+      setDescription("");
+      setImageUrl("/assets/chest.png");
+      await loadAdminData();
+      notify(`Listed "${data.item.title}" in the Marketplace!`, "emerald");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handlePatchItem(id: string, patch: Record<string, unknown>) {
+    const res = await fetch(`/api/admin/items/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    if (res.ok) {
+      await loadAdminData();
+      notify("Updated listing.", "emerald");
+    }
+  }
+
+  async function handleDeleteItem(id: string) {
+    const res = await fetch(`/api/admin/items/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (res.ok) {
+      await loadAdminData();
+      notify("Removed listing.", "volt");
+    }
+  }
+
+  async function handleUpdateOrder(orderId: string, status: OrderStatus) {
+    const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status, trackingNote: trackingDrafts[orderId] || "" }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Could not update order.", "error");
+      return;
+    }
+    await loadAdminData();
+    notify(
+      status === "REFUNDED"
+        ? `Order #${orderId} refunded (Emeralds & stock restored).`
+        : `Order #${orderId} updated to ${status}.`,
+      "emerald"
+    );
+  }
+
+  async function handleRotateInviteCode(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ inviteCode: newInviteCode }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Failed to update invite code.", "error");
+      return;
+    }
+    setInviteCode(data.inviteCode);
+    setNewInviteCode(data.inviteCode);
+    notify(`Realm Invite Code updated to ${data.inviteCode}`, "emerald");
+  }
+
+  const pendingOrdersCount = orders.filter((o) => o.status === "PENDING").length;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
+        <div>
+          <div className="micro-label text-[#E2FD52]">OPERATOR CONSOLE</div>
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-1">
+            ADMIN &amp; FULFILLMENT
+          </h1>
+          <p className="text-xs text-[#9CA3AF] mt-1">
+            Stock real-world Marketplace items, process redemption orders, and manage the Realm Invite Code.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setTab("inventory")}
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+              tab === "inventory"
+                ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
+            }`}
+          >
+            Inventory ({items.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("orders")}
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+              tab === "orders"
+                ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
+            }`}
+          >
+            Orders ({pendingOrdersCount} Pending)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("settings")}
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+              tab === "settings"
+                ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
+            }`}
+          >
+            Invite Code &amp; Crew ({members.length})
+          </button>
+        </div>
+      </div>
+
+      {/* TAB 1: MARKETPLACE INVENTORY */}
+      {tab === "inventory" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <form onSubmit={handleCreateItem} className="lg:col-span-5 ore-panel p-5 flex flex-col gap-3">
+            <div className="border-b border-[#26262E] pb-2.5 flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[#6BC349]" />
+              <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">ADD MARKETPLACE DROP</h2>
+            </div>
+
+            <div>
+              <label className="micro-label block mb-1">Item Photo (Upload to Cloud)</label>
+              <label className="ore-slot p-3 flex items-center gap-3 cursor-pointer hover:border-[#6BC349]">
+                <img src={imageUrl} alt="" className="w-12 h-12 object-cover border border-[#26262E]" />
+                <div className="text-xs font-mono text-[#9CA3AF]">
+                  <Upload className="w-4 h-4 inline mr-1.5 text-[#6BC349]" />
+                  {uploading ? "Uploading..." : "Click to upload item photo"}
+                </div>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleItemImageUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <div>
+              <label className="micro-label block mb-1">Title *</label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. SWOOZ Embroidered Beanie"
+                className="ore-input w-full px-3 py-2 text-xs font-mono"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="micro-label block mb-1">Type</label>
+                <select
+                  value={itemType}
+                  onChange={(e) => setItemType(e.target.value as MarketItemType)}
+                  className="ore-input w-full px-2 py-2 text-xs font-mono"
+                >
+                  <option value="PHYSICAL">Physical</option>
+                  <option value="DIGITAL">Digital</option>
+                  <option value="REALM_PERK">Realm Perk</option>
+                </select>
+              </div>
+              <div>
+                <label className="micro-label block mb-1">Emerald Price</label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  value={priceEm}
+                  onChange={(e) => setPriceEm(e.target.value)}
+                  className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="micro-label block mb-1">Stock (-1 = ∞)</label>
+                <input
+                  type="number"
+                  required
+                  min={-1}
+                  value={stock}
+                  onChange={(e) => setStock(e.target.value)}
+                  className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="micro-label block mb-1">Sizes / Variants (comma separated)</label>
+              <input
+                type="text"
+                value={variantsCsv}
+                onChange={(e) => setVariantsCsv(e.target.value)}
+                placeholder="S, M, L, XL (or leave blank)"
+                className="ore-input w-full px-3 py-2 text-xs font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="micro-label block mb-1">Description</label>
+              <textarea
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Material, shipping notes, or perk details..."
+                className="ore-input w-full px-3 py-2 text-xs font-mono"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={creating || uploading}
+              className="ore-btn ore-btn-primary w-full py-2.5 font-mc-ten text-xs uppercase mt-1"
+            >
+              {creating ? "Publishing..." : "Publish Marketplace Drop"}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 flex flex-col gap-3">
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="ore-panel p-4 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="w-12 h-12 object-cover border border-[#26262E] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className={`px-1.5 py-0.5 font-mono text-[10px] border ${
+                          item.active
+                            ? "border-[#6BC349] text-[#6BC349]"
+                            : "border-[#6B7280] text-[#6B7280]"
+                        }`}
+                      >
+                        {item.active ? "LIVE" : "HIDDEN"}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#9CA3AF]">
+                        {item.itemType.replace("_", " ")} ·{" "}
+                        {item.stock < 0 ? "UNLIMITED" : `${item.stock} IN STOCK`}
+                      </span>
+                    </div>
+                    <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] truncate mt-0.5">
+                      {item.title}
+                    </h3>
+                    <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349] text-xs" />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {item.stock >= 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
+                      className="ore-btn px-2.5 py-1 text-[11px] font-mono"
+                    >
+                      +1 Stock
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handlePatchItem(item.id, { active: !item.active })}
+                    className="ore-btn px-2.5 py-1 text-[11px] font-mono"
+                  >
+                    {item.active ? "Hide" : "Show"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteItem(item.id)}
+                    className="ore-btn px-2 py-1 text-[#DF4601]"
+                    title="Delete item"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: ORDER FULFILLMENT QUEUE */}
+      {tab === "orders" && (
+        <div className="flex flex-col gap-3">
+          {orders.map((ord) => (
+            <div key={ord.id} className="ore-panel p-4 flex flex-col gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap font-mono text-xs">
+                    <span className="px-2 py-0.5 border border-[#E2FD52] text-[#E2FD52] text-[10px] uppercase">
+                      {ord.status}
+                    </span>
+                    <span className="text-[#9CA3AF]">#{ord.id}</span>
+                    <strong className="text-[#F3F4F6]">{ord.gamertag}</strong>
+                    <span className="text-[#9CA3AF]">(Discord: {ord.discordHandle})</span>
+                  </div>
+                  <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-1">
+                    {ord.itemTitle} {ord.variant ? `(${ord.variant})` : ""}
+                  </h3>
+                  <div className="font-mono text-xs text-[#9CA3AF] mt-1">
+                    Delivery: <strong className="text-[#F3F4F6]">{ord.deliveryMethod}</strong> · Private Note:{" "}
+                    <span className="text-[#EDEBE4]">{ord.deliveryNotes || "None provided"}</span>
+                  </div>
+                </div>
+                <EmeraldAmount amount={ord.priceEm} size="md" className="text-[#6BC349] font-bold" />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#26262E]">
+                <input
+                  type="text"
+                  value={trackingDrafts[ord.id] ?? ""}
+                  onChange={(e) =>
+                    setTrackingDrafts((prev) => ({ ...prev, [ord.id]: e.target.value }))
+                  }
+                  placeholder="Tracking # or DM confirmation note..."
+                  className="ore-input flex-1 min-w-[220px] px-3 py-1.5 text-xs font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleUpdateOrder(ord.id, "FULFILLED")}
+                  className="ore-btn px-3 py-1.5 text-xs font-mono uppercase text-[#38BDF8] border-[#38BDF8]/60"
+                >
+                  Mark Shipped / Sent
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleUpdateOrder(ord.id, "COMPLETED")}
+                  className="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase"
+                >
+                  Complete ✓
+                </button>
+                {ord.status !== "REFUNDED" && (
+                  <button
+                    type="button"
+                    onClick={() => handleUpdateOrder(ord.id, "REFUNDED")}
+                    className="ore-btn px-3 py-1.5 text-xs font-mono uppercase text-[#DF4601]"
+                  >
+                    Refund + Restock
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+          {orders.length === 0 && (
+            <div className="ore-panel p-8 text-center text-xs font-mono text-[#9CA3AF]">
+              No redemption orders in the queue yet.
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: INVITE CODE & CREW ROSTER */}
+      {tab === "settings" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <form onSubmit={handleRotateInviteCode} className="lg:col-span-5 ore-panel p-5 flex flex-col gap-3">
+            <div className="flex items-center gap-2 border-b border-[#26262E] pb-2.5">
+              <KeyRound className="w-4 h-4 text-[#E2FD52]" />
+              <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REALM INVITE CODE</h2>
+            </div>
+            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              Share this code in your Realm Discord so new players can verify their account on first sign-in. Rotate it anytime if it leaks.
+            </p>
+            <div className="ore-slot px-3 py-2.5 flex items-center justify-between font-mono text-sm">
+              <span className="text-[10px] text-[#9CA3AF]">CURRENT CODE</span>
+              <strong className="text-[#E2FD52] tracking-widest">{inviteCode}</strong>
+            </div>
+            <div>
+              <label className="micro-label block mb-1">New Invite Code</label>
+              <input
+                type="text"
+                required
+                minLength={4}
+                maxLength={32}
+                value={newInviteCode}
+                onChange={(e) => setNewInviteCode(e.target.value.toUpperCase())}
+                className="ore-input w-full px-3 py-2 text-xs font-mono uppercase"
+              />
+            </div>
+            <button
+              type="submit"
+              className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
+            >
+              Update Realm Invite Code
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 ore-panel overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#26262E] flex items-center justify-between">
+              <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REGISTERED MEMBERS</h2>
+              <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
+                {members.length} ACCOUNTS
+              </span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left font-mono text-xs tabular-nums">
+                <thead className="bg-[#16161A] border-b border-[#26262E] text-[10px] uppercase text-[#9CA3AF]">
+                  <tr>
+                    <th className="px-4 py-2.5">Gamertag</th>
+                    <th className="px-4 py-2.5">Discord</th>
+                    <th className="px-4 py-2.5">Role</th>
+                    <th className="px-4 py-2.5">Emeralds</th>
+                    <th className="px-4 py-2.5">Spins</th>
+                    <th className="px-4 py-2.5">Streak</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#26262E]">
+                  {members.map((m) => (
+                    <tr key={m.userId} className="hover:bg-[#18181C]">
+                      <td className="px-4 py-2.5 text-[#F3F4F6] font-semibold">
+                        {m.gamertag || "(Pending)"}
+                      </td>
+                      <td className="px-4 py-2.5 text-[#9CA3AF]">@{m.discordUsername}</td>
+                      <td className="px-4 py-2.5">
+                        <span
+                          className={`px-1.5 py-0.5 text-[10px] border ${
+                            m.role === "OPERATOR"
+                              ? "border-[#E2FD52] text-[#E2FD52]"
+                              : "border-[#26262E] text-[#9CA3AF]"
+                          }`}
+                        >
+                          {m.role}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 text-[#6BC349]">
+                        <EmeraldAmount amount={m.emeraldBalance} size="sm" />
+                      </td>
+                      <td className="px-4 py-2.5 text-[#E2FD52]">{m.spinTokens}</td>
+                      <td className="px-4 py-2.5 text-[#9CA3AF]">D{m.streakDays}/7</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
