@@ -459,6 +459,39 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "economy_landed_pricing_v2", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time addition: Mojang Minecraft Complete Handbook Collection Box Set (Tier III, 4-photo gallery)
+  const [handbookAdded] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "handbook_boxset_v1"))
+    .limit(1);
+
+  if (!handbookAdded) {
+    const handbookItem = SEED_MARKET_ITEMS.find((i) => i.id === "item-handbook-boxset");
+    if (handbookItem) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: handbookItem.id,
+          title: handbookItem.title,
+          description: handbookItem.description,
+          itemType: handbookItem.itemType,
+          tier: handbookItem.tier,
+          imageUrl: handbookItem.imageUrl,
+          galleryImages: handbookItem.galleryImages,
+          priceEm: handbookItem.priceEm,
+          stock: handbookItem.stock,
+          variants: handbookItem.variants,
+          active: handbookItem.active,
+        })
+        .onConflictDoNothing();
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "handbook_boxset_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

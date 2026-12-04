@@ -230,6 +230,25 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
     active: true,
   },
   {
+    id: "item-handbook-boxset",
+    title: "Mojang Minecraft: The Complete Handbook Collection Box Set",
+    description:
+      "Tier III collector 4-book hardcover slipcase (~$26 landed): Gold-foil Essential, Redstone, Construction & Combat Handbooks in the official Mojang black & gold display case.",
+    itemType: "PHYSICAL",
+    tier: 3,
+    imageUrl: "/assets/market-handbook-boxset-1.jpg",
+    galleryImages: [
+      "/assets/market-handbook-boxset-1.jpg",
+      "/assets/market-handbook-boxset-2.jpg",
+      "/assets/market-handbook-boxset-3.jpg",
+      "/assets/market-handbook-boxset-4.jpg",
+    ],
+    priceEm: 26000,
+    stock: 1,
+    variants: ["4-Book Hardcover Slipcase"],
+    active: true,
+  },
+  {
     id: "item-minecraft-magazine",
     title: "Minecraft Official Magazine Issue 15 + Glitter Gold Axe",
     description:
