@@ -150,12 +150,10 @@ export default function MarketplacePage() {
               {profile?.isSupporter ? (
                 <>
                   <div className="font-mono text-xs text-[#6BC349] font-semibold uppercase">
-                    {profile.supporterStatus === "COMP"
-                      ? "OPERATOR COMP ACTIVE ✓ · PRIZE REDEMPTIONS UNLOCKED"
-                      : `REALM SUPPORTER ACTIVE ✓ (${profile.supporterTier || "PATREON"})`}
+                    REALM SUPPORTER ACTIVE ✓ · PRIZE REDEMPTIONS UNLOCKED
                   </div>
                   <div className="font-mono text-[11px] text-[#9CA3AF] mt-0.5 tabular-nums">
-                    Monthly Realm &amp; Prize Fund: ${supporterConfig.fundedUsd} / ${supporterConfig.goalUsd} ({supporterConfig.activePaidCount} supporting on Patreon)
+                    Community Realm &amp; Prize Fund: ${supporterConfig.fundedUsd} / ${supporterConfig.goalUsd} ({supporterConfig.activePaidCount} backing on Patreon)
                   </div>
                 </>
               ) : (

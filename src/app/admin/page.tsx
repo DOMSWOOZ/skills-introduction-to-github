@@ -255,7 +255,7 @@ export default function AdminPanelPage() {
       body: JSON.stringify({
         userId: member.userId,
         supporterStatus: nextStatus,
-        supporterTier: nextStatus === "COMP" ? "Comp" : "",
+        supporterTier: nextStatus === "COMP" ? "Community Member" : "",
       }),
     });
     if (res.ok) {
@@ -263,8 +263,8 @@ export default function AdminPanelPage() {
       await refreshMe();
       notify(
         nextStatus === "COMP"
-          ? `Granted Comp Supporter access to ${member.gamertag || member.discordUsername}.`
-          : `Removed Supporter status from ${member.gamertag || member.discordUsername}.`,
+          ? `Unlocked Marketplace Supporter access for ${member.gamertag || member.discordUsername}.`
+          : `Removed Supporter access from ${member.gamertag || member.discordUsername}.`,
         "emerald"
       );
     }
@@ -790,7 +790,9 @@ export default function AdminPanelPage() {
                             {m.supporterStatus === "ACTIVE"
                               ? "PATREON ✓"
                               : m.supporterStatus === "COMP"
-                              ? "COMP ✓"
+                              ? m.role === "OPERATOR"
+                                ? "FOUNDER ✓"
+                                : "COMMUNITY ✓"
                               : "FREE"}
                           </span>
                         </td>
@@ -818,7 +820,7 @@ export default function AdminPanelPage() {
                             onClick={() => handleToggleSupporter(m)}
                             className="ore-btn px-2 py-1 text-[10px] font-mono uppercase"
                           >
-                            {m.isSupporter ? "Revoke" : "Comp"}
+                            {m.isSupporter ? "Revoke" : "Grant"}
                           </button>
                         </td>
                       </tr>

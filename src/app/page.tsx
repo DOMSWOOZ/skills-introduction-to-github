@@ -394,7 +394,7 @@ export default function HomeDashboardPage() {
 
             {profile?.isSupporter ? (
               <span className="px-3 py-1.5 bg-[#122013] border border-[#6BC349] font-mono text-[11px] text-[#6BC349] uppercase">
-                {profile.supporterStatus === "COMP" ? "OPERATOR COMP ✓" : "SUPPORTER ACTIVE ✓"}
+                REALM SUPPORTER ✓
               </span>
             ) : supporterConfig.patreonUrl ? (
               <a

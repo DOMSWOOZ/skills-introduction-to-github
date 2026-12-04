@@ -384,7 +384,25 @@ export async function getOrCreateProfile(input: {
     .from(realmProfiles)
     .where(eq(realmProfiles.userId, input.userId))
     .limit(1);
-  if (existing) return mapPgProfile(existing);
+  if (existing) {
+    const resolvedDiscordId = input.discordId || existing.discordId;
+    if (existing.role !== "OPERATOR" && isOperatorDiscordId(resolvedDiscordId)) {
+      const [promoted] = await db
+        .update(realmProfiles)
+        .set({
+          role: "OPERATOR",
+          inviteVerified: true,
+          supporterStatus: existing.supporterStatus === "ACTIVE" ? "ACTIVE" : "COMP",
+          supporterTier: existing.supporterTier || "Community Founder",
+          supporterSince: existing.supporterSince || new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(realmProfiles.userId, input.userId))
+        .returning();
+      return mapPgProfile(promoted || existing);
+    }
+    return mapPgProfile(existing);
+  }
 
   const isOp = isOperatorDiscordId(input.discordId);
   let supporterStatus: SupporterStatus = isOp ? "COMP" : "INACTIVE";
