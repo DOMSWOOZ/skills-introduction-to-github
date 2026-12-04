@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Bug, Copy, Heart, KeyRound, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { Activity, Bug, Copy, Heart, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import {
@@ -21,14 +21,17 @@ import type {
   RealmProfileDto,
   SupporterStatus,
 } from "@/lib/data-store";
+import type { OverseerAuditReport } from "@/lib/overseer";
 
 export default function AdminPanelPage() {
   const { me, refreshMe, notify } = useRealm();
-  const [tab, setTab] = useState<"inventory" | "orders" | "bugs" | "settings">("inventory");
+  const [tab, setTab] = useState<"inventory" | "orders" | "bugs" | "overseer" | "settings">("inventory");
   const [items, setItems] = useState<MarketItemDto[]>([]);
   const [orders, setOrders] = useState<MarketOrderDto[]>([]);
   const [members, setMembers] = useState<RealmProfileDto[]>([]);
   const [bugs, setBugs] = useState<BugReportDto[]>([]);
+  const [overseerReport, setOverseerReport] = useState<OverseerAuditReport | null>(null);
+  const [runningAudit, setRunningAudit] = useState(false);
   const [bugFilter, setBugFilter] = useState<"ALL" | BugStatus>("ALL");
   const [bugNoteDrafts, setBugNoteDrafts] = useState<Record<string, string>>({});
   const [inviteCode, setInviteCode] = useState("");
@@ -64,19 +67,21 @@ export default function AdminPanelPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!isOperator) return;
-    const [iRes, oRes, sRes, mRes, bRes] = await Promise.all([
+    const [iRes, oRes, sRes, mRes, bRes, ovRes] = await Promise.all([
       fetch("/api/market?all=1", { cache: "no-store" }),
       fetch("/api/orders?scope=all", { cache: "no-store" }),
       fetch("/api/admin/settings", { cache: "no-store" }),
       fetch("/api/admin/members", { cache: "no-store" }),
       fetch("/api/bugs", { cache: "no-store" }),
+      fetch("/api/overseer/audit", { cache: "no-store" }),
     ]);
-    const [iData, oData, sData, mData, bData] = await Promise.all([
+    const [iData, oData, sData, mData, bData, ovData] = await Promise.all([
       iRes.json().catch(() => ({})),
       oRes.json().catch(() => ({})),
       sRes.json().catch(() => ({})),
       mRes.json().catch(() => ({})),
       bRes.json().catch(() => ({})),
+      ovRes.json().catch(() => ({})),
     ]);
     if (iData.ok && Array.isArray(iData.items)) {
       setItems(iData.items);
@@ -113,6 +118,9 @@ export default function AdminPanelPage() {
         bDrafts[b.id] = b.adminNote || "";
       });
       setBugNoteDrafts(bDrafts);
+    }
+    if (ovData.ok && ovData.report) {
+      setOverseerReport(ovData.report);
     }
   }, [isOperator]);
 
@@ -333,6 +341,29 @@ export default function AdminPanelPage() {
     }
   }
 
+  async function handleRunOverseerAudit() {
+    setRunningAudit(true);
+    try {
+      const res = await fetch("/api/overseer/audit", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Overseer audit failed.", "error");
+        return;
+      }
+      setOverseerReport(data.report);
+      await loadAdminData();
+      const rep = data.report as OverseerAuditReport;
+      notify(
+        rep.failCount > 0
+          ? `Audit complete: ${rep.failCount} issue(s) auto-logged to Bug Reports.`
+          : `Audit complete: ${rep.passCount}/${rep.checks.length} checks passed.`,
+        rep.failCount > 0 ? "error" : "emerald"
+      );
+    } finally {
+      setRunningAudit(false);
+    }
+  }
+
   async function handleToggleSupporter(member: RealmProfileDto) {
     const nextStatus: SupporterStatus = member.isSupporter ? "INACTIVE" : "COMP";
     const res = await fetch("/api/admin/members", {
@@ -408,6 +439,19 @@ export default function AdminPanelPage() {
             }`}
           >
             Bug Reports ({openBugsCount} Open)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("overseer")}
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+              tab === "overseer"
+                ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                : overseerReport?.overallStatus === "FAIL"
+                ? "bg-[#22110C] border-[#DF4601] text-[#DF4601]"
+                : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
+            }`}
+          >
+            Overseer{overseerReport ? ` (${overseerReport.overallStatus})` : ""}
           </button>
           <button
             type="button"
@@ -1188,6 +1232,167 @@ export default function AdminPanelPage() {
                 );
               })}
             </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 5: OVERSEER BUILD AUDIT MONITOR */}
+      {tab === "overseer" && (
+        <div className="flex flex-col gap-4">
+          <div className="ore-panel p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="ore-slot p-2.5 shrink-0">
+                <Activity className="w-5 h-5 text-[#6BC349]" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="micro-label text-[#6BC349]">AUTOMATED BUILD OVERSEER</span>
+                  <span className="px-2 py-0.5 bg-[#121216] border border-[#26262E] font-mono text-[10px] text-[#9CA3AF] uppercase">
+                    DAILY SCHEDULE · 8:00 PM PT
+                  </span>
+                </div>
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-1">
+                  SITE &amp; PATRON HEALTH MONITOR
+                </h2>
+                <p className="text-xs text-[#9CA3AF] mt-1 max-w-2xl">
+                  Audits Neon Postgres, Auth/OAuth env vars, all 6 live pages, brand/map assets, Marketplace drop photos, Loot Reel math, and Patreon sync. Any failing check automatically logs a HIGH-priority ticket into Bug Reports.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              <button
+                type="button"
+                disabled={runningAudit}
+                onClick={handleRunOverseerAudit}
+                className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${runningAudit ? "animate-spin" : ""}`} />
+                <span>{runningAudit ? "Auditing Build..." : "Run Full Audit Now"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("bugs")}
+                className="ore-btn px-3 py-2 text-xs font-mono uppercase"
+              >
+                Bug Queue ({openBugsCount}) →
+              </button>
+            </div>
+          </div>
+
+          {!overseerReport ? (
+            <div className="ore-panel p-8 text-center flex flex-col items-center gap-3">
+              <p className="text-xs font-mono text-[#9CA3AF]">
+                No audit snapshot recorded yet. Click <strong className="text-[#F3F4F6]">Run Full Audit Now</strong> to test every live component immediately.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono tabular-nums">
+                <div className="ore-panel p-4">
+                  <div className="micro-label text-[10px]">Overall Status</div>
+                  <div
+                    className={`font-mojangles text-lg font-bold mt-1 ${
+                      overseerReport.overallStatus === "PASS"
+                        ? "text-[#6BC349]"
+                        : overseerReport.overallStatus === "WARN"
+                        ? "text-[#E2FD52]"
+                        : "text-[#DF4601]"
+                    }`}
+                  >
+                    {overseerReport.overallStatus}
+                  </div>
+                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">
+                    {overseerReport.id} · {overseerReport.trigger}
+                  </div>
+                </div>
+                <div className="ore-panel p-4">
+                  <div className="micro-label text-[10px]">Passed / Warn / Fail</div>
+                  <div className="font-mojangles text-lg font-bold text-[#F3F4F6] mt-1">
+                    <span className="text-[#6BC349]">{overseerReport.passCount}</span> /{" "}
+                    <span className="text-[#E2FD52]">{overseerReport.warnCount}</span> /{" "}
+                    <span className="text-[#DF4601]">{overseerReport.failCount}</span>
+                  </div>
+                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">
+                    {overseerReport.checks.length} total component checks
+                  </div>
+                </div>
+                <div className="ore-panel p-4">
+                  <div className="micro-label text-[10px]">Auto-Filed Alerts</div>
+                  <div className="font-mojangles text-lg font-bold text-[#F3F4F6] mt-1">
+                    {overseerReport.autoFiledBugs.length}
+                  </div>
+                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">
+                    {overseerReport.autoFiledBugs.length > 0
+                      ? overseerReport.autoFiledBugs.join(", ")
+                      : "Zero new failures"}
+                  </div>
+                </div>
+                <div className="ore-panel p-4">
+                  <div className="micro-label text-[10px]">Last Run</div>
+                  <div className="font-mojangles text-sm font-bold text-[#F3F4F6] mt-1">
+                    {overseerReport.durationMs}ms sweep
+                  </div>
+                  <div className="text-[10px] text-[#9CA3AF] mt-0.5">
+                    {new Date(overseerReport.ranAt).toLocaleString()}
+                  </div>
+                </div>
+              </div>
+
+              <div className="ore-panel overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#26262E] flex items-center justify-between">
+                  <span className="font-mc-ten text-base uppercase text-[#F3F4F6]">
+                    COMPONENT AUDIT MATRIX
+                  </span>
+                  <span className="font-mono text-[11px] text-[#9CA3AF]">
+                    Target: {overseerReport.baseUrl}
+                  </span>
+                </div>
+                <div className="divide-y divide-[#26262E]">
+                  {overseerReport.checks.map((chk) => {
+                    const badgeCls =
+                      chk.status === "PASS"
+                        ? "border-[#6BC349] bg-[#122013] text-[#6BC349]"
+                        : chk.status === "WARN"
+                        ? "border-[#E2FD52]/70 bg-[#1E2110] text-[#E2FD52]"
+                        : "border-[#DF4601] bg-[#22110C] text-[#DF4601]";
+                    return (
+                      <div
+                        key={chk.id}
+                        className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 bg-[#0E0E12]"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap font-mono text-[10px] uppercase">
+                            <span className={`px-1.5 py-0.5 border font-bold ${badgeCls}`}>
+                              {chk.status}
+                            </span>
+                            <span className="px-1.5 py-0.5 border border-[#26262E] bg-[#141418] text-[#9CA3AF]">
+                              {chk.group}
+                            </span>
+                            <span className="text-xs font-semibold text-[#F3F4F6] normal-case">
+                              {chk.label}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+                            {chk.detail}
+                          </p>
+                          {chk.autoFixHint && (
+                            <p className="text-[11px] font-mono text-[#E2FD52] mt-1">
+                              Fix Hint: {chk.autoFixHint}
+                            </p>
+                          )}
+                        </div>
+                        {chk.latencyMs !== undefined && (
+                          <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums shrink-0">
+                            {chk.latencyMs}ms
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
           )}
         </div>
       )}

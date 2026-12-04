@@ -185,6 +185,7 @@ interface DevStoreFile {
   items: MarketItemDto[];
   orders: MarketOrderDto[];
   bugReports?: BugReportDto[];
+  lastOverseerAudit?: string;
 }
 
 const DEV_DB_PATH = path.join(process.cwd(), ".dev-data", "db.json");
@@ -2021,4 +2022,40 @@ export async function deleteBugReport(bugId: string): Promise<boolean> {
     .where(eq(bugReports.id, bugId))
     .returning({ id: bugReports.id });
   return deleted.length > 0;
+}
+
+// ==================== OVERSEER AUDIT SNAPSHOT ====================
+export async function getLastOverseerAuditJson(): Promise<string | null> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    return store.lastOverseerAudit || null;
+  }
+  const db = await getReadyDb();
+  const [row] = await db
+    .select()
+    .from(realmSettings)
+    .where(eq(realmSettings.key, "overseer_last_audit"))
+    .limit(1);
+  return row?.value || null;
+}
+
+export async function saveLastOverseerAuditJson(payloadJson: string): Promise<void> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    store.lastOverseerAudit = payloadJson;
+    writeDevStore(store);
+    return;
+  }
+  const db = await getReadyDb();
+  await db
+    .insert(realmSettings)
+    .values({
+      key: "overseer_last_audit",
+      value: payloadJson,
+      updatedAt: new Date(),
+    })
+    .onConflictDoUpdate({
+      target: realmSettings.key,
+      set: { value: payloadJson, updatedAt: new Date() },
+    });
 }
