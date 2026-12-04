@@ -2,7 +2,8 @@ import { cookies, headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { getAuth, hasDiscordAuthConfigured } from "./auth";
 import { getOrCreateProfile, type RealmProfileDto } from "./data-store";
-import { getDb, hasPostgresConfigured } from "@/db";
+import { hasPostgresConfigured } from "@/db";
+import { ensurePostgresReady, getReadyDb } from "@/db/bootstrap";
 import { account } from "@/db/schema";
 
 export interface SessionContext {
@@ -23,6 +24,7 @@ export function isDevPreviewAuthActive(): boolean {
 
 export async function getCurrentSession(): Promise<SessionContext> {
   if (hasDiscordAuthConfigured()) {
+    await ensurePostgresReady();
     const auth = getAuth();
     const hdrs = await headers();
     const sess = await auth.api.getSession({ headers: hdrs });
@@ -32,7 +34,7 @@ export async function getCurrentSession(): Promise<SessionContext> {
     let discordId: string | null = null;
     if (hasPostgresConfigured()) {
       try {
-        const db = getDb();
+        const db = await getReadyDb();
         const [acc] = await db
           .select()
           .from(account)

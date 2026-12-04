@@ -1,0 +1,253 @@
+import { eq } from "drizzle-orm";
+import type { NeonDatabase } from "drizzle-orm/neon-serverless";
+import { getDb, getPool, hasPostgresConfigured } from "./index";
+import * as schema from "./schema";
+import {
+  SEED_ATLAS_PINS,
+  SEED_ARCHIVE_MEMORIES,
+  SEED_MARKET_ITEMS,
+} from "@/lib/seed-data";
+
+const SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS "user" (
+    "id" text PRIMARY KEY NOT NULL,
+    "name" text NOT NULL,
+    "email" text NOT NULL UNIQUE,
+    "email_verified" boolean DEFAULT false NOT NULL,
+    "image" text,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "session" (
+    "id" text PRIMARY KEY NOT NULL,
+    "expires_at" timestamp NOT NULL,
+    "token" text NOT NULL UNIQUE,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL,
+    "ip_address" text,
+    "user_agent" text,
+    "user_id" text NOT NULL REFERENCES "user"("id") ON DELETE CASCADE
+  )`,
+  `CREATE TABLE IF NOT EXISTS "account" (
+    "id" text PRIMARY KEY NOT NULL,
+    "account_id" text NOT NULL,
+    "provider_id" text NOT NULL,
+    "user_id" text NOT NULL REFERENCES "user"("id") ON DELETE CASCADE,
+    "access_token" text,
+    "refresh_token" text,
+    "id_token" text,
+    "access_token_expires_at" timestamp,
+    "refresh_token_expires_at" timestamp,
+    "scope" text,
+    "password" text,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "verification" (
+    "id" text PRIMARY KEY NOT NULL,
+    "identifier" text NOT NULL,
+    "value" text NOT NULL,
+    "expires_at" timestamp NOT NULL,
+    "created_at" timestamp DEFAULT now(),
+    "updated_at" timestamp DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS "realm_profiles" (
+    "user_id" text PRIMARY KEY NOT NULL REFERENCES "user"("id") ON DELETE CASCADE,
+    "discord_id" text,
+    "discord_username" text DEFAULT '' NOT NULL,
+    "gamertag" text DEFAULT '' NOT NULL,
+    "avatar_url" text,
+    "role" text DEFAULT 'MEMBER' NOT NULL,
+    "invite_verified" boolean DEFAULT false NOT NULL,
+    "emerald_balance" integer DEFAULT 0 NOT NULL,
+    "space_coins" integer DEFAULT 0 NOT NULL,
+    "spin_tokens" integer DEFAULT 0 NOT NULL,
+    "streak_days" integer DEFAULT 0 NOT NULL,
+    "last_check_in_date" text,
+    "last_atlas_bonus_date" text,
+    "last_archive_bonus_date" text,
+    "total_spins" integer DEFAULT 0 NOT NULL,
+    "all_time_net_em" integer DEFAULT 0 NOT NULL,
+    "best_payout_em" integer DEFAULT 0 NOT NULL,
+    "nonce" integer DEFAULT 0 NOT NULL,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "atlas_pins" (
+    "id" text PRIMARY KEY NOT NULL,
+    "title" text NOT NULL,
+    "category" text DEFAULT 'BASE' NOT NULL,
+    "dimension" text DEFAULT 'OVERWORLD' NOT NULL,
+    "x" integer NOT NULL,
+    "y" integer DEFAULT 64 NOT NULL,
+    "z" integer NOT NULL,
+    "notes" text DEFAULT '' NOT NULL,
+    "owner_gamertag" text NOT NULL,
+    "created_by_user_id" text,
+    "created_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "archive_memories" (
+    "id" text PRIMARY KEY NOT NULL,
+    "title" text NOT NULL,
+    "caption" text DEFAULT '' NOT NULL,
+    "album" text DEFAULT 'REALM' NOT NULL,
+    "image_url" text NOT NULL,
+    "x" integer,
+    "y" integer,
+    "z" integer,
+    "author_gamertag" text NOT NULL,
+    "created_by_user_id" text,
+    "created_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "spin_ledger" (
+    "id" text PRIMARY KEY NOT NULL,
+    "user_id" text NOT NULL,
+    "gamertag" text NOT NULL,
+    "mode" text NOT NULL,
+    "wager_cost" integer DEFAULT 0 NOT NULL,
+    "payout_em" integer DEFAULT 0 NOT NULL,
+    "payout_coins" integer DEFAULT 0 NOT NULL,
+    "tier" text NOT NULL,
+    "match_type" text NOT NULL,
+    "reels" jsonb NOT NULL,
+    "matched_indices" jsonb NOT NULL,
+    "client_seed" text NOT NULL,
+    "nonce" integer NOT NULL,
+    "proof_hash" text NOT NULL,
+    "created_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "market_items" (
+    "id" text PRIMARY KEY NOT NULL,
+    "title" text NOT NULL,
+    "description" text DEFAULT '' NOT NULL,
+    "item_type" text DEFAULT 'PHYSICAL' NOT NULL,
+    "image_url" text DEFAULT '/assets/chest.png' NOT NULL,
+    "price_em" integer NOT NULL,
+    "stock" integer DEFAULT 1 NOT NULL,
+    "variants" jsonb DEFAULT '[]'::jsonb NOT NULL,
+    "active" boolean DEFAULT true NOT NULL,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "market_orders" (
+    "id" text PRIMARY KEY NOT NULL,
+    "item_id" text NOT NULL,
+    "item_title" text NOT NULL,
+    "item_type" text DEFAULT 'PHYSICAL' NOT NULL,
+    "user_id" text NOT NULL,
+    "gamertag" text NOT NULL,
+    "discord_handle" text NOT NULL,
+    "price_em" integer NOT NULL,
+    "variant" text DEFAULT '' NOT NULL,
+    "delivery_method" text DEFAULT 'SHIP' NOT NULL,
+    "delivery_notes" text DEFAULT '' NOT NULL,
+    "status" text DEFAULT 'PENDING' NOT NULL,
+    "tracking_note" text DEFAULT '' NOT NULL,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS "realm_settings" (
+    "key" text PRIMARY KEY NOT NULL,
+    "value" text NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
+];
+
+let _readyPromise: Promise<void> | null = null;
+
+async function runBootstrap(): Promise<void> {
+  if (!hasPostgresConfigured()) return;
+  const pool = getPool();
+  for (const stmt of SCHEMA_STATEMENTS) {
+    await pool.query(stmt);
+  }
+
+  const db = getDb();
+  const [seededFlag] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "bootstrap_seeded"))
+    .limit(1);
+
+  if (!seededFlag) {
+    const defaultInvite = (process.env.REALM_INVITE_CODE || "CHIBI2026").trim().toUpperCase();
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "invite_code", value: defaultInvite })
+      .onConflictDoNothing();
+
+    for (const pin of SEED_ATLAS_PINS) {
+      await db
+        .insert(schema.atlasPins)
+        .values({
+          id: pin.id,
+          title: pin.title,
+          category: pin.category,
+          dimension: pin.dimension,
+          x: pin.x,
+          y: pin.y,
+          z: pin.z,
+          notes: pin.notes,
+          ownerGamertag: pin.ownerGamertag,
+          createdByUserId: null,
+        })
+        .onConflictDoNothing();
+    }
+
+    for (const mem of SEED_ARCHIVE_MEMORIES) {
+      await db
+        .insert(schema.archiveMemories)
+        .values({
+          id: mem.id,
+          title: mem.title,
+          caption: mem.caption,
+          album: mem.album,
+          imageUrl: mem.imageUrl,
+          x: mem.x,
+          y: mem.y,
+          z: mem.z,
+          authorGamertag: mem.authorGamertag,
+          createdByUserId: null,
+        })
+        .onConflictDoNothing();
+    }
+
+    for (const item of SEED_MARKET_ITEMS) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          itemType: item.itemType,
+          imageUrl: item.imageUrl,
+          priceEm: item.priceEm,
+          stock: item.stock,
+          variants: item.variants,
+          active: item.active,
+        })
+        .onConflictDoNothing();
+    }
+
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "bootstrap_seeded", value: "1" })
+      .onConflictDoNothing();
+  }
+}
+
+export async function ensurePostgresReady(): Promise<void> {
+  if (!hasPostgresConfigured()) return;
+  if (!_readyPromise) {
+    _readyPromise = runBootstrap().catch((err) => {
+      _readyPromise = null;
+      throw err;
+    });
+  }
+  await _readyPromise;
+}
+
+export async function getReadyDb(): Promise<NeonDatabase<typeof schema>> {
+  await ensurePostgresReady();
+  return getDb();
+}

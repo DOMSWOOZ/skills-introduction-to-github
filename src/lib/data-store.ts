@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { desc, eq, and, gte, sql } from "drizzle-orm";
-import { getDb, hasPostgresConfigured } from "@/db";
+import { hasPostgresConfigured } from "@/db";
+import { getReadyDb } from "@/db/bootstrap";
 import {
   realmProfiles,
   atlasPins,
@@ -327,7 +328,7 @@ export async function getOrCreateProfile(input: {
     return created;
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   const [existing] = await db
     .select()
     .from(realmProfiles)
@@ -354,7 +355,7 @@ export async function getInviteCode(): Promise<string> {
   if (isDevFallbackAllowed()) {
     return readDevStore().inviteCode || getDefaultInviteCode();
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const [row] = await db
     .select()
     .from(realmSettings)
@@ -372,7 +373,7 @@ export async function setInviteCode(newCode: string): Promise<string> {
     writeDevStore(store);
     return clean;
   }
-  const db = getDb();
+  const db = await getReadyDb();
   await db
     .insert(realmSettings)
     .values({ key: "invite_code", value: clean, updatedAt: new Date() })
@@ -406,7 +407,7 @@ export async function completeOnboarding(
     return prof;
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   const [updated] = await db
     .update(realmProfiles)
     .set({
@@ -426,7 +427,7 @@ export async function listAllMembers(): Promise<RealmProfileDto[]> {
       (a, b) => b.emeraldBalance - a.emeraldBalance
     );
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const rows = await db
     .select()
     .from(realmProfiles)
@@ -469,7 +470,7 @@ export async function claimDailyCheckIn(userId: string): Promise<{
     };
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
       .select()
@@ -517,7 +518,7 @@ export async function listAtlasPins(): Promise<AtlasPinDto[]> {
   if (isDevFallbackAllowed()) {
     return readDevStore().pins;
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const rows = await db.select().from(atlasPins).orderBy(desc(atlasPins.createdAt));
   return rows.map((r) => ({
     id: r.id,
@@ -578,7 +579,7 @@ export async function createAtlasPin(
     return { pin, bonusAwarded, profile: prof };
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
       .select()
@@ -659,7 +660,7 @@ export async function deleteAtlasPin(
     return true;
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   const [pin] = await db.select().from(atlasPins).where(eq(atlasPins.id, pinId)).limit(1);
   if (!pin) return false;
   if (!isOperator && pin.createdByUserId !== userId) {
@@ -674,7 +675,7 @@ export async function listArchiveMemories(): Promise<ArchiveMemoryDto[]> {
   if (isDevFallbackAllowed()) {
     return readDevStore().memories;
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const rows = await db.select().from(archiveMemories).orderBy(desc(archiveMemories.createdAt));
   return rows.map((r) => ({
     id: r.id,
@@ -735,7 +736,7 @@ export async function createArchiveMemory(
     return { memory, bonusAwarded, profile: prof };
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
       .select()
@@ -816,7 +817,7 @@ export async function deleteArchiveMemory(
     return true;
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   const [mem] = await db
     .select()
     .from(archiveMemories)
@@ -835,7 +836,7 @@ export async function listRecentSpins(limit = 20): Promise<SpinRecordDto[]> {
   if (isDevFallbackAllowed()) {
     return readDevStore().spins.slice(0, limit);
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const rows = await db
     .select()
     .from(spinLedger)
@@ -941,7 +942,7 @@ export async function executeAtomicSlotSpin(
     };
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
       .select()
@@ -1050,7 +1051,7 @@ export async function listMarketItems(includeInactive = false): Promise<MarketIt
     const items = readDevStore().items;
     return includeInactive ? items : items.filter((i) => i.active);
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const rows = includeInactive
     ? await db.select().from(marketItems).orderBy(desc(marketItems.createdAt))
     : await db
@@ -1104,7 +1105,7 @@ export async function createMarketItem(input: {
     return dto;
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   const [inserted] = await db.insert(marketItems).values(cleanItem).returning();
   return {
     ...cleanItem,
@@ -1141,7 +1142,7 @@ export async function updateMarketItem(
     return item;
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   const [updated] = await db
     .update(marketItems)
     .set({
@@ -1181,7 +1182,7 @@ export async function deleteMarketItem(id: string): Promise<boolean> {
     writeDevStore(store);
     return true;
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const deleted = await db.delete(marketItems).where(eq(marketItems.id, id)).returning();
   return deleted.length > 0;
 }
@@ -1235,7 +1236,7 @@ export async function redeemMarketItem(
     return { order, profile: prof };
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
       .select()
@@ -1321,7 +1322,7 @@ export async function listOrdersForUser(userId: string): Promise<MarketOrderDto[
   if (isDevFallbackAllowed()) {
     return readDevStore().orders.filter((o) => o.userId === userId);
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const rows = await db
     .select()
     .from(marketOrders)
@@ -1350,7 +1351,7 @@ export async function listAllOrders(): Promise<MarketOrderDto[]> {
   if (isDevFallbackAllowed()) {
     return readDevStore().orders;
   }
-  const db = getDb();
+  const db = await getReadyDb();
   const rows = await db.select().from(marketOrders).orderBy(desc(marketOrders.createdAt));
   return rows.map((r) => ({
     id: r.id,
@@ -1398,7 +1399,7 @@ export async function updateOrderStatus(
     return order;
   }
 
-  const db = getDb();
+  const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
