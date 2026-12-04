@@ -945,8 +945,13 @@ export default function AdminPanelPage() {
           </div>
 
           <div className="lg:col-span-7 ore-panel overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#26262E] flex items-center justify-between">
-              <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REGISTERED MEMBERS</h2>
+            <div className="px-4 py-3 border-b border-[#26262E] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REGISTERED MEMBERS</h2>
+                <p className="text-[11px] text-[#9CA3AF] mt-0.5">
+                  Grant/Revoke toggles Marketplace redemption access only — all crew keep free access to Home, Atlas, Archive &amp; Loot Reel.
+                </p>
+              </div>
               <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
                 {members.length} ACCOUNTS
               </span>
@@ -960,7 +965,7 @@ export default function AdminPanelPage() {
                     <th className="px-3.5 py-2.5">Tier</th>
                     <th className="px-3.5 py-2.5">Emeralds</th>
                     <th className="px-3.5 py-2.5">Check-Ins</th>
-                    <th className="px-3.5 py-2.5 text-right">Override</th>
+                    <th className="px-3.5 py-2.5 text-right">Market Access</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#26262E]">
@@ -1015,9 +1020,14 @@ export default function AdminPanelPage() {
                           <button
                             type="button"
                             onClick={() => handleToggleSupporter(m)}
-                            className="ore-btn px-2 py-1 text-[10px] font-mono uppercase"
+                            title={
+                              m.isSupporter
+                                ? "Revoke Marketplace redemption access (keeps free site access)"
+                                : "Grant Marketplace redemption access"
+                            }
+                            className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
                           >
-                            {m.isSupporter ? "Revoke" : "Grant"}
+                            {m.isSupporter ? "Revoke Market" : "Grant Market"}
                           </button>
                         </td>
                       </tr>
