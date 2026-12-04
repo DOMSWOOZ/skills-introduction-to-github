@@ -4,13 +4,17 @@ import { getCurrentSession } from "@/lib/session";
 import { createAtlasPin, listAtlasPins } from "@/lib/data-store";
 
 const CreatePinSchema = z.object({
-  title: z.string().min(2).max(80),
+  title: z
+    .string()
+    .trim()
+    .min(2, "Pin title must be at least 2 characters.")
+    .max(120, "Pin title must be 120 characters or fewer."),
   category: z.enum(["BASE", "FARM", "PORTAL", "HUB", "POI"]),
   dimension: z.enum(["OVERWORLD", "NETHER", "END"]).default("OVERWORLD"),
-  x: z.coerce.number().int().min(-30000000).max(30000000),
-  y: z.coerce.number().int().min(-64).max(320).default(64),
-  z: z.coerce.number().int().min(-30000000).max(30000000),
-  notes: z.string().max(300).optional().default(""),
+  x: z.coerce.number().finite().min(-30000000).max(30000000).transform((n) => Math.round(n)),
+  y: z.coerce.number().finite().min(-64).max(320).default(64).transform((n) => Math.round(n)),
+  z: z.coerce.number().finite().min(-30000000).max(30000000).transform((n) => Math.round(n)),
+  notes: z.string().trim().max(600, "Notes must be 600 characters or fewer.").optional().default(""),
 });
 
 export async function GET() {
@@ -34,7 +38,11 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => null);
     const parsed = CreatePinSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ ok: false, error: "Please enter a valid title and X/Y/Z coordinates." }, { status: 400 });
+      const firstIssue = parsed.error.issues[0];
+      return NextResponse.json(
+        { ok: false, error: firstIssue?.message || "Please enter a valid title and X/Y/Z coordinates." },
+        { status: 400 }
+      );
     }
     const result = await createAtlasPin(sess.profile.userId, parsed.data);
     return NextResponse.json({ ok: true, ...result }, { status: 201 });

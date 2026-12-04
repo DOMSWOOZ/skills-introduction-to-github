@@ -3,14 +3,34 @@ import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
 import { createArchiveMemory, listArchiveMemories } from "@/lib/data-store";
 
+const OptionalCoord = z
+  .union([z.coerce.number().finite(), z.null()])
+  .optional()
+  .default(null)
+  .transform((val) => (val === null ? null : Math.round(val)));
+
 const CreateMemorySchema = z.object({
-  title: z.string().min(2).max(90),
-  caption: z.string().max(400).optional().default(""),
-  album: z.string().min(1).max(28).optional().default("REALM"),
-  imageUrl: z.string().min(1).max(1000),
-  x: z.union([z.coerce.number().int(), z.null()]).optional().default(null),
-  y: z.union([z.coerce.number().int(), z.null()]).optional().default(null),
-  z: z.union([z.coerce.number().int(), z.null()]).optional().default(null),
+  title: z
+    .string()
+    .trim()
+    .min(2, "Title must be at least 2 characters.")
+    .max(120, "Title must be 120 characters or fewer."),
+  caption: z
+    .string()
+    .trim()
+    .max(800, "Story / caption must be 800 characters or fewer.")
+    .optional()
+    .default(""),
+  album: z
+    .string()
+    .trim()
+    .max(64, "Album / zone name must be 64 characters or fewer.")
+    .optional()
+    .transform((val) => (val && val.length > 0 ? val : "REALM")),
+  imageUrl: z.string().trim().min(1, "Please upload a screenshot first.").max(1000),
+  x: OptionalCoord,
+  y: OptionalCoord,
+  z: OptionalCoord,
 });
 
 export async function GET() {
@@ -34,7 +54,11 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => null);
     const parsed = CreateMemorySchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ ok: false, error: "Provide a memory title and uploaded image." }, { status: 400 });
+      const firstIssue = parsed.error.issues[0];
+      return NextResponse.json(
+        { ok: false, error: firstIssue?.message || "Check your memory details and uploaded screenshot." },
+        { status: 400 }
+      );
     }
     const url = parsed.data.imageUrl.trim();
     if (!url.startsWith("/") && !url.startsWith("https://")) {

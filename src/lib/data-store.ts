@@ -921,13 +921,13 @@ export async function createAtlasPin(
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
     const pin: AtlasPinDto = {
       id,
-      title: input.title.trim().slice(0, 80),
+      title: input.title.trim().slice(0, 120),
       category: input.category,
       dimension: input.dimension,
       x: Math.round(input.x),
       y: Math.round(input.y),
       z: Math.round(input.z),
-      notes: input.notes.trim().slice(0, 300),
+      notes: input.notes.trim().slice(0, 600),
       ownerGamertag: prof.gamertag || prof.discordUsername,
       createdByUserId: userId,
       createdAt: new Date().toISOString(),
@@ -944,7 +944,6 @@ export async function createAtlasPin(
     return { pin, bonusAwarded, profile: prof };
   }
 
-  const supporterCfg = await getSupporterConfig();
   const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
@@ -953,24 +952,18 @@ export async function createAtlasPin(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
-    const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
-    if (supporterCfg.requireForMarket && !isSupporter) {
-      throw new Error(
-        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
-      );
-    }
 
     const [inserted] = await tx
       .insert(atlasPins)
       .values({
         id,
-        title: input.title.trim().slice(0, 80),
+        title: input.title.trim().slice(0, 120),
         category: input.category,
         dimension: input.dimension,
         x: Math.round(input.x),
         y: Math.round(input.y),
         z: Math.round(input.z),
-        notes: input.notes.trim().slice(0, 300),
+        notes: input.notes.trim().slice(0, 600),
         ownerGamertag: prof.gamertag || prof.discordUsername,
         createdByUserId: userId,
       })
@@ -1085,9 +1078,9 @@ export async function createArchiveMemory(
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
     const memory: ArchiveMemoryDto = {
       id,
-      title: input.title.trim().slice(0, 90),
-      caption: input.caption.trim().slice(0, 400),
-      album: (input.album.trim().toUpperCase() || "REALM").slice(0, 28),
+      title: input.title.trim().slice(0, 120),
+      caption: input.caption.trim().slice(0, 800),
+      album: (input.album.trim().toUpperCase() || "REALM").slice(0, 64),
       imageUrl: input.imageUrl.trim(),
       x: input.x !== null ? Math.round(input.x) : null,
       y: input.y !== null ? Math.round(input.y) : null,
@@ -1108,7 +1101,6 @@ export async function createArchiveMemory(
     return { memory, bonusAwarded, profile: prof };
   }
 
-  const supporterCfg = await getSupporterConfig();
   const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
@@ -1117,20 +1109,14 @@ export async function createArchiveMemory(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
-    const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
-    if (supporterCfg.requireForMarket && !isSupporter) {
-      throw new Error(
-        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
-      );
-    }
 
     const [inserted] = await tx
       .insert(archiveMemories)
       .values({
         id,
-        title: input.title.trim().slice(0, 90),
-        caption: input.caption.trim().slice(0, 400),
-        album: (input.album.trim().toUpperCase() || "REALM").slice(0, 28),
+        title: input.title.trim().slice(0, 120),
+        caption: input.caption.trim().slice(0, 800),
+        album: (input.album.trim().toUpperCase() || "REALM").slice(0, 64),
         imageUrl: input.imageUrl.trim(),
         x: input.x !== null ? Math.round(input.x) : null,
         y: input.y !== null ? Math.round(input.y) : null,

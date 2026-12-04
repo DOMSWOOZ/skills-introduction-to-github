@@ -54,13 +54,20 @@ export default function RealmArchivePage() {
       fd.append("file", file);
       fd.append("scope", "archive");
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        notify(data.error || "Image upload failed.", "error");
+        notify(
+          res.status === 413
+            ? "Screenshot file is too large (max 4.5 MB)."
+            : data.error || "Image upload failed.",
+          "error"
+        );
         return;
       }
       setImageUrl(data.url);
       notify("Screenshot uploaded!", "emerald");
+    } catch {
+      notify("Network error while uploading screenshot. Please try again.", "error");
     } finally {
       setUploading(false);
     }
@@ -87,7 +94,7 @@ export default function RealmArchivePage() {
           z: zStr.trim() ? Number(zStr) : null,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         notify(data.error || "Could not post memory.", "error");
         return;
@@ -107,6 +114,8 @@ export default function RealmArchivePage() {
           : "Memory added to the Realm Archive!",
         "emerald"
       );
+    } catch {
+      notify("Network error while publishing memory. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -192,7 +201,7 @@ export default function RealmArchivePage() {
                 alt={mem.title}
                 className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
               />
-              <span className="absolute top-2 left-2 px-2 py-0.5 bg-[#0A0A0C]/85 border border-[#26262E] font-mono text-[10px] uppercase text-[#E2FD52]">
+              <span className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 bg-[#0A0A0C]/85 border border-[#26262E] font-mono text-[10px] uppercase text-[#E2FD52]">
                 {mem.album}
               </span>
             </div>
@@ -325,6 +334,7 @@ export default function RealmArchivePage() {
                 <input
                   type="text"
                   required
+                  maxLength={120}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. New Nether Hub Archway"
@@ -335,6 +345,7 @@ export default function RealmArchivePage() {
                 <label className="micro-label block mb-1">Album / Zone</label>
                 <input
                   type="text"
+                  maxLength={64}
                   value={album}
                   onChange={(e) => setAlbum(e.target.value)}
                   placeholder="NORTH LAGOON"
@@ -345,6 +356,7 @@ export default function RealmArchivePage() {
                 <label className="micro-label block mb-1">Story / Caption</label>
                 <textarea
                   rows={2}
+                  maxLength={800}
                   value={caption}
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="What happened here?"
