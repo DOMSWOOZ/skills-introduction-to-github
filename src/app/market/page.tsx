@@ -467,7 +467,7 @@ export default function MarketplacePage() {
 
                   {photos.length > 1 && (
                     <div className="px-2.5 py-2 bg-[#0E0E12] border-b border-[#26262E] flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 overflow-x-auto">
+                      <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {photos.map((url, idx) => (
                           <button
                             key={url}
@@ -476,7 +476,9 @@ export default function MarketplacePage() {
                               setCardPhotoIdx((prev) => ({ ...prev, [item.id]: idx }))
                             }
                             aria-label={`View photo ${idx + 1}`}
-                            className={`w-11 h-8 shrink-0 overflow-hidden border transition-colors cursor-pointer ${
+                            className={`${
+                              photos.length > 5 ? "w-8 h-6" : "w-11 h-8"
+                            } shrink-0 overflow-hidden border transition-colors cursor-pointer bg-[#0A0A0C] ${
                               idx === activeIdx
                                 ? "border-[#6BC349]"
                                 : "border-[#26262E] opacity-65 hover:opacity-100 hover:border-white/25"
