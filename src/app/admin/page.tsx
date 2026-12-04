@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Copy, Heart, KeyRound, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { Bug, Copy, Heart, KeyRound, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import {
@@ -12,6 +12,8 @@ import {
   type MarketTierNumber,
 } from "@/lib/marketplace-tiers";
 import type {
+  BugReportDto,
+  BugStatus,
   MarketItemDto,
   MarketItemType,
   MarketOrderDto,
@@ -22,15 +24,19 @@ import type {
 
 export default function AdminPanelPage() {
   const { me, refreshMe, notify } = useRealm();
-  const [tab, setTab] = useState<"inventory" | "orders" | "settings">("inventory");
+  const [tab, setTab] = useState<"inventory" | "orders" | "bugs" | "settings">("inventory");
   const [items, setItems] = useState<MarketItemDto[]>([]);
   const [orders, setOrders] = useState<MarketOrderDto[]>([]);
   const [members, setMembers] = useState<RealmProfileDto[]>([]);
+  const [bugs, setBugs] = useState<BugReportDto[]>([]);
+  const [bugFilter, setBugFilter] = useState<"ALL" | BugStatus>("ALL");
+  const [bugNoteDrafts, setBugNoteDrafts] = useState<Record<string, string>>({});
   const [inviteCode, setInviteCode] = useState("");
   const [newInviteCode, setNewInviteCode] = useState("");
 
-  // Patreon Realm Supporter settings
+  // Patreon Realm Supporter & Contact Email settings
   const [patreonUrl, setPatreonUrl] = useState("");
+  const [contactEmail, setContactEmail] = useState("support@chibizonerealm.com");
   const [tierPriceUsd, setTierPriceUsd] = useState("5");
   const [goalUsd, setGoalUsd] = useState("50");
   const [requireForMarket, setRequireForMarket] = useState(true);
@@ -58,17 +64,19 @@ export default function AdminPanelPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!isOperator) return;
-    const [iRes, oRes, sRes, mRes] = await Promise.all([
+    const [iRes, oRes, sRes, mRes, bRes] = await Promise.all([
       fetch("/api/market?all=1", { cache: "no-store" }),
       fetch("/api/orders?scope=all", { cache: "no-store" }),
       fetch("/api/admin/settings", { cache: "no-store" }),
       fetch("/api/admin/members", { cache: "no-store" }),
+      fetch("/api/bugs", { cache: "no-store" }),
     ]);
-    const [iData, oData, sData, mData] = await Promise.all([
+    const [iData, oData, sData, mData, bData] = await Promise.all([
       iRes.json().catch(() => ({})),
       oRes.json().catch(() => ({})),
       sRes.json().catch(() => ({})),
       mRes.json().catch(() => ({})),
+      bRes.json().catch(() => ({})),
     ]);
     if (iData.ok && Array.isArray(iData.items)) {
       setItems(iData.items);
@@ -92,11 +100,20 @@ export default function AdminPanelPage() {
     }
     if (sData.ok && sData.supporterConfig) {
       setPatreonUrl(sData.supporterConfig.patreonUrl || "");
+      setContactEmail(sData.supporterConfig.contactEmail || "support@chibizonerealm.com");
       setTierPriceUsd(String(sData.supporterConfig.tierPriceUsd || 5));
       setGoalUsd(String(sData.supporterConfig.goalUsd || 50));
       setRequireForMarket(Boolean(sData.supporterConfig.requireForMarket));
     }
     if (mData.ok && Array.isArray(mData.members)) setMembers(mData.members);
+    if (bData.ok && Array.isArray(bData.reports)) {
+      setBugs(bData.reports);
+      const bDrafts: Record<string, string> = {};
+      bData.reports.forEach((b: BugReportDto) => {
+        bDrafts[b.id] = b.adminNote || "";
+      });
+      setBugNoteDrafts(bDrafts);
+    }
   }, [isOperator]);
 
   useEffect(() => {
@@ -271,6 +288,7 @@ export default function AdminPanelPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patreonUrl,
+          contactEmail,
           tierPriceUsd: Number(tierPriceUsd),
           goalUsd: Number(goalUsd),
           requireForMarket,
@@ -278,14 +296,40 @@ export default function AdminPanelPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        notify(data.error || "Failed to save Patreon settings.", "error");
+        notify(data.error || "Failed to save settings.", "error");
         return;
       }
       await refreshMe();
       await loadAdminData();
-      notify("Patreon Supporter settings saved!", "emerald");
+      notify("Patreon & Contact settings saved!", "emerald");
     } finally {
       setSavingPatreon(false);
+    }
+  }
+
+  async function handleUpdateBug(bugId: string, status: BugStatus) {
+    const res = await fetch(`/api/admin/bugs/${bugId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        status,
+        adminNote: bugNoteDrafts[bugId] ?? "",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Failed to update bug report.", "error");
+      return;
+    }
+    await loadAdminData();
+    notify(`Bug ${bugId} marked ${status}.`, "emerald");
+  }
+
+  async function handleDeleteBug(bugId: string) {
+    const res = await fetch(`/api/admin/bugs/${bugId}`, { method: "DELETE" });
+    if (res.ok) {
+      await loadAdminData();
+      notify(`Deleted bug report ${bugId}.`, "emerald");
     }
   }
 
@@ -313,6 +357,8 @@ export default function AdminPanelPage() {
   }
 
   const pendingOrdersCount = orders.filter((o) => o.status === "PENDING").length;
+  const openBugsCount = bugs.filter((b) => b.status === "OPEN" || b.status === "IN_PROGRESS").length;
+  const filteredBugs = bugFilter === "ALL" ? bugs : bugs.filter((b) => b.status === bugFilter);
 
   return (
     <div className="flex flex-col gap-5">
@@ -352,6 +398,19 @@ export default function AdminPanelPage() {
           </button>
           <button
             type="button"
+            onClick={() => setTab("bugs")}
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+              tab === "bugs"
+                ? "bg-[#221410] border-[#DF4601] text-[#F3F4F6]"
+                : openBugsCount > 0
+                ? "bg-[#181210] border-[#DF4601]/60 text-[#F3F4F6]"
+                : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
+            }`}
+          >
+            Bug Reports ({openBugsCount} Open)
+          </button>
+          <button
+            type="button"
             onClick={() => setTab("settings")}
             className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
               tab === "settings"
@@ -359,7 +418,7 @@ export default function AdminPanelPage() {
                 : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
             }`}
           >
-            Patreon, Invite &amp; Crew ({members.length})
+            Patreon, Contact &amp; Crew ({members.length})
           </button>
         </div>
       </div>
@@ -764,6 +823,19 @@ export default function AdminPanelPage() {
                 />
               </div>
 
+              <div>
+                <label className="micro-label block mb-1">
+                  Support / Contact Email (shown on /about)
+                </label>
+                <input
+                  type="email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="support@chibizonerealm.com"
+                  className="ore-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="micro-label block mb-1">Monthly Tier ($ USD)</label>
@@ -955,6 +1027,158 @@ export default function AdminPanelPage() {
               </table>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TAB 4: BUG REPORTS INBOX */}
+      {tab === "bugs" && (
+        <div className="flex flex-col gap-4">
+          <div className="ore-panel p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Bug className="w-4 h-4 text-[#DF4601]" />
+              <span className="font-mc-ten text-base uppercase text-[#F3F4F6]">
+                USER BUG REPORTS ({filteredBugs.length})
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {(["ALL", "OPEN", "IN_PROGRESS", "RESOLVED", "DISMISSED"] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setBugFilter(st)}
+                  className={`px-2.5 py-1 text-[11px] font-mono uppercase border cursor-pointer ${
+                    bugFilter === st
+                      ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                      : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
+                  }`}
+                >
+                  {st.replace("_", " ")}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filteredBugs.length === 0 ? (
+            <div className="ore-panel p-8 text-center text-xs font-mono text-[#9CA3AF]">
+              No bug reports in this view. Crew submissions from <code className="text-[#F3F4F6]">/about</code> appear here automatically.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {filteredBugs.map((bug) => {
+                const sevStyle =
+                  bug.severity === "HIGH"
+                    ? "border-[#DF4601] bg-[#22110C] text-[#DF4601]"
+                    : bug.severity === "NORMAL"
+                    ? "border-[#E2FD52]/70 bg-[#1E2110] text-[#E2FD52]"
+                    : "border-[#26262E] bg-[#141418] text-[#9CA3AF]";
+                const statusStyle =
+                  bug.status === "RESOLVED"
+                    ? "border-[#6BC349] bg-[#122013] text-[#6BC349]"
+                    : bug.status === "IN_PROGRESS"
+                    ? "border-[#38BDF8] bg-[#0F1C26] text-[#38BDF8]"
+                    : bug.status === "DISMISSED"
+                    ? "border-[#26262E] bg-[#141418] text-[#6B7280]"
+                    : "border-[#DF4601] bg-[#22110C] text-[#DF4601]";
+
+                return (
+                  <div key={bug.id} className="ore-panel p-4 flex flex-col gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#26262E] pb-2.5">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap font-mono text-[10px] uppercase">
+                          <span className="text-[#9CA3AF] font-bold">{bug.id}</span>
+                          <span className={`px-1.5 py-0.5 border font-bold ${statusStyle}`}>
+                            {bug.status.replace("_", " ")}
+                          </span>
+                          <span className={`px-1.5 py-0.5 border ${sevStyle}`}>
+                            {bug.severity}
+                          </span>
+                          <span className="px-1.5 py-0.5 border border-[#26262E] bg-[#121216] text-[#9CA3AF]">
+                            {bug.category.replace("_", " ")}
+                          </span>
+                          <span className="text-[#9CA3AF]">Page: {bug.pagePath}</span>
+                        </div>
+                        <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] mt-1.5">
+                          {bug.title}
+                        </h3>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+                          {new Date(bug.createdAt).toLocaleString()}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteBug(bug.id)}
+                          className="ore-btn px-2 py-1 text-[#DF4601]"
+                          title="Delete bug report"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-[#EDEBE4] whitespace-pre-wrap leading-relaxed bg-[#0E0E12] border border-[#26262E] p-3">
+                      {bug.description}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#9CA3AF]">
+                      <span>
+                        Reporter: <strong className="text-[#F3F4F6]">{bug.reporterGamertag || "Guest"}</strong>
+                      </span>
+                      {bug.reporterDiscord && (
+                        <span>
+                          Discord: <strong className="text-[#F3F4F6]">@{bug.reporterDiscord.replace(/^@/, "")}</strong>
+                        </span>
+                      )}
+                      {bug.reporterEmail && (
+                        <span>
+                          Email:{" "}
+                          <a href={`mailto:${bug.reporterEmail}`} className="text-[#6BC349] underline">
+                            {bug.reporterEmail}
+                          </a>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-[#26262E]">
+                      <input
+                        type="text"
+                        value={bugNoteDrafts[bug.id] ?? ""}
+                        onChange={(e) =>
+                          setBugNoteDrafts((prev) => ({ ...prev, [bug.id]: e.target.value }))
+                        }
+                        placeholder="Operator notes (e.g. Fixed in next deploy)..."
+                        className="ore-input flex-1 px-2.5 py-1.5 text-xs font-mono"
+                      />
+                      <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateBug(bug.id, "IN_PROGRESS")}
+                          className="ore-btn px-2.5 py-1.5 text-[10px] font-mono uppercase text-[#38BDF8]"
+                        >
+                          In Progress
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateBug(bug.id, "RESOLVED")}
+                          className="ore-btn ore-btn-primary px-2.5 py-1.5 text-[10px] font-mono uppercase"
+                        >
+                          Resolve ✓
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateBug(bug.id, "DISMISSED")}
+                          className="ore-btn px-2.5 py-1.5 text-[10px] font-mono uppercase text-[#9CA3AF]"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

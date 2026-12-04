@@ -159,6 +159,22 @@ const SCHEMA_STATEMENTS = [
     "value" text NOT NULL,
     "updated_at" timestamp DEFAULT now() NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS "bug_reports" (
+    "id" text PRIMARY KEY NOT NULL,
+    "category" text DEFAULT 'BUG' NOT NULL,
+    "severity" text DEFAULT 'NORMAL' NOT NULL,
+    "page_path" text DEFAULT '/' NOT NULL,
+    "title" text NOT NULL,
+    "description" text NOT NULL,
+    "reporter_user_id" text,
+    "reporter_gamertag" text DEFAULT '' NOT NULL,
+    "reporter_discord" text DEFAULT '' NOT NULL,
+    "reporter_email" text DEFAULT '' NOT NULL,
+    "status" text DEFAULT 'OPEN' NOT NULL,
+    "admin_note" text DEFAULT '' NOT NULL,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "updated_at" timestamp DEFAULT now() NOT NULL
+  )`,
 ];
 
 let _readyPromise: Promise<void> | null = null;

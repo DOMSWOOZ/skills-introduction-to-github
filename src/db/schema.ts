@@ -175,3 +175,20 @@ export const realmSettings = pgTable("realm_settings", {
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+export const bugReports = pgTable("bug_reports", {
+  id: text("id").primaryKey(),
+  category: text("category").notNull().default("BUG"), // 'BUG' | 'UI_VISUAL' | 'ACCOUNT_AUTH' | 'MARKET_ORDER' | 'OTHER'
+  severity: text("severity").notNull().default("NORMAL"), // 'LOW' | 'NORMAL' | 'HIGH'
+  pagePath: text("page_path").notNull().default("/"),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  reporterUserId: text("reporter_user_id"),
+  reporterGamertag: text("reporter_gamertag").notNull().default(""),
+  reporterDiscord: text("reporter_discord").notNull().default(""),
+  reporterEmail: text("reporter_email").notNull().default(""),
+  status: text("status").notNull().default("OPEN"), // 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'DISMISSED'
+  adminNote: text("admin_note").notNull().default(""),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

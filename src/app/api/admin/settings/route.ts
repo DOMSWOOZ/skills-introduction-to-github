@@ -11,6 +11,12 @@ import {
 const PatchSettingsSchema = z.object({
   inviteCode: z.string().min(4).max(32).optional(),
   patreonUrl: z.string().max(300).optional(),
+  contactEmail: z
+    .string()
+    .trim()
+    .max(160)
+    .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Invalid email address")
+    .optional(),
   tierPriceUsd: z.coerce.number().int().min(1).max(500).optional(),
   goalUsd: z.coerce.number().int().min(5).max(10000).optional(),
   requireForMarket: z.boolean().optional(),
@@ -58,12 +64,14 @@ export async function PATCH(req: Request) {
     let supporterConfig = await getSupporterConfig();
     if (
       parsed.data.patreonUrl !== undefined ||
+      parsed.data.contactEmail !== undefined ||
       parsed.data.tierPriceUsd !== undefined ||
       parsed.data.goalUsd !== undefined ||
       parsed.data.requireForMarket !== undefined
     ) {
       supporterConfig = await updateSupporterConfig({
         patreonUrl: parsed.data.patreonUrl,
+        contactEmail: parsed.data.contactEmail,
         tierPriceUsd: parsed.data.tierPriceUsd,
         goalUsd: parsed.data.goalUsd,
         requireForMarket: parsed.data.requireForMarket,

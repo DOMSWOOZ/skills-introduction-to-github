@@ -13,6 +13,7 @@ import {
   marketItems,
   marketOrders,
   realmSettings,
+  bugReports,
 } from "@/db/schema";
 import {
   SEED_ATLAS_PINS,
@@ -40,15 +41,36 @@ export type PinDimension = "OVERWORLD" | "NETHER" | "END";
 export type MarketItemType = "PHYSICAL" | "DIGITAL" | "REALM_PERK";
 export type DeliveryMethod = "SHIP" | "PICKUP" | "DIGITAL";
 export type OrderStatus = "PENDING" | "FULFILLED" | "COMPLETED" | "REFUNDED";
+export type BugCategory = "BUG" | "UI_VISUAL" | "ACCOUNT_AUTH" | "MARKET_ORDER" | "OTHER";
+export type BugSeverity = "LOW" | "NORMAL" | "HIGH";
+export type BugStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED";
 
 export interface SupporterConfigDto {
   patreonUrl: string;
+  contactEmail: string;
   tierPriceUsd: number;
   goalUsd: number;
   requireForMarket: boolean;
   activePaidCount: number;
   activeTotalCount: number;
   fundedUsd: number;
+}
+
+export interface BugReportDto {
+  id: string;
+  category: BugCategory;
+  severity: BugSeverity;
+  pagePath: string;
+  title: string;
+  description: string;
+  reporterUserId: string | null;
+  reporterGamertag: string;
+  reporterDiscord: string;
+  reporterEmail: string;
+  status: BugStatus;
+  adminNote: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface RealmProfileDto {
@@ -151,6 +173,7 @@ export interface MarketOrderDto {
 interface DevStoreFile {
   inviteCode: string;
   patreonUrl: string;
+  contactEmail?: string;
   tierPriceUsd: number;
   goalUsd: number;
   requireForMarket: boolean;
@@ -161,6 +184,7 @@ interface DevStoreFile {
   spins: SpinRecordDto[];
   items: MarketItemDto[];
   orders: MarketOrderDto[];
+  bugReports?: BugReportDto[];
 }
 
 const DEV_DB_PATH = path.join(process.cwd(), ".dev-data", "db.json");
@@ -192,7 +216,8 @@ function createInitialDevStore(): DevStoreFile {
   const nowIso = new Date().toISOString();
   return {
     inviteCode: getDefaultInviteCode(),
-    patreonUrl: (process.env.PATREON_URL || "https://www.patreon.com").trim(),
+    patreonUrl: (process.env.PATREON_URL || "https://www.patreon.com/CHiBiZONE").trim(),
+    contactEmail: (process.env.CONTACT_EMAIL || "support@chibizonerealm.com").trim(),
     tierPriceUsd: Math.max(1, Number(process.env.PATREON_TIER_PRICE_USD || 5) || 5),
     goalUsd: Math.max(5, Number(process.env.PATREON_GOAL_USD || 50) || 50),
     requireForMarket: true,
@@ -274,6 +299,7 @@ function createInitialDevStore(): DevStoreFile {
     spins: [],
     items: SEED_MARKET_ITEMS.map((it) => ({ ...it, createdAt: nowIso })),
     orders: [],
+    bugReports: [],
   };
 }
 
@@ -539,8 +565,14 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
     ).length;
     const tierPriceUsd = Math.max(1, Number(store.tierPriceUsd || 5));
     const goalUsd = Math.max(5, Number(store.goalUsd || 50));
+    const contactEmail = (
+      store.contactEmail ||
+      process.env.CONTACT_EMAIL ||
+      "support@chibizonerealm.com"
+    ).trim();
     return {
       patreonUrl: store.patreonUrl || "",
+      contactEmail,
       tierPriceUsd,
       goalUsd,
       requireForMarket: store.requireForMarket !== false,
@@ -555,6 +587,11 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
   const map = new Map(settingsRows.map((r) => [r.key, r.value]));
 
   const patreonUrl = (map.get("patreon_url") ?? process.env.PATREON_URL ?? "").trim();
+  const contactEmail = (
+    map.get("contact_email") ??
+    process.env.CONTACT_EMAIL ??
+    "support@chibizonerealm.com"
+  ).trim();
   const tierPriceUsd = Math.max(
     1,
     Math.round(Number(map.get("patreon_tier_price") ?? process.env.PATREON_TIER_PRICE_USD ?? 5) || 5)
@@ -576,6 +613,7 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
 
   return {
     patreonUrl,
+    contactEmail,
     tierPriceUsd,
     goalUsd,
     requireForMarket,
@@ -587,6 +625,7 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
 
 export async function updateSupporterConfig(patch: {
   patreonUrl?: string;
+  contactEmail?: string;
   tierPriceUsd?: number;
   goalUsd?: number;
   requireForMarket?: boolean;
@@ -594,6 +633,9 @@ export async function updateSupporterConfig(patch: {
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
     if (patch.patreonUrl !== undefined) store.patreonUrl = patch.patreonUrl.trim().slice(0, 300);
+    if (patch.contactEmail !== undefined) {
+      store.contactEmail = patch.contactEmail.trim().slice(0, 160);
+    }
     if (patch.tierPriceUsd !== undefined) {
       store.tierPriceUsd = Math.max(1, Math.min(500, Math.round(patch.tierPriceUsd)));
     }
@@ -611,6 +653,9 @@ export async function updateSupporterConfig(patch: {
   const entries: Array<[string, string]> = [];
   if (patch.patreonUrl !== undefined) {
     entries.push(["patreon_url", patch.patreonUrl.trim().slice(0, 300)]);
+  }
+  if (patch.contactEmail !== undefined) {
+    entries.push(["contact_email", patch.contactEmail.trim().slice(0, 160)]);
   }
   if (patch.tierPriceUsd !== undefined) {
     entries.push([
@@ -1837,4 +1882,143 @@ export async function updateOrderStatus(
       updatedAt: updated.updatedAt.toISOString(),
     };
   });
+}
+
+// ==================== BUG REPORTS ====================
+function mapBugRow(row: typeof bugReports.$inferSelect): BugReportDto {
+  return {
+    id: row.id,
+    category: row.category as BugCategory,
+    severity: row.severity as BugSeverity,
+    pagePath: row.pagePath,
+    title: row.title,
+    description: row.description,
+    reporterUserId: row.reporterUserId,
+    reporterGamertag: row.reporterGamertag,
+    reporterDiscord: row.reporterDiscord,
+    reporterEmail: row.reporterEmail,
+    status: row.status as BugStatus,
+    adminNote: row.adminNote,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export async function listBugReports(): Promise<BugReportDto[]> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    return [...(store.bugReports || [])].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt)
+    );
+  }
+  const db = await getReadyDb();
+  const rows = await db
+    .select()
+    .from(bugReports)
+    .orderBy(desc(bugReports.createdAt));
+  return rows.map(mapBugRow);
+}
+
+export async function createBugReport(input: {
+  category: BugCategory;
+  severity: BugSeverity;
+  pagePath: string;
+  title: string;
+  description: string;
+  reporterUserId?: string | null;
+  reporterGamertag?: string;
+  reporterDiscord?: string;
+  reporterEmail?: string;
+}): Promise<BugReportDto> {
+  const id = `BUG-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  const now = new Date();
+  const clean = {
+    id,
+    category: input.category,
+    severity: input.severity,
+    pagePath: input.pagePath.trim().slice(0, 80) || "/",
+    title: input.title.trim().slice(0, 120),
+    description: input.description.trim().slice(0, 2000),
+    reporterUserId: input.reporterUserId || null,
+    reporterGamertag: (input.reporterGamertag || "").trim().slice(0, 48),
+    reporterDiscord: (input.reporterDiscord || "").trim().slice(0, 64),
+    reporterEmail: (input.reporterEmail || "").trim().slice(0, 160),
+    status: "OPEN" as BugStatus,
+    adminNote: "",
+  };
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const entry: BugReportDto = {
+      ...clean,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+    };
+    store.bugReports = [entry, ...(store.bugReports || [])];
+    writeDevStore(store);
+    return entry;
+  }
+
+  const db = await getReadyDb();
+  const [inserted] = await db
+    .insert(bugReports)
+    .values({
+      ...clean,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
+  return mapBugRow(inserted);
+}
+
+export async function updateBugReport(
+  bugId: string,
+  patch: { status?: BugStatus; adminNote?: string }
+): Promise<BugReportDto | null> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const list = store.bugReports || [];
+    const target = list.find((b) => b.id === bugId);
+    if (!target) return null;
+    if (patch.status !== undefined) target.status = patch.status;
+    if (patch.adminNote !== undefined) {
+      target.adminNote = patch.adminNote.trim().slice(0, 500);
+    }
+    target.updatedAt = new Date().toISOString();
+    store.bugReports = list;
+    writeDevStore(store);
+    return target;
+  }
+
+  const db = await getReadyDb();
+  const [updated] = await db
+    .update(bugReports)
+    .set({
+      ...(patch.status !== undefined ? { status: patch.status } : {}),
+      ...(patch.adminNote !== undefined
+        ? { adminNote: patch.adminNote.trim().slice(0, 500) }
+        : {}),
+      updatedAt: new Date(),
+    })
+    .where(eq(bugReports.id, bugId))
+    .returning();
+  return updated ? mapBugRow(updated) : null;
+}
+
+export async function deleteBugReport(bugId: string): Promise<boolean> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const before = (store.bugReports || []).length;
+    store.bugReports = (store.bugReports || []).filter((b) => b.id !== bugId);
+    if (store.bugReports.length === before) return false;
+    writeDevStore(store);
+    return true;
+  }
+
+  const db = await getReadyDb();
+  const deleted = await db
+    .delete(bugReports)
+    .where(eq(bugReports.id, bugId))
+    .returning({ id: bugReports.id });
+  return deleted.length > 0;
 }

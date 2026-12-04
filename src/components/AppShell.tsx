@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/archive", label: "Archive", icon: "/assets/workbench.png" },
   { href: "/play", label: "Loot Reel", icon: "/assets/casino-kit/loot-emerald.svg" },
   { href: "/market", label: "Market", icon: "/assets/marketplace-icon.png" },
+  { href: "/about", label: "About", icon: "/assets/enchanted-book.png" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -261,7 +262,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Bottom Tab Bar (< md) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-t border-[#26262E] grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-t border-[#26262E] grid grid-cols-6"
         aria-label="Mobile Navigation"
       >
         {NAV_ITEMS.map((item) => {
@@ -270,7 +271,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`py-2 flex flex-col items-center justify-center gap-1 text-[10px] font-mono uppercase border-t-2 transition-colors ${
+              className={`py-2 flex flex-col items-center justify-center gap-1 text-[9px] font-mono uppercase border-t-2 transition-colors ${
                 active
                   ? "border-[#6BC349] text-[#F3F4F6] bg-[#141A14]"
                   : "border-transparent text-[#9CA3AF]"
