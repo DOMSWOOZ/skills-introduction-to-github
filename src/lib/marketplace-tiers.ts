@@ -30,7 +30,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#6BC349",
     bg: "#122013",
     border: "#6BC349",
-    summary: "Day 1 · Stickers, pins & small perks ($3–$9)",
+    summary: "Stickers, pins & starter drops ($3–$9)",
   },
   {
     tier: 2,
@@ -40,7 +40,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#38BDF8",
     bg: "#0F1C26",
     border: "#38BDF8",
-    summary: "7 check-ins · Gift codes & official plushies ($10–$19)",
+    summary: "Gift codes & official plushies ($10–$19)",
   },
   {
     tier: 3,
@@ -50,7 +50,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#C084FC",
     bg: "#1D1426",
     border: "#C084FC",
-    summary: "14 check-ins · Standard magazines & boxed book sets ($20–$32)",
+    summary: "Official books, gift boxes & magazines ($20–$32)",
   },
   {
     tier: 4,
@@ -60,7 +60,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#E2FD52",
     bg: "#1E2110",
     border: "#E2FD52",
-    summary: "30 check-ins · Tool/weapon magazines & collector grails ($35–$60+)",
+    summary: "Sealed tool/weapon magazines & collector grails ($35+)",
   },
 ] as const;
 

@@ -239,12 +239,11 @@ function WorldAtlasInner() {
       {/* Header Bar */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
         <div>
-          <div className="micro-label text-[#6BC349]">COORDINATE DIRECTORY &amp; NETHER LINKER</div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-1">
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6]">
             WORLD ATLAS
           </h1>
           <p className="text-xs text-[#9CA3AF] mt-1">
-            Shared bases, farms, and Nether ÷8 portals plotted directly on the real CHiBi~ZONE world render.
+            Shared bases, farms &amp; Nether portals on the live Realm map.
           </p>
         </div>
 

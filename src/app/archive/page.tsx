@@ -140,12 +140,11 @@ export default function RealmArchivePage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
         <div>
-          <div className="micro-label text-[#6BC349]">SHARED REALM MEMORIES &amp; BUILDS</div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-1">
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6]">
             REALM ARCHIVE
           </h1>
           <p className="text-xs text-[#9CA3AF] mt-1">
-            Upload screenshots of your builds, funny signs, and crew sessions linked to World Atlas coordinates.
+            Share build screenshots and crew memories.
           </p>
         </div>
 

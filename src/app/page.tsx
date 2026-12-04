@@ -78,10 +78,10 @@ export default function HomeDashboardPage() {
             </span>
           </div>
           <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-2 leading-none">
-            LAKESIDE CITADEL HUB
+            CHiBi~ZONE REALM HUB
           </h1>
-          <p className="text-sm text-[#9CA3AF] mt-2 max-w-2xl">
-            Check in daily to unlock Marketplace tiers and Loot Reel spins, pin bases &amp; Nether portals on the World Atlas, and archive builds with the crew.
+          <p className="text-xs text-[#9CA3AF] mt-1.5">
+            Check in daily, share builds, and redeem Emeralds for real Minecraft prizes.
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export default function HomeDashboardPage() {
               TIER {unlockedTier.roman}
             </div>
             <div className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
-              {nextTier ? `${totalCheckIns}/${nextTier.minCheckIns}d` : `${totalCheckIns}d MAX`}
+              {nextTier ? `${totalCheckIns} / ${nextTier.minCheckIns} Check-Ins` : "ALL UNLOCKED"}
             </div>
           </Link>
         </div>
@@ -130,23 +130,22 @@ export default function HomeDashboardPage() {
                 />
               </div>
               <div>
-                <div className="micro-label text-[#6BC349]">DAILY LOGIN REWARD</div>
-                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
-                  7-DAY CHECK-IN STREAK
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6]">
+                  7-DAY CHECK-IN
                 </h2>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 ore-slot font-mojangles text-xs text-[#9CA3AF] tabular-nums">
-                {totalCheckIns} TOTAL · D{effectiveStreak}/7
+                DAY {effectiveStreak} OF 7 · {totalCheckIns} TOTAL
               </span>
               {checkedIn ? (
                 <Link
                   href="/play"
                   className="ore-btn ore-btn-volt px-4 py-2 font-mc-ten text-xs uppercase"
                 >
-                  GO SPIN LOOT REEL →
+                  GO SPIN →
                 </Link>
               ) : (
                 <button
@@ -159,14 +158,6 @@ export default function HomeDashboardPage() {
                 </button>
               )}
             </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 text-xs text-[#9CA3AF]">
-            <span>
-              Every check-in counts permanently toward unlocking{" "}
-              <strong className="text-[#F3F4F6]">Marketplace Tiers I–IV</strong> — Day 7 drops{" "}
-              <strong className="text-[#E2FD52]">+200 Emeralds &amp; 3 Spin Tokens</strong>.
-            </span>
           </div>
 
           <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
@@ -189,7 +180,7 @@ export default function HomeDashboardPage() {
                   }`}
                 >
                   <span
-                    className={`font-mono text-[10px] uppercase ${
+                    className={`font-mono text-[10px] uppercase whitespace-nowrap ${
                       isNext
                         ? "text-[#E2FD52] font-bold"
                         : isDone
@@ -197,7 +188,7 @@ export default function HomeDashboardPage() {
                         : "text-[#9CA3AF]"
                     }`}
                   >
-                    D{step.day}
+                    Day {step.day}
                   </span>
                   <EmeraldAmount
                     amount={step.emeralds}
@@ -217,13 +208,9 @@ export default function HomeDashboardPage() {
         {/* Daily Contribution Bonus Card */}
         <div className="lg:col-span-4 ore-panel p-5 flex flex-col justify-between gap-3">
           <div className="pb-3 border-b border-[#26262E]">
-            <div className="micro-label text-[#E2FD52]">DAILY ACTIVITY BONUSES</div>
-            <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
-              CONTRIBUTE TO EARN
+            <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
+              DAILY BONUSES
             </h2>
-            <p className="text-xs text-[#9CA3AF] mt-1">
-              Earn capped daily bonus Emeralds + Spin Tokens by keeping the World Atlas and Archive alive.
-            </p>
           </div>
 
           <div className="flex flex-col gap-2.5">
@@ -235,7 +222,7 @@ export default function HomeDashboardPage() {
                 <img src="/assets/conduit-128.png" alt="" className="w-6 h-6 pixel-art shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-mono font-semibold text-[#F3F4F6]">
-                    Log an Atlas Coordinate
+                    Pin a Map Location
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1.5 mt-0.5">
                     <EmeraldAmount amount={25} prefix="+" size="sm" className="text-[#6BC349]" />
@@ -299,7 +286,7 @@ export default function HomeDashboardPage() {
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">WORLD ATLAS</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Base coordinates, farms, Nether ÷8 portals, and shared hubs on the live Overworld render.
+              Shared bases, farms &amp; Nether portals.
             </p>
           </div>
         </Link>
@@ -317,7 +304,7 @@ export default function HomeDashboardPage() {
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">REALM ARCHIVE</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Build showcases, funny signs, and group captures linked straight back to map coordinates.
+              Crew screenshots &amp; build gallery.
             </p>
           </div>
         </Link>
@@ -339,7 +326,7 @@ export default function HomeDashboardPage() {
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">LOOT REEL</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Pull the 3-reel lever with free Daily Spin Tokens earned from Check-Ins, Atlas, and Archive.
+              Spend free daily Spin Tokens for Emeralds.
             </p>
           </div>
         </Link>
@@ -357,7 +344,7 @@ export default function HomeDashboardPage() {
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">MARKETPLACE</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Unlock Tiers I–IV through check-ins and redeem Emeralds for real-world items &amp; codes.
+              Redeem Emeralds for real Minecraft prizes.
             </p>
           </div>
         </Link>
@@ -380,7 +367,7 @@ export default function HomeDashboardPage() {
                 </span>
               </div>
               <p className="text-xs text-[#9CA3AF] mt-1">
-                Optional ${supporterConfig.tierPriceUsd}/mo Patreon memberships help cover the Minecraft Realm, site upkeep &amp; monthly prize drops — syncing automatically via Discord.
+                ${supporterConfig.tierPriceUsd}/mo helps fund the Realm &amp; monthly prize drops — unlocks Marketplace redemptions.
               </p>
             </div>
           </div>
@@ -420,9 +407,8 @@ export default function HomeDashboardPage() {
         <div className="lg:col-span-7 ore-panel p-5 flex flex-col gap-4">
           <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
             <div>
-              <div className="micro-label">4-TIER PRIZE LADDER</div>
-              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
-                REAL-WORLD MARKETPLACE
+              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
+                MARKETPLACE
               </h2>
             </div>
             <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
@@ -488,9 +474,8 @@ export default function HomeDashboardPage() {
         <div className="lg:col-span-5 ore-panel p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
             <div>
-              <div className="micro-label">LIVE FEED</div>
-              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
-                RECENT MEMORIES &amp; WINS
+              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
+                RECENT ACTIVITY
               </h2>
             </div>
             <Link href="/archive" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">

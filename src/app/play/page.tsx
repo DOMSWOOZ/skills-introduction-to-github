@@ -230,12 +230,11 @@ export default function LootReelPage() {
       {/* Header Strip */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
         <div>
-          <div className="micro-label text-[#E2FD52]">DAILY CHECK-IN REWARD MACHINE</div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-1">
-            REALM LOOT REEL
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6]">
+            LOOT REEL
           </h1>
           <p className="text-xs text-[#9CA3AF] mt-1">
-            Pull the orange lever or press <code className="text-[#E2FD52]">[SPACE]</code> using free Daily Spin Tokens. Equal daily spin limit keeps the Marketplace fair for everyone.
+            Pull the orange lever or press <code className="text-[#E2FD52]">[SPACE]</code> using free daily Spin Tokens.
           </p>
         </div>
 
@@ -666,7 +665,7 @@ export default function LootReelPage() {
             </div>
 
             <div className="pt-2 border-t border-[#26262E] text-[11px] font-mono text-[#9CA3AF]">
-              Save Emeralds &amp; build check-ins to unlock higher Marketplace tiers.
+              Spend Emeralds in the Marketplace.
             </div>
           </div>
         </div>

@@ -297,7 +297,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <p className="text-xs text-[#9CA3AF] mt-4 leading-relaxed">
-              Enter the shared <strong className="text-[#F3F4F6]">Realm Invite Code</strong> from Discord and your exact <strong className="text-[#F3F4F6]">Minecraft Gamertag</strong> to unlock Daily Check-Ins, World Atlas pins, Archive uploads, and the Marketplace.
+              Enter the Realm Invite Code and your Minecraft Gamertag to join.
             </p>
             <form onSubmit={handleCompleteOnboarding} className="mt-4 flex flex-col gap-3">
               <div>

@@ -125,12 +125,11 @@ export default function MarketplacePage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
         <div>
-          <div className="micro-label text-[#6BC349]">4-TIER FAIR PRIZE LADDER</div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-1">
-            REALM MARKETPLACE
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6]">
+            MARKETPLACE
           </h1>
           <p className="text-xs text-[#9CA3AF] mt-1">
-            Unlock Tiers I–IV through consistent daily check-ins and redeem earned Emeralds for real-world drops (1,000 EM ≈ $1 value).
+            Check in daily to unlock Tiers I–IV · 1,000 EM = $1 value.
           </p>
         </div>
 
@@ -180,7 +179,7 @@ export default function MarketplacePage() {
                       : `SUPPORT THE REALM & MONTHLY PRIZE POOL ($${supporterConfig.tierPriceUsd}/MO)`}
                   </div>
                   <div className="text-xs text-[#9CA3AF] mt-0.5">
-                    World Atlas, Archive, Daily Check-Ins, and Loot Reel stay 100% free — Patreon supporters help cover the Realm &amp; fund real-world drops, syncing automatically via Discord.
+                    Atlas, Archive &amp; Loot Reel stay 100% free — Patreon supporters fund the Realm &amp; unlock real-world prize redemptions.
                   </div>
                 </>
               )}
@@ -272,7 +271,7 @@ export default function MarketplacePage() {
                   ) : (
                     <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#9CA3AF] tabular-nums">
                       <Lock className="w-3 h-3" />
-                      {t.minCheckIns}d
+                      {t.minCheckIns} Check-Ins
                     </span>
                   )}
                 </div>

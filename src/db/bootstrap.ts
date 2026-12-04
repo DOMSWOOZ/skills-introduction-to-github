@@ -527,6 +527,32 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "mobspotter_box_drop_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time cleanup: remove low-res 6th thumbnail from Storage Chair gallery
+  const [chairCleaned] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "storage_chair_remove_thumb6_v1"))
+    .limit(1);
+
+  if (!chairCleaned) {
+    const cleanGallery = JSON.stringify([
+      "/assets/market-storage-chair-1.png",
+      "/assets/market-storage-chair-2.png",
+      "/assets/market-storage-chair-3.jpg",
+      "/assets/market-storage-chair-4.jpg",
+      "/assets/market-storage-chair-5.jpg",
+      "/assets/market-storage-chair-7.jpg",
+    ]);
+    await pool.query(
+      `UPDATE "market_items" SET "gallery_images" = $1::jsonb WHERE "id" = 'item-storage-chair'`,
+      [cleanGallery]
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "storage_chair_remove_thumb6_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

@@ -298,7 +298,6 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
       "/assets/market-storage-chair-3.jpg",
       "/assets/market-storage-chair-4.jpg",
       "/assets/market-storage-chair-5.jpg",
-      "/assets/market-storage-chair-6.png",
       "/assets/market-storage-chair-7.jpg",
     ],
     priceEm: 60000,
