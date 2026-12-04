@@ -40,15 +40,18 @@ export default function AdminPanelPage() {
   const [description, setDescription] = useState("");
   const [itemType, setItemType] = useState<MarketItemType>("PHYSICAL");
   const [tier, setTier] = useState<MarketTierNumber>(1);
-  const [priceEm, setPriceEm] = useState("600");
+  const [priceEm, setPriceEm] = useState("5000");
   const [stock, setStock] = useState("3");
-  const [variantsCsv, setVariantsCsv] = useState("S, M, L, XL");
+  const [variantsCsv, setVariantsCsv] = useState("Standard");
   const [imageUrl, setImageUrl] = useState("/assets/chest.png");
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadingForId, setUploadingForId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  // Per-order tracking draft
+  // Per-order tracking draft & per-item price draft
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({});
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
 
   const isOperator = me?.profile?.role === "OPERATOR";
 
@@ -66,7 +69,14 @@ export default function AdminPanelPage() {
       sRes.json().catch(() => ({})),
       mRes.json().catch(() => ({})),
     ]);
-    if (iData.ok && Array.isArray(iData.items)) setItems(iData.items);
+    if (iData.ok && Array.isArray(iData.items)) {
+      setItems(iData.items);
+      const pDrafts: Record<string, string> = {};
+      iData.items.forEach((it: MarketItemDto) => {
+        pDrafts[it.id] = String(it.priceEm);
+      });
+      setPriceDrafts(pDrafts);
+    }
     if (oData.ok && Array.isArray(oData.orders)) {
       setOrders(oData.orders);
       const drafts: Record<string, string> = {};
@@ -113,15 +123,44 @@ export default function AdminPanelPage() {
       fd.append("file", file);
       fd.append("scope", "market");
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         notify(data.error || "Upload failed.", "error");
         return;
       }
-      setImageUrl(data.url);
-      notify("Product image uploaded!", "emerald");
+      if (imageUrl === "/assets/chest.png") {
+        setImageUrl(data.url);
+      }
+      setGalleryImages((prev) => (prev.includes(data.url) ? prev : [...prev, data.url].slice(0, 8)));
+      notify("Product photo added!", "emerald");
     } finally {
       setUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleAddPhotoToListing(item: MarketItemDto, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingForId(item.id);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("scope", "market");
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        notify(data.error || "Upload failed.", "error");
+        return;
+      }
+      const existing = item.galleryImages?.length ? item.galleryImages : [item.imageUrl];
+      const nextGallery = existing.includes(data.url)
+        ? existing
+        : [...existing, data.url].slice(0, 8);
+      await handlePatchItem(item.id, { galleryImages: nextGallery });
+    } finally {
+      setUploadingForId(null);
+      e.target.value = "";
     }
   }
 
@@ -145,6 +184,7 @@ export default function AdminPanelPage() {
           stock: Number(stock),
           variants,
           imageUrl,
+          galleryImages,
           active: true,
         }),
       });
@@ -156,6 +196,7 @@ export default function AdminPanelPage() {
       setTitle("");
       setDescription("");
       setImageUrl("/assets/chest.png");
+      setGalleryImages([]);
       await loadAdminData();
       notify(`Listed "${data.item.title}" in the Marketplace!`, "emerald");
     } finally {
@@ -332,12 +373,18 @@ export default function AdminPanelPage() {
             </div>
 
             <div>
-              <label className="micro-label block mb-1">Item Photo (Upload to Cloud)</label>
+              <label className="micro-label block mb-1">
+                Item Photos (Upload up to 8 to Cloud)
+              </label>
               <label className="ore-slot p-3 flex items-center gap-3 cursor-pointer hover:border-[#6BC349]">
                 <img src={imageUrl} alt="" className="w-12 h-12 object-cover border border-[#26262E]" />
                 <div className="text-xs font-mono text-[#9CA3AF]">
                   <Upload className="w-4 h-4 inline mr-1.5 text-[#6BC349]" />
-                  {uploading ? "Uploading..." : "Click to upload item photo"}
+                  {uploading
+                    ? "Uploading..."
+                    : galleryImages.length > 0
+                    ? `Add another photo (${galleryImages.length} attached)`
+                    : "Click to upload item photo"}
                 </div>
                 <input
                   type="file"
@@ -346,6 +393,27 @@ export default function AdminPanelPage() {
                   className="hidden"
                 />
               </label>
+              {galleryImages.length > 1 && (
+                <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+                  {galleryImages.map((u, idx) => (
+                    <div key={u} className="relative w-10 h-10 border border-[#26262E]">
+                      <img src={u} alt="" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        aria-label={`Remove photo ${idx + 1}`}
+                        onClick={() => {
+                          const next = galleryImages.filter((x) => x !== u);
+                          setGalleryImages(next);
+                          if (imageUrl === u) setImageUrl(next[0] || "/assets/chest.png");
+                        }}
+                        className="absolute -top-1 -right-1 w-4 h-4 bg-[#0A0A0C] border border-[#DF4601] text-[#DF4601] text-[10px] leading-none flex items-center justify-center cursor-pointer"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
@@ -391,7 +459,7 @@ export default function AdminPanelPage() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="micro-label block mb-1">Emerald Price</label>
+                <label className="micro-label block mb-1">Emerald Price (1,000 EM = $1)</label>
                 <input
                   type="number"
                   required
@@ -400,6 +468,9 @@ export default function AdminPanelPage() {
                   onChange={(e) => setPriceEm(e.target.value)}
                   className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
                 />
+                <div className="font-mono text-[10px] text-[#9CA3AF] mt-1 tabular-nums">
+                  ≈ ${(Math.max(0, Number(priceEm) || 0) / 1000).toFixed(2)} USD prize value
+                </div>
               </div>
               <div>
                 <label className="micro-label block mb-1">Stock (-1 = ∞)</label>
@@ -464,7 +535,7 @@ export default function AdminPanelPage() {
                           !item.imageUrl.includes("market-") &&
                           (item.imageUrl.endsWith(".svg") || item.imageUrl.endsWith(".png"))
                             ? "w-8 h-8 object-contain pixel-art"
-                            : "w-full h-full object-cover"
+                            : "w-full h-full object-contain p-0.5"
                         }
                       />
                     </div>
@@ -492,16 +563,56 @@ export default function AdminPanelPage() {
                         <span className="font-mono text-[10px] text-[#9CA3AF]">
                           {item.itemType.replace("_", " ")} ·{" "}
                           {item.stock < 0 ? "UNLIMITED" : `${item.stock} IN STOCK`}
+                          {item.galleryImages && item.galleryImages.length > 1
+                            ? ` · ${item.galleryImages.length} PHOTOS`
+                            : ""}
                         </span>
                       </div>
                       <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] truncate mt-0.5">
                         {item.title}
                       </h3>
-                      <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349] text-xs" />
+                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                        <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349] text-xs" />
+                        <span className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+                          (≈ ${(item.priceEm / 1000).toFixed(2)} USD)
+                        </span>
+                      </div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        min={1}
+                        aria-label={`Emerald price for ${item.title}`}
+                        value={priceDrafts[item.id] ?? String(item.priceEm)}
+                        onChange={(e) =>
+                          setPriceDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            const val = Math.max(1, Math.round(Number(priceDrafts[item.id]) || 0));
+                            if (val !== item.priceEm) handlePatchItem(item.id, { priceEm: val });
+                          }
+                        }}
+                        className="ore-input w-20 px-2 py-1 text-[11px] font-mono tabular-nums"
+                      />
+                      {Number(priceDrafts[item.id]) > 0 &&
+                        Math.round(Number(priceDrafts[item.id])) !== item.priceEm && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handlePatchItem(item.id, {
+                                priceEm: Math.max(1, Math.round(Number(priceDrafts[item.id]))),
+                              })
+                            }
+                            className="ore-btn ore-btn-primary px-2 py-1 text-[10px] font-mono uppercase"
+                          >
+                            Save
+                          </button>
+                        )}
+                    </div>
                     <select
                       aria-label={`Tier for ${item.title}`}
                       value={item.tier}
@@ -514,6 +625,15 @@ export default function AdminPanelPage() {
                         </option>
                       ))}
                     </select>
+                    <label className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer">
+                      <span>{uploadingForId === item.id ? "Uploading..." : "+ Photo"}</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) => handleAddPhotoToListing(item, e)}
+                        className="hidden"
+                      />
+                    </label>
                     {item.stock >= 0 && (
                       <button
                         type="button"

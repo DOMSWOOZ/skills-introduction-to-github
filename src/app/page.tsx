@@ -431,7 +431,7 @@ export default function HomeDashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {items.slice(0, 2).map((item) => {
+            {items.slice(0, 4).map((item) => {
               const tierDef = getMarketplaceTier(item.tier);
               return (
                 <Link
@@ -450,7 +450,7 @@ export default function HomeDashboardPage() {
                           !item.imageUrl.includes("market-") &&
                           (item.imageUrl.endsWith(".svg") || item.imageUrl.endsWith(".png"))
                             ? "w-9 h-9 object-contain pixel-art"
-                            : "w-full h-full object-cover"
+                            : "w-full h-full object-contain p-1"
                         }
                       />
                     </div>

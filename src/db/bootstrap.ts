@@ -128,6 +128,7 @@ const SCHEMA_STATEMENTS = [
     "item_type" text DEFAULT 'PHYSICAL' NOT NULL,
     "tier" integer DEFAULT 1 NOT NULL,
     "image_url" text DEFAULT '/assets/chest.png' NOT NULL,
+    "gallery_images" jsonb DEFAULT '[]'::jsonb NOT NULL,
     "price_em" integer NOT NULL,
     "stock" integer DEFAULT 1 NOT NULL,
     "variants" jsonb DEFAULT '[]'::jsonb NOT NULL,
@@ -176,6 +177,7 @@ async function runBootstrap(): Promise<void> {
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "patreon_member_id" text`);
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "supporter_since" timestamp`);
   await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
+  await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "gallery_images" jsonb DEFAULT '[]'::jsonb NOT NULL`);
   await pool.query(`ALTER TABLE "market_orders" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
 
   const db = getDb();
@@ -238,6 +240,7 @@ async function runBootstrap(): Promise<void> {
           itemType: item.itemType,
           tier: item.tier,
           imageUrl: item.imageUrl,
+          galleryImages: item.galleryImages,
           priceEm: item.priceEm,
           stock: item.stock,
           variants: item.variants,
@@ -276,6 +279,7 @@ async function runBootstrap(): Promise<void> {
           itemType: tierOneStarter.itemType,
           tier: tierOneStarter.tier,
           imageUrl: tierOneStarter.imageUrl,
+          galleryImages: tierOneStarter.galleryImages,
           priceEm: tierOneStarter.priceEm,
           stock: tierOneStarter.stock,
           variants: tierOneStarter.variants,
@@ -325,6 +329,7 @@ async function runBootstrap(): Promise<void> {
           itemType: magItem.itemType,
           tier: magItem.tier,
           imageUrl: magItem.imageUrl,
+          galleryImages: magItem.galleryImages,
           priceEm: magItem.priceEm,
           stock: magItem.stock,
           variants: magItem.variants,
@@ -367,6 +372,71 @@ async function runBootstrap(): Promise<void> {
     await db
       .insert(schema.realmSettings)
       .values({ key: "magazine_tier4_v1", value: "1" })
+      .onConflictDoNothing();
+  }
+
+  // One-time upgrade: attach back cover postcards + interior spread gallery to Tier IV Magazine listing
+  const [magGallery] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "magazine_gallery_v1"))
+    .limit(1);
+
+  if (!magGallery) {
+    const galleryJson = JSON.stringify([
+      "/assets/market-minecraft-magazine.jpg",
+      "/assets/market-minecraft-magazine-back.jpg",
+      "/assets/market-minecraft-magazine-inside.jpg",
+    ]);
+    await pool.query(
+      `UPDATE "market_items" SET "gallery_images" = $1::jsonb, "description" = 'Tier IV collector bundle: factory-sealed Minecraft Official Magazine (with posters, Lexicon & 2 Fun Postcards) + Glitter Gold Pixel Axe weapon accessory.' WHERE "id" = 'item-minecraft-magazine'`,
+      [galleryJson]
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "magazine_gallery_v1", value: "1" })
+      .onConflictDoNothing();
+  }
+
+  // One-time upgrade: add 9" Mattel Creeper Plush (Tier III) + calibrate prices to 1,000 EM = $1 USD
+  const [econCalibrated] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "economy_rebalance_and_creeper_v1"))
+    .limit(1);
+
+  if (!econCalibrated) {
+    const creeperItem = SEED_MARKET_ITEMS.find((i) => i.id === "item-creeper-plush-9in");
+    if (creeperItem) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: creeperItem.id,
+          title: creeperItem.title,
+          description: creeperItem.description,
+          itemType: creeperItem.itemType,
+          tier: creeperItem.tier,
+          imageUrl: creeperItem.imageUrl,
+          galleryImages: creeperItem.galleryImages,
+          priceEm: creeperItem.priceEm,
+          stock: creeperItem.stock,
+          variants: creeperItem.variants,
+          active: creeperItem.active,
+        })
+        .onConflictDoNothing();
+    }
+    await pool.query(
+      `UPDATE "market_items" SET "price_em" = 3000, "description" = 'Starter Tier I real-world drop (~$3 value) — replace or edit price, tier, stock, and photos anytime in /admin.' WHERE "id" = 'item-sticker-pack'`
+    );
+    await pool.query(
+      `UPDATE "market_items" SET "price_em" = 10000, "description" = 'Tier II real $10 digital code delivered via Discord DM once your redemption is marked Fulfilled in /admin.' WHERE "id" = 'item-xbox-gift-card'`
+    );
+    await pool.query(
+      `UPDATE "market_items" SET "tier" = 4, "price_em" = 25000, "description" = 'Tier IV collector bundle (~$25 import value): factory-sealed Minecraft Official Magazine (with posters, Lexicon & 2 Fun Postcards) + Glitter Gold Pixel Axe weapon accessory.' WHERE "id" = 'item-minecraft-magazine'`
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "economy_rebalance_and_creeper_v1", value: "1" })
       .onConflictDoNothing();
   }
 }

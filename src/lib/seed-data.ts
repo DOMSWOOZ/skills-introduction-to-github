@@ -31,6 +31,7 @@ export interface SeedMarketItem {
   itemType: "PHYSICAL" | "DIGITAL" | "REALM_PERK";
   tier: MarketTierNumber;
   imageUrl: string;
+  galleryImages: string[];
   priceEm: number;
   stock: number;
   variants: string[];
@@ -190,39 +191,60 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
     id: "item-sticker-pack",
     title: "CHiBi~ZONE Die-Cut Sticker Pack",
     description:
-      "Starter Tier I real-world drop — replace or edit price, tier, stock, and photos anytime in /admin.",
+      "Starter Tier I real-world drop (~$3 value) — replace or edit price, tier, stock, and photos anytime in /admin.",
     itemType: "PHYSICAL",
     tier: 1,
     imageUrl: "/assets/casino-kit/loot-emerald.svg",
-    priceEm: 400,
+    galleryImages: [],
+    priceEm: 3000,
     stock: 10,
     variants: ["Matte Pack", "Holo Pack"],
-    active: true,
-  },
-  {
-    id: "item-minecraft-magazine",
-    title: "Minecraft Official Magazine + Glitter Gold Axe",
-    description:
-      "Tier IV collector bundle: factory-sealed Minecraft Official Magazine (Deep Dark / Warden issue with posters) + Glitter Gold Pixel Axe weapon accessory.",
-    itemType: "PHYSICAL",
-    tier: 4,
-    imageUrl: "/assets/market-minecraft-magazine.jpg",
-    priceEm: 5500,
-    stock: 1,
-    variants: ["Sealed Issue + Gold Axe"],
     active: true,
   },
   {
     id: "item-xbox-gift-card",
     title: "$10 Xbox / Minecoins Digital Code",
     description:
-      "Tier II real digital code delivered via Discord DM once your redemption is marked Fulfilled in /admin.",
+      "Tier II real $10 digital code delivered via Discord DM once your redemption is marked Fulfilled in /admin.",
     itemType: "DIGITAL",
     tier: 2,
     imageUrl: "/assets/casino-kit/loot-diamond.svg",
-    priceEm: 1500,
+    galleryImages: [],
+    priceEm: 10000,
     stock: 5,
     variants: ["Xbox Gift Card", "Minecoins Pack"],
+    active: true,
+  },
+  {
+    id: "item-creeper-plush-9in",
+    title: 'Minecraft Creeper Green Plush 9" Official Mattel Mojang',
+    description:
+      'Tier III official collectible (~$15 value): Brand new with tags (NWT) 9" Minecraft Green Creeper plush by Mattel / Mojang.',
+    itemType: "PHYSICAL",
+    tier: 3,
+    imageUrl: "/assets/market-creeper-plush-9in.png",
+    galleryImages: ["/assets/market-creeper-plush-9in.png"],
+    priceEm: 15000,
+    stock: 1,
+    variants: ['9" Official Mattel (New NWT)'],
+    active: true,
+  },
+  {
+    id: "item-minecraft-magazine",
+    title: "Minecraft Official Magazine + Glitter Gold Axe",
+    description:
+      "Tier IV collector bundle (~$25 import value): factory-sealed Minecraft Official Magazine (with posters, Lexicon & 2 Fun Postcards) + Glitter Gold Pixel Axe weapon accessory.",
+    itemType: "PHYSICAL",
+    tier: 4,
+    imageUrl: "/assets/market-minecraft-magazine.jpg",
+    galleryImages: [
+      "/assets/market-minecraft-magazine.jpg",
+      "/assets/market-minecraft-magazine-back.jpg",
+      "/assets/market-minecraft-magazine-inside.jpg",
+    ],
+    priceEm: 25000,
+    stock: 1,
+    variants: ["Sealed Issue + Gold Axe"],
     active: true,
   },
 ];

@@ -142,6 +142,7 @@ export const marketItems = pgTable("market_items", {
   itemType: text("item_type").notNull().default("PHYSICAL"), // 'PHYSICAL' | 'DIGITAL' | 'REALM_PERK'
   tier: integer("tier").notNull().default(1), // 1 | 2 | 3 | 4
   imageUrl: text("image_url").notNull().default("/assets/chest.png"),
+  galleryImages: jsonb("gallery_images").$type<string[]>().notNull().default([]),
   priceEm: integer("price_em").notNull(),
   stock: integer("stock").notNull().default(1), // -1 = unlimited
   variants: jsonb("variants").$type<string[]>().notNull().default([]),

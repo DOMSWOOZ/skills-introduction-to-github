@@ -11,6 +11,8 @@ export interface MarketplaceTierDef {
   summary: string;
 }
 
+export const EMERALDS_PER_USD = 1000;
+
 export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
   {
     tier: 1,
@@ -20,7 +22,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#6BC349",
     bg: "#122013",
     border: "#6BC349",
-    summary: "Unlocked Day 1 · Stickers, pins & small perks",
+    summary: "Day 1 · Stickers, pins & small perks (~$2–$6)",
   },
   {
     tier: 2,
@@ -30,7 +32,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#38BDF8",
     bg: "#0F1C26",
     border: "#38BDF8",
-    summary: "7 total check-ins · Gift cards & mid-tier drops",
+    summary: "7 check-ins · $10 gift cards & mid-tier drops (~$8–$14)",
   },
   {
     tier: 3,
@@ -40,7 +42,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#C084FC",
     bg: "#1D1426",
     border: "#C084FC",
-    summary: "14 total check-ins · Official Minecraft magazines & collectibles",
+    summary: "14 check-ins · Official plushies, standard magazines & collectibles (~$15–$20)",
   },
   {
     tier: 4,
@@ -50,7 +52,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#E2FD52",
     bg: "#1E2110",
     border: "#E2FD52",
-    summary: "30 total check-ins · Magazine + Tool/Weapon bundles & grails",
+    summary: "30 check-ins · Magazine + Tool/Weapon bundles & grails ($22+)",
   },
 ] as const;
 

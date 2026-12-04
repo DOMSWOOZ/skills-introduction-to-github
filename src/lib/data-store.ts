@@ -121,6 +121,7 @@ export interface MarketItemDto {
   itemType: MarketItemType;
   tier: MarketTierNumber;
   imageUrl: string;
+  galleryImages: string[];
   priceEm: number;
   stock: number;
   variants: string[];
@@ -1339,9 +1340,28 @@ export async function executeAtomicSlotSpin(userId: string): Promise<{
 }
 
 // ==================== 4-TIER MARKETPLACE ITEMS & ATOMIC ORDERS ====================
+function normalizeGalleryImages(primaryUrl: string, gallery?: unknown): string[] {
+  const primary = primaryUrl.trim() || "/assets/chest.png";
+  const extras = Array.isArray(gallery)
+    ? gallery
+        .filter((u): u is string => typeof u === "string")
+        .map((u) => u.trim())
+        .filter(Boolean)
+    : [];
+  const unique: string[] = [];
+  for (const url of [primary, ...extras]) {
+    if (!unique.includes(url)) unique.push(url);
+    if (unique.length >= 8) break;
+  }
+  return unique;
+}
+
 export async function listMarketItems(includeInactive = false): Promise<MarketItemDto[]> {
   if (isDevFallbackAllowed()) {
-    const items = readDevStore().items;
+    const items = readDevStore().items.map((it) => ({
+      ...it,
+      galleryImages: normalizeGalleryImages(it.imageUrl, it.galleryImages),
+    }));
     const list = includeInactive ? items : items.filter((i) => i.active);
     return [...list].sort((a, b) => a.tier - b.tier || a.priceEm - b.priceEm);
   }
@@ -1364,6 +1384,7 @@ export async function listMarketItems(includeInactive = false): Promise<MarketIt
     itemType: r.itemType as MarketItemType,
     tier: normalizeTier(r.tier),
     imageUrl: r.imageUrl,
+    galleryImages: normalizeGalleryImages(r.imageUrl, r.galleryImages),
     priceEm: r.priceEm,
     stock: r.stock,
     variants: Array.isArray(r.variants) ? r.variants : [],
@@ -1378,19 +1399,22 @@ export async function createMarketItem(input: {
   itemType: MarketItemType;
   tier?: number;
   imageUrl: string;
+  galleryImages?: string[];
   priceEm: number;
   stock: number;
   variants: string[];
   active: boolean;
 }): Promise<MarketItemDto> {
   const id = `item-${crypto.randomBytes(6).toString("hex")}`;
+  const primaryImage = input.imageUrl.trim() || "/assets/chest.png";
   const cleanItem = {
     id,
     title: input.title.trim().slice(0, 80),
     description: input.description.trim().slice(0, 400),
     itemType: input.itemType,
     tier: normalizeTier(input.tier ?? 1),
-    imageUrl: input.imageUrl.trim() || "/assets/chest.png",
+    imageUrl: primaryImage,
+    galleryImages: normalizeGalleryImages(primaryImage, input.galleryImages),
     priceEm: Math.max(1, Math.round(input.priceEm)),
     stock: Math.round(input.stock),
     variants: input.variants.map((v) => v.trim()).filter(Boolean).slice(0, 12),
@@ -1421,6 +1445,7 @@ export async function updateMarketItem(
     itemType: MarketItemType;
     tier: number;
     imageUrl: string;
+    galleryImages: string[];
     priceEm: number;
     stock: number;
     variants: string[];
@@ -1436,6 +1461,12 @@ export async function updateMarketItem(
     if (patch.itemType !== undefined) item.itemType = patch.itemType;
     if (patch.tier !== undefined) item.tier = normalizeTier(patch.tier);
     if (patch.imageUrl !== undefined) item.imageUrl = patch.imageUrl.trim() || "/assets/chest.png";
+    if (patch.galleryImages !== undefined || patch.imageUrl !== undefined) {
+      item.galleryImages = normalizeGalleryImages(
+        item.imageUrl,
+        patch.galleryImages ?? item.galleryImages
+      );
+    }
     if (patch.priceEm !== undefined) item.priceEm = Math.max(1, Math.round(patch.priceEm));
     if (patch.stock !== undefined) item.stock = Math.round(patch.stock);
     if (patch.variants !== undefined) item.variants = patch.variants.map((v) => v.trim()).filter(Boolean);
@@ -1445,6 +1476,15 @@ export async function updateMarketItem(
   }
 
   const db = await getReadyDb();
+  const [existing] = await db.select().from(marketItems).where(eq(marketItems.id, id)).limit(1);
+  if (!existing) return null;
+  const nextPrimary =
+    patch.imageUrl !== undefined ? patch.imageUrl.trim() || "/assets/chest.png" : existing.imageUrl;
+  const nextGallery =
+    patch.galleryImages !== undefined || patch.imageUrl !== undefined
+      ? normalizeGalleryImages(nextPrimary, patch.galleryImages ?? existing.galleryImages)
+      : undefined;
+
   const [updated] = await db
     .update(marketItems)
     .set({
@@ -1452,7 +1492,8 @@ export async function updateMarketItem(
       ...(patch.description !== undefined ? { description: patch.description.trim().slice(0, 400) } : {}),
       ...(patch.itemType !== undefined ? { itemType: patch.itemType } : {}),
       ...(patch.tier !== undefined ? { tier: normalizeTier(patch.tier) } : {}),
-      ...(patch.imageUrl !== undefined ? { imageUrl: patch.imageUrl.trim() || "/assets/chest.png" } : {}),
+      ...(patch.imageUrl !== undefined ? { imageUrl: nextPrimary } : {}),
+      ...(nextGallery !== undefined ? { galleryImages: nextGallery } : {}),
       ...(patch.priceEm !== undefined ? { priceEm: Math.max(1, Math.round(patch.priceEm)) } : {}),
       ...(patch.stock !== undefined ? { stock: Math.round(patch.stock) } : {}),
       ...(patch.variants !== undefined ? { variants: patch.variants.map((v) => v.trim()).filter(Boolean) } : {}),
@@ -1469,6 +1510,7 @@ export async function updateMarketItem(
     itemType: updated.itemType as MarketItemType,
     tier: normalizeTier(updated.tier),
     imageUrl: updated.imageUrl,
+    galleryImages: normalizeGalleryImages(updated.imageUrl, updated.galleryImages),
     priceEm: updated.priceEm,
     stock: updated.stock,
     variants: Array.isArray(updated.variants) ? updated.variants : [],
