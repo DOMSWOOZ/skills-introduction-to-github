@@ -7,6 +7,7 @@ import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import {
   MARKETPLACE_TIERS,
   getMarketplaceTier,
+  getSuggestedTierForEmeralds,
   getUnlockedTier,
   type MarketTierNumber,
 } from "@/lib/marketplace-tiers";
@@ -469,7 +470,8 @@ export default function AdminPanelPage() {
                   className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
                 />
                 <div className="font-mono text-[10px] text-[#9CA3AF] mt-1 tabular-nums">
-                  ≈ ${(Math.max(0, Number(priceEm) || 0) / 1000).toFixed(2)} USD prize value
+                  ≈ ${(Math.max(0, Number(priceEm) || 0) / 1000).toFixed(2)} USD · Fits Tier{" "}
+                  {getMarketplaceTier(getSuggestedTierForEmeralds(Number(priceEm) || 0)).roman}
                 </div>
               </div>
               <div>

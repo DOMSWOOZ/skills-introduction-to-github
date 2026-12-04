@@ -439,6 +439,26 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "economy_rebalance_and_creeper_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time upgrade: calibrate tiers & Emerald prices to true landed USD costs (incl. UK import shipping)
+  const [landedV2] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "economy_landed_pricing_v2"))
+    .limit(1);
+
+  if (!landedV2) {
+    await pool.query(
+      `UPDATE "market_items" SET "tier" = 2, "price_em" = 16000, "description" = 'Tier II official collectible (~$16 shipped): Brand new with tags (NWT) 9" Minecraft Green Creeper plush by Mattel / Mojang.' WHERE "id" = 'item-creeper-plush-9in'`
+    );
+    await pool.query(
+      `UPDATE "market_items" SET "tier" = 4, "price_em" = 35000, "title" = 'Minecraft Official Magazine Issue 15 + Glitter Gold Axe', "description" = 'Tier IV UK-import collector bundle (~$35 landed): factory-sealed Minecraft Official Magazine Issue 15 (posters, Lexicon & 2 Fun Postcards) + Glitter Gold Pixel Axe weapon accessory.' WHERE "id" = 'item-minecraft-magazine'`
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "economy_landed_pricing_v2", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {
