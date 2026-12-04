@@ -40,7 +40,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#C084FC",
     bg: "#1D1426",
     border: "#C084FC",
-    summary: "14 total check-ins · Collectibles, LEGO sets & gaming gear",
+    summary: "14 total check-ins · Official Minecraft magazines & collectibles",
   },
   {
     tier: 4,
@@ -50,7 +50,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#E2FD52",
     bg: "#1E2110",
     border: "#E2FD52",
-    summary: "30 total check-ins · Flagship limited real-world grails",
+    summary: "30 total check-ins · Magazine + Tool/Weapon bundles & grails",
   },
 ] as const;
 

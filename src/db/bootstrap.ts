@@ -352,6 +352,23 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "swooz_apparel_cleanup_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time upgrade: move Tool/Weapon Magazine collector bundle to Tier IV (Legendary)
+  const [magTier4] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "magazine_tier4_v1"))
+    .limit(1);
+
+  if (!magTier4) {
+    await pool.query(
+      `UPDATE "market_items" SET "tier" = 4, "price_em" = 5500, "description" = 'Tier IV collector bundle: factory-sealed Minecraft Official Magazine (Deep Dark / Warden issue with posters) + Glitter Gold Pixel Axe weapon accessory.' WHERE "id" = 'item-minecraft-magazine'`
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "magazine_tier4_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {
