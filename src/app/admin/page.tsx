@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { KeyRound, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
+import { Copy, Heart, KeyRound, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import {
@@ -16,16 +16,24 @@ import type {
   MarketOrderDto,
   OrderStatus,
   RealmProfileDto,
+  SupporterStatus,
 } from "@/lib/data-store";
 
 export default function AdminPanelPage() {
-  const { me, notify } = useRealm();
+  const { me, refreshMe, notify } = useRealm();
   const [tab, setTab] = useState<"inventory" | "orders" | "settings">("inventory");
   const [items, setItems] = useState<MarketItemDto[]>([]);
   const [orders, setOrders] = useState<MarketOrderDto[]>([]);
   const [members, setMembers] = useState<RealmProfileDto[]>([]);
   const [inviteCode, setInviteCode] = useState("");
   const [newInviteCode, setNewInviteCode] = useState("");
+
+  // Patreon Realm Supporter settings
+  const [patreonUrl, setPatreonUrl] = useState("");
+  const [tierPriceUsd, setTierPriceUsd] = useState("5");
+  const [goalUsd, setGoalUsd] = useState("50");
+  const [requireForMarket, setRequireForMarket] = useState(true);
+  const [savingPatreon, setSavingPatreon] = useState(false);
 
   // New Marketplace item form
   const [title, setTitle] = useState("");
@@ -70,6 +78,12 @@ export default function AdminPanelPage() {
     if (sData.ok && sData.inviteCode) {
       setInviteCode(sData.inviteCode);
       setNewInviteCode(sData.inviteCode);
+    }
+    if (sData.ok && sData.supporterConfig) {
+      setPatreonUrl(sData.supporterConfig.patreonUrl || "");
+      setTierPriceUsd(String(sData.supporterConfig.tierPriceUsd || 5));
+      setGoalUsd(String(sData.supporterConfig.goalUsd || 50));
+      setRequireForMarket(Boolean(sData.supporterConfig.requireForMarket));
     }
     if (mData.ok && Array.isArray(mData.members)) setMembers(mData.members);
   }, [isOperator]);
@@ -206,6 +220,56 @@ export default function AdminPanelPage() {
     notify(`Realm Invite Code updated to ${data.inviteCode}`, "emerald");
   }
 
+  async function handleSavePatreonSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingPatreon(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patreonUrl,
+          tierPriceUsd: Number(tierPriceUsd),
+          goalUsd: Number(goalUsd),
+          requireForMarket,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Failed to save Patreon settings.", "error");
+        return;
+      }
+      await refreshMe();
+      await loadAdminData();
+      notify("Patreon Supporter settings saved!", "emerald");
+    } finally {
+      setSavingPatreon(false);
+    }
+  }
+
+  async function handleToggleSupporter(member: RealmProfileDto) {
+    const nextStatus: SupporterStatus = member.isSupporter ? "INACTIVE" : "COMP";
+    const res = await fetch("/api/admin/members", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: member.userId,
+        supporterStatus: nextStatus,
+        supporterTier: nextStatus === "COMP" ? "Comp" : "",
+      }),
+    });
+    if (res.ok) {
+      await loadAdminData();
+      await refreshMe();
+      notify(
+        nextStatus === "COMP"
+          ? `Granted Comp Supporter access to ${member.gamertag || member.discordUsername}.`
+          : `Removed Supporter status from ${member.gamertag || member.discordUsername}.`,
+        "emerald"
+      );
+    }
+  }
+
   const pendingOrdersCount = orders.filter((o) => o.status === "PENDING").length;
 
   return (
@@ -253,7 +317,7 @@ export default function AdminPanelPage() {
                 : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
             }`}
           >
-            Invite Code &amp; Crew ({members.length})
+            Patreon, Invite &amp; Crew ({members.length})
           </button>
         </div>
       </div>
@@ -549,40 +613,139 @@ export default function AdminPanelPage() {
         </div>
       )}
 
-      {/* TAB 3: INVITE CODE & CREW ROSTER */}
+      {/* TAB 3: PATREON SUPPORTERS, INVITE CODE & CREW ROSTER */}
       {tab === "settings" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <form onSubmit={handleRotateInviteCode} className="lg:col-span-5 ore-panel p-5 flex flex-col gap-3">
-            <div className="flex items-center gap-2 border-b border-[#26262E] pb-2.5">
-              <KeyRound className="w-4 h-4 text-[#E2FD52]" />
-              <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REALM INVITE CODE</h2>
-            </div>
-            <p className="text-xs text-[#9CA3AF] leading-relaxed">
-              Share this code in your Realm Discord so new players can verify their account on first sign-in. Rotate it anytime if it leaks.
-            </p>
-            <div className="ore-slot px-3 py-2.5 flex items-center justify-between font-mono text-sm">
-              <span className="text-[10px] text-[#9CA3AF]">CURRENT CODE</span>
-              <strong className="text-[#E2FD52] tracking-widest">{inviteCode}</strong>
-            </div>
-            <div>
-              <label className="micro-label block mb-1">New Invite Code</label>
-              <input
-                type="text"
-                required
-                minLength={4}
-                maxLength={32}
-                value={newInviteCode}
-                onChange={(e) => setNewInviteCode(e.target.value.toUpperCase())}
-                className="ore-input w-full px-3 py-2 text-xs font-mono uppercase"
-              />
-            </div>
-            <button
-              type="submit"
-              className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
-            >
-              Update Realm Invite Code
-            </button>
-          </form>
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            <form onSubmit={handleSavePatreonSettings} className="ore-panel p-5 flex flex-col gap-3">
+              <div className="flex items-center gap-2 border-b border-[#26262E] pb-2.5">
+                <Heart className="w-4 h-4 text-[#E2FD52]" />
+                <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">
+                  PATREON REALM SUPPORTERS
+                </h2>
+              </div>
+              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                Connect your Patreon membership page so members who support the Realm &amp; monthly prize drops sync automatically via Discord.
+              </p>
+
+              <div>
+                <label className="micro-label block mb-1">Patreon Page URL</label>
+                <input
+                  type="url"
+                  value={patreonUrl}
+                  onChange={(e) => setPatreonUrl(e.target.value)}
+                  placeholder="https://www.patreon.com/yourpage"
+                  className="ore-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="micro-label block mb-1">Monthly Tier ($ USD)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={tierPriceUsd}
+                    onChange={(e) => setTierPriceUsd(e.target.value)}
+                    className="ore-input w-full px-3 py-2 text-xs font-mono tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="micro-label block mb-1">Monthly Goal ($ USD)</label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={10000}
+                    value={goalUsd}
+                    onChange={(e) => setGoalUsd(e.target.value)}
+                    className="ore-input w-full px-3 py-2 text-xs font-mono tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <label className="ore-slot p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div className="text-xs font-mono text-[#F3F4F6]">
+                    Require Supporter for Marketplace
+                  </div>
+                  <div className="text-[10px] text-[#9CA3AF] mt-0.5">
+                    Unpaid crew can still use Atlas, Archive, Check-Ins &amp; Loot Reel freely.
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={requireForMarket}
+                  onChange={(e) => setRequireForMarket(e.target.checked)}
+                  className="w-4 h-4 accent-[#6BC349] shrink-0"
+                />
+              </label>
+
+              <div className="ore-slot p-2.5 flex flex-col gap-1">
+                <span className="font-mono text-[10px] text-[#9CA3AF] uppercase">
+                  Patreon Webhook Endpoint
+                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <code className="text-[10px] font-mono text-[#6BC349] truncate">
+                    https://chibi-zone-realm-board.vercel.app/api/webhooks/patreon
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard
+                        ?.writeText("https://chibi-zone-realm-board.vercel.app/api/webhooks/patreon")
+                        .catch(() => {});
+                      notify("Copied Patreon Webhook URL!", "emerald");
+                    }}
+                    className="ore-btn px-2 py-1 text-[10px] font-mono shrink-0"
+                    title="Copy webhook URL"
+                  >
+                    <Copy className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingPatreon}
+                className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
+              >
+                {savingPatreon ? "Saving..." : "Save Patreon Settings"}
+              </button>
+            </form>
+
+            <form onSubmit={handleRotateInviteCode} className="ore-panel p-5 flex flex-col gap-3">
+              <div className="flex items-center gap-2 border-b border-[#26262E] pb-2.5">
+                <KeyRound className="w-4 h-4 text-[#E2FD52]" />
+                <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REALM INVITE CODE</h2>
+              </div>
+              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                Share this code in your Realm Discord so new players can verify their account on first sign-in. Rotate it anytime if it leaks.
+              </p>
+              <div className="ore-slot px-3 py-2.5 flex items-center justify-between font-mono text-sm">
+                <span className="text-[10px] text-[#9CA3AF]">CURRENT CODE</span>
+                <strong className="text-[#E2FD52] tracking-widest">{inviteCode}</strong>
+              </div>
+              <div>
+                <label className="micro-label block mb-1">New Invite Code</label>
+                <input
+                  type="text"
+                  required
+                  minLength={4}
+                  maxLength={32}
+                  value={newInviteCode}
+                  onChange={(e) => setNewInviteCode(e.target.value.toUpperCase())}
+                  className="ore-input w-full px-3 py-2 text-xs font-mono uppercase"
+                />
+              </div>
+              <button
+                type="submit"
+                className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
+              >
+                Update Realm Invite Code
+              </button>
+            </form>
+          </div>
 
           <div className="lg:col-span-7 ore-panel overflow-hidden">
             <div className="px-4 py-3 border-b border-[#26262E] flex items-center justify-between">
@@ -595,12 +758,12 @@ export default function AdminPanelPage() {
               <table className="w-full text-left font-mono text-xs tabular-nums">
                 <thead className="bg-[#16161A] border-b border-[#26262E] text-[10px] uppercase text-[#9CA3AF]">
                   <tr>
-                    <th className="px-4 py-2.5">Gamertag</th>
-                    <th className="px-4 py-2.5">Discord</th>
-                    <th className="px-4 py-2.5">Tier</th>
-                    <th className="px-4 py-2.5">Emeralds</th>
-                    <th className="px-4 py-2.5">Spins</th>
-                    <th className="px-4 py-2.5">Check-Ins</th>
+                    <th className="px-3.5 py-2.5">Gamertag</th>
+                    <th className="px-3.5 py-2.5">Supporter</th>
+                    <th className="px-3.5 py-2.5">Tier</th>
+                    <th className="px-3.5 py-2.5">Emeralds</th>
+                    <th className="px-3.5 py-2.5">Check-Ins</th>
+                    <th className="px-3.5 py-2.5 text-right">Override</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#26262E]">
@@ -608,11 +771,30 @@ export default function AdminPanelPage() {
                     const mTier = getUnlockedTier(m.totalCheckIns);
                     return (
                       <tr key={m.userId} className="hover:bg-[#18181C]">
-                        <td className="px-4 py-2.5 text-[#F3F4F6] font-semibold">
-                          {m.gamertag || "(Pending)"}
+                        <td className="px-3.5 py-2.5">
+                          <div className="text-[#F3F4F6] font-semibold">
+                            {m.gamertag || "(Pending)"}
+                          </div>
+                          <div className="text-[10px] text-[#9CA3AF]">@{m.discordUsername}</div>
                         </td>
-                        <td className="px-4 py-2.5 text-[#9CA3AF]">@{m.discordUsername}</td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-3.5 py-2.5">
+                          <span
+                            className={`px-1.5 py-0.5 text-[10px] border font-bold ${
+                              m.supporterStatus === "ACTIVE"
+                                ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
+                                : m.supporterStatus === "COMP"
+                                ? "border-[#E2FD52] text-[#E2FD52] bg-[#1E2110]"
+                                : "border-[#26262E] text-[#6B7280]"
+                            }`}
+                          >
+                            {m.supporterStatus === "ACTIVE"
+                              ? "PATREON ✓"
+                              : m.supporterStatus === "COMP"
+                              ? "COMP ✓"
+                              : "FREE"}
+                          </span>
+                        </td>
+                        <td className="px-3.5 py-2.5">
                           <span
                             className="px-1.5 py-0.5 text-[10px] border font-bold"
                             style={{
@@ -621,15 +803,23 @@ export default function AdminPanelPage() {
                               backgroundColor: mTier.bg,
                             }}
                           >
-                            T{mTier.tier} · {mTier.name}
+                            T{mTier.tier}
                           </span>
                         </td>
-                        <td className="px-4 py-2.5 text-[#6BC349]">
+                        <td className="px-3.5 py-2.5 text-[#6BC349]">
                           <EmeraldAmount amount={m.emeraldBalance} size="sm" />
                         </td>
-                        <td className="px-4 py-2.5 text-[#E2FD52]">{m.spinTokens}</td>
-                        <td className="px-4 py-2.5 text-[#9CA3AF]">
-                          {m.totalCheckIns}d (D{m.streakDays}/7)
+                        <td className="px-3.5 py-2.5 text-[#9CA3AF]">
+                          {m.totalCheckIns}d
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSupporter(m)}
+                            className="ore-btn px-2 py-1 text-[10px] font-mono uppercase"
+                          >
+                            {m.isSupporter ? "Revoke" : "Comp"}
+                          </button>
                         </td>
                       </tr>
                     );

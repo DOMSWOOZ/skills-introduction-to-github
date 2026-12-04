@@ -5,6 +5,7 @@ import { asc, desc, eq, and, gte, sql } from "drizzle-orm";
 import { hasPostgresConfigured } from "@/db";
 import { getReadyDb } from "@/db/bootstrap";
 import {
+  user as authUsers,
   realmProfiles,
   atlasPins,
   archiveMemories,
@@ -33,11 +34,22 @@ import {
 } from "./slot-engine";
 
 export type MemberRole = "OPERATOR" | "MEMBER";
+export type SupporterStatus = "ACTIVE" | "COMP" | "INACTIVE";
 export type PinCategory = "BASE" | "FARM" | "PORTAL" | "HUB" | "POI";
 export type PinDimension = "OVERWORLD" | "NETHER" | "END";
 export type MarketItemType = "PHYSICAL" | "DIGITAL" | "REALM_PERK";
 export type DeliveryMethod = "SHIP" | "PICKUP" | "DIGITAL";
 export type OrderStatus = "PENDING" | "FULFILLED" | "COMPLETED" | "REFUNDED";
+
+export interface SupporterConfigDto {
+  patreonUrl: string;
+  tierPriceUsd: number;
+  goalUsd: number;
+  requireForMarket: boolean;
+  activePaidCount: number;
+  activeTotalCount: number;
+  fundedUsd: number;
+}
 
 export interface RealmProfileDto {
   userId: string;
@@ -47,6 +59,9 @@ export interface RealmProfileDto {
   avatarUrl: string | null;
   role: MemberRole;
   inviteVerified: boolean;
+  supporterStatus: SupporterStatus;
+  supporterTier: string;
+  isSupporter: boolean;
   emeraldBalance: number;
   spinTokens: number;
   streakDays: number;
@@ -134,6 +149,11 @@ export interface MarketOrderDto {
 
 interface DevStoreFile {
   inviteCode: string;
+  patreonUrl: string;
+  tierPriceUsd: number;
+  goalUsd: number;
+  requireForMarket: boolean;
+  pendingPatreon: Record<string, string>;
   profiles: Record<string, RealmProfileDto>;
   pins: AtlasPinDto[];
   memories: ArchiveMemoryDto[];
@@ -171,6 +191,11 @@ function createInitialDevStore(): DevStoreFile {
   const nowIso = new Date().toISOString();
   return {
     inviteCode: getDefaultInviteCode(),
+    patreonUrl: (process.env.PATREON_URL || "https://www.patreon.com").trim(),
+    tierPriceUsd: Math.max(1, Number(process.env.PATREON_TIER_PRICE_USD || 5) || 5),
+    goalUsd: Math.max(5, Number(process.env.PATREON_GOAL_USD || 50) || 50),
+    requireForMarket: true,
+    pendingPatreon: {},
     profiles: {
       "dev-domswooz": {
         userId: "dev-domswooz",
@@ -180,6 +205,9 @@ function createInitialDevStore(): DevStoreFile {
         avatarUrl: "/assets/avatar-domswooz.png",
         role: "OPERATOR",
         inviteVerified: true,
+        supporterStatus: "COMP",
+        supporterTier: "Operator",
+        isSupporter: true,
         emeraldBalance: 1650,
         spinTokens: 2,
         streakDays: 2,
@@ -199,6 +227,9 @@ function createInitialDevStore(): DevStoreFile {
         avatarUrl: "/assets/avatar-bruthamand.png",
         role: "MEMBER",
         inviteVerified: true,
+        supporterStatus: "INACTIVE",
+        supporterTier: "",
+        isSupporter: false,
         emeraldBalance: 2000,
         spinTokens: 1,
         streakDays: 1,
@@ -218,6 +249,9 @@ function createInitialDevStore(): DevStoreFile {
         avatarUrl: "/assets/creeper-128.png",
         role: "MEMBER",
         inviteVerified: false,
+        supporterStatus: "INACTIVE",
+        supporterTier: "",
+        isSupporter: false,
         emeraldBalance: 0,
         spinTokens: 0,
         streakDays: 0,
@@ -265,7 +299,13 @@ function writeDevStore(data: DevStoreFile): void {
   fs.writeFileSync(DEV_DB_PATH, JSON.stringify(data, null, 2), "utf8");
 }
 
+function normalizeSupporterStatus(s?: string | null): SupporterStatus {
+  if (s === "ACTIVE" || s === "COMP") return s;
+  return "INACTIVE";
+}
+
 function mapPgProfile(row: typeof realmProfiles.$inferSelect): RealmProfileDto {
+  const supporterStatus = normalizeSupporterStatus(row.supporterStatus);
   return {
     userId: row.userId,
     discordId: row.discordId,
@@ -274,6 +314,9 @@ function mapPgProfile(row: typeof realmProfiles.$inferSelect): RealmProfileDto {
     avatarUrl: row.avatarUrl,
     role: row.role === "OPERATOR" ? "OPERATOR" : "MEMBER",
     inviteVerified: row.inviteVerified,
+    supporterStatus,
+    supporterTier: row.supporterTier || (supporterStatus === "COMP" ? "Operator" : supporterStatus === "ACTIVE" ? "Realm Supporter" : ""),
+    isSupporter: supporterStatus === "ACTIVE" || supporterStatus === "COMP",
     emeraldBalance: row.emeraldBalance,
     spinTokens: row.spinTokens,
     streakDays: row.streakDays,
@@ -293,19 +336,32 @@ export async function getOrCreateProfile(input: {
   discordId?: string | null;
   discordUsername?: string;
   avatarUrl?: string | null;
+  email?: string | null;
 }): Promise<RealmProfileDto> {
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
     const existing = store.profiles[input.userId];
-    if (existing) return existing;
+    if (existing) {
+      const s = normalizeSupporterStatus(existing.supporterStatus);
+      existing.supporterStatus = s;
+      existing.isSupporter = s === "ACTIVE" || s === "COMP";
+      return existing;
+    }
+    const isOp = isOperatorDiscordId(input.discordId);
+    const pendingKey = input.discordId ? `discord:${input.discordId}` : "";
+    const pendingTier = pendingKey ? store.pendingPatreon?.[pendingKey] : undefined;
+    const supporterStatus: SupporterStatus = isOp ? "COMP" : pendingTier ? "ACTIVE" : "INACTIVE";
     const created: RealmProfileDto = {
       userId: input.userId,
       discordId: input.discordId || null,
       discordUsername: input.discordUsername || input.userId,
       gamertag: "",
       avatarUrl: input.avatarUrl || "/assets/creeper-128.png",
-      role: isOperatorDiscordId(input.discordId) ? "OPERATOR" : "MEMBER",
+      role: isOp ? "OPERATOR" : "MEMBER",
       inviteVerified: false,
+      supporterStatus,
+      supporterTier: isOp ? "Operator" : pendingTier || "",
+      isSupporter: supporterStatus === "ACTIVE" || supporterStatus === "COMP",
       emeraldBalance: 0,
       spinTokens: 0,
       streakDays: 0,
@@ -331,6 +387,27 @@ export async function getOrCreateProfile(input: {
   if (existing) return mapPgProfile(existing);
 
   const isOp = isOperatorDiscordId(input.discordId);
+  let supporterStatus: SupporterStatus = isOp ? "COMP" : "INACTIVE";
+  let supporterTier = isOp ? "Operator" : "";
+  if (!isOp) {
+    const lookupKeys: string[] = [];
+    if (input.discordId) lookupKeys.push(`patreon_pending_discord:${input.discordId}`);
+    if (input.email) lookupKeys.push(`patreon_pending_email:${input.email.trim().toLowerCase()}`);
+    for (const k of lookupKeys) {
+      const [pending] = await db
+        .select()
+        .from(realmSettings)
+        .where(eq(realmSettings.key, k))
+        .limit(1);
+      if (pending?.value) {
+        supporterStatus = "ACTIVE";
+        supporterTier = pending.value;
+        await db.delete(realmSettings).where(eq(realmSettings.key, k));
+        break;
+      }
+    }
+  }
+
   const [inserted] = await db
     .insert(realmProfiles)
     .values({
@@ -340,6 +417,9 @@ export async function getOrCreateProfile(input: {
       avatarUrl: input.avatarUrl || null,
       role: isOp ? "OPERATOR" : "MEMBER",
       inviteVerified: isOp,
+      supporterStatus,
+      supporterTier,
+      supporterSince: supporterStatus !== "INACTIVE" ? new Date() : null,
     })
     .returning();
   return mapPgProfile(inserted);
@@ -427,6 +507,277 @@ export async function listAllMembers(): Promise<RealmProfileDto[]> {
     .from(realmProfiles)
     .orderBy(desc(realmProfiles.emeraldBalance));
   return rows.map(mapPgProfile);
+}
+
+// ==================== PATREON REALM SUPPORTER CONFIG & SYNC ====================
+export async function getSupporterConfig(): Promise<SupporterConfigDto> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const list = Object.values(store.profiles);
+    const activePaidCount = list.filter((p) => p.supporterStatus === "ACTIVE").length;
+    const activeTotalCount = list.filter(
+      (p) => p.supporterStatus === "ACTIVE" || p.supporterStatus === "COMP"
+    ).length;
+    const tierPriceUsd = Math.max(1, Number(store.tierPriceUsd || 5));
+    const goalUsd = Math.max(5, Number(store.goalUsd || 50));
+    return {
+      patreonUrl: store.patreonUrl || "",
+      tierPriceUsd,
+      goalUsd,
+      requireForMarket: store.requireForMarket !== false,
+      activePaidCount,
+      activeTotalCount,
+      fundedUsd: activePaidCount * tierPriceUsd,
+    };
+  }
+
+  const db = await getReadyDb();
+  const settingsRows = await db.select().from(realmSettings);
+  const map = new Map(settingsRows.map((r) => [r.key, r.value]));
+
+  const patreonUrl = (map.get("patreon_url") ?? process.env.PATREON_URL ?? "").trim();
+  const tierPriceUsd = Math.max(
+    1,
+    Math.round(Number(map.get("patreon_tier_price") ?? process.env.PATREON_TIER_PRICE_USD ?? 5) || 5)
+  );
+  const goalUsd = Math.max(
+    5,
+    Math.round(Number(map.get("patreon_goal_usd") ?? process.env.PATREON_GOAL_USD ?? 50) || 50)
+  );
+  const reqRaw = map.get("patreon_require_for_market");
+  const requireForMarket = reqRaw === undefined ? true : reqRaw === "true";
+
+  const profiles = await db
+    .select({ supporterStatus: realmProfiles.supporterStatus })
+    .from(realmProfiles);
+  const activePaidCount = profiles.filter((p) => p.supporterStatus === "ACTIVE").length;
+  const activeTotalCount = profiles.filter(
+    (p) => p.supporterStatus === "ACTIVE" || p.supporterStatus === "COMP"
+  ).length;
+
+  return {
+    patreonUrl,
+    tierPriceUsd,
+    goalUsd,
+    requireForMarket,
+    activePaidCount,
+    activeTotalCount,
+    fundedUsd: activePaidCount * tierPriceUsd,
+  };
+}
+
+export async function updateSupporterConfig(patch: {
+  patreonUrl?: string;
+  tierPriceUsd?: number;
+  goalUsd?: number;
+  requireForMarket?: boolean;
+}): Promise<SupporterConfigDto> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    if (patch.patreonUrl !== undefined) store.patreonUrl = patch.patreonUrl.trim().slice(0, 300);
+    if (patch.tierPriceUsd !== undefined) {
+      store.tierPriceUsd = Math.max(1, Math.min(500, Math.round(patch.tierPriceUsd)));
+    }
+    if (patch.goalUsd !== undefined) {
+      store.goalUsd = Math.max(5, Math.min(10000, Math.round(patch.goalUsd)));
+    }
+    if (patch.requireForMarket !== undefined) {
+      store.requireForMarket = Boolean(patch.requireForMarket);
+    }
+    writeDevStore(store);
+    return getSupporterConfig();
+  }
+
+  const db = await getReadyDb();
+  const entries: Array<[string, string]> = [];
+  if (patch.patreonUrl !== undefined) {
+    entries.push(["patreon_url", patch.patreonUrl.trim().slice(0, 300)]);
+  }
+  if (patch.tierPriceUsd !== undefined) {
+    entries.push([
+      "patreon_tier_price",
+      String(Math.max(1, Math.min(500, Math.round(patch.tierPriceUsd)))),
+    ]);
+  }
+  if (patch.goalUsd !== undefined) {
+    entries.push([
+      "patreon_goal_usd",
+      String(Math.max(5, Math.min(10000, Math.round(patch.goalUsd)))),
+    ]);
+  }
+  if (patch.requireForMarket !== undefined) {
+    entries.push(["patreon_require_for_market", patch.requireForMarket ? "true" : "false"]);
+  }
+
+  for (const [key, value] of entries) {
+    await db
+      .insert(realmSettings)
+      .values({ key, value, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: realmSettings.key,
+        set: { value, updatedAt: new Date() },
+      });
+  }
+  return getSupporterConfig();
+}
+
+export async function setMemberSupporterStatus(
+  userId: string,
+  status: SupporterStatus,
+  tierLabel?: string
+): Promise<RealmProfileDto | null> {
+  const cleanTier =
+    tierLabel !== undefined
+      ? tierLabel.trim().slice(0, 48)
+      : status === "COMP"
+      ? "Comp"
+      : status === "ACTIVE"
+      ? "Realm Supporter"
+      : "";
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof) return null;
+    prof.supporterStatus = status;
+    prof.supporterTier = cleanTier;
+    prof.isSupporter = status === "ACTIVE" || status === "COMP";
+    writeDevStore(store);
+    return prof;
+  }
+
+  const db = await getReadyDb();
+  const [updated] = await db
+    .update(realmProfiles)
+    .set({
+      supporterStatus: status,
+      supporterTier: cleanTier,
+      supporterSince: status !== "INACTIVE" ? new Date() : null,
+      updatedAt: new Date(),
+    })
+    .where(eq(realmProfiles.userId, userId))
+    .returning();
+  return updated ? mapPgProfile(updated) : null;
+}
+
+export async function syncPatreonMembership(params: {
+  active: boolean;
+  patreonMemberId?: string | null;
+  discordId?: string | null;
+  email?: string | null;
+  tierTitle?: string | null;
+}): Promise<{ matched: boolean; userId: string | null; status: SupporterStatus }> {
+  const nextStatus: SupporterStatus = params.active ? "ACTIVE" : "INACTIVE";
+  const cleanTier = (params.tierTitle || "Realm Supporter").trim().slice(0, 48);
+  const cleanDiscordId = params.discordId?.trim() || null;
+  const cleanEmail = params.email?.trim().toLowerCase() || null;
+  const cleanMemberId = params.patreonMemberId?.trim() || null;
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const list = Object.values(store.profiles);
+    const match =
+      (cleanDiscordId && list.find((p) => p.discordId === cleanDiscordId)) ||
+      (cleanEmail &&
+        list.find((p) => p.discordUsername.toLowerCase() === cleanEmail.split("@")[0])) ||
+      null;
+
+    if (!match) {
+      if (params.active && cleanDiscordId) {
+        store.pendingPatreon = store.pendingPatreon || {};
+        store.pendingPatreon[`discord:${cleanDiscordId}`] = cleanTier;
+        writeDevStore(store);
+      }
+      return { matched: false, userId: null, status: nextStatus };
+    }
+    // Never downgrade COMP/Operator members via webhook
+    if (match.supporterStatus === "COMP" && !params.active) {
+      return { matched: true, userId: match.userId, status: "COMP" };
+    }
+    match.supporterStatus = nextStatus;
+    match.supporterTier = params.active ? cleanTier : "";
+    match.isSupporter = nextStatus === "ACTIVE";
+    writeDevStore(store);
+    return { matched: true, userId: match.userId, status: nextStatus };
+  }
+
+  const db = await getReadyDb();
+  let matchedUserId: string | null = null;
+
+  if (cleanDiscordId) {
+    const [byDiscord] = await db
+      .select()
+      .from(realmProfiles)
+      .where(eq(realmProfiles.discordId, cleanDiscordId))
+      .limit(1);
+    if (byDiscord) matchedUserId = byDiscord.userId;
+  }
+
+  if (!matchedUserId && cleanEmail) {
+    const [byEmail] = await db
+      .select({ id: authUsers.id })
+      .from(authUsers)
+      .where(sql`LOWER(${authUsers.email}) = ${cleanEmail}`)
+      .limit(1);
+    if (byEmail) matchedUserId = byEmail.id;
+  }
+
+  if (!matchedUserId && cleanMemberId) {
+    const [byPatreonId] = await db
+      .select()
+      .from(realmProfiles)
+      .where(eq(realmProfiles.patreonMemberId, cleanMemberId))
+      .limit(1);
+    if (byPatreonId) matchedUserId = byPatreonId.userId;
+  }
+
+  if (!matchedUserId) {
+    // Store pending pledge so if they join Patreon before first Discord login, it activates immediately
+    if (params.active) {
+      if (cleanDiscordId) {
+        await db
+          .insert(realmSettings)
+          .values({ key: `patreon_pending_discord:${cleanDiscordId}`, value: cleanTier, updatedAt: new Date() })
+          .onConflictDoUpdate({
+            target: realmSettings.key,
+            set: { value: cleanTier, updatedAt: new Date() },
+          });
+      }
+      if (cleanEmail) {
+        await db
+          .insert(realmSettings)
+          .values({ key: `patreon_pending_email:${cleanEmail}`, value: cleanTier, updatedAt: new Date() })
+          .onConflictDoUpdate({
+            target: realmSettings.key,
+            set: { value: cleanTier, updatedAt: new Date() },
+          });
+      }
+    }
+    return { matched: false, userId: null, status: nextStatus };
+  }
+
+  const [existing] = await db
+    .select()
+    .from(realmProfiles)
+    .where(eq(realmProfiles.userId, matchedUserId))
+    .limit(1);
+
+  if (existing && (existing.supporterStatus === "COMP" || existing.role === "OPERATOR") && !params.active) {
+    return { matched: true, userId: matchedUserId, status: "COMP" };
+  }
+
+  await db
+    .update(realmProfiles)
+    .set({
+      supporterStatus: nextStatus,
+      supporterTier: params.active ? cleanTier : "",
+      ...(cleanMemberId ? { patreonMemberId: cleanMemberId } : {}),
+      supporterSince: params.active ? existing?.supporterSince || new Date() : null,
+      updatedAt: new Date(),
+    })
+    .where(eq(realmProfiles.userId, matchedUserId));
+
+  return { matched: true, userId: matchedUserId, status: nextStatus };
 }
 
 // ==================== DAILY CHECK-IN STREAK ====================
@@ -575,6 +926,7 @@ export async function createAtlasPin(
     return { pin, bonusAwarded, profile: prof };
   }
 
+  const supporterCfg = await getSupporterConfig();
   const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
@@ -583,6 +935,12 @@ export async function createAtlasPin(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
+    if (supporterCfg.requireForMarket && !isSupporter) {
+      throw new Error(
+        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
+      );
+    }
 
     const [inserted] = await tx
       .insert(atlasPins)
@@ -732,6 +1090,7 @@ export async function createArchiveMemory(
     return { memory, bonusAwarded, profile: prof };
   }
 
+  const supporterCfg = await getSupporterConfig();
   const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
@@ -740,6 +1099,12 @@ export async function createArchiveMemory(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
+    if (supporterCfg.requireForMarket && !isSupporter) {
+      throw new Error(
+        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
+      );
+    }
 
     const [inserted] = await tx
       .insert(archiveMemories)
@@ -1135,9 +1500,16 @@ export async function redeemMarketItem(
   const orderId = `ord-${crypto.randomBytes(5).toString("hex").toUpperCase()}`;
 
   if (isDevFallbackAllowed()) {
+    const supporterCfg = await getSupporterConfig();
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
+    if (supporterCfg.requireForMarket && !isSupporter) {
+      throw new Error(
+        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
+      );
+    }
     const item = store.items.find((i) => i.id === input.itemId && i.active);
     if (!item) throw new Error("Marketplace item not found or no longer active.");
     const tierMeta = getMarketplaceTier(item.tier);
@@ -1178,6 +1550,7 @@ export async function redeemMarketItem(
     return { order, profile: prof };
   }
 
+  const supporterCfg = await getSupporterConfig();
   const db = await getReadyDb();
   return db.transaction(async (tx) => {
     const [prof] = await tx
@@ -1186,6 +1559,12 @@ export async function redeemMarketItem(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
+    if (supporterCfg.requireForMarket && !isSupporter) {
+      throw new Error(
+        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
+      );
+    }
 
     const [item] = await tx
       .select()

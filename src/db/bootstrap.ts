@@ -59,6 +59,10 @@ const SCHEMA_STATEMENTS = [
     "avatar_url" text,
     "role" text DEFAULT 'MEMBER' NOT NULL,
     "invite_verified" boolean DEFAULT false NOT NULL,
+    "supporter_status" text DEFAULT 'INACTIVE' NOT NULL,
+    "supporter_tier" text DEFAULT '' NOT NULL,
+    "patreon_member_id" text,
+    "supporter_since" timestamp,
     "emerald_balance" integer DEFAULT 0 NOT NULL,
     "space_coins" integer DEFAULT 0 NOT NULL,
     "spin_tokens" integer DEFAULT 0 NOT NULL,
@@ -167,6 +171,10 @@ async function runBootstrap(): Promise<void> {
 
   // Safe idempotent column migrations for existing live Neon Postgres databases
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "total_check_ins" integer DEFAULT 0 NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "supporter_status" text DEFAULT 'INACTIVE' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "supporter_tier" text DEFAULT '' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "patreon_member_id" text`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "supporter_since" timestamp`);
   await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
   await pool.query(`ALTER TABLE "market_orders" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
 
@@ -278,6 +286,23 @@ async function runBootstrap(): Promise<void> {
     await db
       .insert(schema.realmSettings)
       .values({ key: "tiers_v2_migrated", value: "1" })
+      .onConflictDoNothing();
+  }
+
+  // One-time upgrade: grant automatic COMP supporter status to Realm Operators
+  const [supporterMigrated] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "supporter_v1_migrated"))
+    .limit(1);
+
+  if (!supporterMigrated) {
+    await pool.query(
+      `UPDATE "realm_profiles" SET "supporter_status" = 'COMP', "supporter_tier" = 'Operator', "supporter_since" = COALESCE("supporter_since", now()) WHERE "role" = 'OPERATOR' AND "supporter_status" = 'INACTIVE'`
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "supporter_v1_migrated", value: "1" })
       .onConflictDoNothing();
   }
 }

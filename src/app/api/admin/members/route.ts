@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
-import { listAllMembers } from "@/lib/data-store";
+import { listAllMembers, setMemberSupporterStatus } from "@/lib/data-store";
+
+const PatchMemberSchema = z.object({
+  userId: z.string().min(2).max(128),
+  supporterStatus: z.enum(["ACTIVE", "COMP", "INACTIVE"]),
+  supporterTier: z.string().max(48).optional(),
+});
 
 export async function GET() {
   try {
@@ -14,6 +21,34 @@ export async function GET() {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : "Failed to load members." },
       { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const sess = await getCurrentSession();
+    if (!sess.authenticated || sess.profile?.role !== "OPERATOR") {
+      return NextResponse.json({ ok: false, error: "Operator access required." }, { status: 403 });
+    }
+    const body = await req.json().catch(() => null);
+    const parsed = PatchMemberSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ ok: false, error: "Invalid member update." }, { status: 400 });
+    }
+    const member = await setMemberSupporterStatus(
+      parsed.data.userId,
+      parsed.data.supporterStatus,
+      parsed.data.supporterTier
+    );
+    if (!member) {
+      return NextResponse.json({ ok: false, error: "Member not found." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true, member });
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : "Could not update member." },
+      { status: 400 }
     );
   }
 }

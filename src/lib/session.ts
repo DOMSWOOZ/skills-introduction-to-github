@@ -48,6 +48,7 @@ export async function getCurrentSession(): Promise<SessionContext> {
       discordId,
       discordUsername: sess.user.name || sess.user.email || "Member",
       avatarUrl: sess.user.image || null,
+      email: sess.user.email || null,
     });
     return { authenticated: true, authMode: "discord", profile };
   }

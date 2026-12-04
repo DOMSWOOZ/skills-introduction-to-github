@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { ExternalLink, Heart } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import { DAILY_STREAK_REWARDS } from "@/lib/slot-engine";
@@ -31,12 +32,16 @@ export default function HomeDashboardPage() {
   }, []);
 
   const profile = me?.profile || null;
+  const supporterConfig = me?.supporterConfig || null;
   const checkedIn = Boolean(me?.checkedInToday);
   const effectiveStreak = profile?.streakDays || 0;
   const totalCheckIns = profile?.totalCheckIns || 0;
   const nextDay = checkedIn ? effectiveStreak : (effectiveStreak % 7) + 1;
   const unlockedTier = getUnlockedTier(totalCheckIns);
   const nextTier = getNextTierDef(totalCheckIns);
+  const fundPct = supporterConfig
+    ? Math.min(100, Math.round((supporterConfig.fundedUsd / Math.max(1, supporterConfig.goalUsd)) * 100))
+    : 0;
 
   async function handleClaimCheckIn() {
     setClaiming(true);
@@ -357,6 +362,58 @@ export default function HomeDashboardPage() {
           </div>
         </Link>
       </section>
+
+      {/* Community Patreon Realm Supporter Fund Strip */}
+      {supporterConfig && (
+        <section className="ore-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="ore-slot p-2 shrink-0">
+              <Heart className="w-4 h-4 text-[#E2FD52]" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="micro-label text-[#E2FD52]">PATREON REALM SUPPORTERS</span>
+                <span className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+                  ${supporterConfig.fundedUsd} / ${supporterConfig.goalUsd} MONTHLY GOAL ·{" "}
+                  {supporterConfig.activePaidCount}{" "}
+                  {supporterConfig.activePaidCount === 1 ? "SUPPORTER" : "SUPPORTERS"}
+                </span>
+              </div>
+              <p className="text-xs text-[#9CA3AF] mt-1">
+                Optional ${supporterConfig.tierPriceUsd}/mo Patreon memberships help cover the Minecraft Realm, site upkeep &amp; monthly prize drops — syncing automatically via Discord.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0 flex-wrap">
+            <div className="w-32 sm:w-40">
+              <div className="w-full h-2 bg-[#0A0A0C] border border-[#26262E] overflow-hidden">
+                <div className="h-full bg-[#6BC349]" style={{ width: `${fundPct}%` }} />
+              </div>
+            </div>
+
+            {profile?.isSupporter ? (
+              <span className="px-3 py-1.5 bg-[#122013] border border-[#6BC349] font-mono text-[11px] text-[#6BC349] uppercase">
+                {profile.supporterStatus === "COMP" ? "OPERATOR COMP ✓" : "SUPPORTER ACTIVE ✓"}
+              </span>
+            ) : supporterConfig.patreonUrl ? (
+              <a
+                href={supporterConfig.patreonUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ore-btn ore-btn-volt px-3.5 py-2 font-mc-ten text-xs uppercase"
+              >
+                <span>Support (${supporterConfig.tierPriceUsd}/mo)</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            ) : (
+              <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
+                Learn More →
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Bottom Split: Featured Real-World Drops + Latest Archive & Wins */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">

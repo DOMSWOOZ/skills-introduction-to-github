@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Lock, Package, X } from "lucide-react";
+import { Check, ExternalLink, Heart, Lock, Package, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import {
@@ -33,6 +33,10 @@ export default function MarketplacePage() {
   const [redeeming, setRedeeming] = useState(false);
 
   const profile = me?.profile || null;
+  const supporterConfig = me?.supporterConfig || null;
+  const supporterBlocked = Boolean(
+    supporterConfig?.requireForMarket && !profile?.isSupporter
+  );
   const totalCheckIns = profile?.totalCheckIns || 0;
   const unlockedTier = getUnlockedTier(totalCheckIns);
   const nextTier = getNextTierDef(totalCheckIns);
@@ -126,6 +130,62 @@ export default function MarketplacePage() {
           )}
         </div>
       </div>
+
+      {/* Patreon Supporter Membership Banner */}
+      {supporterConfig && (
+        <section
+          className={`ore-panel p-4 flex flex-wrap items-center justify-between gap-3 ${
+            profile?.isSupporter ? "border-[#6BC349]/50" : "border-[#E2FD52]/50"
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="ore-slot p-2 shrink-0">
+              <Heart
+                className={`w-4 h-4 ${
+                  profile?.isSupporter ? "text-[#6BC349]" : "text-[#E2FD52]"
+                }`}
+              />
+            </div>
+            <div className="min-w-0">
+              {profile?.isSupporter ? (
+                <>
+                  <div className="font-mono text-xs text-[#6BC349] font-semibold uppercase">
+                    {profile.supporterStatus === "COMP"
+                      ? "OPERATOR COMP ACTIVE ✓ · PRIZE REDEMPTIONS UNLOCKED"
+                      : `REALM SUPPORTER ACTIVE ✓ (${profile.supporterTier || "PATREON"})`}
+                  </div>
+                  <div className="font-mono text-[11px] text-[#9CA3AF] mt-0.5 tabular-nums">
+                    Monthly Realm &amp; Prize Fund: ${supporterConfig.fundedUsd} / ${supporterConfig.goalUsd} ({supporterConfig.activePaidCount} supporting on Patreon)
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="font-mono text-xs text-[#E2FD52] font-semibold uppercase">
+                    {supporterConfig.requireForMarket
+                      ? `PATREON REALM SUPPORTER ($${supporterConfig.tierPriceUsd}/MO) UNLOCKS PRIZE REDEMPTIONS`
+                      : `SUPPORT THE REALM & MONTHLY PRIZE POOL ($${supporterConfig.tierPriceUsd}/MO)`}
+                  </div>
+                  <div className="text-xs text-[#9CA3AF] mt-0.5">
+                    World Atlas, Archive, Daily Check-Ins, and Loot Reel stay 100% free — Patreon supporters help cover the Realm &amp; fund real-world drops, syncing automatically via Discord.
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {!profile?.isSupporter && supporterConfig.patreonUrl && (
+            <a
+              href={supporterConfig.patreonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ore-btn ore-btn-volt px-4 py-2 font-mc-ten text-xs uppercase shrink-0"
+            >
+              <span>Join on Patreon (${supporterConfig.tierPriceUsd}/mo)</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </section>
+      )}
 
       {/* 4-Tier Unlock Progress Ladder */}
       <section className="ore-panel p-4 flex flex-col gap-3">
@@ -379,7 +439,12 @@ export default function MarketplacePage() {
 
                 <div className="px-4 py-3 border-t border-[#26262E] flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums flex items-center gap-1.5">
-                    {tierLocked ? (
+                    {supporterBlocked ? (
+                      <>
+                        <Heart className="w-3.5 h-3.5 text-[#E2FD52] shrink-0" />
+                        <span>Patreon Supporter (${supporterConfig?.tierPriceUsd || 5}/mo)</span>
+                      </>
+                    ) : tierLocked ? (
                       <>
                         <Lock className="w-3.5 h-3.5 text-[#DF4601] shrink-0" />
                         <span>
@@ -396,11 +461,23 @@ export default function MarketplacePage() {
                   </span>
                   <button
                     type="button"
-                    disabled={tierLocked || soldOut || !canAfford || !profile?.inviteVerified}
+                    disabled={
+                      supporterBlocked ||
+                      tierLocked ||
+                      soldOut ||
+                      !canAfford ||
+                      !profile?.inviteVerified
+                    }
                     onClick={() => openCheckout(item)}
                     className="ore-btn ore-btn-primary px-3.5 py-1.5 font-mc-ten text-xs uppercase shrink-0"
                   >
-                    {tierLocked ? `Tier ${tierDef.roman} Locked` : soldOut ? "Sold Out" : "Redeem"}
+                    {supporterBlocked
+                      ? "Supporters"
+                      : tierLocked
+                      ? `Tier ${tierDef.roman} Locked`
+                      : soldOut
+                      ? "Sold Out"
+                      : "Redeem"}
                   </button>
                 </div>
               </div>

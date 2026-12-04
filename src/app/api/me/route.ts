@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
+import { getSupporterConfig } from "@/lib/data-store";
 import { getUtcDayKey } from "@/lib/slot-engine";
 
 export async function GET() {
   try {
-    const sess = await getCurrentSession();
+    const [sess, supporterConfig] = await Promise.all([
+      getCurrentSession(),
+      getSupporterConfig(),
+    ]);
     const todayKey = getUtcDayKey();
     const profile = sess.profile;
     return NextResponse.json({
@@ -12,6 +16,7 @@ export async function GET() {
       authenticated: sess.authenticated,
       authMode: sess.authMode,
       profile,
+      supporterConfig,
       todayKey,
       checkedInToday: profile ? profile.lastCheckInDate === todayKey : false,
       canClaimAtlasBonus: profile ? profile.lastAtlasBonusDate !== todayKey : false,

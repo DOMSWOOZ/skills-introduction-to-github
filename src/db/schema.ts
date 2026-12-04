@@ -69,6 +69,10 @@ export const realmProfiles = pgTable("realm_profiles", {
   avatarUrl: text("avatar_url"),
   role: text("role").notNull().default("MEMBER"), // 'OPERATOR' | 'MEMBER'
   inviteVerified: boolean("invite_verified").notNull().default(false),
+  supporterStatus: text("supporter_status").notNull().default("INACTIVE"), // 'ACTIVE' | 'COMP' | 'INACTIVE'
+  supporterTier: text("supporter_tier").notNull().default(""),
+  patreonMemberId: text("patreon_member_id"),
+  supporterSince: timestamp("supporter_since"),
   emeraldBalance: integer("emerald_balance").notNull().default(0),
   spaceCoins: integer("space_coins").notNull().default(0),
   spinTokens: integer("spin_tokens").notNull().default(0),

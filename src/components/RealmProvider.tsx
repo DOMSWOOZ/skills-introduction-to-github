@@ -1,12 +1,13 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import type { RealmProfileDto } from "@/lib/data-store";
+import type { RealmProfileDto, SupporterConfigDto } from "@/lib/data-store";
 
 export interface MePayload {
   authenticated: boolean;
   authMode: "discord" | "dev-preview";
   profile: RealmProfileDto | null;
+  supporterConfig: SupporterConfigDto | null;
   todayKey: string;
   checkedInToday: boolean;
   canClaimAtlasBonus: boolean;
@@ -52,6 +53,7 @@ export function RealmProvider({ children }: { children: React.ReactNode }) {
           authenticated: Boolean(data.authenticated),
           authMode: data.authMode === "discord" ? "discord" : "dev-preview",
           profile: data.profile || null,
+          supporterConfig: data.supporterConfig || null,
           todayKey: data.todayKey || "",
           checkedInToday: Boolean(data.checkedInToday),
           canClaimAtlasBonus: Boolean(data.canClaimAtlasBonus),
