@@ -49,7 +49,7 @@ export default function AboutPage() {
   const { me, notify } = useRealm();
   const profile = me?.profile || null;
   const supporterConfig = me?.supporterConfig || null;
-  const contactEmail = supporterConfig?.contactEmail || "support@chibizonerealm.com";
+  const contactEmail = supporterConfig?.contactEmail || "chibizonerealm@gmail.com";
   const patreonUrl = supporterConfig?.patreonUrl || "https://www.patreon.com/CHiBiZONE";
   const tierPriceUsd = supporterConfig?.tierPriceUsd || 5;
 

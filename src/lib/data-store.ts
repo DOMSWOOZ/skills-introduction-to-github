@@ -217,7 +217,7 @@ function createInitialDevStore(): DevStoreFile {
   return {
     inviteCode: getDefaultInviteCode(),
     patreonUrl: (process.env.PATREON_URL || "https://www.patreon.com/CHiBiZONE").trim(),
-    contactEmail: (process.env.CONTACT_EMAIL || "support@chibizonerealm.com").trim(),
+    contactEmail: (process.env.CONTACT_EMAIL || "chibizonerealm@gmail.com").trim(),
     tierPriceUsd: Math.max(1, Number(process.env.PATREON_TIER_PRICE_USD || 5) || 5),
     goalUsd: Math.max(5, Number(process.env.PATREON_GOAL_USD || 50) || 50),
     requireForMarket: true,
@@ -568,7 +568,7 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
     const contactEmail = (
       store.contactEmail ||
       process.env.CONTACT_EMAIL ||
-      "support@chibizonerealm.com"
+      "chibizonerealm@gmail.com"
     ).trim();
     return {
       patreonUrl: store.patreonUrl || "",
@@ -590,7 +590,7 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
   const contactEmail = (
     map.get("contact_email") ??
     process.env.CONTACT_EMAIL ??
-    "support@chibizonerealm.com"
+    "chibizonerealm@gmail.com"
   ).trim();
   const tierPriceUsd = Math.max(
     1,

@@ -36,7 +36,7 @@ export default function AdminPanelPage() {
 
   // Patreon Realm Supporter & Contact Email settings
   const [patreonUrl, setPatreonUrl] = useState("");
-  const [contactEmail, setContactEmail] = useState("support@chibizonerealm.com");
+  const [contactEmail, setContactEmail] = useState("chibizonerealm@gmail.com");
   const [tierPriceUsd, setTierPriceUsd] = useState("5");
   const [goalUsd, setGoalUsd] = useState("50");
   const [requireForMarket, setRequireForMarket] = useState(true);
@@ -100,7 +100,7 @@ export default function AdminPanelPage() {
     }
     if (sData.ok && sData.supporterConfig) {
       setPatreonUrl(sData.supporterConfig.patreonUrl || "");
-      setContactEmail(sData.supporterConfig.contactEmail || "support@chibizonerealm.com");
+      setContactEmail(sData.supporterConfig.contactEmail || "chibizonerealm@gmail.com");
       setTierPriceUsd(String(sData.supporterConfig.tierPriceUsd || 5));
       setGoalUsd(String(sData.supporterConfig.goalUsd || 50));
       setRequireForMarket(Boolean(sData.supporterConfig.requireForMarket));
@@ -831,7 +831,7 @@ export default function AdminPanelPage() {
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="support@chibizonerealm.com"
+                  placeholder="chibizonerealm@gmail.com"
                   className="ore-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
