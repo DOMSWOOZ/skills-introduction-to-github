@@ -494,6 +494,39 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "handbook_and_chair_drops_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time addition: Tier III Official Mobspotter's Collection Gift Box (stock: 1)
+  const [mobspotterAdded] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "mobspotter_box_drop_v1"))
+    .limit(1);
+
+  if (!mobspotterAdded) {
+    const drop = SEED_MARKET_ITEMS.find((i) => i.id === "item-mobspotter-box");
+    if (drop) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: drop.id,
+          title: drop.title,
+          description: drop.description,
+          itemType: drop.itemType,
+          tier: drop.tier,
+          imageUrl: drop.imageUrl,
+          galleryImages: drop.galleryImages,
+          priceEm: drop.priceEm,
+          stock: drop.stock,
+          variants: drop.variants,
+          active: drop.active,
+        })
+        .onConflictDoNothing();
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "mobspotter_box_drop_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

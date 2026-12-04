@@ -230,6 +230,24 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
     active: true,
   },
   {
+    id: "item-mobspotter-box",
+    title: "Minecraft: The Ultimate Mobspotter's Collection Gift Box",
+    description:
+      "Official Mojang / Farshore 2025 collector gift box (Brand New, ~$25 shipped value). Packed with 3 official mini-books, a double-sided poster/board game, and a buildable Zombie:\n• Mobspotter's Encyclopedia, How to Draw & Where's the Zombie? (3 mini-books)\n• Official Minecraft Poster with Mob-tastic Board Game & tokens on reverse\n• Cut-out & buildable 3D Zombie model\n• Box size: 10.6\" × 8.7\" × 1.7\"",
+    itemType: "PHYSICAL",
+    tier: 3,
+    imageUrl: "/assets/market-mobspotter-box-1.jpg",
+    galleryImages: [
+      "/assets/market-mobspotter-box-1.jpg",
+      "/assets/market-mobspotter-box-2.jpg",
+      "/assets/market-mobspotter-box-3.jpg",
+    ],
+    priceEm: 25000,
+    stock: 1,
+    variants: ["Brand New Official Gift Box"],
+    active: true,
+  },
+  {
     id: "item-handbook-box-set",
     title: "Mojang Minecraft: The Complete Handbook Collection Box Set",
     description:
