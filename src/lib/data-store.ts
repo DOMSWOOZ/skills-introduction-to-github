@@ -29,6 +29,7 @@ import {
   ACTIVITY_BONUS_EM,
   ACTIVITY_BONUS_TOKENS,
   DAILY_STREAK_REWARDS,
+  getEffectiveStreakDays,
   getUtcDayKey,
   getYesterdayUtcDayKey,
   rollDailyRewardReel,
@@ -347,7 +348,7 @@ function mapPgProfile(row: typeof realmProfiles.$inferSelect): RealmProfileDto {
     isSupporter: supporterStatus === "ACTIVE" || supporterStatus === "COMP",
     emeraldBalance: row.emeraldBalance,
     spinTokens: row.spinTokens,
-    streakDays: row.streakDays,
+    streakDays: getEffectiveStreakDays(row.streakDays, row.lastCheckInDate),
     totalCheckIns: row.totalCheckIns,
     lastCheckInDate: row.lastCheckInDate,
     lastAtlasBonusDate: row.lastAtlasBonusDate,
@@ -373,7 +374,10 @@ export async function getOrCreateProfile(input: {
       const s = normalizeSupporterStatus(existing.supporterStatus);
       existing.supporterStatus = s;
       existing.isSupporter = s === "ACTIVE" || s === "COMP";
-      return existing;
+      return {
+        ...existing,
+        streakDays: getEffectiveStreakDays(existing.streakDays, existing.lastCheckInDate),
+      };
     }
     const isOp = isOperatorDiscordId(input.discordId);
     const pendingKey = input.discordId ? `discord:${input.discordId}` : "";
@@ -894,10 +898,11 @@ export async function claimDailyCheckIn(userId: string): Promise<{
       throw new Error("Daily check-in already claimed today. Come back tomorrow!");
     }
     const prevStreak = prof.lastCheckInDate === yesterday ? prof.streakDays : 0;
-    const nextDay = (prevStreak % 7) + 1;
-    const reward = DAILY_STREAK_REWARDS[nextDay - 1] || DAILY_STREAK_REWARDS[0];
+    const nextStreak = prevStreak + 1;
+    const cycleDay = ((nextStreak - 1) % 7) + 1;
+    const reward = DAILY_STREAK_REWARDS[cycleDay - 1] || DAILY_STREAK_REWARDS[0];
 
-    prof.streakDays = nextDay;
+    prof.streakDays = nextStreak;
     prof.totalCheckIns += 1;
     prof.lastCheckInDate = today;
     prof.emeraldBalance += reward.emeralds;
@@ -905,7 +910,7 @@ export async function claimDailyCheckIn(userId: string): Promise<{
     writeDevStore(store);
     return {
       profile: prof,
-      dayClaimed: nextDay,
+      dayClaimed: cycleDay,
       emeraldsAwarded: reward.emeralds,
       spinTokensAwarded: reward.spinTokens,
     };
@@ -924,13 +929,14 @@ export async function claimDailyCheckIn(userId: string): Promise<{
       throw new Error("Daily check-in already claimed today. Come back tomorrow!");
     }
     const prevStreak = prof.lastCheckInDate === yesterday ? prof.streakDays : 0;
-    const nextDay = (prevStreak % 7) + 1;
-    const reward = DAILY_STREAK_REWARDS[nextDay - 1] || DAILY_STREAK_REWARDS[0];
+    const nextStreak = prevStreak + 1;
+    const cycleDay = ((nextStreak - 1) % 7) + 1;
+    const reward = DAILY_STREAK_REWARDS[cycleDay - 1] || DAILY_STREAK_REWARDS[0];
 
     const [updated] = await tx
       .update(realmProfiles)
       .set({
-        streakDays: nextDay,
+        streakDays: nextStreak,
         totalCheckIns: sql`${realmProfiles.totalCheckIns} + 1`,
         lastCheckInDate: today,
         emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${reward.emeralds}`,
@@ -948,7 +954,7 @@ export async function claimDailyCheckIn(userId: string): Promise<{
     if (!updated) throw new Error("Daily check-in already claimed today.");
     return {
       profile: mapPgProfile(updated),
-      dayClaimed: nextDay,
+      dayClaimed: cycleDay,
       emeraldsAwarded: reward.emeralds,
       spinTokensAwarded: reward.spinTokens,
     };
@@ -1635,9 +1641,10 @@ export async function redeemMarketItem(
     const item = store.items.find((i) => i.id === input.itemId && i.active);
     if (!item) throw new Error("Marketplace item not found or no longer active.");
     const tierMeta = getMarketplaceTier(item.tier);
-    if (prof.totalCheckIns < tierMeta.minCheckIns) {
+    const liveStreak = getEffectiveStreakDays(prof.streakDays, prof.lastCheckInDate);
+    if (liveStreak < tierMeta.minCheckIns) {
       throw new Error(
-        `Tier ${tierMeta.roman} (${tierMeta.name}) unlocks at ${tierMeta.minCheckIns} total check-ins (you have ${prof.totalCheckIns}).`
+        `Tier ${tierMeta.roman} (${tierMeta.name}) requires a ${tierMeta.minCheckIns}-day check-in streak (your current streak is ${liveStreak}d).`
       );
     }
     if (item.stock === 0) throw new Error("This drop is currently sold out.");
@@ -1696,9 +1703,10 @@ export async function redeemMarketItem(
     if (!item) throw new Error("Marketplace item not found or inactive.");
 
     const tierMeta = getMarketplaceTier(item.tier);
-    if (prof.totalCheckIns < tierMeta.minCheckIns) {
+    const liveStreak = getEffectiveStreakDays(prof.streakDays, prof.lastCheckInDate);
+    if (liveStreak < tierMeta.minCheckIns) {
       throw new Error(
-        `Tier ${tierMeta.roman} (${tierMeta.name}) unlocks at ${tierMeta.minCheckIns} total check-ins (you have ${prof.totalCheckIns}).`
+        `Tier ${tierMeta.roman} (${tierMeta.name}) requires a ${tierMeta.minCheckIns}-day check-in streak (your current streak is ${liveStreak}d).`
       );
     }
 

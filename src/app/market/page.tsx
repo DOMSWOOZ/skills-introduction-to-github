@@ -39,9 +39,9 @@ export default function MarketplacePage() {
   const supporterBlocked = Boolean(
     supporterConfig?.requireForMarket && !profile?.isSupporter
   );
-  const totalCheckIns = profile?.totalCheckIns || 0;
-  const unlockedTier = getUnlockedTier(totalCheckIns);
-  const nextTier = getNextTierDef(totalCheckIns);
+  const streakDays = profile?.streakDays || 0;
+  const unlockedTier = getUnlockedTier(streakDays);
+  const nextTier = getNextTierDef(streakDays);
 
   const loadData = useCallback(async () => {
     const [mRes, oRes] = await Promise.all([
@@ -218,20 +218,20 @@ export default function MarketplacePage() {
           </div>
           <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
             {nextTier
-              ? `${totalCheckIns} / ${nextTier.minCheckIns} CHECK-INS TO UNLOCK TIER ${nextTier.roman} (${nextTier.name.toUpperCase()})`
-              : `${totalCheckIns} TOTAL CHECK-INS · ALL 4 TIERS UNLOCKED`}
+              ? `${streakDays} / ${nextTier.minCheckIns}-DAY STREAK TO UNLOCK TIER ${nextTier.roman} (${nextTier.name.toUpperCase()})`
+              : `${streakDays}-DAY STREAK · ALL 4 TIERS UNLOCKED`}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {MARKETPLACE_TIERS.map((t) => {
-            const isUnlocked = totalCheckIns >= t.minCheckIns;
+            const isUnlocked = streakDays >= t.minCheckIns;
             const isSelected = tierFilter === t.tier;
             const itemCount = items.filter((i) => i.tier === t.tier).length;
             const pct =
               t.minCheckIns === 0
                 ? 100
-                : Math.min(100, Math.round((totalCheckIns / t.minCheckIns) * 100));
+                : Math.min(100, Math.round((streakDays / t.minCheckIns) * 100));
 
             return (
               <button
@@ -271,7 +271,7 @@ export default function MarketplacePage() {
                   ) : (
                     <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#9CA3AF] tabular-nums">
                       <Lock className="w-3 h-3" />
-                      {t.minCheckIns} Check-Ins
+                      {t.minCheckIns}-Day Streak
                     </span>
                   )}
                 </div>
@@ -292,7 +292,7 @@ export default function MarketplacePage() {
                     <span>
                       {t.minCheckIns === 0
                         ? "Day 1 Access"
-                        : `${Math.min(totalCheckIns, t.minCheckIns)}/${t.minCheckIns} Check-Ins`}
+                        : `${Math.min(streakDays, t.minCheckIns)}/${t.minCheckIns}d Streak`}
                     </span>
                     <span>
                       {itemCount} {itemCount === 1 ? "drop" : "drops"}
@@ -369,8 +369,8 @@ export default function MarketplacePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleItems.map((item) => {
             const tierDef = getMarketplaceTier(item.tier);
-            const tierLocked = totalCheckIns < tierDef.minCheckIns;
-            const daysRemaining = Math.max(0, tierDef.minCheckIns - totalCheckIns);
+            const tierLocked = streakDays < tierDef.minCheckIns;
+            const daysRemaining = Math.max(0, tierDef.minCheckIns - streakDays);
             const soldOut = item.stock === 0;
             const canAfford = balance >= item.priceEm;
             const photos = getItemPhotos(item);
@@ -551,7 +551,7 @@ export default function MarketplacePage() {
                       <>
                         <Lock className="w-3.5 h-3.5 text-[#DF4601] shrink-0" />
                         <span>
-                          Need {daysRemaining} more {daysRemaining === 1 ? "check-in" : "check-ins"}
+                          Need {daysRemaining} more streak {daysRemaining === 1 ? "day" : "days"}
                         </span>
                       </>
                     ) : soldOut ? (

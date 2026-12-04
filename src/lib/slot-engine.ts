@@ -191,3 +191,20 @@ export function getYesterdayUtcDayKey(now: Date = new Date()): string {
   const prev = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   return getUtcDayKey(prev);
 }
+
+/**
+ * Consecutive daily check-in streak: stays active only if the member checked in
+ * today or yesterday (UTC). Missing a day resets effective streak to 0.
+ */
+export function getEffectiveStreakDays(
+  streakDays: number,
+  lastCheckInDate?: string | null,
+  todayKey: string = getUtcDayKey(),
+  yesterdayKey: string = getYesterdayUtcDayKey()
+): number {
+  if (!lastCheckInDate) return 0;
+  if (lastCheckInDate === todayKey || lastCheckInDate === yesterdayKey) {
+    return Math.max(0, Math.floor(Number(streakDays) || 0));
+  }
+  return 0;
+}

@@ -1037,13 +1037,13 @@ export default function AdminPanelPage() {
                     <th className="px-3.5 py-2.5">Supporter</th>
                     <th className="px-3.5 py-2.5">Tier</th>
                     <th className="px-3.5 py-2.5">Emeralds</th>
-                    <th className="px-3.5 py-2.5">Check-Ins</th>
+                    <th className="px-3.5 py-2.5">Streak</th>
                     <th className="px-3.5 py-2.5 text-right">Market Access</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#26262E]">
                   {members.map((m) => {
-                    const mTier = getUnlockedTier(m.totalCheckIns);
+                    const mTier = getUnlockedTier(m.streakDays);
                     return (
                       <tr key={m.userId} className="hover:bg-[#18181C]">
                         <td className="px-3.5 py-2.5">
@@ -1110,7 +1110,8 @@ export default function AdminPanelPage() {
                           <EmeraldAmount amount={m.emeraldBalance} size="sm" />
                         </td>
                         <td className="px-3.5 py-2.5 text-[#9CA3AF]">
-                          {m.totalCheckIns}d
+                          <span className="text-[#F3F4F6]">{m.streakDays}d</span>
+                          <span className="text-[10px] text-[#6B7280] ml-1">({m.totalCheckIns} tot)</span>
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
                           <button

@@ -35,10 +35,14 @@ export default function HomeDashboardPage() {
   const supporterConfig = me?.supporterConfig || null;
   const checkedIn = Boolean(me?.checkedInToday);
   const effectiveStreak = profile?.streakDays || 0;
-  const totalCheckIns = profile?.totalCheckIns || 0;
-  const nextDay = checkedIn ? effectiveStreak : (effectiveStreak % 7) + 1;
-  const unlockedTier = getUnlockedTier(totalCheckIns);
-  const nextTier = getNextTierDef(totalCheckIns);
+  const cycleDone = checkedIn
+    ? effectiveStreak === 0
+      ? 0
+      : ((effectiveStreak - 1) % 7) + 1
+    : effectiveStreak % 7;
+  const nextDay = checkedIn ? cycleDone : (effectiveStreak % 7) + 1;
+  const unlockedTier = getUnlockedTier(effectiveStreak);
+  const nextTier = getNextTierDef(effectiveStreak);
   const fundPct = supporterConfig
     ? Math.min(100, Math.round((supporterConfig.fundedUsd / Math.max(1, supporterConfig.goalUsd)) * 100))
     : 0;
@@ -118,7 +122,7 @@ export default function HomeDashboardPage() {
               TIER {unlockedTier.roman}
             </div>
             <div className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
-              {nextTier ? `${totalCheckIns} / ${nextTier.minCheckIns} Check-Ins` : "ALL UNLOCKED"}
+              {nextTier ? `${effectiveStreak} / ${nextTier.minCheckIns}d Streak` : "ALL UNLOCKED"}
             </div>
           </Link>
         </div>
@@ -145,7 +149,7 @@ export default function HomeDashboardPage() {
 
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 ore-slot font-mojangles text-xs text-[#9CA3AF] tabular-nums">
-                DAY {effectiveStreak} OF 7 · {totalCheckIns} TOTAL
+                {effectiveStreak}D STREAK · DAY {cycleDone} OF 7
               </span>
               {checkedIn ? (
                 <Link
@@ -169,9 +173,7 @@ export default function HomeDashboardPage() {
 
           <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
             {DAILY_STREAK_REWARDS.map((step) => {
-              const isDone = checkedIn
-                ? step.day <= effectiveStreak
-                : step.day <= effectiveStreak && effectiveStreak < 7;
+              const isDone = step.day <= cycleDone;
               const isNext = !checkedIn && step.day === nextDay;
               return (
                 <div

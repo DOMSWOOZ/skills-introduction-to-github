@@ -53,8 +53,8 @@ export default function AboutPage() {
   const patreonUrl = supporterConfig?.patreonUrl || "https://www.patreon.com/CHiBiZONE";
   const tierPriceUsd = supporterConfig?.tierPriceUsd || 5;
 
-  const totalCheckIns = profile?.totalCheckIns || 0;
-  const unlockedTier = getUnlockedTier(totalCheckIns);
+  const streakDays = profile?.streakDays || 0;
+  const unlockedTier = getUnlockedTier(streakDays);
 
   // Live math computed directly from slot-engine.ts so odds are always 100% synced
   const slotStats = useMemo(() => {
@@ -238,7 +238,7 @@ export default function AboutPage() {
             {profile && (
               <span className="px-2.5 py-1 ore-slot font-mono text-[11px] text-[#F3F4F6] tabular-nums">
                 YOUR STATUS: <strong style={{ color: unlockedTier.accent }}>TIER {unlockedTier.roman}</strong> ·{" "}
-                {totalCheckIns} CHECK-INS
+                {streakDays}-DAY STREAK
               </span>
             )}
             <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
@@ -250,8 +250,8 @@ export default function AboutPage() {
         {/* 4-Tier Breakdown Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {MARKETPLACE_TIERS.map((t) => {
-            const isUnlocked = totalCheckIns >= t.minCheckIns;
-            const remaining = Math.max(0, t.minCheckIns - totalCheckIns);
+            const isUnlocked = streakDays >= t.minCheckIns;
+            const remaining = Math.max(0, t.minCheckIns - streakDays);
             const emRange =
               t.tier === 1
                 ? "3,000 – 9,000 EM"
@@ -294,8 +294,8 @@ export default function AboutPage() {
 
                   <div className="font-mojangles text-base text-[#F3F4F6] tabular-nums">
                     {t.minCheckIns === 0
-                      ? "Day 1 Access (0 Check-Ins)"
-                      : `${t.minCheckIns} Total Check-Ins`}
+                      ? "Day 1 Access (0-Day Streak)"
+                      : `${t.minCheckIns}-Day Streak`}
                   </div>
 
                   <p className="text-xs text-[#9CA3AF] leading-relaxed">{t.summary}</p>
@@ -313,11 +313,12 @@ export default function AboutPage() {
         {/* How Earning & Supporter Rules Work */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           <div className="ore-slot p-3.5">
-            <div className="micro-label text-[#F3F4F6]">1. Lifetime Check-Ins Never Reset</div>
+            <div className="micro-label text-[#F3F4F6]">1. Consecutive Streak Resets If Missed</div>
             <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-              Your 7-day streak cycles for bigger daily bonuses, but tier unlocks count your{" "}
-              <strong className="text-[#F3F4F6]">all-time cumulative check-ins</strong>. Missing a
-              day never drops your unlocked Market Tier.
+              To keep the prize pool fair and active, Marketplace tiers require a{" "}
+              <strong className="text-[#F3F4F6]">consecutive daily check-in streak</strong> (0 / 7 /
+              14 / 30 days in a row). Missing a day resets your streak and Tier back to Day 0 — your
+              Emeralds stay safe.
             </p>
           </div>
           <div className="ore-slot p-3.5">
