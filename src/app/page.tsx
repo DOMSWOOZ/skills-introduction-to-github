@@ -344,7 +344,7 @@ export default function HomeDashboardPage() {
           className="ore-panel p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-4"
         >
           <div className="flex items-start justify-between gap-2">
-            <img src="/assets/chest.png" alt="" className="w-8 h-8 pixel-art" />
+            <img src="/assets/marketplace-icon.png" alt="" className="w-8 h-8 pixel-art" />
             <span className="font-mojangles text-xs text-[#6BC349] tabular-nums">
               {items.length} DROPS
             </span>

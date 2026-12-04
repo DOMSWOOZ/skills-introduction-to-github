@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { href: "/map", label: "World Atlas", icon: "/assets/conduit-128.png" },
   { href: "/archive", label: "Archive", icon: "/assets/workbench.png" },
   { href: "/play", label: "Loot Reel", icon: "/assets/casino-kit/loot-emerald.svg" },
-  { href: "/market", label: "Market", icon: "/assets/chest.png" },
+  { href: "/market", label: "Market", icon: "/assets/marketplace-icon.png" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
