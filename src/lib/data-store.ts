@@ -1409,8 +1409,8 @@ export async function createMarketItem(input: {
   const primaryImage = input.imageUrl.trim() || "/assets/chest.png";
   const cleanItem = {
     id,
-    title: input.title.trim().slice(0, 80),
-    description: input.description.trim().slice(0, 400),
+    title: input.title.trim().slice(0, 100),
+    description: input.description.trim().slice(0, 2000),
     itemType: input.itemType,
     tier: normalizeTier(input.tier ?? 1),
     imageUrl: primaryImage,
@@ -1456,8 +1456,8 @@ export async function updateMarketItem(
     const store = readDevStore();
     const item = store.items.find((i) => i.id === id);
     if (!item) return null;
-    if (patch.title !== undefined) item.title = patch.title.trim().slice(0, 80);
-    if (patch.description !== undefined) item.description = patch.description.trim().slice(0, 400);
+    if (patch.title !== undefined) item.title = patch.title.trim().slice(0, 100);
+    if (patch.description !== undefined) item.description = patch.description.trim().slice(0, 2000);
     if (patch.itemType !== undefined) item.itemType = patch.itemType;
     if (patch.tier !== undefined) item.tier = normalizeTier(patch.tier);
     if (patch.imageUrl !== undefined) item.imageUrl = patch.imageUrl.trim() || "/assets/chest.png";
@@ -1488,8 +1488,8 @@ export async function updateMarketItem(
   const [updated] = await db
     .update(marketItems)
     .set({
-      ...(patch.title !== undefined ? { title: patch.title.trim().slice(0, 80) } : {}),
-      ...(patch.description !== undefined ? { description: patch.description.trim().slice(0, 400) } : {}),
+      ...(patch.title !== undefined ? { title: patch.title.trim().slice(0, 100) } : {}),
+      ...(patch.description !== undefined ? { description: patch.description.trim().slice(0, 2000) } : {}),
       ...(patch.itemType !== undefined ? { itemType: patch.itemType } : {}),
       ...(patch.tier !== undefined ? { tier: normalizeTier(patch.tier) } : {}),
       ...(patch.imageUrl !== undefined ? { imageUrl: nextPrimary } : {}),

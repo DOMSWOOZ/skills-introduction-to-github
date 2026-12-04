@@ -512,9 +512,18 @@ export default function MarketplacePage() {
                         className="text-[#6BC349] text-base font-bold shrink-0"
                       />
                     </div>
-                    <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed">
+                    <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed line-clamp-3 whitespace-pre-line">
                       {item.description}
                     </p>
+                    {(item.description.length > 150 || photos.length > 1) && (
+                      <button
+                        type="button"
+                        onClick={() => setLightbox({ item, index: activeIdx })}
+                        className="mt-1.5 font-mono text-[10px] uppercase text-[#6BC349] hover:text-[#E2FD52] transition-colors cursor-pointer"
+                      >
+                        Full specs &amp; {photos.length > 1 ? `${photos.length} photos` : "details"} →
+                      </button>
+                    )}
                     {item.variants.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-1">
                         {item.variants.map((v) => (
@@ -748,20 +757,20 @@ export default function MarketplacePage() {
                 </div>
               )}
 
-              <div className="p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
+              <div className="p-4 flex flex-col gap-2">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] leading-snug">
                     {lightbox.item.title}
                   </h2>
-                  <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">
-                    {lightbox.item.description}
-                  </p>
+                  <EmeraldAmount
+                    amount={lightbox.item.priceEm}
+                    size="md"
+                    className="text-[#6BC349] text-base font-bold shrink-0"
+                  />
                 </div>
-                <EmeraldAmount
-                  amount={lightbox.item.priceEm}
-                  size="md"
-                  className="text-[#6BC349] text-base font-bold shrink-0"
-                />
+                <p className="text-xs text-[#9CA3AF] leading-relaxed whitespace-pre-line max-h-48 overflow-y-auto pr-1">
+                  {lightbox.item.description}
+                </p>
               </div>
             </div>
           </div>

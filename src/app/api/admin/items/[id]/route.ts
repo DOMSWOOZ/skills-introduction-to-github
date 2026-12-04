@@ -4,8 +4,8 @@ import { getCurrentSession } from "@/lib/session";
 import { deleteMarketItem, updateMarketItem } from "@/lib/data-store";
 
 const PatchItemSchema = z.object({
-  title: z.string().min(2).max(80).optional(),
-  description: z.string().max(400).optional(),
+  title: z.string().min(2).max(100).optional(),
+  description: z.string().max(2000).optional(),
   itemType: z.enum(["PHYSICAL", "DIGITAL", "REALM_PERK"]).optional(),
   tier: z.coerce.number().int().min(1).max(4).optional(),
   imageUrl: z.string().max(1000).optional(),

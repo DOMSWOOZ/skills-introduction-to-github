@@ -460,36 +460,38 @@ async function runBootstrap(): Promise<void> {
       .onConflictDoNothing();
   }
 
-  // One-time addition: Mojang Minecraft Complete Handbook Collection Box Set (Tier III, 4-photo gallery)
-  const [handbookAdded] = await db
+  // One-time addition: Tier III Complete Handbook Box Set + Tier IV Numskull Storage Chair
+  const [newDrops] = await db
     .select()
     .from(schema.realmSettings)
-    .where(eq(schema.realmSettings.key, "handbook_boxset_v1"))
+    .where(eq(schema.realmSettings.key, "handbook_and_chair_drops_v1"))
     .limit(1);
 
-  if (!handbookAdded) {
-    const handbookItem = SEED_MARKET_ITEMS.find((i) => i.id === "item-handbook-boxset");
-    if (handbookItem) {
-      await db
-        .insert(schema.marketItems)
-        .values({
-          id: handbookItem.id,
-          title: handbookItem.title,
-          description: handbookItem.description,
-          itemType: handbookItem.itemType,
-          tier: handbookItem.tier,
-          imageUrl: handbookItem.imageUrl,
-          galleryImages: handbookItem.galleryImages,
-          priceEm: handbookItem.priceEm,
-          stock: handbookItem.stock,
-          variants: handbookItem.variants,
-          active: handbookItem.active,
-        })
-        .onConflictDoNothing();
+  if (!newDrops) {
+    for (const targetId of ["item-handbook-box-set", "item-storage-chair"]) {
+      const drop = SEED_MARKET_ITEMS.find((i) => i.id === targetId);
+      if (drop) {
+        await db
+          .insert(schema.marketItems)
+          .values({
+            id: drop.id,
+            title: drop.title,
+            description: drop.description,
+            itemType: drop.itemType,
+            tier: drop.tier,
+            imageUrl: drop.imageUrl,
+            galleryImages: drop.galleryImages,
+            priceEm: drop.priceEm,
+            stock: drop.stock,
+            variants: drop.variants,
+            active: drop.active,
+          })
+          .onConflictDoNothing();
+      }
     }
     await db
       .insert(schema.realmSettings)
-      .values({ key: "handbook_boxset_v1", value: "1" })
+      .values({ key: "handbook_and_chair_drops_v1", value: "1" })
       .onConflictDoNothing();
   }
 }

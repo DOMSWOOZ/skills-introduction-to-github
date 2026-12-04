@@ -60,7 +60,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#E2FD52",
     bg: "#1E2110",
     border: "#E2FD52",
-    summary: "30 check-ins · Tool/weapon magazines & grail chests ($35–$55+)",
+    summary: "30 check-ins · Tool/weapon magazines & collector grails ($35–$60+)",
   },
 ] as const;
 
