@@ -200,6 +200,19 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
     active: true,
   },
   {
+    id: "item-minecraft-magazine",
+    title: "Minecraft Official Magazine + Glitter Gold Axe",
+    description:
+      "Factory-sealed Minecraft Official Magazine (Deep Dark / Warden issue with posters) bundled with the glitter Gold Pixel Axe collectible.",
+    itemType: "PHYSICAL",
+    tier: 2,
+    imageUrl: "/assets/market-minecraft-magazine.jpg",
+    priceEm: 1200,
+    stock: 1,
+    variants: ["Sealed Issue + Gold Axe"],
+    active: true,
+  },
+  {
     id: "item-xbox-gift-card",
     title: "$10 Xbox / Minecoins Digital Code",
     description:

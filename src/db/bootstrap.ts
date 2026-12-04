@@ -305,6 +305,38 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "supporter_v1_migrated", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time addition: Minecraft Official Magazine + Glitter Gold Axe real-world drop
+  const [magAdded] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "magazine_drop_v1_added"))
+    .limit(1);
+
+  if (!magAdded) {
+    const magItem = SEED_MARKET_ITEMS.find((i) => i.id === "item-minecraft-magazine");
+    if (magItem) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: magItem.id,
+          title: magItem.title,
+          description: magItem.description,
+          itemType: magItem.itemType,
+          tier: magItem.tier,
+          imageUrl: magItem.imageUrl,
+          priceEm: magItem.priceEm,
+          stock: magItem.stock,
+          variants: magItem.variants,
+          active: magItem.active,
+        })
+        .onConflictDoNothing();
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "magazine_drop_v1_added", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

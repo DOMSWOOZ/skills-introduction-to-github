@@ -459,7 +459,10 @@ export default function AdminPanelPage() {
                         src={item.imageUrl}
                         alt={item.title}
                         className={
-                          item.imageUrl.startsWith("/assets/") && !item.imageUrl.includes("/archive/")
+                          item.imageUrl.startsWith("/assets/") &&
+                          !item.imageUrl.includes("/archive/") &&
+                          !item.imageUrl.includes("market-") &&
+                          (item.imageUrl.endsWith(".svg") || item.imageUrl.endsWith(".png"))
                             ? "w-8 h-8 object-contain pixel-art"
                             : "w-full h-full object-cover"
                         }

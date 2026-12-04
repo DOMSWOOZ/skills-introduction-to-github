@@ -359,7 +359,10 @@ export default function MarketplacePage() {
             const soldOut = item.stock === 0;
             const canAfford = balance >= item.priceEm;
             const isSprite =
-              item.imageUrl.startsWith("/assets/") && !item.imageUrl.includes("/archive/");
+              item.imageUrl.startsWith("/assets/") &&
+              !item.imageUrl.includes("/archive/") &&
+              !item.imageUrl.includes("market-") &&
+              (item.imageUrl.endsWith(".svg") || item.imageUrl.endsWith(".png"));
 
             return (
               <div
