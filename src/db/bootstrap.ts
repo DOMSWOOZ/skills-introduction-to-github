@@ -337,6 +337,21 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "magazine_drop_v1_added", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time cleanup: remove placeholder SWOOZ apparel drop per Operator request
+  const [swoozRemoved] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "swooz_apparel_cleanup_v1"))
+    .limit(1);
+
+  if (!swoozRemoved) {
+    await pool.query(`DELETE FROM "market_items" WHERE "id" = 'item-swooz-heavy-tee'`);
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "swooz_apparel_cleanup_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

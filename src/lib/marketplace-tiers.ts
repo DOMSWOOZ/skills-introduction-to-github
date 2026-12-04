@@ -40,7 +40,7 @@ export const MARKETPLACE_TIERS: readonly MarketplaceTierDef[] = [
     accent: "#C084FC",
     bg: "#1D1426",
     border: "#C084FC",
-    summary: "14 total check-ins · Apparel, hats & physical merch",
+    summary: "14 total check-ins · Collectibles, LEGO sets & gaming gear",
   },
   {
     tier: 4,

@@ -355,7 +355,7 @@ export default function AdminPanelPage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. SWOOZ Embroidered Beanie"
+                placeholder="e.g. Minecraft Official Magazine Issue"
                 className="ore-input w-full px-3 py-2 text-xs font-mono"
               />
             </div>

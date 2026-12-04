@@ -225,17 +225,4 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
     variants: ["Xbox Gift Card", "Minecoins Pack"],
     active: true,
   },
-  {
-    id: "item-swooz-heavy-tee",
-    title: "CHiBi~ZONE × SWOOZ Heavyweight Tee",
-    description:
-      "Tier III 280 GSM boxy tee — customize price, stock, photos, and sizes anytime in the Operator /admin console.",
-    itemType: "PHYSICAL",
-    tier: 3,
-    imageUrl: "/assets/chest.png",
-    priceEm: 2500,
-    stock: 3,
-    variants: ["S", "M", "L", "XL"],
-    active: true,
-  },
 ];
