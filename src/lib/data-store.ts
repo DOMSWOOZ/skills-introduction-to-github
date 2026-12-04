@@ -541,6 +541,36 @@ export async function completeOnboarding(
   return mapPgProfile(updated);
 }
 
+export async function updateProfileGamertag(
+  userId: string,
+  gamertag: string
+): Promise<RealmProfileDto | null> {
+  const cleanTag = gamertag.trim().slice(0, 24);
+  if (cleanTag.length < 2) {
+    throw new Error("Minecraft Gamertag must be at least 2 characters.");
+  }
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof) return null;
+    prof.gamertag = cleanTag;
+    writeDevStore(store);
+    return prof;
+  }
+
+  const db = await getReadyDb();
+  const [updated] = await db
+    .update(realmProfiles)
+    .set({
+      gamertag: cleanTag,
+      updatedAt: new Date(),
+    })
+    .where(eq(realmProfiles.userId, userId))
+    .returning();
+  return updated ? mapPgProfile(updated) : null;
+}
+
 export async function listAllMembers(): Promise<RealmProfileDto[]> {
   if (isDevFallbackAllowed()) {
     return Object.values(readDevStore().profiles).sort(

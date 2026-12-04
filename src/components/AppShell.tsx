@@ -24,6 +24,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [submitting, setSubmitting] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [editTag, setEditTag] = useState("");
+  const [savingTag, setSavingTag] = useState(false);
 
   const profile = me?.profile || null;
   const isOperator = profile?.role === "OPERATOR";
@@ -56,6 +58,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     await authClient.signOut();
     await refreshMe();
     notify("Signed out.", "emerald");
+  }
+
+  async function handleSaveGamertag(e: React.FormEvent) {
+    e.preventDefault();
+    const nextTag = editTag.trim();
+    if (nextTag.length < 2) {
+      notify("Enter your Minecraft Gamertag (2–24 chars).", "error");
+      return;
+    }
+    setSavingTag(true);
+    try {
+      const res = await fetch("/api/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gamertag: nextTag }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Could not update gamertag.", "error");
+        return;
+      }
+      await refreshMe();
+      notify(`Gamertag updated to ${data.profile.gamertag}!`, "emerald");
+    } finally {
+      setSavingTag(false);
+    }
   }
 
   async function handleCompleteOnboarding(e: React.FormEvent) {
@@ -158,7 +186,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setMenuOpen((o) => !o)}
+                  onClick={() => {
+                    setEditTag(profile.gamertag || "");
+                    setMenuOpen((o) => !o);
+                  }}
                   className="ore-btn px-2.5 py-1.5 text-xs font-mono"
                 >
                   <img
@@ -172,15 +203,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </button>
 
                 {menuOpen && (
-                  <div className="absolute right-0 mt-1.5 w-60 ore-panel p-2 z-50 flex flex-col gap-1.5">
-                    <div className="px-2 py-1.5 border-b border-[#26262E]">
+                  <div className="absolute right-0 mt-1.5 w-64 ore-panel p-2.5 z-50 flex flex-col gap-2">
+                    <div className="px-1.5 py-1 border-b border-[#26262E]">
                       <div className="text-xs font-mono text-[#F3F4F6] truncate">
-                        {profile.gamertag || "Unlinked Gamertag"}
+                        {profile.gamertag || "Set Your Gamertag Below"}
                       </div>
                       <div className="text-[11px] font-mono text-[#9CA3AF] truncate">
                         @{profile.discordUsername} · {profile.role}
                       </div>
                     </div>
+
+                    <form onSubmit={handleSaveGamertag} className="flex flex-col gap-1.5 px-1">
+                      <label className="micro-label text-[9px] text-[#9CA3AF]">
+                        Minecraft Gamertag
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          minLength={2}
+                          maxLength={24}
+                          value={editTag}
+                          onChange={(e) => setEditTag(e.target.value)}
+                          placeholder="e.g. DOMSWOOZ"
+                          className={`ore-input flex-1 min-w-0 px-2 py-1 text-xs font-mono ${
+                            !profile.gamertag ? "border-[#E2FD52]" : ""
+                          }`}
+                        />
+                        <button
+                          type="submit"
+                          disabled={savingTag}
+                          className="ore-btn ore-btn-primary px-2 py-1 text-[10px] font-mono uppercase shrink-0"
+                        >
+                          {savingTag ? "..." : "Save"}
+                        </button>
+                      </div>
+                    </form>
 
                     <div className="sm:hidden flex items-center justify-between px-2 py-1 text-xs">
                       <EmeraldAmount amount={profile.emeraldBalance} size="sm" className="text-[#6BC349]" />

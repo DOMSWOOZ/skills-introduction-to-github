@@ -59,9 +59,10 @@ export default function AdminPanelPage() {
   const [uploadingForId, setUploadingForId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
-  // Per-order tracking draft & per-item price draft
+  // Per-order tracking draft, per-item price draft & per-member gamertag draft
   const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({});
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
+  const [memberTagDrafts, setMemberTagDrafts] = useState<Record<string, string>>({});
 
   const isOperator = me?.profile?.role === "OPERATOR";
 
@@ -110,7 +111,14 @@ export default function AdminPanelPage() {
       setGoalUsd(String(sData.supporterConfig.goalUsd || 50));
       setRequireForMarket(Boolean(sData.supporterConfig.requireForMarket));
     }
-    if (mData.ok && Array.isArray(mData.members)) setMembers(mData.members);
+    if (mData.ok && Array.isArray(mData.members)) {
+      setMembers(mData.members);
+      const mDrafts: Record<string, string> = {};
+      mData.members.forEach((m: RealmProfileDto) => {
+        mDrafts[m.userId] = m.gamertag || "";
+      });
+      setMemberTagDrafts(mDrafts);
+    }
     if (bData.ok && Array.isArray(bData.reports)) {
       setBugs(bData.reports);
       const bDrafts: Record<string, string> = {};
@@ -362,6 +370,27 @@ export default function AdminPanelPage() {
     } finally {
       setRunningAudit(false);
     }
+  }
+
+  async function handleSaveMemberGamertag(member: RealmProfileDto) {
+    const nextTag = (memberTagDrafts[member.userId] || "").trim();
+    if (nextTag.length < 2) {
+      notify("Gamertag must be at least 2 characters.", "error");
+      return;
+    }
+    const res = await fetch("/api/admin/members", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: member.userId, gamertag: nextTag }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Could not save gamertag.", "error");
+      return;
+    }
+    await loadAdminData();
+    await refreshMe();
+    notify(`Updated @${member.discordUsername} gamertag to ${nextTag}.`, "emerald");
   }
 
   async function handleToggleSupporter(member: RealmProfileDto) {
@@ -1018,10 +1047,33 @@ export default function AdminPanelPage() {
                     return (
                       <tr key={m.userId} className="hover:bg-[#18181C]">
                         <td className="px-3.5 py-2.5">
-                          <div className="text-[#F3F4F6] font-semibold">
-                            {m.gamertag || "(Pending)"}
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={memberTagDrafts[m.userId] ?? ""}
+                              onChange={(e) =>
+                                setMemberTagDrafts((prev) => ({
+                                  ...prev,
+                                  [m.userId]: e.target.value,
+                                }))
+                              }
+                              placeholder="Set Gamertag"
+                              maxLength={24}
+                              className={`ore-input w-32 px-2 py-0.5 text-xs font-mono ${
+                                !m.gamertag ? "border-[#E2FD52]" : ""
+                              }`}
+                            />
+                            {(memberTagDrafts[m.userId] ?? "").trim() !== (m.gamertag || "") && (
+                              <button
+                                type="button"
+                                onClick={() => handleSaveMemberGamertag(m)}
+                                className="ore-btn ore-btn-primary px-1.5 py-0.5 text-[10px] font-mono uppercase"
+                              >
+                                Save
+                              </button>
+                            )}
                           </div>
-                          <div className="text-[10px] text-[#9CA3AF]">@{m.discordUsername}</div>
+                          <div className="text-[10px] text-[#9CA3AF] mt-0.5">@{m.discordUsername}</div>
                         </td>
                         <td className="px-3.5 py-2.5">
                           <span

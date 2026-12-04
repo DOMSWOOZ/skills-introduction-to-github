@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
-import { listAllMembers, setMemberSupporterStatus } from "@/lib/data-store";
+import {
+  listAllMembers,
+  setMemberSupporterStatus,
+  updateProfileGamertag,
+} from "@/lib/data-store";
 
 const PatchMemberSchema = z.object({
   userId: z.string().min(2).max(128),
-  supporterStatus: z.enum(["ACTIVE", "COMP", "INACTIVE"]),
+  supporterStatus: z.enum(["ACTIVE", "COMP", "INACTIVE"]).optional(),
   supporterTier: z.string().max(48).optional(),
+  gamertag: z.string().trim().min(2).max(24).optional(),
 });
 
 export async function GET() {
@@ -36,11 +41,17 @@ export async function PATCH(req: Request) {
     if (!parsed.success) {
       return NextResponse.json({ ok: false, error: "Invalid member update." }, { status: 400 });
     }
-    const member = await setMemberSupporterStatus(
-      parsed.data.userId,
-      parsed.data.supporterStatus,
-      parsed.data.supporterTier
-    );
+    let member = null;
+    if (parsed.data.gamertag !== undefined) {
+      member = await updateProfileGamertag(parsed.data.userId, parsed.data.gamertag);
+    }
+    if (parsed.data.supporterStatus !== undefined) {
+      member = await setMemberSupporterStatus(
+        parsed.data.userId,
+        parsed.data.supporterStatus,
+        parsed.data.supporterTier
+      );
+    }
     if (!member) {
       return NextResponse.json({ ok: false, error: "Member not found." }, { status: 404 });
     }
