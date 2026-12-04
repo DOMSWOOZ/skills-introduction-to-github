@@ -812,13 +812,13 @@ export default function AdminPanelPage() {
                 </span>
                 <div className="flex items-center justify-between gap-2">
                   <code className="text-[10px] font-mono text-[#6BC349] truncate">
-                    https://chibi-zone-realm-board.vercel.app/api/webhooks/patreon
+                    https://chibizonerealm.com/api/webhooks/patreon
                   </code>
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard
-                        ?.writeText("https://chibi-zone-realm-board.vercel.app/api/webhooks/patreon")
+                        ?.writeText("https://chibizonerealm.com/api/webhooks/patreon")
                         .catch(() => {});
                       notify("Copied Patreon Webhook URL!", "emerald");
                     }}

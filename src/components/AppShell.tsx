@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       setInviteCode("");
       setGamertag("");
       await refreshMe();
-      notify(`Welcome to CHiBi~ZONE, ${data.profile.gamertag}!`, "emerald");
+      notify(`Welcome to CHiBi ZONE REALM, ${data.profile.gamertag}!`, "emerald");
     } finally {
       setSubmitting(false);
     }
@@ -84,13 +84,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-[#F3F4F6] pb-16 md:pb-0">
       {/* Ultra-Clean Minimal Stepped-Voxel Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-b border-[#26262E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          {/* Refreshed Minimal Stepped-Voxel Logo */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          {/* CHiBi ZONE REALM Stepped-Voxel Logo */}
           <Link href="/" className="flex items-center shrink-0 select-none">
             <img
-              src="/assets/chibi-zone-v2-logo.svg"
-              alt="CHiBi~ZONE"
-              className="h-8 sm:h-9 w-auto object-contain pixel-art"
+              src="/assets/chibizone-realm-logo-nav.svg"
+              alt="CHiBi ZONE REALM"
+              className="h-10 sm:h-12 w-auto object-contain"
             />
           </Link>
 
@@ -287,14 +287,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {needsOnboarding && (
         <div className="fixed inset-0 z-50 bg-[#0A0A0C]/90 flex items-center justify-center p-4">
           <div className="ore-panel max-w-md w-full p-6 border-[#6BC349]">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#26262E]">
-              <img src="/assets/ender-chest.png" alt="" className="w-8 h-8 pixel-art" />
-              <div>
-                <div className="micro-label text-[#6BC349]">REALM MEMBER VERIFICATION</div>
-                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6]">
-                  JOIN CHiBi~ZONE
-                </h2>
-              </div>
+            <div className="flex flex-col items-center text-center pb-4 border-b border-[#26262E]">
+              <img
+                src="/assets/chibizone-realm-logo-showcase.png"
+                alt="CHiBi ZONE REALM"
+                className="h-24 w-auto object-contain border border-[#26262E] mb-3"
+              />
+              <div className="micro-label text-[#6BC349]">REALM MEMBER VERIFICATION</div>
+              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
+                ENTER INVITE CODE
+              </h2>
             </div>
             <p className="text-xs text-[#9CA3AF] mt-4 leading-relaxed">
               Enter the Realm Invite Code and your Minecraft Gamertag to join.

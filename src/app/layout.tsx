@@ -4,12 +4,36 @@ import { RealmProvider } from "@/components/RealmProvider";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "CHiBi~ZONE — Realm Atlas, Archive & Rewards",
+  metadataBase: new URL("https://chibizonerealm.com"),
+  title: "CHiBi ZONE REALM — Atlas, Archive & Rewards",
   description:
-    "CHiBi~ZONE Bedrock Realm companion: World Atlas & Nether coordinates, Realm Archive memories, Daily Check-In Loot Reel, and Real-World Marketplace.",
+    "CHiBi ZONE Bedrock Survival Realm companion: World Atlas & Nether coordinates, Realm Archive memories, Daily Check-In Loot Reel, and Real-World Marketplace.",
   icons: {
     icon: "/assets/favicon.png",
     apple: "/assets/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "CHiBi ZONE REALM",
+    description:
+      "Check in daily, share builds, and redeem Emeralds for real Minecraft prizes.",
+    url: "https://chibizonerealm.com",
+    siteName: "CHiBi ZONE REALM",
+    type: "website",
+    images: [
+      {
+        url: "/assets/og-chibizone-realm.png",
+        width: 1200,
+        height: 630,
+        alt: "CHiBi ZONE REALM",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CHiBi ZONE REALM",
+    description:
+      "Check in daily, share builds, and redeem Emeralds for real Minecraft prizes.",
+    images: ["/assets/og-chibizone-realm.png"],
   },
 };
 

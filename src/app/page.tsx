@@ -67,22 +67,29 @@ export default function HomeDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       {/* Compact Realm Status Header */}
-      <section className="ore-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349]/60 font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">
-              VANILLA SURVIVAL REALM
-            </span>
-            <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
-              SPAWN: 915, 63, -295
-            </span>
+      <section className="ore-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
+          <div className="border border-[#26262E] shrink-0 bg-[#0B0B0D] overflow-hidden flex items-center justify-center">
+            <img
+              src="/assets/chibizone-realm-logo-showcase.png"
+              alt="CHiBi ZONE REALM"
+              className="h-24 sm:h-28 w-auto object-contain block"
+            />
           </div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-2 leading-none">
-            CHiBi~ZONE REALM HUB
-          </h1>
-          <p className="text-xs text-[#9CA3AF] mt-1.5">
-            Check in daily, share builds, and redeem Emeralds for real Minecraft prizes.
-          </p>
+          <div className="min-w-0">
+            <h1 className="sr-only">CHiBi ZONE REALM</h1>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349]/60 font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">
+                VANILLA SURVIVAL REALM
+              </span>
+              <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+                SPAWN: 915, 63, -295
+              </span>
+            </div>
+            <p className="text-xs text-[#9CA3AF] mt-2 max-w-md leading-relaxed">
+              Check in daily, share builds, and redeem Emeralds for real Minecraft prizes.
+            </p>
+          </div>
         </div>
 
         {/* Live Member Metrics Strip (Single Currency: Emeralds + Spin Tokens + Unlocked Market Tier) */}
