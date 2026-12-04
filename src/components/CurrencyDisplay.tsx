@@ -41,25 +41,3 @@ export function EmeraldAmount({
     </span>
   );
 }
-
-export function SpaceCoinAmount({
-  amount,
-  prefix = "",
-  size = "md",
-  className = "",
-}: CurrencyProps) {
-  const n = Number(amount || 0);
-  return (
-    <span className={`inline-flex items-center gap-1 font-mojangles tabular-nums ${className}`}>
-      <span>
-        {prefix}
-        {Math.abs(n).toLocaleString()}
-      </span>
-      <img
-        src="/assets/casino-kit/loot-woolong.svg"
-        alt="Space Coins"
-        className={`inline-block shrink-0 object-contain pixel-art ${SIZE_CLASS[size]}`}
-      />
-    </span>
-  );
-}

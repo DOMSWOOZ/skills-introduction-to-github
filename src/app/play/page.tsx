@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRealm } from "@/components/RealmProvider";
-import { EmeraldAmount, SpaceCoinAmount } from "@/components/CurrencyDisplay";
-import { PAID_SPIN_COST_EM, REEL_SYMBOLS, SLOT_LOOT_TABLE } from "@/lib/slot-engine";
+import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { REEL_SYMBOLS, SLOT_LOOT_TABLE } from "@/lib/slot-engine";
 import type { SpinRecordDto } from "@/lib/data-store";
 
 const SLAT_HEIGHT = 56;
@@ -19,7 +19,7 @@ function makeInitialDrums(): string[][] {
   const restRows = [
     ["uncommon_lapis_gold", "common_emerald_stack", "rare_diamond"],
     ["rare_diamond", "common_emerald_stack", "uncommon_lapis_gold"],
-    ["epic_golden_apple", "common_emerald_stack", "mythic_woolong"],
+    ["epic_golden_apple", "common_emerald_stack", "legendary_nether_star"],
   ];
   return [0, 1, 2].map((d) => {
     const arr: string[] = [];
@@ -33,12 +33,10 @@ function makeInitialDrums(): string[][] {
 export default function LootReelPage() {
   const { me, refreshMe, notify } = useRealm();
   const [recentSpins, setRecentSpins] = useState<SpinRecordDto[]>([]);
-  const [serverSeedHash, setServerSeedHash] = useState("READY");
-  const [clientSeed, setClientSeed] = useState("chibi-lucky");
   const [turbo, setTurbo] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [leverPulled, setLeverPulled] = useState(false);
-  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [claimingCheckIn, setClaimingCheckIn] = useState(false);
 
   const [drums, setDrums] = useState<string[][]>(() => makeInitialDrums());
   const [matchedIndices, setMatchedIndices] = useState<number[]>([]);
@@ -47,12 +45,8 @@ export default function LootReelPage() {
     matchType: "MISS" | "DOUBLE" | "TRIPLE";
     itemTitle: string;
     payoutEm: number;
-    payoutCoins: number;
     accent: string;
     odds: number;
-    proofHash: string;
-    rollValue: number;
-    nonce: number;
   } | null>(null);
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -65,16 +59,15 @@ export default function LootReelPage() {
   const dragStartY = useRef<number | null>(null);
 
   const profile = me?.profile || null;
-  const hasToken = (profile?.spinTokens || 0) >= 1;
-  const canWager = (profile?.emeraldBalance || 0) >= PAID_SPIN_COST_EM;
-  const canSpin = Boolean(profile?.inviteVerified && (hasToken || canWager));
+  const spinTokens = profile?.spinTokens || 0;
+  const hasToken = spinTokens >= 1;
+  const canSpin = Boolean(profile?.inviteVerified && hasToken);
 
   const loadFeed = useCallback(async () => {
     const res = await fetch("/api/slot/spin", { cache: "no-store" });
     const data = await res.json();
-    if (data.ok) {
-      if (data.serverSeedHash) setServerSeedHash(String(data.serverSeedHash).toUpperCase());
-      if (Array.isArray(data.recent)) setRecentSpins(data.recent);
+    if (data.ok && Array.isArray(data.recent)) {
+      setRecentSpins(data.recent);
     }
   }, []);
 
@@ -114,8 +107,8 @@ export default function LootReelPage() {
       notify("Sign in and complete Realm onboarding first.", "error");
       return;
     }
-    if (!canSpin) {
-      notify("Claim your Daily Check-In or earn an Atlas/Archive bonus to get Spin Tokens!", "error");
+    if (!hasToken) {
+      notify("No Daily Spin Tokens left — claim Check-In or post on Atlas/Archive!", "error");
       return;
     }
 
@@ -126,14 +119,7 @@ export default function LootReelPage() {
     setTimeout(() => setLeverPulled(false), 600);
 
     try {
-      const res = await fetch("/api/slot/spin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: hasToken ? "TOKEN" : "WAGER",
-          clientSeed,
-        }),
-      });
+      const res = await fetch("/api/slot/spin", { method: "POST" });
       const data = await res.json();
       if (!res.ok) {
         notify(data.error || "Spin failed.", "error");
@@ -142,11 +128,11 @@ export default function LootReelPage() {
       }
 
       const spin: SpinRecordDto = data.spin;
-      const targetReels: string[] = Array.isArray(spin.reels) && spin.reels.length === 3
-        ? spin.reels
-        : ["common_emerald_stack", "uncommon_lapis_gold", "rare_diamond"];
+      const targetReels: string[] =
+        Array.isArray(spin.reels) && spin.reels.length === 3
+          ? spin.reels
+          : ["common_emerald_stack", "uncommon_lapis_gold", "rare_diamond"];
 
-      // Build fresh reel strips placing server-authoritative symbols at WIN_SLAT_INDEX
       const nextDrums = [0, 1, 2].map((d) => {
         const col: string[] = [];
         for (let i = 0; i < SLATS_PER_DRUM; i++) {
@@ -160,7 +146,6 @@ export default function LootReelPage() {
       });
       setDrums(nextDrums);
 
-      // Reset tracks to slat 1, then animate to WIN_SLAT_INDEX staggered across drums 0 -> 1 -> 2
       const scale = turbo ? 0.45 : 1;
       const durs = [Math.round(1150 * scale), Math.round(1650 * scale), Math.round(2200 * scale)];
 
@@ -190,18 +175,13 @@ export default function LootReelPage() {
           matchType: spin.matchType,
           itemTitle: data.itemTitle || spin.tier,
           payoutEm: spin.payoutEm,
-          payoutCoins: spin.payoutCoins,
           accent: data.accent || "#6BC349",
           odds: Number(data.odds || 0),
-          proofHash: spin.proofHash,
-          rollValue: Number(data.rollValue || 0),
-          nonce: spin.nonce,
         });
-        if (data.serverSeedHash) setServerSeedHash(String(data.serverSeedHash).toUpperCase());
         await refreshMe();
         await loadFeed();
         if (spin.matchType === "MISS") {
-          notify("No match on this spin — pull again or check in tomorrow!", "volt");
+          notify("No match on this spin — earn another token or check in tomorrow!", "volt");
         } else {
           notify(
             `${spin.matchType === "TRIPLE" ? "3-Reel Match" : "2-Reel Match"}: +${spin.payoutEm.toLocaleString()} Emeralds!`,
@@ -214,7 +194,7 @@ export default function LootReelPage() {
       notify("Network error while spinning.", "error");
       setSpinning(false);
     }
-  }, [spinning, profile, canSpin, hasToken, clientSeed, turbo, refreshMe, loadFeed, notify]);
+  }, [spinning, profile, hasToken, turbo, refreshMe, loadFeed, notify, getRestY]);
 
   // [SPACE] shortcut to pull lever
   useEffect(() => {
@@ -230,14 +210,19 @@ export default function LootReelPage() {
   }, [triggerSpin]);
 
   async function handleQuickCheckIn() {
-    const res = await fetch("/api/checkin", { method: "POST" });
-    const data = await res.json();
-    if (!res.ok) {
-      notify(data.error || "Check-in failed.", "error");
-      return;
+    setClaimingCheckIn(true);
+    try {
+      const res = await fetch("/api/checkin", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Check-in failed.", "error");
+        return;
+      }
+      await refreshMe();
+      notify(`Daily Check-In claimed! +${data.spinTokensAwarded} Spin Token ready.`, "emerald");
+    } finally {
+      setClaimingCheckIn(false);
     }
-    await refreshMe();
-    notify(`Daily Check-In claimed! +${data.spinTokensAwarded} Spin Token ready.`, "emerald");
   }
 
   return (
@@ -250,7 +235,7 @@ export default function LootReelPage() {
             REALM LOOT REEL
           </h1>
           <p className="text-xs text-[#9CA3AF] mt-1">
-            Pull the orange lever or press <code className="text-[#E2FD52]">[SPACE]</code>. Uses Daily Spin Tokens first, then optional 100-Emerald re-spins.
+            Pull the orange lever or press <code className="text-[#E2FD52]">[SPACE]</code> using free Daily Spin Tokens. Equal daily spin limit keeps the Marketplace fair for everyone.
           </p>
         </div>
 
@@ -258,10 +243,11 @@ export default function LootReelPage() {
           {!me?.checkedInToday && profile?.inviteVerified && (
             <button
               type="button"
+              disabled={claimingCheckIn}
               onClick={handleQuickCheckIn}
               className="ore-btn ore-btn-primary px-3.5 py-2 font-mc-ten text-xs uppercase"
             >
-              Claim Free Daily Spin
+              {claimingCheckIn ? "Claiming..." : "Claim Free Daily Spin"}
             </button>
           )}
           <button
@@ -274,19 +260,19 @@ export default function LootReelPage() {
             Fast Mode: {turbo ? "ON" : "OFF"}
           </button>
           <Link href="/market" className="ore-btn px-3 py-2 text-xs font-mono uppercase">
-            Spend Emeralds →
+            Marketplace →
           </Link>
         </div>
       </div>
 
-      {/* 12-Column Clean Arcade Layout */}
+      {/* 12-Column Clean Reward Layout (Zero Casino / Crypto Clutter) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left Rail: Prize Tiers + Recent Wins */}
+        {/* Left Rail: Reward Tiers + Recent Realm Wins */}
         <div className="lg:col-span-3 flex flex-col gap-4">
           <div className="ore-panel p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#F3F4F6]">PRIZE TIERS</span>
-              <span className="font-mono text-[10px] text-[#6BC349]">3-REEL HORIZONTAL</span>
+              <span className="micro-label text-[#F3F4F6]">REWARD TIERS</span>
+              <span className="font-mono text-[10px] text-[#6BC349]">TOKEN ONLY</span>
             </div>
             <div className="flex flex-col gap-1.5 font-mono text-[11px] tabular-nums">
               {[...SLOT_LOOT_TABLE].reverse().map((tier) => {
@@ -314,19 +300,13 @@ export default function LootReelPage() {
                             ? `3× ${tier.tier}`
                             : tier.matchType === "DOUBLE"
                             ? "2-MATCH"
-                            : "MISS"}
+                            : "NO MATCH"}
                         </div>
                         <div className="text-[10px] text-[#9CA3AF] flex items-center gap-1">
-                          {tier.spaceCoins > 0 && (
-                            <>
-                              <SpaceCoinAmount amount={tier.spaceCoins} size="sm" />
-                              <span>+</span>
-                            </>
-                          )}
                           {tier.emeralds > 0 ? (
-                            <EmeraldAmount amount={tier.emeralds} size="sm" />
+                            <EmeraldAmount amount={tier.emeralds} prefix="+" size="sm" />
                           ) : (
-                            <span>Paid Re-Spin: 100</span>
+                            <span>Try again next token</span>
                           )}
                         </div>
                       </div>
@@ -342,21 +322,29 @@ export default function LootReelPage() {
 
           <div className="ore-panel p-4 flex-1 flex flex-col gap-2">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#F3F4F6]">RECENT REALM SPINS</span>
+              <span className="micro-label text-[#F3F4F6]">RECENT REALM WINS</span>
               <span className="w-2 h-2 bg-[#6BC349] inline-block" />
             </div>
             <div className="flex flex-col divide-y divide-[#26262E] max-h-56 overflow-y-auto font-mono text-[11px] tabular-nums">
-              {recentSpins.filter((s) => s.matchType !== "MISS").slice(0, 10).map((s) => (
-                <div key={s.id} className="py-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[#9CA3AF] truncate">
-                    <strong className="text-[#F3F4F6]">{s.gamertag}</strong>
-                  </span>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <EmeraldAmount amount={s.payoutEm} prefix="+" size="sm" className="text-[#6BC349]" />
-                    <span className="text-[10px] text-[#9CA3AF]">{s.tier}</span>
+              {recentSpins
+                .filter((s) => s.matchType !== "MISS")
+                .slice(0, 10)
+                .map((s) => (
+                  <div key={s.id} className="py-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[#9CA3AF] truncate">
+                      <strong className="text-[#F3F4F6]">{s.gamertag}</strong>
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <EmeraldAmount
+                        amount={s.payoutEm}
+                        prefix="+"
+                        size="sm"
+                        className="text-[#6BC349]"
+                      />
+                      <span className="text-[10px] text-[#9CA3AF]">{s.tier}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
               {recentSpins.filter((s) => s.matchType !== "MISS").length === 0 && (
                 <div className="py-4 text-center text-[#6B7280] text-[11px]">
                   Pull the lever to record the first Realm win.
@@ -366,9 +354,12 @@ export default function LootReelPage() {
           </div>
         </div>
 
-        {/* Center Stage: Lever-Only 3-Reel Cabinet (Zero SPIN Button, Zero Diagonal X, Zero Right Arrow) */}
+        {/* Center Stage: Lever-Only 3-Reel Cabinet (Zero SPIN Button, Zero Diagonal X, Zero Paid Wager) */}
         <div className="lg:col-span-6 ore-panel p-4 sm:p-6 flex flex-col items-center justify-center gap-4">
-          <div className="relative w-full max-w-[540px] select-none" style={{ aspectRatio: "1099 / 729" }}>
+          <div
+            className="relative w-full max-w-[540px] select-none"
+            style={{ aspectRatio: "1099 / 729" }}
+          >
             <div className="relative h-full" style={{ width: "79.62%" }}>
               {/* 3-Column Voxel Cylinder Viewport */}
               <div
@@ -413,7 +404,7 @@ export default function LootReelPage() {
                   }}
                 />
 
-                {/* Clean Horizontal Center Payline Only (Zero Diagonal X Lines, Zero Right Pointer) */}
+                {/* Clean Horizontal Center Payline Only */}
                 <svg
                   viewBox="0 0 300 200"
                   preserveAspectRatio="none"
@@ -453,18 +444,16 @@ export default function LootReelPage() {
                 <span className="w-1.5 h-1.5 bg-[#6BC349] inline-block" />
               </div>
 
-              {/* Non-Clickable LED Cost / Token Readout in Chin (Replaces SPIN Button) */}
+              {/* Non-Clickable LED Token Readout in Chin (Replaces SPIN Button) */}
               <div
                 id="slotCostReadout"
-                className="pointer-events-none select-none absolute z-30 bg-[#0D0E12] border border-[#26262E] flex items-center justify-center px-1.5 font-mojangles text-[10px] font-bold uppercase text-[#E2FD52] tabular-nums"
+                className="pointer-events-none select-none absolute z-30 bg-[#0D0E12] border border-[#26262E] flex items-center justify-center px-1.5 font-mojangles text-[10px] font-bold uppercase tabular-nums"
                 style={{ left: "65.7%", top: "76.8%", width: "19.1%", height: "11.2%" }}
               >
                 {hasToken ? (
-                  <span>1 TOKEN</span>
-                ) : canWager ? (
-                  <EmeraldAmount amount={PAID_SPIN_COST_EM} size="sm" />
+                  <span className="text-[#E2FD52]">1 TOKEN</span>
                 ) : (
-                  <span className="text-[#DF4601]">NO SPINS</span>
+                  <span className="text-[#9CA3AF]">0 TOKENS</span>
                 )}
               </div>
 
@@ -541,124 +530,143 @@ export default function LootReelPage() {
                       className="text-[#6BC349]"
                     />
                   )}
-                  {lastResult.payoutCoins > 0 && (
-                    <SpaceCoinAmount
-                      amount={lastResult.payoutCoins}
-                      prefix="+"
-                      size="md"
-                      className="text-[#FDE047]"
-                    />
-                  )}
                 </div>
               </>
             ) : (
               <>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6BC349]">
-                  {hasToken
-                    ? `PULL LEVER [SPACE] · ${profile?.spinTokens} SPIN ${
-                        profile?.spinTokens === 1 ? "TOKEN" : "TOKENS"
-                      } READY`
-                    : canWager
-                    ? "PULL LEVER [SPACE] · 100 EMERALD RE-SPIN READY"
-                    : "CLAIM DAILY CHECK-IN OR LOG A PIN TO EARN SPINS"}
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#E2FD52]">
+                  {canSpin
+                    ? `PULL LEVER [SPACE] · ${spinTokens} SPIN ${spinTokens === 1 ? "TOKEN" : "TOKENS"} READY`
+                    : "0 SPIN TOKENS LEFT TODAY"}
                 </div>
                 <div className="font-mc-ten text-base uppercase text-[#F3F4F6] mt-0.5">
-                  GRAB THE ORANGE LEVER OR PRESS SPACE
+                  {canSpin
+                    ? "GRAB THE ORANGE LEVER OR PRESS SPACE"
+                    : "EARN FREE TOKENS FROM CHECK-IN, ATLAS, OR ARCHIVE"}
                 </div>
               </>
             )}
           </div>
         </div>
 
-        {/* Right Rail: Provably Fair + Persistent All-Time Stats */}
+        {/* Right Rail: Daily Spin Sources + Clean Reward Stats */}
         <div className="lg:col-span-3 flex flex-col gap-4">
           <div className="ore-panel p-4 flex flex-col gap-2.5">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#F3F4F6]">FAIR PLAY</span>
-              <span className="px-1.5 py-0.5 bg-[#122013] border border-[#6BC349]/60 font-mono text-[10px] text-[#6BC349]">
-                HMAC-256
+              <span className="micro-label text-[#E2FD52]">EARN FREE SPINS TODAY</span>
+              <span className="font-mojangles text-xs text-[#E2FD52] tabular-nums">
+                {spinTokens} READY
               </span>
             </div>
 
-            <div className="font-mono text-xs tabular-nums flex flex-col gap-2">
-              <div className="flex items-center justify-between border-b border-[#26262E] pb-1.5">
-                <span className="text-[10px] text-[#9CA3AF]">SERVER HASH</span>
-                <strong className="text-[#E2FD52] text-[11px]">{serverSeedHash}</strong>
+            <div className="flex flex-col gap-2 text-xs">
+              <div className="ore-slot p-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-mono text-[11px] font-semibold text-[#F3F4F6]">
+                    Daily Check-In
+                  </div>
+                  <div className="font-mono text-[10px] text-[#9CA3AF] mt-0.5">
+                    +1 to +3 Tokens &amp; Tier Credit
+                  </div>
+                </div>
+                {me?.checkedInToday ? (
+                  <span className="px-2 py-0.5 border border-[#26262E] font-mono text-[10px] text-[#6B7280]">
+                    DONE ✓
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={claimingCheckIn || !profile?.inviteVerified}
+                    onClick={handleQuickCheckIn}
+                    className="ore-btn ore-btn-primary px-2.5 py-1 font-mono text-[10px] uppercase"
+                  >
+                    Claim
+                  </button>
+                )}
               </div>
-              <div>
-                <label className="micro-label text-[10px] block mb-1">LUCKY WORD</label>
-                <input
-                  type="text"
-                  maxLength={48}
-                  value={clientSeed}
-                  onChange={(e) => setClientSeed(e.target.value)}
-                  className="ore-input w-full px-2.5 py-1.5 text-xs font-mono"
+
+              <Link
+                href="/map"
+                className="ore-slot p-2.5 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-2"
+              >
+                <div>
+                  <div className="font-mono text-[11px] font-semibold text-[#F3F4F6]">
+                    Log an Atlas Pin
+                  </div>
+                  <div className="font-mono text-[10px] text-[#9CA3AF] mt-0.5">
+                    +25 Emeralds &amp; +1 Spin
+                  </div>
+                </div>
+                <span
+                  className={`px-2 py-0.5 border font-mono text-[10px] ${
+                    me?.canClaimAtlasBonus
+                      ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
+                      : "border-[#26262E] text-[#6B7280]"
+                  }`}
+                >
+                  {me?.canClaimAtlasBonus ? "READY" : "DONE ✓"}
+                </span>
+              </Link>
+
+              <Link
+                href="/archive"
+                className="ore-slot p-2.5 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-2"
+              >
+                <div>
+                  <div className="font-mono text-[11px] font-semibold text-[#F3F4F6]">
+                    Post an Archive Photo
+                  </div>
+                  <div className="font-mono text-[10px] text-[#9CA3AF] mt-0.5">
+                    +25 Emeralds &amp; +1 Spin
+                  </div>
+                </div>
+                <span
+                  className={`px-2 py-0.5 border font-mono text-[10px] ${
+                    me?.canClaimArchiveBonus
+                      ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
+                      : "border-[#26262E] text-[#6B7280]"
+                  }`}
+                >
+                  {me?.canClaimArchiveBonus ? "READY" : "DONE ✓"}
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="ore-panel p-4 flex-1 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
+              <span className="micro-label text-[#F3F4F6]">YOUR REEL STATS</span>
+              <span className="font-mono text-[10px] text-[#6BC349]">LIFETIME</span>
+            </div>
+
+            <div className="flex flex-col gap-2.5 font-mono text-xs tabular-nums">
+              <div className="flex items-center justify-between">
+                <span className="text-[#9CA3AF]">TOTAL SPINS</span>
+                <span className="text-[#F3F4F6] font-bold">
+                  {(profile?.totalSpins || 0).toLocaleString()}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#9CA3AF]">TOTAL WON</span>
+                <EmeraldAmount
+                  amount={profile?.totalWonEm || 0}
+                  prefix="+"
+                  size="sm"
+                  className="text-[#6BC349]"
                 />
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-[#9CA3AF]">NONCE</span>
-                <strong className="text-[#F3F4F6]">{profile?.nonce || 0}</strong>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setVerifyOpen((v) => !v)}
-              className="ore-btn w-full py-1.5 text-[11px] font-mono uppercase mt-1"
-            >
-              {verifyOpen ? "Hide Last Proof" : "Check Last Spin"}
-            </button>
-
-            {verifyOpen && lastResult && (
-              <div className="ore-slot p-2.5 font-mono text-[10px] text-[#9CA3AF] break-all flex flex-col gap-1">
-                <div>
-                  <span className="text-[#6B7280]">PROOF:</span>{" "}
-                  <span className="text-[#F3F4F6]">{lastResult.proofHash.slice(0, 24).toUpperCase()}</span>
-                </div>
-                <div>
-                  <span className="text-[#6B7280]">ROLL:</span>{" "}
-                  <span className="text-[#E2FD52]">{(lastResult.rollValue * 100).toFixed(2)}%</span>
-                </div>
-                <div>
-                  <span className="text-[#6B7280]">RESULT:</span>{" "}
-                  <span className="text-[#6BC349]">
-                    {lastResult.tier} ({lastResult.matchType})
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Persistent All-Time Stats */}
-          <div className="ore-panel p-4 flex-1 flex flex-col gap-2">
-            <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#F3F4F6]">YOUR ALL-TIME STATS</span>
-              <span className="font-mono text-[10px] text-[#6BC349]">PERSISTENT</span>
-            </div>
-            <div className="flex flex-col font-mono text-xs tabular-nums divide-y divide-[#26262E]">
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-[10px] text-[#9CA3AF]">TOTAL SPINS</span>
-                <strong className="text-[#F3F4F6]">{profile?.totalSpins || 0}</strong>
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-[10px] text-[#9CA3AF]">ALL-TIME NET</span>
-                <EmeraldAmount
-                  amount={profile?.allTimeNetEm || 0}
-                  signed
-                  size="sm"
-                  className={
-                    (profile?.allTimeNetEm || 0) >= 0 ? "text-[#6BC349]" : "text-[#DF4601]"
-                  }
-                />
-              </div>
-              <div className="py-2 flex items-center justify-between">
-                <span className="text-[10px] text-[#9CA3AF]">BEST PAYOUT</span>
+                <span className="text-[#9CA3AF]">BEST ROLL</span>
                 <EmeraldAmount
                   amount={profile?.bestPayoutEm || 0}
                   size="sm"
                   className="text-[#E2FD52]"
                 />
               </div>
+            </div>
+
+            <div className="pt-2 border-t border-[#26262E] text-[11px] font-mono text-[#9CA3AF]">
+              Save Emeralds &amp; build check-ins to unlock higher Marketplace tiers.
             </div>
           </div>
         </div>

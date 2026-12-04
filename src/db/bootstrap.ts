@@ -63,6 +63,7 @@ const SCHEMA_STATEMENTS = [
     "space_coins" integer DEFAULT 0 NOT NULL,
     "spin_tokens" integer DEFAULT 0 NOT NULL,
     "streak_days" integer DEFAULT 0 NOT NULL,
+    "total_check_ins" integer DEFAULT 0 NOT NULL,
     "last_check_in_date" text,
     "last_atlas_bonus_date" text,
     "last_archive_bonus_date" text,
@@ -121,6 +122,7 @@ const SCHEMA_STATEMENTS = [
     "title" text NOT NULL,
     "description" text DEFAULT '' NOT NULL,
     "item_type" text DEFAULT 'PHYSICAL' NOT NULL,
+    "tier" integer DEFAULT 1 NOT NULL,
     "image_url" text DEFAULT '/assets/chest.png' NOT NULL,
     "price_em" integer NOT NULL,
     "stock" integer DEFAULT 1 NOT NULL,
@@ -134,6 +136,7 @@ const SCHEMA_STATEMENTS = [
     "item_id" text NOT NULL,
     "item_title" text NOT NULL,
     "item_type" text DEFAULT 'PHYSICAL' NOT NULL,
+    "tier" integer DEFAULT 1 NOT NULL,
     "user_id" text NOT NULL,
     "gamertag" text NOT NULL,
     "discord_handle" text NOT NULL,
@@ -161,6 +164,11 @@ async function runBootstrap(): Promise<void> {
   for (const stmt of SCHEMA_STATEMENTS) {
     await pool.query(stmt);
   }
+
+  // Safe idempotent column migrations for existing live Neon Postgres databases
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "total_check_ins" integer DEFAULT 0 NOT NULL`);
+  await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
+  await pool.query(`ALTER TABLE "market_orders" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
 
   const db = getDb();
   const [seededFlag] = await db
@@ -220,6 +228,7 @@ async function runBootstrap(): Promise<void> {
           title: item.title,
           description: item.description,
           itemType: item.itemType,
+          tier: item.tier,
           imageUrl: item.imageUrl,
           priceEm: item.priceEm,
           stock: item.stock,
@@ -232,6 +241,43 @@ async function runBootstrap(): Promise<void> {
     await db
       .insert(schema.realmSettings)
       .values({ key: "bootstrap_seeded", value: "1" })
+      .onConflictDoNothing();
+  }
+
+  // One-time upgrade for live databases provisioned before the 4-Tier Marketplace ladder
+  const [tierMigrated] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "tiers_v2_migrated"))
+    .limit(1);
+
+  if (!tierMigrated) {
+    await pool.query(
+      `UPDATE "realm_profiles" SET "total_check_ins" = GREATEST("total_check_ins", "streak_days")`
+    );
+    await pool.query(`UPDATE "market_items" SET "tier" = 2 WHERE "id" = 'item-xbox-gift-card'`);
+    await pool.query(`UPDATE "market_items" SET "tier" = 3 WHERE "id" = 'item-swooz-heavy-tee'`);
+    const tierOneStarter = SEED_MARKET_ITEMS.find((i) => i.id === "item-sticker-pack");
+    if (tierOneStarter) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: tierOneStarter.id,
+          title: tierOneStarter.title,
+          description: tierOneStarter.description,
+          itemType: tierOneStarter.itemType,
+          tier: tierOneStarter.tier,
+          imageUrl: tierOneStarter.imageUrl,
+          priceEm: tierOneStarter.priceEm,
+          stock: tierOneStarter.stock,
+          variants: tierOneStarter.variants,
+          active: tierOneStarter.active,
+        })
+        .onConflictDoNothing();
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "tiers_v2_migrated", value: "1" })
       .onConflictDoNothing();
   }
 }

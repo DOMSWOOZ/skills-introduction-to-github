@@ -73,6 +73,7 @@ export const realmProfiles = pgTable("realm_profiles", {
   spaceCoins: integer("space_coins").notNull().default(0),
   spinTokens: integer("spin_tokens").notNull().default(0),
   streakDays: integer("streak_days").notNull().default(0),
+  totalCheckIns: integer("total_check_ins").notNull().default(0),
   lastCheckInDate: text("last_check_in_date"), // 'YYYY-MM-DD'
   lastAtlasBonusDate: text("last_atlas_bonus_date"), // 'YYYY-MM-DD'
   lastArchiveBonusDate: text("last_archive_bonus_date"), // 'YYYY-MM-DD'
@@ -135,6 +136,7 @@ export const marketItems = pgTable("market_items", {
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
   itemType: text("item_type").notNull().default("PHYSICAL"), // 'PHYSICAL' | 'DIGITAL' | 'REALM_PERK'
+  tier: integer("tier").notNull().default(1), // 1 | 2 | 3 | 4
   imageUrl: text("image_url").notNull().default("/assets/chest.png"),
   priceEm: integer("price_em").notNull(),
   stock: integer("stock").notNull().default(1), // -1 = unlimited
@@ -149,6 +151,7 @@ export const marketOrders = pgTable("market_orders", {
   itemId: text("item_id").notNull(),
   itemTitle: text("item_title").notNull(),
   itemType: text("item_type").notNull().default("PHYSICAL"),
+  tier: integer("tier").notNull().default(1),
   userId: text("user_id").notNull(),
   gamertag: text("gamertag").notNull(),
   discordHandle: text("discord_handle").notNull(),

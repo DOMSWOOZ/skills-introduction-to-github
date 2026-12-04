@@ -11,24 +11,21 @@ export interface SlotPrizeTier {
   min: number;
   max: number;
   emeralds: number;
-  spaceCoins: number;
   accent: string;
   sprite: string;
 }
 
-export const PAID_SPIN_COST_EM = 100;
-
+// Token-only Daily Reward Reel — 20% miss chance, 80% win rate, pure Emeralds (no paid re-spins)
 export const SLOT_LOOT_TABLE: SlotPrizeTier[] = [
   {
     id: "no_match",
     tier: "MISS",
     matchType: "MISS",
     itemTitle: "No Match",
-    odds: 44,
+    odds: 20,
     min: 0.0,
-    max: 0.44,
+    max: 0.2,
     emeralds: 0,
-    spaceCoins: 0,
     accent: "#DF4601",
     sprite: "/assets/casino-kit/loot-emerald.svg",
   },
@@ -37,11 +34,10 @@ export const SLOT_LOOT_TABLE: SlotPrizeTier[] = [
     tier: "DOUBLE",
     matchType: "DOUBLE",
     itemTitle: "2-Reel Pair",
-    odds: 35,
-    min: 0.44,
-    max: 0.79,
-    emeralds: 60,
-    spaceCoins: 0,
+    odds: 45,
+    min: 0.2,
+    max: 0.65,
+    emeralds: 45,
     accent: "#EDEBE4",
     sprite: "/assets/casino-kit/loot-emerald.svg",
   },
@@ -50,11 +46,10 @@ export const SLOT_LOOT_TABLE: SlotPrizeTier[] = [
     tier: "COMMON",
     matchType: "TRIPLE",
     itemTitle: "Emerald Stack",
-    odds: 10.5,
-    min: 0.79,
-    max: 0.895,
-    emeralds: 150,
-    spaceCoins: 0,
+    odds: 18,
+    min: 0.65,
+    max: 0.83,
+    emeralds: 100,
     accent: "#6BC349",
     sprite: "/assets/casino-kit/loot-emerald.svg",
   },
@@ -63,11 +58,10 @@ export const SLOT_LOOT_TABLE: SlotPrizeTier[] = [
     tier: "UNCOMMON",
     matchType: "TRIPLE",
     itemTitle: "Lapis & Gold",
-    odds: 5.0,
-    min: 0.895,
-    max: 0.945,
-    emeralds: 275,
-    spaceCoins: 0,
+    odds: 8,
+    min: 0.83,
+    max: 0.91,
+    emeralds: 175,
     accent: "#38BDF8",
     sprite: "/assets/casino-kit/loot-lapis-gold.svg",
   },
@@ -76,11 +70,10 @@ export const SLOT_LOOT_TABLE: SlotPrizeTier[] = [
     tier: "RARE",
     matchType: "TRIPLE",
     itemTitle: "Diamond Cache",
-    odds: 3.0,
-    min: 0.945,
-    max: 0.975,
-    emeralds: 400,
-    spaceCoins: 0,
+    odds: 5,
+    min: 0.91,
+    max: 0.96,
+    emeralds: 275,
     accent: "#22D3EE",
     sprite: "/assets/casino-kit/loot-diamond.svg",
   },
@@ -88,12 +81,11 @@ export const SLOT_LOOT_TABLE: SlotPrizeTier[] = [
     id: "epic_golden_apple",
     tier: "EPIC",
     matchType: "TRIPLE",
-    itemTitle: "Enchanted Apple",
-    odds: 1.5,
-    min: 0.975,
-    max: 0.99,
-    emeralds: 600,
-    spaceCoins: 0,
+    itemTitle: "Golden Apple",
+    odds: 2.8,
+    min: 0.96,
+    max: 0.988,
+    emeralds: 450,
     accent: "#C084FC",
     sprite: "/assets/casino-kit/loot-golden-apple.svg",
   },
@@ -101,27 +93,13 @@ export const SLOT_LOOT_TABLE: SlotPrizeTier[] = [
     id: "legendary_nether_star",
     tier: "LEGENDARY",
     matchType: "TRIPLE",
-    itemTitle: "Nether Star",
-    odds: 0.7,
-    min: 0.99,
-    max: 0.997,
-    emeralds: 1100,
-    spaceCoins: 0,
+    itemTitle: "Nether Star Jackpot",
+    odds: 1.2,
+    min: 0.988,
+    max: 1.01,
+    emeralds: 850,
     accent: "#E2FD52",
     sprite: "/assets/casino-kit/loot-nether-star.svg",
-  },
-  {
-    id: "mythic_woolong",
-    tier: "MYTHIC",
-    matchType: "TRIPLE",
-    itemTitle: "Space Coin Jackpot",
-    odds: 0.3,
-    min: 0.997,
-    max: 1.01,
-    emeralds: 2000,
-    spaceCoins: 1,
-    accent: "#FDE047",
-    sprite: "/assets/casino-kit/loot-woolong.svg",
   },
 ];
 
@@ -141,17 +119,6 @@ export const DAILY_STREAK_REWARDS = [
 export const ACTIVITY_BONUS_EM = 25;
 export const ACTIVITY_BONUS_TOKENS = 1;
 
-function getServerSeed(): string {
-  return (
-    process.env.CASINO_SERVER_SEED ||
-    crypto.createHash("sha256").update("CHIBI_ZONE_V2_PROVABLY_FAIR_SEED").digest("hex")
-  );
-}
-
-export function getServerSeedHash(): string {
-  return crypto.createHash("sha256").update(getServerSeed()).digest("hex").slice(0, 16);
-}
-
 export function mapRollToPrize(rollValue: number): SlotPrizeTier {
   const clamped = Math.max(0, Math.min(0.999999999, Number(rollValue)));
   for (const entry of SLOT_LOOT_TABLE) {
@@ -162,15 +129,15 @@ export function mapRollToPrize(rollValue: number): SlotPrizeTier {
   return SLOT_LOOT_TABLE[0];
 }
 
-export function deriveThreeReelsFromHash(hmacHex: string, prize: SlotPrizeTier): {
+export function deriveThreeReels(entropyHex: string, prize: SlotPrizeTier): {
   reels: string[];
   matchType: SlotMatchType;
   matchedIndices: number[];
 } {
-  const byteA = parseInt(hmacHex.slice(8, 10), 16) || 0;
-  const byteB = parseInt(hmacHex.slice(10, 12), 16) || 1;
-  const byteC = parseInt(hmacHex.slice(12, 14), 16) || 2;
-  const byteD = parseInt(hmacHex.slice(14, 16), 16) || 3;
+  const byteA = parseInt(entropyHex.slice(8, 10), 16) || 0;
+  const byteB = parseInt(entropyHex.slice(10, 12), 16) || 1;
+  const byteC = parseInt(entropyHex.slice(12, 14), 16) || 2;
+  const byteD = parseInt(entropyHex.slice(14, 16), 16) || 3;
 
   if (prize.matchType === "TRIPLE") {
     return {
@@ -200,20 +167,11 @@ export function deriveThreeReelsFromHash(hmacHex: string, prize: SlotPrizeTier):
   return { reels: [s0, s1, s2], matchType: "MISS", matchedIndices: [] };
 }
 
-export function rollProvablyFairThreeReel(params: {
-  userId: string;
-  clientSeed: string;
-  nonce: number;
-}) {
-  const cleanSeed = String(params.clientSeed || "chibi-lucky").trim().slice(0, 48) || "chibi-lucky";
-  const proofHash = crypto
-    .createHmac("sha256", getServerSeed())
-    .update(`${params.userId}:${cleanSeed}:${params.nonce}`)
-    .digest("hex");
-
-  const rollValue = parseInt(proofHash.slice(0, 8), 16) / 0xffffffff;
+export function rollDailyRewardReel() {
+  const entropyHex = crypto.randomBytes(16).toString("hex");
+  const rollValue = parseInt(entropyHex.slice(0, 8), 16) / 0xffffffff;
   const prize = mapRollToPrize(rollValue);
-  const { reels, matchType, matchedIndices } = deriveThreeReelsFromHash(proofHash, prize);
+  const { reels, matchType, matchedIndices } = deriveThreeReels(entropyHex, prize);
 
   return {
     prize,
@@ -221,10 +179,7 @@ export function rollProvablyFairThreeReel(params: {
     matchType,
     matchedIndices,
     rollValue,
-    proofHash,
-    serverSeedHash: getServerSeedHash(),
-    clientSeed: cleanSeed,
-    nonce: params.nonce,
+    spinTokenId: entropyHex.slice(0, 16),
   };
 }
 

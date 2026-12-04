@@ -1,3 +1,5 @@
+import type { MarketTierNumber } from "./marketplace-tiers";
+
 export interface SeedPin {
   id: string;
   title: string;
@@ -27,6 +29,7 @@ export interface SeedMarketItem {
   title: string;
   description: string;
   itemType: "PHYSICAL" | "DIGITAL" | "REALM_PERK";
+  tier: MarketTierNumber;
   imageUrl: string;
   priceEm: number;
   stock: number;
@@ -184,27 +187,42 @@ export const SEED_ARCHIVE_MEMORIES: SeedMemory[] = [
 
 export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
   {
-    id: "item-swooz-heavy-tee",
-    title: "CHiBi~ZONE × SWOOZ Heavyweight Tee",
+    id: "item-sticker-pack",
+    title: "CHiBi~ZONE Die-Cut Sticker Pack",
     description:
-      "Real-world 280 GSM boxy tee — customize price, stock, photos, and sizes anytime in the Operator /admin console.",
+      "Starter Tier I real-world drop — replace or edit price, tier, stock, and photos anytime in /admin.",
     itemType: "PHYSICAL",
-    imageUrl: "/assets/chest.png",
-    priceEm: 2500,
-    stock: 3,
-    variants: ["S", "M", "L", "XL"],
+    tier: 1,
+    imageUrl: "/assets/casino-kit/loot-emerald.svg",
+    priceEm: 400,
+    stock: 10,
+    variants: ["Matte Pack", "Holo Pack"],
     active: true,
   },
   {
     id: "item-xbox-gift-card",
     title: "$10 Xbox / Minecoins Digital Code",
     description:
-      "Real digital code delivered via Discord DM once your redemption is marked Fulfilled in the Admin queue.",
+      "Tier II real digital code delivered via Discord DM once your redemption is marked Fulfilled in /admin.",
     itemType: "DIGITAL",
+    tier: 2,
     imageUrl: "/assets/casino-kit/loot-diamond.svg",
     priceEm: 1500,
     stock: 5,
     variants: ["Xbox Gift Card", "Minecoins Pack"],
+    active: true,
+  },
+  {
+    id: "item-swooz-heavy-tee",
+    title: "CHiBi~ZONE × SWOOZ Heavyweight Tee",
+    description:
+      "Tier III 280 GSM boxy tee — customize price, stock, photos, and sizes anytime in the Operator /admin console.",
+    itemType: "PHYSICAL",
+    tier: 3,
+    imageUrl: "/assets/chest.png",
+    priceEm: 2500,
+    stock: 3,
+    variants: ["S", "M", "L", "XL"],
     active: true,
   },
 ];

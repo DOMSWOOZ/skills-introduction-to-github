@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { desc, eq, and, gte, sql } from "drizzle-orm";
+import { asc, desc, eq, and, gte, sql } from "drizzle-orm";
 import { hasPostgresConfigured } from "@/db";
 import { getReadyDb } from "@/db/bootstrap";
 import {
@@ -19,13 +19,17 @@ import {
   SEED_MARKET_ITEMS,
 } from "./seed-data";
 import {
+  getMarketplaceTier,
+  normalizeTier,
+  type MarketTierNumber,
+} from "./marketplace-tiers";
+import {
   ACTIVITY_BONUS_EM,
   ACTIVITY_BONUS_TOKENS,
   DAILY_STREAK_REWARDS,
-  PAID_SPIN_COST_EM,
   getUtcDayKey,
   getYesterdayUtcDayKey,
-  rollProvablyFairThreeReel,
+  rollDailyRewardReel,
 } from "./slot-engine";
 
 export type MemberRole = "OPERATOR" | "MEMBER";
@@ -44,16 +48,15 @@ export interface RealmProfileDto {
   role: MemberRole;
   inviteVerified: boolean;
   emeraldBalance: number;
-  spaceCoins: number;
   spinTokens: number;
   streakDays: number;
+  totalCheckIns: number;
   lastCheckInDate: string | null;
   lastAtlasBonusDate: string | null;
   lastArchiveBonusDate: string | null;
   totalSpins: number;
-  allTimeNetEm: number;
+  totalWonEm: number;
   bestPayoutEm: number;
-  nonce: number;
 }
 
 export interface AtlasPinDto {
@@ -88,17 +91,11 @@ export interface SpinRecordDto {
   id: string;
   userId: string;
   gamertag: string;
-  mode: "TOKEN" | "WAGER";
-  wagerCost: number;
   payoutEm: number;
-  payoutCoins: number;
   tier: string;
   matchType: "MISS" | "DOUBLE" | "TRIPLE";
   reels: string[];
   matchedIndices: number[];
-  clientSeed: string;
-  nonce: number;
-  proofHash: string;
   createdAt: string;
 }
 
@@ -107,6 +104,7 @@ export interface MarketItemDto {
   title: string;
   description: string;
   itemType: MarketItemType;
+  tier: MarketTierNumber;
   imageUrl: string;
   priceEm: number;
   stock: number;
@@ -120,6 +118,7 @@ export interface MarketOrderDto {
   itemId: string;
   itemTitle: string;
   itemType: MarketItemType;
+  tier: MarketTierNumber;
   userId: string;
   gamertag: string;
   discordHandle: string;
@@ -182,16 +181,15 @@ function createInitialDevStore(): DevStoreFile {
         role: "OPERATOR",
         inviteVerified: true,
         emeraldBalance: 1650,
-        spaceCoins: 1,
         spinTokens: 2,
         streakDays: 2,
+        totalCheckIns: 14,
         lastCheckInDate: getYesterdayUtcDayKey(),
         lastAtlasBonusDate: null,
         lastArchiveBonusDate: null,
         totalSpins: 0,
-        allTimeNetEm: 0,
+        totalWonEm: 0,
         bestPayoutEm: 0,
-        nonce: 0,
       },
       "dev-member": {
         userId: "dev-member",
@@ -201,17 +199,16 @@ function createInitialDevStore(): DevStoreFile {
         avatarUrl: "/assets/avatar-bruthamand.png",
         role: "MEMBER",
         inviteVerified: true,
-        emeraldBalance: 400,
-        spaceCoins: 0,
+        emeraldBalance: 2000,
         spinTokens: 1,
         streakDays: 1,
+        totalCheckIns: 3,
         lastCheckInDate: null,
         lastAtlasBonusDate: null,
         lastArchiveBonusDate: null,
         totalSpins: 0,
-        allTimeNetEm: 0,
+        totalWonEm: 0,
         bestPayoutEm: 0,
-        nonce: 0,
       },
       "dev-newcomer": {
         userId: "dev-newcomer",
@@ -222,16 +219,15 @@ function createInitialDevStore(): DevStoreFile {
         role: "MEMBER",
         inviteVerified: false,
         emeraldBalance: 0,
-        spaceCoins: 0,
         spinTokens: 0,
         streakDays: 0,
+        totalCheckIns: 0,
         lastCheckInDate: null,
         lastAtlasBonusDate: null,
         lastArchiveBonusDate: null,
         totalSpins: 0,
-        allTimeNetEm: 0,
+        totalWonEm: 0,
         bestPayoutEm: 0,
-        nonce: 0,
       },
     },
     pins: SEED_ATLAS_PINS.map((p) => ({ ...p, createdByUserId: "dev-domswooz", createdAt: nowIso })),
@@ -279,16 +275,15 @@ function mapPgProfile(row: typeof realmProfiles.$inferSelect): RealmProfileDto {
     role: row.role === "OPERATOR" ? "OPERATOR" : "MEMBER",
     inviteVerified: row.inviteVerified,
     emeraldBalance: row.emeraldBalance,
-    spaceCoins: row.spaceCoins,
     spinTokens: row.spinTokens,
     streakDays: row.streakDays,
+    totalCheckIns: row.totalCheckIns,
     lastCheckInDate: row.lastCheckInDate,
     lastAtlasBonusDate: row.lastAtlasBonusDate,
     lastArchiveBonusDate: row.lastArchiveBonusDate,
     totalSpins: row.totalSpins,
-    allTimeNetEm: row.allTimeNetEm,
+    totalWonEm: Math.max(0, row.allTimeNetEm),
     bestPayoutEm: row.bestPayoutEm,
-    nonce: row.nonce,
   };
 }
 
@@ -312,16 +307,15 @@ export async function getOrCreateProfile(input: {
       role: isOperatorDiscordId(input.discordId) ? "OPERATOR" : "MEMBER",
       inviteVerified: false,
       emeraldBalance: 0,
-      spaceCoins: 0,
       spinTokens: 0,
       streakDays: 0,
+      totalCheckIns: 0,
       lastCheckInDate: null,
       lastAtlasBonusDate: null,
       lastArchiveBonusDate: null,
       totalSpins: 0,
-      allTimeNetEm: 0,
+      totalWonEm: 0,
       bestPayoutEm: 0,
-      nonce: 0,
     };
     store.profiles[input.userId] = created;
     writeDevStore(store);
@@ -458,6 +452,7 @@ export async function claimDailyCheckIn(userId: string): Promise<{
     const reward = DAILY_STREAK_REWARDS[nextDay - 1] || DAILY_STREAK_REWARDS[0];
 
     prof.streakDays = nextDay;
+    prof.totalCheckIns += 1;
     prof.lastCheckInDate = today;
     prof.emeraldBalance += reward.emeralds;
     prof.spinTokens += reward.spinTokens;
@@ -490,6 +485,7 @@ export async function claimDailyCheckIn(userId: string): Promise<{
       .update(realmProfiles)
       .set({
         streakDays: nextDay,
+        totalCheckIns: sql`${realmProfiles.totalCheckIns} + 1`,
         lastCheckInDate: today,
         emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${reward.emeralds}`,
         spinTokens: sql`${realmProfiles.spinTokens} + ${reward.spinTokens}`,
@@ -831,7 +827,7 @@ export async function deleteArchiveMemory(
   return true;
 }
 
-// ==================== ATOMIC 3-REEL SLOT MACHINE ====================
+// ==================== TOKEN-ONLY DAILY REWARD REEL ====================
 export async function listRecentSpins(limit = 20): Promise<SpinRecordDto[]> {
   if (isDevFallbackAllowed()) {
     return readDevStore().spins.slice(0, limit);
@@ -846,85 +842,46 @@ export async function listRecentSpins(limit = 20): Promise<SpinRecordDto[]> {
     id: r.id,
     userId: r.userId,
     gamertag: r.gamertag,
-    mode: r.mode === "WAGER" ? "WAGER" : "TOKEN",
-    wagerCost: r.wagerCost,
     payoutEm: r.payoutEm,
-    payoutCoins: r.payoutCoins,
     tier: r.tier,
     matchType: r.matchType as "MISS" | "DOUBLE" | "TRIPLE",
     reels: r.reels,
     matchedIndices: r.matchedIndices,
-    clientSeed: r.clientSeed,
-    nonce: r.nonce,
-    proofHash: r.proofHash,
     createdAt: r.createdAt.toISOString(),
   }));
 }
 
-export async function executeAtomicSlotSpin(
-  userId: string,
-  params: { mode?: "AUTO" | "TOKEN" | "WAGER"; clientSeed?: string }
-): Promise<{
+export async function executeAtomicSlotSpin(userId: string): Promise<{
   spin: SpinRecordDto;
-  serverSeedHash: string;
-  rollValue: number;
   itemTitle: string;
   accent: string;
   odds: number;
   profile: RealmProfileDto;
 }> {
-  const requested = params.mode || "AUTO";
-  const clientSeed = String(params.clientSeed || "chibi-lucky").trim().slice(0, 48) || "chibi-lucky";
-
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof || !prof.inviteVerified) throw new Error("Complete Realm onboarding to spin.");
-
-    let activeMode: "TOKEN" | "WAGER";
-    if (requested === "TOKEN") {
-      if (prof.spinTokens < 1) throw new Error("No Spin Tokens left. Check in daily or earn an Atlas/Archive bonus!");
-      activeMode = "TOKEN";
-    } else if (requested === "WAGER") {
-      if (prof.emeraldBalance < PAID_SPIN_COST_EM) {
-        throw new Error(`Need at least ${PAID_SPIN_COST_EM} Emeralds for a paid re-spin.`);
-      }
-      activeMode = "WAGER";
-    } else {
-      if (prof.spinTokens >= 1) activeMode = "TOKEN";
-      else if (prof.emeraldBalance >= PAID_SPIN_COST_EM) activeMode = "WAGER";
-      else throw new Error("No Spin Tokens or Emeralds available. Claim your Daily Check-In!");
+    if (prof.spinTokens < 1) {
+      throw new Error("No Spin Tokens left. Check in daily or earn an Atlas/Archive bonus!");
     }
 
-    const wagerCost = activeMode === "WAGER" ? PAID_SPIN_COST_EM : 0;
-    const nextNonce = prof.nonce + 1;
-    const roll = rollProvablyFairThreeReel({ userId, clientSeed, nonce: nextNonce });
-
-    if (activeMode === "TOKEN") prof.spinTokens -= 1;
-    if (wagerCost > 0) prof.emeraldBalance -= wagerCost;
-
+    const roll = rollDailyRewardReel();
+    prof.spinTokens -= 1;
     prof.emeraldBalance += roll.prize.emeralds;
-    prof.spaceCoins += roll.prize.spaceCoins;
-    prof.nonce = nextNonce;
     prof.totalSpins += 1;
-    prof.allTimeNetEm += roll.prize.emeralds - wagerCost;
+    prof.totalWonEm += roll.prize.emeralds;
     prof.bestPayoutEm = Math.max(prof.bestPayoutEm, roll.prize.emeralds);
 
     const spin: SpinRecordDto = {
       id: `spin-${crypto.randomBytes(6).toString("hex")}`,
       userId,
       gamertag: prof.gamertag || prof.discordUsername,
-      mode: activeMode,
-      wagerCost,
       payoutEm: roll.prize.emeralds,
-      payoutCoins: roll.prize.spaceCoins,
       tier: roll.prize.tier,
       matchType: roll.matchType,
       reels: roll.reels,
       matchedIndices: roll.matchedIndices,
-      clientSeed: roll.clientSeed,
-      nonce: nextNonce,
-      proofHash: roll.proofHash,
       createdAt: new Date().toISOString(),
     };
     store.spins.unshift(spin);
@@ -933,8 +890,6 @@ export async function executeAtomicSlotSpin(
 
     return {
       spin,
-      serverSeedHash: roll.serverSeedHash,
-      rollValue: roll.rollValue,
       itemTitle: roll.prize.itemTitle,
       accent: roll.prize.accent,
       odds: roll.prize.odds,
@@ -950,51 +905,28 @@ export async function executeAtomicSlotSpin(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Complete Realm onboarding to spin.");
-
-    let activeMode: "TOKEN" | "WAGER";
-    if (requested === "TOKEN") {
-      if (prof.spinTokens < 1) throw new Error("No Spin Tokens left.");
-      activeMode = "TOKEN";
-    } else if (requested === "WAGER") {
-      if (prof.emeraldBalance < PAID_SPIN_COST_EM) {
-        throw new Error(`Need at least ${PAID_SPIN_COST_EM} Emeralds for a paid re-spin.`);
-      }
-      activeMode = "WAGER";
-    } else {
-      if (prof.spinTokens >= 1) activeMode = "TOKEN";
-      else if (prof.emeraldBalance >= PAID_SPIN_COST_EM) activeMode = "WAGER";
-      else throw new Error("No Spin Tokens or Emeralds available. Claim your Daily Check-In!");
+    if (prof.spinTokens < 1) {
+      throw new Error("No Spin Tokens left. Check in daily or earn an Atlas/Archive bonus!");
     }
 
-    const wagerCost = activeMode === "WAGER" ? PAID_SPIN_COST_EM : 0;
+    const roll = rollDailyRewardReel();
     const nextNonce = prof.nonce + 1;
-    const roll = rollProvablyFairThreeReel({ userId, clientSeed, nonce: nextNonce });
-    const netDelta = roll.prize.emeralds - wagerCost;
-
-    const whereClause =
-      activeMode === "TOKEN"
-        ? and(eq(realmProfiles.userId, userId), gte(realmProfiles.spinTokens, 1))
-        : and(eq(realmProfiles.userId, userId), gte(realmProfiles.emeraldBalance, PAID_SPIN_COST_EM));
 
     const [updated] = await tx
       .update(realmProfiles)
       .set({
-        spinTokens:
-          activeMode === "TOKEN"
-            ? sql`${realmProfiles.spinTokens} - 1`
-            : realmProfiles.spinTokens,
-        emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${netDelta}`,
-        spaceCoins: sql`${realmProfiles.spaceCoins} + ${roll.prize.spaceCoins}`,
+        spinTokens: sql`${realmProfiles.spinTokens} - 1`,
+        emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${roll.prize.emeralds}`,
         nonce: nextNonce,
         totalSpins: sql`${realmProfiles.totalSpins} + 1`,
-        allTimeNetEm: sql`${realmProfiles.allTimeNetEm} + ${netDelta}`,
+        allTimeNetEm: sql`${realmProfiles.allTimeNetEm} + ${roll.prize.emeralds}`,
         bestPayoutEm: sql`GREATEST(${realmProfiles.bestPayoutEm}, ${roll.prize.emeralds})`,
         updatedAt: new Date(),
       })
-      .where(whereClause)
+      .where(and(eq(realmProfiles.userId, userId), gte(realmProfiles.spinTokens, 1)))
       .returning();
 
-    if (!updated) throw new Error("Insufficient Spin Tokens or Emeralds.");
+    if (!updated) throw new Error("No Spin Tokens available.");
 
     const spinId = `spin-${crypto.randomBytes(6).toString("hex")}`;
     const [insertedSpin] = await tx
@@ -1003,17 +935,17 @@ export async function executeAtomicSlotSpin(
         id: spinId,
         userId,
         gamertag: updated.gamertag || updated.discordUsername,
-        mode: activeMode,
-        wagerCost,
+        mode: "TOKEN",
+        wagerCost: 0,
         payoutEm: roll.prize.emeralds,
-        payoutCoins: roll.prize.spaceCoins,
+        payoutCoins: 0,
         tier: roll.prize.tier,
         matchType: roll.matchType,
         reels: roll.reels,
         matchedIndices: roll.matchedIndices,
-        clientSeed: roll.clientSeed,
+        clientSeed: "daily-token",
         nonce: nextNonce,
-        proofHash: roll.proofHash,
+        proofHash: roll.spinTokenId,
       })
       .returning();
 
@@ -1022,21 +954,13 @@ export async function executeAtomicSlotSpin(
         id: insertedSpin.id,
         userId: insertedSpin.userId,
         gamertag: insertedSpin.gamertag,
-        mode: activeMode,
-        wagerCost: insertedSpin.wagerCost,
         payoutEm: insertedSpin.payoutEm,
-        payoutCoins: insertedSpin.payoutCoins,
         tier: insertedSpin.tier,
         matchType: insertedSpin.matchType as "MISS" | "DOUBLE" | "TRIPLE",
         reels: insertedSpin.reels,
         matchedIndices: insertedSpin.matchedIndices,
-        clientSeed: insertedSpin.clientSeed,
-        nonce: insertedSpin.nonce,
-        proofHash: insertedSpin.proofHash,
         createdAt: insertedSpin.createdAt.toISOString(),
       },
-      serverSeedHash: roll.serverSeedHash,
-      rollValue: roll.rollValue,
       itemTitle: roll.prize.itemTitle,
       accent: roll.prize.accent,
       odds: roll.prize.odds,
@@ -1045,26 +969,31 @@ export async function executeAtomicSlotSpin(
   });
 }
 
-// ==================== MARKETPLACE ITEMS & ATOMIC ORDERS ====================
+// ==================== 4-TIER MARKETPLACE ITEMS & ATOMIC ORDERS ====================
 export async function listMarketItems(includeInactive = false): Promise<MarketItemDto[]> {
   if (isDevFallbackAllowed()) {
     const items = readDevStore().items;
-    return includeInactive ? items : items.filter((i) => i.active);
+    const list = includeInactive ? items : items.filter((i) => i.active);
+    return [...list].sort((a, b) => a.tier - b.tier || a.priceEm - b.priceEm);
   }
   const db = await getReadyDb();
   const rows = includeInactive
-    ? await db.select().from(marketItems).orderBy(desc(marketItems.createdAt))
+    ? await db
+        .select()
+        .from(marketItems)
+        .orderBy(asc(marketItems.tier), asc(marketItems.priceEm))
     : await db
         .select()
         .from(marketItems)
         .where(eq(marketItems.active, true))
-        .orderBy(desc(marketItems.createdAt));
+        .orderBy(asc(marketItems.tier), asc(marketItems.priceEm));
 
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
     description: r.description,
     itemType: r.itemType as MarketItemType,
+    tier: normalizeTier(r.tier),
     imageUrl: r.imageUrl,
     priceEm: r.priceEm,
     stock: r.stock,
@@ -1078,6 +1007,7 @@ export async function createMarketItem(input: {
   title: string;
   description: string;
   itemType: MarketItemType;
+  tier?: number;
   imageUrl: string;
   priceEm: number;
   stock: number;
@@ -1090,6 +1020,7 @@ export async function createMarketItem(input: {
     title: input.title.trim().slice(0, 80),
     description: input.description.trim().slice(0, 400),
     itemType: input.itemType,
+    tier: normalizeTier(input.tier ?? 1),
     imageUrl: input.imageUrl.trim() || "/assets/chest.png",
     priceEm: Math.max(1, Math.round(input.priceEm)),
     stock: Math.round(input.stock),
@@ -1119,6 +1050,7 @@ export async function updateMarketItem(
     title: string;
     description: string;
     itemType: MarketItemType;
+    tier: number;
     imageUrl: string;
     priceEm: number;
     stock: number;
@@ -1133,6 +1065,7 @@ export async function updateMarketItem(
     if (patch.title !== undefined) item.title = patch.title.trim().slice(0, 80);
     if (patch.description !== undefined) item.description = patch.description.trim().slice(0, 400);
     if (patch.itemType !== undefined) item.itemType = patch.itemType;
+    if (patch.tier !== undefined) item.tier = normalizeTier(patch.tier);
     if (patch.imageUrl !== undefined) item.imageUrl = patch.imageUrl.trim() || "/assets/chest.png";
     if (patch.priceEm !== undefined) item.priceEm = Math.max(1, Math.round(patch.priceEm));
     if (patch.stock !== undefined) item.stock = Math.round(patch.stock);
@@ -1149,6 +1082,7 @@ export async function updateMarketItem(
       ...(patch.title !== undefined ? { title: patch.title.trim().slice(0, 80) } : {}),
       ...(patch.description !== undefined ? { description: patch.description.trim().slice(0, 400) } : {}),
       ...(patch.itemType !== undefined ? { itemType: patch.itemType } : {}),
+      ...(patch.tier !== undefined ? { tier: normalizeTier(patch.tier) } : {}),
       ...(patch.imageUrl !== undefined ? { imageUrl: patch.imageUrl.trim() || "/assets/chest.png" } : {}),
       ...(patch.priceEm !== undefined ? { priceEm: Math.max(1, Math.round(patch.priceEm)) } : {}),
       ...(patch.stock !== undefined ? { stock: Math.round(patch.stock) } : {}),
@@ -1164,6 +1098,7 @@ export async function updateMarketItem(
     title: updated.title,
     description: updated.description,
     itemType: updated.itemType as MarketItemType,
+    tier: normalizeTier(updated.tier),
     imageUrl: updated.imageUrl,
     priceEm: updated.priceEm,
     stock: updated.stock,
@@ -1205,6 +1140,12 @@ export async function redeemMarketItem(
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
     const item = store.items.find((i) => i.id === input.itemId && i.active);
     if (!item) throw new Error("Marketplace item not found or no longer active.");
+    const tierMeta = getMarketplaceTier(item.tier);
+    if (prof.totalCheckIns < tierMeta.minCheckIns) {
+      throw new Error(
+        `Tier ${tierMeta.roman} (${tierMeta.name}) unlocks at ${tierMeta.minCheckIns} total check-ins (you have ${prof.totalCheckIns}).`
+      );
+    }
     if (item.stock === 0) throw new Error("This drop is currently sold out.");
     if (prof.emeraldBalance < item.priceEm) {
       throw new Error(`Need ${item.priceEm - prof.emeraldBalance} more Emeralds to redeem this item.`);
@@ -1219,6 +1160,7 @@ export async function redeemMarketItem(
       itemId: item.id,
       itemTitle: item.title,
       itemType: item.itemType,
+      tier: normalizeTier(item.tier),
       userId,
       gamertag: prof.gamertag || prof.discordUsername,
       discordHandle: input.discordHandle.trim().slice(0, 64) || prof.discordUsername,
@@ -1252,6 +1194,13 @@ export async function redeemMarketItem(
       .limit(1);
     if (!item) throw new Error("Marketplace item not found or inactive.");
 
+    const tierMeta = getMarketplaceTier(item.tier);
+    if (prof.totalCheckIns < tierMeta.minCheckIns) {
+      throw new Error(
+        `Tier ${tierMeta.roman} (${tierMeta.name}) unlocks at ${tierMeta.minCheckIns} total check-ins (you have ${prof.totalCheckIns}).`
+      );
+    }
+
     // Atomic stock decrement (only if stock > 0; -1 means unlimited)
     if (item.stock !== -1) {
       const [stockUpdated] = await tx
@@ -1283,6 +1232,7 @@ export async function redeemMarketItem(
         itemId: item.id,
         itemTitle: item.title,
         itemType: item.itemType,
+        tier: normalizeTier(item.tier),
         userId,
         gamertag: updatedProf.gamertag || updatedProf.discordUsername,
         discordHandle: input.discordHandle.trim().slice(0, 64) || updatedProf.discordUsername,
@@ -1301,6 +1251,7 @@ export async function redeemMarketItem(
         itemId: insertedOrder.itemId,
         itemTitle: insertedOrder.itemTitle,
         itemType: insertedOrder.itemType as MarketItemType,
+        tier: normalizeTier(insertedOrder.tier),
         userId: insertedOrder.userId,
         gamertag: insertedOrder.gamertag,
         discordHandle: insertedOrder.discordHandle,
@@ -1333,6 +1284,7 @@ export async function listOrdersForUser(userId: string): Promise<MarketOrderDto[
     itemId: r.itemId,
     itemTitle: r.itemTitle,
     itemType: r.itemType as MarketItemType,
+    tier: normalizeTier(r.tier),
     userId: r.userId,
     gamertag: r.gamertag,
     discordHandle: r.discordHandle,
@@ -1358,6 +1310,7 @@ export async function listAllOrders(): Promise<MarketOrderDto[]> {
     itemId: r.itemId,
     itemTitle: r.itemTitle,
     itemType: r.itemType as MarketItemType,
+    tier: normalizeTier(r.tier),
     userId: r.userId,
     gamertag: r.gamertag,
     discordHandle: r.discordHandle,
@@ -1445,6 +1398,7 @@ export async function updateOrderStatus(
       itemId: updated.itemId,
       itemTitle: updated.itemTitle,
       itemType: updated.itemType as MarketItemType,
+      tier: normalizeTier(updated.tier),
       userId: updated.userId,
       gamertag: updated.gamertag,
       discordHandle: updated.discordHandle,

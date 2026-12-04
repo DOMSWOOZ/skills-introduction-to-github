@@ -4,6 +4,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { KeyRound, Plus, ShieldAlert, Trash2, Upload } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import {
+  MARKETPLACE_TIERS,
+  getMarketplaceTier,
+  getUnlockedTier,
+  type MarketTierNumber,
+} from "@/lib/marketplace-tiers";
 import type {
   MarketItemDto,
   MarketItemType,
@@ -25,7 +31,8 @@ export default function AdminPanelPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [itemType, setItemType] = useState<MarketItemType>("PHYSICAL");
-  const [priceEm, setPriceEm] = useState("1500");
+  const [tier, setTier] = useState<MarketTierNumber>(1);
+  const [priceEm, setPriceEm] = useState("600");
   const [stock, setStock] = useState("3");
   const [variantsCsv, setVariantsCsv] = useState("S, M, L, XL");
   const [imageUrl, setImageUrl] = useState("/assets/chest.png");
@@ -119,6 +126,7 @@ export default function AdminPanelPage() {
           title,
           description,
           itemType,
+          tier,
           priceEm: Number(priceEm),
           stock: Number(stock),
           variants,
@@ -288,7 +296,21 @@ export default function AdminPanelPage() {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="micro-label block mb-1">Prize Tier *</label>
+                <select
+                  value={tier}
+                  onChange={(e) => setTier(Number(e.target.value) as MarketTierNumber)}
+                  className="ore-input w-full px-2 py-2 text-xs font-mono"
+                >
+                  {MARKETPLACE_TIERS.map((t) => (
+                    <option key={t.tier} value={t.tier}>
+                      Tier {t.roman} · {t.name} ({t.minCheckIns === 0 ? "Day 1" : `${t.minCheckIns}d`})
+                    </option>
+                  ))}
+                </select>
+              </div>
               <div>
                 <label className="micro-label block mb-1">Type</label>
                 <select
@@ -301,6 +323,9 @@ export default function AdminPanelPage() {
                   <option value="REALM_PERK">Realm Perk</option>
                 </select>
               </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="micro-label block mb-1">Emerald Price</label>
                 <input
@@ -357,68 +382,99 @@ export default function AdminPanelPage() {
           </form>
 
           <div className="lg:col-span-7 flex flex-col gap-3">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="ore-panel p-4 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="w-12 h-12 object-cover border border-[#26262E] shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span
-                        className={`px-1.5 py-0.5 font-mono text-[10px] border ${
-                          item.active
-                            ? "border-[#6BC349] text-[#6BC349]"
-                            : "border-[#6B7280] text-[#6B7280]"
-                        }`}
-                      >
-                        {item.active ? "LIVE" : "HIDDEN"}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#9CA3AF]">
-                        {item.itemType.replace("_", " ")} ·{" "}
-                        {item.stock < 0 ? "UNLIMITED" : `${item.stock} IN STOCK`}
-                      </span>
+            {items.map((item) => {
+              const tierDef = getMarketplaceTier(item.tier);
+              return (
+                <div
+                  key={item.id}
+                  className="ore-panel p-4 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className={
+                          item.imageUrl.startsWith("/assets/") && !item.imageUrl.includes("/archive/")
+                            ? "w-8 h-8 object-contain pixel-art"
+                            : "w-full h-full object-cover"
+                        }
+                      />
                     </div>
-                    <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] truncate mt-0.5">
-                      {item.title}
-                    </h3>
-                    <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349] text-xs" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className="px-1.5 py-0.5 font-mono text-[10px] border font-bold"
+                          style={{
+                            borderColor: tierDef.border,
+                            color: tierDef.accent,
+                            backgroundColor: tierDef.bg,
+                          }}
+                        >
+                          TIER {tierDef.roman}
+                        </span>
+                        <span
+                          className={`px-1.5 py-0.5 font-mono text-[10px] border ${
+                            item.active
+                              ? "border-[#6BC349] text-[#6BC349]"
+                              : "border-[#6B7280] text-[#6B7280]"
+                          }`}
+                        >
+                          {item.active ? "LIVE" : "HIDDEN"}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#9CA3AF]">
+                          {item.itemType.replace("_", " ")} ·{" "}
+                          {item.stock < 0 ? "UNLIMITED" : `${item.stock} IN STOCK`}
+                        </span>
+                      </div>
+                      <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] truncate mt-0.5">
+                        {item.title}
+                      </h3>
+                      <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349] text-xs" />
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {item.stock >= 0 && (
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <select
+                      aria-label={`Tier for ${item.title}`}
+                      value={item.tier}
+                      onChange={(e) => handlePatchItem(item.id, { tier: Number(e.target.value) })}
+                      className="ore-input px-2 py-1 text-[11px] font-mono"
+                    >
+                      {MARKETPLACE_TIERS.map((t) => (
+                        <option key={t.tier} value={t.tier}>
+                          T{t.tier} ({t.name})
+                        </option>
+                      ))}
+                    </select>
+                    {item.stock >= 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
+                        className="ore-btn px-2.5 py-1 text-[11px] font-mono"
+                      >
+                        +1 Stock
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
+                      onClick={() => handlePatchItem(item.id, { active: !item.active })}
                       className="ore-btn px-2.5 py-1 text-[11px] font-mono"
                     >
-                      +1 Stock
+                      {item.active ? "Hide" : "Show"}
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handlePatchItem(item.id, { active: !item.active })}
-                    className="ore-btn px-2.5 py-1 text-[11px] font-mono"
-                  >
-                    {item.active ? "Hide" : "Show"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteItem(item.id)}
-                    className="ore-btn px-2 py-1 text-[#DF4601]"
-                    title="Delete item"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteItem(item.id)}
+                      className="ore-btn px-2 py-1 text-[#DF4601]"
+                      title="Delete item"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -541,37 +597,43 @@ export default function AdminPanelPage() {
                   <tr>
                     <th className="px-4 py-2.5">Gamertag</th>
                     <th className="px-4 py-2.5">Discord</th>
-                    <th className="px-4 py-2.5">Role</th>
+                    <th className="px-4 py-2.5">Tier</th>
                     <th className="px-4 py-2.5">Emeralds</th>
                     <th className="px-4 py-2.5">Spins</th>
-                    <th className="px-4 py-2.5">Streak</th>
+                    <th className="px-4 py-2.5">Check-Ins</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#26262E]">
-                  {members.map((m) => (
-                    <tr key={m.userId} className="hover:bg-[#18181C]">
-                      <td className="px-4 py-2.5 text-[#F3F4F6] font-semibold">
-                        {m.gamertag || "(Pending)"}
-                      </td>
-                      <td className="px-4 py-2.5 text-[#9CA3AF]">@{m.discordUsername}</td>
-                      <td className="px-4 py-2.5">
-                        <span
-                          className={`px-1.5 py-0.5 text-[10px] border ${
-                            m.role === "OPERATOR"
-                              ? "border-[#E2FD52] text-[#E2FD52]"
-                              : "border-[#26262E] text-[#9CA3AF]"
-                          }`}
-                        >
-                          {m.role}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-[#6BC349]">
-                        <EmeraldAmount amount={m.emeraldBalance} size="sm" />
-                      </td>
-                      <td className="px-4 py-2.5 text-[#E2FD52]">{m.spinTokens}</td>
-                      <td className="px-4 py-2.5 text-[#9CA3AF]">D{m.streakDays}/7</td>
-                    </tr>
-                  ))}
+                  {members.map((m) => {
+                    const mTier = getUnlockedTier(m.totalCheckIns);
+                    return (
+                      <tr key={m.userId} className="hover:bg-[#18181C]">
+                        <td className="px-4 py-2.5 text-[#F3F4F6] font-semibold">
+                          {m.gamertag || "(Pending)"}
+                        </td>
+                        <td className="px-4 py-2.5 text-[#9CA3AF]">@{m.discordUsername}</td>
+                        <td className="px-4 py-2.5">
+                          <span
+                            className="px-1.5 py-0.5 text-[10px] border font-bold"
+                            style={{
+                              borderColor: mTier.border,
+                              color: mTier.accent,
+                              backgroundColor: mTier.bg,
+                            }}
+                          >
+                            T{mTier.tier} · {mTier.name}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-[#6BC349]">
+                          <EmeraldAmount amount={m.emeraldBalance} size="sm" />
+                        </td>
+                        <td className="px-4 py-2.5 text-[#E2FD52]">{m.spinTokens}</td>
+                        <td className="px-4 py-2.5 text-[#9CA3AF]">
+                          {m.totalCheckIns}d (D{m.streakDays}/7)
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRealm } from "@/components/RealmProvider";
-import { EmeraldAmount, SpaceCoinAmount } from "@/components/CurrencyDisplay";
+import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import { DAILY_STREAK_REWARDS } from "@/lib/slot-engine";
+import { getMarketplaceTier, getUnlockedTier, getNextTierDef } from "@/lib/marketplace-tiers";
 import type { AtlasPinDto, ArchiveMemoryDto, MarketItemDto, SpinRecordDto } from "@/lib/data-store";
 
 export default function HomeDashboardPage() {
@@ -32,7 +33,10 @@ export default function HomeDashboardPage() {
   const profile = me?.profile || null;
   const checkedIn = Boolean(me?.checkedInToday);
   const effectiveStreak = profile?.streakDays || 0;
+  const totalCheckIns = profile?.totalCheckIns || 0;
   const nextDay = checkedIn ? effectiveStreak : (effectiveStreak % 7) + 1;
+  const unlockedTier = getUnlockedTier(totalCheckIns);
+  const nextTier = getNextTierDef(totalCheckIns);
 
   async function handleClaimCheckIn() {
     setClaiming(true);
@@ -72,11 +76,11 @@ export default function HomeDashboardPage() {
             LAKESIDE CITADEL HUB
           </h1>
           <p className="text-sm text-[#9CA3AF] mt-2 max-w-2xl">
-            Check in daily for Loot Reel spins, pin bases &amp; Nether portals on the World Atlas, archive builds, and redeem Emeralds for real-world drops.
+            Check in daily to unlock Marketplace tiers and Loot Reel spins, pin bases &amp; Nether portals on the World Atlas, and archive builds with the crew.
           </p>
         </div>
 
-        {/* Live Member Metrics Strip */}
+        {/* Live Member Metrics Strip (Single Currency: Emeralds + Spin Tokens + Unlocked Market Tier) */}
         <div className="grid grid-cols-3 gap-2 shrink-0">
           <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
             <div className="micro-label text-[10px]">Emeralds</div>
@@ -90,12 +94,21 @@ export default function HomeDashboardPage() {
               {profile?.spinTokens || 0}
             </div>
           </div>
-          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
-            <div className="micro-label text-[10px]">Space Coins</div>
-            <div className="text-lg font-bold text-[#FDE047] mt-0.5">
-              <SpaceCoinAmount amount={profile?.spaceCoins || 0} size="md" />
+          <Link
+            href="/market"
+            className="ore-slot px-3.5 py-2.5 min-w-[100px] hover:border-[#6BC349] transition-colors block"
+          >
+            <div className="micro-label text-[10px]">Market Tier</div>
+            <div
+              className="font-mojangles text-base font-bold tabular-nums mt-0.5"
+              style={{ color: unlockedTier.accent }}
+            >
+              TIER {unlockedTier.roman}
             </div>
-          </div>
+            <div className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+              {nextTier ? `${totalCheckIns}/${nextTier.minCheckIns}d` : `${totalCheckIns}d MAX`}
+            </div>
+          </Link>
         </div>
       </section>
 
@@ -121,7 +134,7 @@ export default function HomeDashboardPage() {
 
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 ore-slot font-mojangles text-xs text-[#9CA3AF] tabular-nums">
-                DAY {effectiveStreak} / 7
+                {totalCheckIns} TOTAL · D{effectiveStreak}/7
               </span>
               {checkedIn ? (
                 <Link
@@ -145,7 +158,8 @@ export default function HomeDashboardPage() {
 
           <div className="flex items-center justify-between gap-3 text-xs text-[#9CA3AF]">
             <span>
-              Check in once per UTC day to build your streak — Day 7 drops{" "}
+              Every check-in counts permanently toward unlocking{" "}
+              <strong className="text-[#F3F4F6]">Marketplace Tiers I–IV</strong> — Day 7 drops{" "}
               <strong className="text-[#E2FD52]">+200 Emeralds &amp; 3 Spin Tokens</strong>.
             </span>
           </div>
@@ -320,7 +334,7 @@ export default function HomeDashboardPage() {
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">LOOT REEL</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Pull the 3-reel lever with daily Spin Tokens or optional 100-Emerald re-spins.
+              Pull the 3-reel lever with free Daily Spin Tokens earned from Check-Ins, Atlas, and Archive.
             </p>
           </div>
         </Link>
@@ -338,7 +352,7 @@ export default function HomeDashboardPage() {
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">MARKETPLACE</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Spend earned Emeralds on real-world items, digital gift codes, and Realm perks.
+              Unlock Tiers I–IV through check-ins and redeem Emeralds for real-world items &amp; codes.
             </p>
           </div>
         </Link>
@@ -349,7 +363,7 @@ export default function HomeDashboardPage() {
         <div className="lg:col-span-7 ore-panel p-5 flex flex-col gap-4">
           <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
             <div>
-              <div className="micro-label">FEATURED DROPS</div>
+              <div className="micro-label">4-TIER PRIZE LADDER</div>
               <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
                 REAL-WORLD MARKETPLACE
               </h2>
@@ -360,40 +374,54 @@ export default function HomeDashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {items.slice(0, 2).map((item) => (
-              <Link
-                key={item.id}
-                href="/market"
-                className="ore-slot p-3.5 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-14 h-14 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      className={
-                        item.imageUrl.startsWith("/assets/") && !item.imageUrl.includes("/archive/")
-                          ? "w-9 h-9 object-contain pixel-art"
-                          : "w-full h-full object-cover"
-                      }
-                    />
+            {items.slice(0, 2).map((item) => {
+              const tierDef = getMarketplaceTier(item.tier);
+              return (
+                <Link
+                  key={item.id}
+                  href="/market"
+                  className="ore-slot p-3.5 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-14 h-14 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className={
+                          item.imageUrl.startsWith("/assets/") && !item.imageUrl.includes("/archive/")
+                            ? "w-9 h-9 object-contain pixel-art"
+                            : "w-full h-full object-cover"
+                        }
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className="px-1.5 py-0.5 border font-mono text-[9px] uppercase"
+                          style={{
+                            borderColor: tierDef.border,
+                            color: tierDef.accent,
+                            backgroundColor: tierDef.bg,
+                          }}
+                        >
+                          TIER {tierDef.roman}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
+                          {item.stock < 0 ? "OPEN" : `${item.stock} LEFT`}
+                        </span>
+                      </div>
+                      <h3 className="font-mc-ten text-sm uppercase text-[#F3F4F6] mt-1 leading-snug">
+                        {item.title}
+                      </h3>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
-                      {item.itemType.replace("_", " ")} ·{" "}
-                      {item.stock < 0 ? "OPEN" : `${item.stock} LEFT`}
-                    </span>
-                    <h3 className="font-mc-ten text-sm uppercase text-[#F3F4F6] mt-0.5 leading-snug">
-                      {item.title}
-                    </h3>
+                  <div className="flex items-center justify-between border-t border-[#26262E] pt-2.5 text-xs">
+                    <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349]" />
+                    <span className="font-mono text-[11px] text-[#9CA3AF]">View →</span>
                   </div>
-                </div>
-                <div className="flex items-center justify-between border-t border-[#26262E] pt-2.5 text-xs">
-                  <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349]" />
-                  <span className="font-mono text-[11px] text-[#9CA3AF]">Redeem →</span>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
@@ -431,21 +459,25 @@ export default function HomeDashboardPage() {
               </Link>
             ))}
 
-            {recentSpins.slice(0, 2).map((s) => (
-              <div
-                key={s.id}
-                className="ore-slot px-3 py-2 flex items-center justify-between text-xs font-mono tabular-nums"
-              >
-                <span className="text-[#9CA3AF] truncate">
-                  <strong className="text-[#F3F4F6]">{s.gamertag}</strong> · {s.tier}
-                </span>
-                {s.payoutEm > 0 ? (
-                  <EmeraldAmount amount={s.payoutEm} prefix="+" size="sm" className="text-[#6BC349]" />
-                ) : (
-                  <span className="text-[#6B7280]">NO MATCH</span>
-                )}
-              </div>
-            ))}
+            {recentSpins
+              .filter((s) => s.payoutEm > 0)
+              .slice(0, 2)
+              .map((s) => (
+                <div
+                  key={s.id}
+                  className="ore-slot px-3 py-2 flex items-center justify-between text-xs font-mono tabular-nums"
+                >
+                  <span className="text-[#9CA3AF] truncate">
+                    <strong className="text-[#F3F4F6]">{s.gamertag}</strong> · {s.tier}
+                  </span>
+                  <EmeraldAmount
+                    amount={s.payoutEm}
+                    prefix="+"
+                    size="sm"
+                    className="text-[#6BC349]"
+                  />
+                </div>
+              ))}
           </div>
         </div>
       </section>

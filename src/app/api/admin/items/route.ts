@@ -7,6 +7,7 @@ const ItemSchema = z.object({
   title: z.string().min(2).max(80),
   description: z.string().max(400).optional().default(""),
   itemType: z.enum(["PHYSICAL", "DIGITAL", "REALM_PERK"]).default("PHYSICAL"),
+  tier: z.coerce.number().int().min(1).max(4).default(1),
   imageUrl: z.string().max(1000).optional().default("/assets/chest.png"),
   priceEm: z.coerce.number().int().min(1).max(1000000),
   stock: z.coerce.number().int().min(-1).max(100000),
