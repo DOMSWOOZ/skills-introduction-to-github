@@ -314,6 +314,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
+      {profile?.accountStatus === "FROZEN" && (
+        <div className="bg-[#22110C] border-b border-[#DF4601] px-4 py-2.5">
+          <div className="max-w-7xl mx-auto text-xs font-mono text-[#F3F4F6] flex flex-wrap items-center justify-between gap-2">
+            <span>
+              <strong className="text-[#DF4601] uppercase">Account Frozen:</strong>{" "}
+              {profile.frozenReason || "Flagged duplicate / alt account under Operator review."}{" "}
+              Check-ins, Loot Reel spins, and Marketplace redemptions are paused.
+            </span>
+            <Link href="/about#support" className="text-[#E2FD52] underline uppercase text-[11px]">
+              Contact Operators →
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Main Content */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">{children}</main>
 
@@ -367,7 +382,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   required
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
-                  placeholder="e.g. CHIBI2026"
+                  placeholder="e.g. CHIBI-7K9M2A or Realm code"
                   className="ore-input w-full px-3 py-2 text-sm font-mono uppercase"
                 />
               </div>

@@ -69,6 +69,11 @@ export const realmProfiles = pgTable("realm_profiles", {
   avatarUrl: text("avatar_url"),
   role: text("role").notNull().default("MEMBER"), // 'OPERATOR' | 'MEMBER'
   inviteVerified: boolean("invite_verified").notNull().default(false),
+  accountStatus: text("account_status").notNull().default("ACTIVE"), // 'ACTIVE' | 'FROZEN'
+  frozenReason: text("frozen_reason").notNull().default(""),
+  lastIpHash: text("last_ip_hash").notNull().default(""),
+  lastDeviceHash: text("last_device_hash").notNull().default(""),
+  inviteCodeUsed: text("invite_code_used").notNull().default(""),
   supporterStatus: text("supporter_status").notNull().default("INACTIVE"), // 'ACTIVE' | 'COMP' | 'INACTIVE'
   supporterTier: text("supporter_tier").notNull().default(""),
   patreonMemberId: text("patreon_member_id"),
@@ -191,4 +196,16 @@ export const bugReports = pgTable("bug_reports", {
   adminNote: text("admin_note").notNull().default(""),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const inviteTokens = pgTable("invite_tokens", {
+  code: text("code").primaryKey(),
+  note: text("note").notNull().default(""),
+  maxUses: integer("max_uses").notNull().default(1),
+  usedCount: integer("used_count").notNull().default(0),
+  createdBy: text("created_by").notNull().default("OPERATOR"),
+  usedByGamertags: jsonb("used_by_gamertags").$type<string[]>().notNull().default([]),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  lastUsedAt: timestamp("last_used_at"),
 });

@@ -14,7 +14,9 @@ import {
   marketOrders,
   realmSettings,
   bugReports,
+  inviteTokens,
 } from "@/db/schema";
+import { getDiscordAccountAgeDays } from "./anti-alt";
 import {
   SEED_ATLAS_PINS,
   SEED_ARCHIVE_MEMORIES,
@@ -36,6 +38,7 @@ import {
 } from "./slot-engine";
 
 export type MemberRole = "OPERATOR" | "MEMBER";
+export type AccountStatus = "ACTIVE" | "FROZEN";
 export type SupporterStatus = "ACTIVE" | "COMP" | "INACTIVE";
 export type PinCategory = "BASE" | "FARM" | "PORTAL" | "HUB" | "POI";
 export type PinDimension = "OVERWORLD" | "NETHER" | "END";
@@ -52,9 +55,29 @@ export interface SupporterConfigDto {
   tierPriceUsd: number;
   goalUsd: number;
   requireForMarket: boolean;
+  requireSingleUseInvite: boolean;
   activePaidCount: number;
   activeTotalCount: number;
   fundedUsd: number;
+}
+
+export interface InviteTokenDto {
+  code: string;
+  note: string;
+  maxUses: number;
+  usedCount: number;
+  createdBy: string;
+  usedByGamertags: string[];
+  active: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface MemberSecuritySummary {
+  sameDeviceWith: string[];
+  sameNetworkWith: string[];
+  discordAccountAgeDays: number | null;
+  riskLevel: "NONE" | "NETWORK" | "ALT_LIKELY";
 }
 
 export interface BugReportDto {
@@ -82,6 +105,12 @@ export interface RealmProfileDto {
   avatarUrl: string | null;
   role: MemberRole;
   inviteVerified: boolean;
+  accountStatus: AccountStatus;
+  frozenReason: string;
+  lastIpHash?: string;
+  lastDeviceHash?: string;
+  inviteCodeUsed?: string;
+  security?: MemberSecuritySummary;
   supporterStatus: SupporterStatus;
   supporterTier: string;
   isSupporter: boolean;
@@ -178,6 +207,7 @@ interface DevStoreFile {
   tierPriceUsd: number;
   goalUsd: number;
   requireForMarket: boolean;
+  requireSingleUseInvite?: boolean;
   pendingPatreon: Record<string, string>;
   profiles: Record<string, RealmProfileDto>;
   pins: AtlasPinDto[];
@@ -186,6 +216,7 @@ interface DevStoreFile {
   items: MarketItemDto[];
   orders: MarketOrderDto[];
   bugReports?: BugReportDto[];
+  inviteTokens?: InviteTokenDto[];
   lastOverseerAudit?: string;
 }
 
@@ -223,6 +254,7 @@ function createInitialDevStore(): DevStoreFile {
     tierPriceUsd: Math.max(1, Number(process.env.PATREON_TIER_PRICE_USD || 5) || 5),
     goalUsd: Math.max(5, Number(process.env.PATREON_GOAL_USD || 50) || 50),
     requireForMarket: true,
+    requireSingleUseInvite: false,
     pendingPatreon: {},
     profiles: {
       "dev-domswooz": {
@@ -233,6 +265,8 @@ function createInitialDevStore(): DevStoreFile {
         avatarUrl: "/assets/avatar-domswooz.png",
         role: "OPERATOR",
         inviteVerified: true,
+        accountStatus: "ACTIVE",
+        frozenReason: "",
         supporterStatus: "COMP",
         supporterTier: "Operator",
         isSupporter: true,
@@ -255,6 +289,8 @@ function createInitialDevStore(): DevStoreFile {
         avatarUrl: "/assets/avatar-bruthamand.png",
         role: "MEMBER",
         inviteVerified: true,
+        accountStatus: "ACTIVE",
+        frozenReason: "",
         supporterStatus: "INACTIVE",
         supporterTier: "",
         isSupporter: false,
@@ -277,6 +313,8 @@ function createInitialDevStore(): DevStoreFile {
         avatarUrl: "/assets/creeper-128.png",
         role: "MEMBER",
         inviteVerified: false,
+        accountStatus: "ACTIVE",
+        frozenReason: "",
         supporterStatus: "INACTIVE",
         supporterTier: "",
         isSupporter: false,
@@ -302,6 +340,7 @@ function createInitialDevStore(): DevStoreFile {
     items: SEED_MARKET_ITEMS.map((it) => ({ ...it, createdAt: nowIso })),
     orders: [],
     bugReports: [],
+    inviteTokens: [],
   };
 }
 
@@ -343,6 +382,11 @@ function mapPgProfile(row: typeof realmProfiles.$inferSelect): RealmProfileDto {
     avatarUrl: row.avatarUrl,
     role: row.role === "OPERATOR" ? "OPERATOR" : "MEMBER",
     inviteVerified: row.inviteVerified,
+    accountStatus: row.accountStatus === "FROZEN" ? "FROZEN" : "ACTIVE",
+    frozenReason: row.frozenReason || "",
+    lastIpHash: row.lastIpHash || "",
+    lastDeviceHash: row.lastDeviceHash || "",
+    inviteCodeUsed: row.inviteCodeUsed || "",
     supporterStatus,
     supporterTier: row.supporterTier || (supporterStatus === "COMP" ? "Operator" : supporterStatus === "ACTIVE" ? "Realm Supporter" : ""),
     isSupporter: supporterStatus === "ACTIVE" || supporterStatus === "COMP",
@@ -374,6 +418,8 @@ export async function getOrCreateProfile(input: {
       const s = normalizeSupporterStatus(existing.supporterStatus);
       existing.supporterStatus = s;
       existing.isSupporter = s === "ACTIVE" || s === "COMP";
+      existing.accountStatus = existing.accountStatus === "FROZEN" ? "FROZEN" : "ACTIVE";
+      existing.frozenReason = existing.frozenReason || "";
       return {
         ...existing,
         streakDays: getEffectiveStreakDays(existing.streakDays, existing.lastCheckInDate),
@@ -391,6 +437,8 @@ export async function getOrCreateProfile(input: {
       avatarUrl: input.avatarUrl || "/assets/creeper-128.png",
       role: isOp ? "OPERATOR" : "MEMBER",
       inviteVerified: false,
+      accountStatus: "ACTIVE",
+      frozenReason: "",
       supporterStatus,
       supporterTier: isOp ? "Operator" : pendingTier || "",
       isSupporter: supporterStatus === "ACTIVE" || supporterStatus === "COMP",
@@ -508,41 +556,150 @@ export async function setInviteCode(newCode: string): Promise<string> {
   return clean;
 }
 
+const FROZEN_ERROR =
+  "This account is frozen by a Realm Operator (alt/duplicate review). Contact DOMSWOOZ in Discord if you believe this is a mistake.";
+
+function assertNotFrozen(status?: string | null): void {
+  if (status === "FROZEN") {
+    throw new Error(FROZEN_ERROR);
+  }
+}
+
 export async function completeOnboarding(
   userId: string,
-  params: { inviteCode: string; gamertag: string }
+  params: { inviteCode: string; gamertag: string; ipHash?: string; deviceHash?: string }
 ): Promise<RealmProfileDto> {
   const cleanTag = params.gamertag.trim().slice(0, 24);
   if (cleanTag.length < 2) throw new Error("Enter your Minecraft Gamertag (at least 2 characters).");
 
-  const expectedCode = await getInviteCode();
   const submitted = params.inviteCode.trim().toUpperCase();
-  if (submitted !== expectedCode) {
-    throw new Error("Invalid Realm Invite Code. Ask DOMSWOOZ or ChibiZANIMUS for the current code.");
-  }
+  if (!submitted) throw new Error("Enter your Realm Invite Code.");
+
+  const supporterCfg = await getSupporterConfig();
+  const expectedMasterCode = await getInviteCode();
 
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof) throw new Error("Profile not found.");
+    assertNotFrozen(prof.accountStatus);
+
+    // Unique Gamertag check
+    const dup = Object.values(store.profiles).find(
+      (p) => p.userId !== userId && p.gamertag.trim().toLowerCase() === cleanTag.toLowerCase()
+    );
+    if (dup) {
+      throw new Error("That Minecraft Gamertag is already linked to another Realm account.");
+    }
+
+    const tokens = store.inviteTokens || [];
+    const matchedToken = tokens.find((t) => t.code === submitted);
+    if (matchedToken) {
+      if (!matchedToken.active || matchedToken.usedCount >= matchedToken.maxUses) {
+        throw new Error("That single-use invite code has already been used or revoked.");
+      }
+      matchedToken.usedCount += 1;
+      matchedToken.usedByGamertags = [...(matchedToken.usedByGamertags || []), cleanTag];
+      matchedToken.lastUsedAt = new Date().toISOString();
+      if (matchedToken.usedCount >= matchedToken.maxUses) matchedToken.active = false;
+      store.inviteTokens = tokens;
+    } else if (supporterCfg.requireSingleUseInvite) {
+      throw new Error(
+        "Single-use invite codes are required. Ask DOMSWOOZ or ChibiZANIMUS for a personal 1-time invite code."
+      );
+    } else if (submitted !== expectedMasterCode) {
+      throw new Error("Invalid Realm Invite Code. Ask DOMSWOOZ or ChibiZANIMUS for the current code.");
+    }
+
     prof.gamertag = cleanTag;
     prof.inviteVerified = true;
+    prof.inviteCodeUsed = submitted;
+    if (params.ipHash) prof.lastIpHash = params.ipHash;
+    if (params.deviceHash) prof.lastDeviceHash = params.deviceHash;
     writeDevStore(store);
     return prof;
   }
 
   const db = await getReadyDb();
-  const [updated] = await db
-    .update(realmProfiles)
-    .set({
-      gamertag: cleanTag,
-      inviteVerified: true,
-      updatedAt: new Date(),
-    })
-    .where(eq(realmProfiles.userId, userId))
-    .returning();
-  if (!updated) throw new Error("Profile not found.");
-  return mapPgProfile(updated);
+  return db.transaction(async (tx) => {
+    const [existingSelf] = await tx
+      .select()
+      .from(realmProfiles)
+      .where(eq(realmProfiles.userId, userId))
+      .limit(1);
+    if (!existingSelf) throw new Error("Profile not found.");
+    assertNotFrozen(existingSelf.accountStatus);
+
+    // Enforce unique Gamertag across accounts (case-insensitive)
+    const [dup] = await tx
+      .select({ userId: realmProfiles.userId })
+      .from(realmProfiles)
+      .where(
+        and(
+          sql`LOWER(${realmProfiles.gamertag}) = ${cleanTag.toLowerCase()}`,
+          sql`${realmProfiles.userId} <> ${userId}`
+        )
+      )
+      .limit(1);
+    if (dup) {
+      throw new Error("That Minecraft Gamertag is already linked to another Realm account.");
+    }
+
+    // Check single-use / limited-use invite_tokens first
+    const [tok] = await tx
+      .select()
+      .from(inviteTokens)
+      .where(eq(inviteTokens.code, submitted))
+      .limit(1);
+
+    if (tok) {
+      if (!tok.active || tok.usedCount >= tok.maxUses) {
+        throw new Error("That single-use invite code has already been used or revoked.");
+      }
+      const nextCount = tok.usedCount + 1;
+      const nextUsedBy = [...(Array.isArray(tok.usedByGamertags) ? tok.usedByGamertags : []), cleanTag];
+      const [claimed] = await tx
+        .update(inviteTokens)
+        .set({
+          usedCount: nextCount,
+          usedByGamertags: nextUsedBy,
+          active: nextCount < tok.maxUses,
+          lastUsedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(inviteTokens.code, submitted),
+            eq(inviteTokens.active, true),
+            sql`${inviteTokens.usedCount} < ${inviteTokens.maxUses}`
+          )
+        )
+        .returning();
+      if (!claimed) {
+        throw new Error("That single-use invite code was just claimed by someone else.");
+      }
+    } else if (supporterCfg.requireSingleUseInvite) {
+      throw new Error(
+        "Single-use invite codes are required. Ask DOMSWOOZ or ChibiZANIMUS for a personal 1-time invite code."
+      );
+    } else if (submitted !== expectedMasterCode) {
+      throw new Error("Invalid Realm Invite Code. Ask DOMSWOOZ or ChibiZANIMUS for the current code.");
+    }
+
+    const [updated] = await tx
+      .update(realmProfiles)
+      .set({
+        gamertag: cleanTag,
+        inviteVerified: true,
+        inviteCodeUsed: submitted,
+        ...(params.ipHash ? { lastIpHash: params.ipHash } : {}),
+        ...(params.deviceHash ? { lastDeviceHash: params.deviceHash } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(realmProfiles.userId, userId))
+      .returning();
+    if (!updated) throw new Error("Profile not found.");
+    return mapPgProfile(updated);
+  });
 }
 
 export async function updateProfileGamertag(
@@ -558,12 +715,32 @@ export async function updateProfileGamertag(
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof) return null;
+    const dup = Object.values(store.profiles).find(
+      (p) => p.userId !== userId && p.gamertag.trim().toLowerCase() === cleanTag.toLowerCase()
+    );
+    if (dup) {
+      throw new Error("That Minecraft Gamertag is already linked to another Realm account.");
+    }
     prof.gamertag = cleanTag;
     writeDevStore(store);
     return prof;
   }
 
   const db = await getReadyDb();
+  const [dup] = await db
+    .select({ userId: realmProfiles.userId })
+    .from(realmProfiles)
+    .where(
+      and(
+        sql`LOWER(${realmProfiles.gamertag}) = ${cleanTag.toLowerCase()}`,
+        sql`${realmProfiles.userId} <> ${userId}`
+      )
+    )
+    .limit(1);
+  if (dup) {
+    throw new Error("That Minecraft Gamertag is already linked to another Realm account.");
+  }
+
   const [updated] = await db
     .update(realmProfiles)
     .set({
@@ -575,18 +752,251 @@ export async function updateProfileGamertag(
   return updated ? mapPgProfile(updated) : null;
 }
 
+export async function recordMemberSecuritySignals(
+  userId: string,
+  signals: { ipHash?: string; deviceHash?: string }
+): Promise<void> {
+  const ipHash = signals.ipHash?.trim() || "";
+  const deviceHash = signals.deviceHash?.trim() || "";
+  if (!ipHash && !deviceHash) return;
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof) return;
+    let changed = false;
+    if (ipHash && prof.lastIpHash !== ipHash) {
+      prof.lastIpHash = ipHash;
+      changed = true;
+    }
+    if (deviceHash && prof.lastDeviceHash !== deviceHash) {
+      prof.lastDeviceHash = deviceHash;
+      changed = true;
+    }
+    if (changed) writeDevStore(store);
+    return;
+  }
+
+  const db = await getReadyDb();
+  await db
+    .update(realmProfiles)
+    .set({
+      ...(ipHash ? { lastIpHash: ipHash } : {}),
+      ...(deviceHash ? { lastDeviceHash: deviceHash } : {}),
+    })
+    .where(eq(realmProfiles.userId, userId));
+}
+
+export async function setMemberAccountStatus(
+  userId: string,
+  accountStatus: AccountStatus,
+  frozenReason = ""
+): Promise<RealmProfileDto | null> {
+  const cleanReason =
+    accountStatus === "FROZEN"
+      ? (frozenReason || "Flagged duplicate / alt account").trim().slice(0, 160)
+      : "";
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof) return null;
+    if (prof.role === "OPERATOR" && accountStatus === "FROZEN") {
+      throw new Error("Cannot freeze an Operator account.");
+    }
+    prof.accountStatus = accountStatus;
+    prof.frozenReason = cleanReason;
+    writeDevStore(store);
+    return prof;
+  }
+
+  const db = await getReadyDb();
+  const [existing] = await db
+    .select({ role: realmProfiles.role })
+    .from(realmProfiles)
+    .where(eq(realmProfiles.userId, userId))
+    .limit(1);
+  if (!existing) return null;
+  if (existing.role === "OPERATOR" && accountStatus === "FROZEN") {
+    throw new Error("Cannot freeze an Operator account.");
+  }
+
+  const [updated] = await db
+    .update(realmProfiles)
+    .set({
+      accountStatus,
+      frozenReason: cleanReason,
+      updatedAt: new Date(),
+    })
+    .where(eq(realmProfiles.userId, userId))
+    .returning();
+  return updated ? mapPgProfile(updated) : null;
+}
+
+function attachMemberSecuritySummaries(members: RealmProfileDto[]): RealmProfileDto[] {
+  const byDevice = new Map<string, RealmProfileDto[]>();
+  const byIp = new Map<string, RealmProfileDto[]>();
+
+  for (const m of members) {
+    if (m.lastDeviceHash) {
+      const list = byDevice.get(m.lastDeviceHash) || [];
+      list.push(m);
+      byDevice.set(m.lastDeviceHash, list);
+    }
+    if (m.lastIpHash) {
+      const list = byIp.get(m.lastIpHash) || [];
+      list.push(m);
+      byIp.set(m.lastIpHash, list);
+    }
+  }
+
+  return members.map((m) => {
+    const labelOf = (other: RealmProfileDto) =>
+      other.gamertag || `@${other.discordUsername || other.userId}`;
+    const sameDeviceWith = m.lastDeviceHash
+      ? (byDevice.get(m.lastDeviceHash) || [])
+          .filter((o) => o.userId !== m.userId)
+          .map(labelOf)
+      : [];
+    const sameNetworkWith = m.lastIpHash
+      ? (byIp.get(m.lastIpHash) || [])
+          .filter((o) => o.userId !== m.userId)
+          .map(labelOf)
+      : [];
+    const discordAccountAgeDays = getDiscordAccountAgeDays(m.discordId);
+    const isFreshDiscord = discordAccountAgeDays !== null && discordAccountAgeDays < 30;
+    const riskLevel: MemberSecuritySummary["riskLevel"] =
+      sameDeviceWith.length > 0 || (sameNetworkWith.length > 0 && isFreshDiscord)
+        ? "ALT_LIKELY"
+        : sameNetworkWith.length > 0
+        ? "NETWORK"
+        : "NONE";
+
+    return {
+      ...m,
+      security: {
+        sameDeviceWith,
+        sameNetworkWith,
+        discordAccountAgeDays,
+        riskLevel,
+      },
+    };
+  });
+}
+
 export async function listAllMembers(): Promise<RealmProfileDto[]> {
   if (isDevFallbackAllowed()) {
-    return Object.values(readDevStore().profiles).sort(
-      (a, b) => b.emeraldBalance - a.emeraldBalance
-    );
+    const list = Object.values(readDevStore().profiles)
+      .map((p) => ({
+        ...p,
+        accountStatus: (p.accountStatus === "FROZEN" ? "FROZEN" : "ACTIVE") as AccountStatus,
+        frozenReason: p.frozenReason || "",
+        streakDays: getEffectiveStreakDays(p.streakDays, p.lastCheckInDate),
+      }))
+      .sort((a, b) => b.emeraldBalance - a.emeraldBalance);
+    return attachMemberSecuritySummaries(list);
   }
   const db = await getReadyDb();
   const rows = await db
     .select()
     .from(realmProfiles)
     .orderBy(desc(realmProfiles.emeraldBalance));
-  return rows.map(mapPgProfile);
+  return attachMemberSecuritySummaries(rows.map(mapPgProfile));
+}
+
+// ==================== SINGLE-USE INVITE TOKENS ====================
+function mapInviteRow(row: typeof inviteTokens.$inferSelect): InviteTokenDto {
+  return {
+    code: row.code,
+    note: row.note,
+    maxUses: row.maxUses,
+    usedCount: row.usedCount,
+    createdBy: row.createdBy,
+    usedByGamertags: Array.isArray(row.usedByGamertags) ? row.usedByGamertags : [],
+    active: row.active,
+    createdAt: row.createdAt.toISOString(),
+    lastUsedAt: row.lastUsedAt ? row.lastUsedAt.toISOString() : null,
+  };
+}
+
+export async function listInviteTokens(): Promise<InviteTokenDto[]> {
+  if (isDevFallbackAllowed()) {
+    return [...(readDevStore().inviteTokens || [])].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt)
+    );
+  }
+  const db = await getReadyDb();
+  const rows = await db.select().from(inviteTokens).orderBy(desc(inviteTokens.createdAt));
+  return rows.map(mapInviteRow);
+}
+
+export async function createInviteToken(input: {
+  note?: string;
+  maxUses?: number;
+  createdBy?: string;
+}): Promise<InviteTokenDto> {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.randomBytes(6);
+  let suffix = "";
+  for (let i = 0; i < 6; i++) suffix += chars[bytes[i] % chars.length];
+  const code = `CHIBI-${suffix}`;
+  const maxUses = Math.max(1, Math.min(25, Math.round(Number(input.maxUses) || 1)));
+  const note = (input.note || "").trim().slice(0, 80);
+  const createdBy = (input.createdBy || "OPERATOR").trim().slice(0, 48);
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const created: InviteTokenDto = {
+      code,
+      note,
+      maxUses,
+      usedCount: 0,
+      createdBy,
+      usedByGamertags: [],
+      active: true,
+      createdAt: new Date().toISOString(),
+      lastUsedAt: null,
+    };
+    store.inviteTokens = [created, ...(store.inviteTokens || [])];
+    writeDevStore(store);
+    return created;
+  }
+
+  const db = await getReadyDb();
+  const [inserted] = await db
+    .insert(inviteTokens)
+    .values({
+      code,
+      note,
+      maxUses,
+      usedCount: 0,
+      createdBy,
+      usedByGamertags: [],
+      active: true,
+    })
+    .returning();
+  return mapInviteRow(inserted);
+}
+
+export async function revokeInviteToken(code: string): Promise<boolean> {
+  const clean = code.trim().toUpperCase();
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const list = store.inviteTokens || [];
+    const target = list.find((t) => t.code === clean);
+    if (!target) return false;
+    target.active = false;
+    store.inviteTokens = list;
+    writeDevStore(store);
+    return true;
+  }
+  const db = await getReadyDb();
+  const updated = await db
+    .update(inviteTokens)
+    .set({ active: false })
+    .where(eq(inviteTokens.code, clean))
+    .returning({ code: inviteTokens.code });
+  return updated.length > 0;
 }
 
 // ==================== PATREON REALM SUPPORTER CONFIG & SYNC ====================
@@ -611,6 +1021,7 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
       tierPriceUsd,
       goalUsd,
       requireForMarket: store.requireForMarket !== false,
+      requireSingleUseInvite: Boolean(store.requireSingleUseInvite),
       activePaidCount,
       activeTotalCount,
       fundedUsd: activePaidCount * tierPriceUsd,
@@ -637,6 +1048,7 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
   );
   const reqRaw = map.get("patreon_require_for_market");
   const requireForMarket = reqRaw === undefined ? true : reqRaw === "true";
+  const requireSingleUseInvite = map.get("require_single_use_invite") === "true";
 
   const profiles = await db
     .select({ supporterStatus: realmProfiles.supporterStatus })
@@ -652,6 +1064,7 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
     tierPriceUsd,
     goalUsd,
     requireForMarket,
+    requireSingleUseInvite,
     activePaidCount,
     activeTotalCount,
     fundedUsd: activePaidCount * tierPriceUsd,
@@ -664,6 +1077,7 @@ export async function updateSupporterConfig(patch: {
   tierPriceUsd?: number;
   goalUsd?: number;
   requireForMarket?: boolean;
+  requireSingleUseInvite?: boolean;
 }): Promise<SupporterConfigDto> {
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
@@ -679,6 +1093,9 @@ export async function updateSupporterConfig(patch: {
     }
     if (patch.requireForMarket !== undefined) {
       store.requireForMarket = Boolean(patch.requireForMarket);
+    }
+    if (patch.requireSingleUseInvite !== undefined) {
+      store.requireSingleUseInvite = Boolean(patch.requireSingleUseInvite);
     }
     writeDevStore(store);
     return getSupporterConfig();
@@ -706,6 +1123,9 @@ export async function updateSupporterConfig(patch: {
   }
   if (patch.requireForMarket !== undefined) {
     entries.push(["patreon_require_for_market", patch.requireForMarket ? "true" : "false"]);
+  }
+  if (patch.requireSingleUseInvite !== undefined) {
+    entries.push(["require_single_use_invite", patch.requireSingleUseInvite ? "true" : "false"]);
   }
 
   for (const [key, value] of entries) {
@@ -865,6 +1285,25 @@ export async function syncPatreonMembership(params: {
     return { matched: true, userId: matchedUserId, status: "COMP" };
   }
 
+  // Enforce 1-to-1 Patreon pledge lock: a single patreonMemberId can never unlock two accounts
+  if (params.active && cleanMemberId) {
+    await db
+      .update(realmProfiles)
+      .set({
+        supporterStatus: "INACTIVE",
+        supporterTier: "",
+        patreonMemberId: null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(realmProfiles.patreonMemberId, cleanMemberId),
+          sql`${realmProfiles.userId} <> ${matchedUserId}`,
+          sql`${realmProfiles.role} <> 'OPERATOR'`
+        )
+      );
+  }
+
   await db
     .update(realmProfiles)
     .set({
@@ -893,6 +1332,7 @@ export async function claimDailyCheckIn(userId: string): Promise<{
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof) throw new Error("Profile not found.");
+    assertNotFrozen(prof.accountStatus);
     if (!prof.inviteVerified) throw new Error("Complete Realm onboarding first.");
     if (prof.lastCheckInDate === today) {
       throw new Error("Daily check-in already claimed today. Come back tomorrow!");
@@ -924,6 +1364,7 @@ export async function claimDailyCheckIn(userId: string): Promise<{
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof) throw new Error("Profile not found.");
+    assertNotFrozen(prof.accountStatus);
     if (!prof.inviteVerified) throw new Error("Complete Realm onboarding first.");
     if (prof.lastCheckInDate === today) {
       throw new Error("Daily check-in already claimed today. Come back tomorrow!");
@@ -1002,6 +1443,7 @@ export async function createAtlasPin(
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
     const pin: AtlasPinDto = {
       id,
       title: input.title.trim().slice(0, 120),
@@ -1035,6 +1477,7 @@ export async function createAtlasPin(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
 
     const [inserted] = await tx
       .insert(atlasPins)
@@ -1159,6 +1602,7 @@ export async function createArchiveMemory(
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
     const memory: ArchiveMemoryDto = {
       id,
       title: input.title.trim().slice(0, 120),
@@ -1192,6 +1636,7 @@ export async function createArchiveMemory(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
 
     const [inserted] = await tx
       .insert(archiveMemories)
@@ -1314,6 +1759,7 @@ export async function executeAtomicSlotSpin(userId: string): Promise<{
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof || !prof.inviteVerified) throw new Error("Complete Realm onboarding to spin.");
+    assertNotFrozen(prof.accountStatus);
     if (prof.spinTokens < 1) {
       throw new Error("No Spin Tokens left. Check in daily or earn an Atlas/Archive bonus!");
     }
@@ -1357,6 +1803,7 @@ export async function executeAtomicSlotSpin(userId: string): Promise<{
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Complete Realm onboarding to spin.");
+    assertNotFrozen(prof.accountStatus);
     if (prof.spinTokens < 1) {
       throw new Error("No Spin Tokens left. Check in daily or earn an Atlas/Archive bonus!");
     }
@@ -1632,6 +2079,7 @@ export async function redeemMarketItem(
     const store = readDevStore();
     const prof = store.profiles[userId];
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
     const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
     if (supporterCfg.requireForMarket && !isSupporter) {
       throw new Error(
@@ -1688,6 +2136,7 @@ export async function redeemMarketItem(
       .where(eq(realmProfiles.userId, userId))
       .limit(1);
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
     const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
     if (supporterCfg.requireForMarket && !isSupporter) {
       throw new Error(

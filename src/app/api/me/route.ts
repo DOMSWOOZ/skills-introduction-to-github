@@ -1,22 +1,34 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
-import { getSupporterConfig, updateProfileGamertag } from "@/lib/data-store";
+import {
+  getSupporterConfig,
+  recordMemberSecuritySignals,
+  updateProfileGamertag,
+} from "@/lib/data-store";
 import { getUtcDayKey } from "@/lib/slot-engine";
+import { attachDeviceCookie, extractClientSignals } from "@/lib/anti-alt";
 
 const UpdateProfileSchema = z.object({
   gamertag: z.string().trim().min(2, "Gamertag must be at least 2 characters.").max(24),
 });
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const signals = extractClientSignals(req);
     const [sess, supporterConfig] = await Promise.all([
       getCurrentSession(),
       getSupporterConfig(),
     ]);
     const todayKey = getUtcDayKey();
     const profile = sess.profile;
-    return NextResponse.json({
+    if (sess.authenticated && profile) {
+      await recordMemberSecuritySignals(profile.userId, {
+        ipHash: signals.ipHash,
+        deviceHash: signals.deviceHash,
+      }).catch(() => {});
+    }
+    const res = NextResponse.json({
       ok: true,
       authenticated: sess.authenticated,
       authMode: sess.authMode,
@@ -27,6 +39,10 @@ export async function GET() {
       canClaimAtlasBonus: profile ? profile.lastAtlasBonusDate !== todayKey : false,
       canClaimArchiveBonus: profile ? profile.lastArchiveBonusDate !== todayKey : false,
     });
+    if (signals.needsSetDeviceCookie) {
+      attachDeviceCookie(res, signals.deviceCookieValue);
+    }
+    return res;
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : "Failed to load session." },

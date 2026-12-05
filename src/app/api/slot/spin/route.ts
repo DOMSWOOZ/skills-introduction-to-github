@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/session";
-import { executeAtomicSlotSpin, listRecentSpins } from "@/lib/data-store";
+import {
+  executeAtomicSlotSpin,
+  listRecentSpins,
+  recordMemberSecuritySignals,
+} from "@/lib/data-store";
+import { attachDeviceCookie, extractClientSignals } from "@/lib/anti-alt";
 
 export async function GET() {
   try {
@@ -17,8 +22,9 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(req: Request) {
   try {
+    const signals = extractClientSignals(req);
     const sess = await getCurrentSession();
     if (!sess.authenticated || !sess.profile || !sess.profile.inviteVerified) {
       return NextResponse.json(
@@ -27,7 +33,15 @@ export async function POST() {
       );
     }
     const result = await executeAtomicSlotSpin(sess.profile.userId);
-    return NextResponse.json({ ok: true, ...result });
+    await recordMemberSecuritySignals(sess.profile.userId, {
+      ipHash: signals.ipHash,
+      deviceHash: signals.deviceHash,
+    }).catch(() => {});
+    const res = NextResponse.json({ ok: true, ...result });
+    if (signals.needsSetDeviceCookie) {
+      attachDeviceCookie(res, signals.deviceCookieValue);
+    }
+    return res;
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : "Spin failed." },

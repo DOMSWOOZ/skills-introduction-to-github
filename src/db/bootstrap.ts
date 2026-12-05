@@ -59,6 +59,11 @@ const SCHEMA_STATEMENTS = [
     "avatar_url" text,
     "role" text DEFAULT 'MEMBER' NOT NULL,
     "invite_verified" boolean DEFAULT false NOT NULL,
+    "account_status" text DEFAULT 'ACTIVE' NOT NULL,
+    "frozen_reason" text DEFAULT '' NOT NULL,
+    "last_ip_hash" text DEFAULT '' NOT NULL,
+    "last_device_hash" text DEFAULT '' NOT NULL,
+    "invite_code_used" text DEFAULT '' NOT NULL,
     "supporter_status" text DEFAULT 'INACTIVE' NOT NULL,
     "supporter_tier" text DEFAULT '' NOT NULL,
     "patreon_member_id" text,
@@ -175,6 +180,17 @@ const SCHEMA_STATEMENTS = [
     "created_at" timestamp DEFAULT now() NOT NULL,
     "updated_at" timestamp DEFAULT now() NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS "invite_tokens" (
+    "code" text PRIMARY KEY NOT NULL,
+    "note" text DEFAULT '' NOT NULL,
+    "max_uses" integer DEFAULT 1 NOT NULL,
+    "used_count" integer DEFAULT 0 NOT NULL,
+    "created_by" text DEFAULT 'OPERATOR' NOT NULL,
+    "used_by_gamertags" jsonb DEFAULT '[]'::jsonb NOT NULL,
+    "active" boolean DEFAULT true NOT NULL,
+    "created_at" timestamp DEFAULT now() NOT NULL,
+    "last_used_at" timestamp
+  )`,
 ];
 
 let _readyPromise: Promise<void> | null = null;
@@ -192,6 +208,11 @@ async function runBootstrap(): Promise<void> {
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "supporter_tier" text DEFAULT '' NOT NULL`);
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "patreon_member_id" text`);
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "supporter_since" timestamp`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "account_status" text DEFAULT 'ACTIVE' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "frozen_reason" text DEFAULT '' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "last_ip_hash" text DEFAULT '' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "last_device_hash" text DEFAULT '' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "invite_code_used" text DEFAULT '' NOT NULL`);
   await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
   await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "gallery_images" jsonb DEFAULT '[]'::jsonb NOT NULL`);
   await pool.query(`ALTER TABLE "market_orders" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);

@@ -20,6 +20,7 @@ const PatchSettingsSchema = z.object({
   tierPriceUsd: z.coerce.number().int().min(1).max(500).optional(),
   goalUsd: z.coerce.number().int().min(5).max(10000).optional(),
   requireForMarket: z.boolean().optional(),
+  requireSingleUseInvite: z.boolean().optional(),
 });
 
 export async function GET() {
@@ -67,7 +68,8 @@ export async function PATCH(req: Request) {
       parsed.data.contactEmail !== undefined ||
       parsed.data.tierPriceUsd !== undefined ||
       parsed.data.goalUsd !== undefined ||
-      parsed.data.requireForMarket !== undefined
+      parsed.data.requireForMarket !== undefined ||
+      parsed.data.requireSingleUseInvite !== undefined
     ) {
       supporterConfig = await updateSupporterConfig({
         patreonUrl: parsed.data.patreonUrl,
@@ -75,6 +77,7 @@ export async function PATCH(req: Request) {
         tierPriceUsd: parsed.data.tierPriceUsd,
         goalUsd: parsed.data.goalUsd,
         requireForMarket: parsed.data.requireForMarket,
+        requireSingleUseInvite: parsed.data.requireSingleUseInvite,
       });
     }
 

@@ -1,7 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, Bug, Copy, Heart, KeyRound, Plus, RefreshCw, ShieldAlert, Trash2, Upload } from "lucide-react";
+import {
+  Activity,
+  AlertTriangle,
+  Ban,
+  Bug,
+  Copy,
+  Heart,
+  KeyRound,
+  Plus,
+  RefreshCw,
+  ShieldAlert,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import {
@@ -12,8 +25,10 @@ import {
   type MarketTierNumber,
 } from "@/lib/marketplace-tiers";
 import type {
+  AccountStatus,
   BugReportDto,
   BugStatus,
+  InviteTokenDto,
   MarketItemDto,
   MarketItemType,
   MarketOrderDto,
@@ -36,13 +51,18 @@ export default function AdminPanelPage() {
   const [bugNoteDrafts, setBugNoteDrafts] = useState<Record<string, string>>({});
   const [inviteCode, setInviteCode] = useState("");
   const [newInviteCode, setNewInviteCode] = useState("");
+  const [inviteTokens, setInviteTokens] = useState<InviteTokenDto[]>([]);
+  const [inviteNote, setInviteNote] = useState("");
+  const [inviteMaxUses, setInviteMaxUses] = useState("1");
+  const [generatingInvite, setGeneratingInvite] = useState(false);
 
-  // Patreon Realm Supporter & Contact Email settings
+  // Patreon Realm Supporter, Invite Policy & Contact Email settings
   const [patreonUrl, setPatreonUrl] = useState("");
   const [contactEmail, setContactEmail] = useState("chibizonerealm@gmail.com");
   const [tierPriceUsd, setTierPriceUsd] = useState("5");
   const [goalUsd, setGoalUsd] = useState("50");
   const [requireForMarket, setRequireForMarket] = useState(true);
+  const [requireSingleUseInvite, setRequireSingleUseInvite] = useState(false);
   const [savingPatreon, setSavingPatreon] = useState(false);
 
   // New Marketplace item form
@@ -68,21 +88,23 @@ export default function AdminPanelPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!isOperator) return;
-    const [iRes, oRes, sRes, mRes, bRes, ovRes] = await Promise.all([
+    const [iRes, oRes, sRes, mRes, bRes, ovRes, invRes] = await Promise.all([
       fetch("/api/market?all=1", { cache: "no-store" }),
       fetch("/api/orders?scope=all", { cache: "no-store" }),
       fetch("/api/admin/settings", { cache: "no-store" }),
       fetch("/api/admin/members", { cache: "no-store" }),
       fetch("/api/bugs", { cache: "no-store" }),
       fetch("/api/overseer/audit", { cache: "no-store" }),
+      fetch("/api/admin/invites", { cache: "no-store" }),
     ]);
-    const [iData, oData, sData, mData, bData, ovData] = await Promise.all([
+    const [iData, oData, sData, mData, bData, ovData, invData] = await Promise.all([
       iRes.json().catch(() => ({})),
       oRes.json().catch(() => ({})),
       sRes.json().catch(() => ({})),
       mRes.json().catch(() => ({})),
       bRes.json().catch(() => ({})),
       ovRes.json().catch(() => ({})),
+      invRes.json().catch(() => ({})),
     ]);
     if (iData.ok && Array.isArray(iData.items)) {
       setItems(iData.items);
@@ -110,6 +132,10 @@ export default function AdminPanelPage() {
       setTierPriceUsd(String(sData.supporterConfig.tierPriceUsd || 5));
       setGoalUsd(String(sData.supporterConfig.goalUsd || 50));
       setRequireForMarket(Boolean(sData.supporterConfig.requireForMarket));
+      setRequireSingleUseInvite(Boolean(sData.supporterConfig.requireSingleUseInvite));
+    }
+    if (invData.ok && Array.isArray(invData.invites)) {
+      setInviteTokens(invData.invites);
     }
     if (mData.ok && Array.isArray(mData.members)) {
       setMembers(mData.members);
@@ -308,6 +334,7 @@ export default function AdminPanelPage() {
           tierPriceUsd: Number(tierPriceUsd),
           goalUsd: Number(goalUsd),
           requireForMarket,
+          requireSingleUseInvite,
         }),
       });
       const data = await res.json();
@@ -393,6 +420,91 @@ export default function AdminPanelPage() {
     notify(`Updated @${member.discordUsername} gamertag to ${nextTag}.`, "emerald");
   }
 
+  async function handleToggleSingleUseOnly(nextVal: boolean) {
+    setRequireSingleUseInvite(nextVal);
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requireSingleUseInvite: nextVal }),
+    });
+    if (res.ok) {
+      await refreshMe();
+      notify(
+        nextVal
+          ? "Single-use invite codes ONLY enabled (shared master code disabled)."
+          : "Shared master invite code re-enabled alongside single-use codes.",
+        "emerald"
+      );
+    }
+  }
+
+  async function handleCreateInviteToken(e: React.FormEvent) {
+    e.preventDefault();
+    setGeneratingInvite(true);
+    try {
+      const res = await fetch("/api/admin/invites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          note: inviteNote,
+          maxUses: Number(inviteMaxUses) || 1,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notify(data.error || "Could not create invite code.", "error");
+        return;
+      }
+      setInviteNote("");
+      setInviteMaxUses("1");
+      await loadAdminData();
+      if (data.invite?.code) {
+        navigator.clipboard?.writeText(data.invite.code).catch(() => {});
+        notify(`Generated & copied ${data.invite.code}!`, "emerald");
+      }
+    } finally {
+      setGeneratingInvite(false);
+    }
+  }
+
+  async function handleRevokeInviteToken(code: string) {
+    const res = await fetch(`/api/admin/invites/${encodeURIComponent(code)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      await loadAdminData();
+      notify(`Revoked invite code ${code}.`, "emerald");
+    }
+  }
+
+  async function handleToggleFreezeMember(member: RealmProfileDto) {
+    const nextStatus: AccountStatus = member.accountStatus === "FROZEN" ? "ACTIVE" : "FROZEN";
+    const res = await fetch("/api/admin/members", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: member.userId,
+        accountStatus: nextStatus,
+        frozenReason:
+          nextStatus === "FROZEN"
+            ? "Frozen by Operator (duplicate / alt account)"
+            : "",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Could not update account status.", "error");
+      return;
+    }
+    await loadAdminData();
+    notify(
+      nextStatus === "FROZEN"
+        ? `Froze account ${member.gamertag || `@${member.discordUsername}`}.`
+        : `Unfroze account ${member.gamertag || `@${member.discordUsername}`}.`,
+      nextStatus === "FROZEN" ? "volt" : "emerald"
+    );
+  }
+
   async function handleToggleSupporter(member: RealmProfileDto) {
     const nextStatus: SupporterStatus = member.isSupporter ? "INACTIVE" : "COMP";
     const res = await fetch("/api/admin/members", {
@@ -418,6 +530,9 @@ export default function AdminPanelPage() {
 
   const pendingOrdersCount = orders.filter((o) => o.status === "PENDING").length;
   const openBugsCount = bugs.filter((b) => b.status === "OPEN" || b.status === "IN_PROGRESS").length;
+  const flaggedMembersCount = members.filter(
+    (m) => m.accountStatus === "FROZEN" || (m.security && m.security.riskLevel !== "NONE")
+  ).length;
   const filteredBugs = bugFilter === "ALL" ? bugs : bugs.filter((b) => b.status === bugFilter);
 
   return (
@@ -984,68 +1099,221 @@ export default function AdminPanelPage() {
               </button>
             </form>
 
-            <form onSubmit={handleRotateInviteCode} className="ore-panel p-5 flex flex-col gap-3">
-              <div className="flex items-center gap-2 border-b border-[#26262E] pb-2.5">
-                <KeyRound className="w-4 h-4 text-[#E2FD52]" />
-                <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REALM INVITE CODE</h2>
+            <div className="ore-panel p-5 flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2 border-b border-[#26262E] pb-2.5">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-[#E2FD52]" />
+                  <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">
+                    SINGLE-USE INVITE CODES
+                  </h2>
+                </div>
+                <span className="font-mono text-[10px] text-[#6BC349] uppercase">
+                  {inviteTokens.filter((t) => t.active && t.usedCount < t.maxUses).length} ACTIVE
+                </span>
               </div>
-              <p className="text-xs text-[#9CA3AF] leading-relaxed">
-                Share this code in your Realm Discord so new players can verify their account on first sign-in. Rotate it anytime if it leaks.
-              </p>
-              <div className="ore-slot px-3 py-2.5 flex items-center justify-between font-mono text-sm">
-                <span className="text-[10px] text-[#9CA3AF]">CURRENT CODE</span>
-                <strong className="text-[#E2FD52] tracking-widest">{inviteCode}</strong>
-              </div>
-              <div>
-                <label className="micro-label block mb-1">New Invite Code</label>
+
+              <label className="ore-slot p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div className="text-xs font-mono text-[#F3F4F6]">
+                    Single-Use Codes Only (Anti-Alt Mode)
+                  </div>
+                  <div className="text-[10px] text-[#9CA3AF] mt-0.5">
+                    Disables shared code ({inviteCode}) so each friend needs a personal 1-time invite code.
+                  </div>
+                </div>
                 <input
-                  type="text"
-                  required
-                  minLength={4}
-                  maxLength={32}
-                  value={newInviteCode}
-                  onChange={(e) => setNewInviteCode(e.target.value.toUpperCase())}
-                  className="ore-input w-full px-3 py-2 text-xs font-mono uppercase"
+                  type="checkbox"
+                  checked={requireSingleUseInvite}
+                  onChange={(e) => handleToggleSingleUseOnly(e.target.checked)}
+                  className="w-4 h-4 accent-[#6BC349] shrink-0"
                 />
-              </div>
-              <button
-                type="submit"
-                className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
+              </label>
+
+              <form onSubmit={handleCreateInviteToken} className="flex flex-col gap-2">
+                <div className="grid grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={inviteNote}
+                    onChange={(e) => setInviteNote(e.target.value)}
+                    placeholder="Label (e.g. For Alex)"
+                    className="ore-input col-span-8 px-2.5 py-1.5 text-xs font-mono"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={25}
+                    value={inviteMaxUses}
+                    onChange={(e) => setInviteMaxUses(e.target.value)}
+                    title="Max uses (1 = single-use)"
+                    className="ore-input col-span-4 px-2.5 py-1.5 text-xs font-mono tabular-nums"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={generatingInvite}
+                  className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{generatingInvite ? "Generating..." : "Generate & Copy 1-Time Code"}</span>
+                </button>
+              </form>
+
+              {inviteTokens.length > 0 && (
+                <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto pt-1">
+                  {inviteTokens.slice(0, 15).map((tok) => {
+                    const isOpen = tok.active && tok.usedCount < tok.maxUses;
+                    return (
+                      <div
+                        key={tok.code}
+                        className="ore-slot px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span
+                              className={`font-bold ${
+                                isOpen ? "text-[#E2FD52]" : "text-[#6B7280] line-through"
+                              }`}
+                            >
+                              {tok.code}
+                            </span>
+                            <span
+                              className={`px-1 py-0.5 text-[9px] border uppercase ${
+                                isOpen
+                                  ? "border-[#6BC349]/60 text-[#6BC349] bg-[#122013]"
+                                  : "border-[#26262E] text-[#6B7280]"
+                              }`}
+                            >
+                              {tok.usedCount}/{tok.maxUses} {isOpen ? "OPEN" : "USED"}
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-[#9CA3AF] truncate mt-0.5">
+                            {tok.note || "No label"}
+                            {tok.usedByGamertags.length > 0
+                              ? ` · Claimed by ${tok.usedByGamertags.join(", ")}`
+                              : ""}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {isOpen && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(tok.code).catch(() => {});
+                                notify(`Copied ${tok.code}`, "emerald");
+                              }}
+                              className="ore-btn px-1.5 py-1 text-[10px]"
+                              title="Copy code"
+                            >
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          )}
+                          {isOpen && (
+                            <button
+                              type="button"
+                              onClick={() => handleRevokeInviteToken(tok.code)}
+                              className="ore-btn px-1.5 py-1 text-[#DF4601]"
+                              title="Revoke invite code"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Legacy Shared Master Code (collapsible-style compact block) */}
+              <form
+                onSubmit={handleRotateInviteCode}
+                className="border-t border-[#26262E] pt-3 mt-1 flex flex-col gap-2"
               >
-                Update Realm Invite Code
-              </button>
-            </form>
+                <div className="flex items-center justify-between text-[10px] font-mono">
+                  <span className="text-[#9CA3AF] uppercase">
+                    Shared Master Code {requireSingleUseInvite ? "(DISABLED)" : "(ACTIVE)"}
+                  </span>
+                  <strong
+                    className={
+                      requireSingleUseInvite
+                        ? "text-[#6B7280] line-through"
+                        : "text-[#E2FD52] tracking-widest"
+                    }
+                  >
+                    {inviteCode}
+                  </strong>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    required
+                    minLength={4}
+                    maxLength={32}
+                    value={newInviteCode}
+                    onChange={(e) => setNewInviteCode(e.target.value.toUpperCase())}
+                    className="ore-input flex-1 px-2.5 py-1.5 text-xs font-mono uppercase"
+                  />
+                  <button
+                    type="submit"
+                    className="ore-btn px-3 py-1.5 text-[10px] font-mono uppercase shrink-0"
+                  >
+                    Rotate
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
 
           <div className="lg:col-span-7 ore-panel overflow-hidden">
             <div className="px-4 py-3 border-b border-[#26262E] flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">REGISTERED MEMBERS</h2>
+                <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">
+                  REGISTERED MEMBERS &amp; ANTI-ALT MONITOR
+                </h2>
                 <p className="text-[11px] text-[#9CA3AF] mt-0.5">
-                  Grant/Revoke toggles Marketplace redemption access only — all crew keep free access to Home, Atlas, Archive &amp; Loot Reel.
+                  Grant/Revoke controls Marketplace access only. Freeze Alt blocks check-ins, spins, and redemptions on duplicate accounts.
                 </p>
               </div>
-              <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
-                {members.length} ACCOUNTS
-              </span>
+              <div className="flex items-center gap-2">
+                {flaggedMembersCount > 0 && (
+                  <span className="px-2 py-0.5 bg-[#22110C] border border-[#DF4601] font-mono text-[10px] font-bold text-[#DF4601] uppercase tabular-nums">
+                    {flaggedMembersCount} FLAGGED / FROZEN
+                  </span>
+                )}
+                <span className="font-mono text-xs text-[#9CA3AF] tabular-nums">
+                  {members.length} ACCOUNTS
+                </span>
+              </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs tabular-nums">
                 <thead className="bg-[#16161A] border-b border-[#26262E] text-[10px] uppercase text-[#9CA3AF]">
                   <tr>
-                    <th className="px-3.5 py-2.5">Gamertag</th>
+                    <th className="px-3.5 py-2.5">Gamertag &amp; Signals</th>
                     <th className="px-3.5 py-2.5">Supporter</th>
                     <th className="px-3.5 py-2.5">Tier</th>
                     <th className="px-3.5 py-2.5">Emeralds</th>
                     <th className="px-3.5 py-2.5">Streak</th>
-                    <th className="px-3.5 py-2.5 text-right">Market Access</th>
+                    <th className="px-3.5 py-2.5 text-right">Controls</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#26262E]">
                   {members.map((m) => {
                     const mTier = getUnlockedTier(m.streakDays);
+                    const sec = m.security;
+                    const isFrozen = m.accountStatus === "FROZEN";
                     return (
-                      <tr key={m.userId} className="hover:bg-[#18181C]">
+                      <tr
+                        key={m.userId}
+                        className={
+                          isFrozen
+                            ? "bg-[#190F0E] hover:bg-[#201312]"
+                            : sec?.riskLevel === "ALT_LIKELY"
+                            ? "bg-[#1A140D] hover:bg-[#221A10]"
+                            : "hover:bg-[#18181C]"
+                        }
+                      >
                         <td className="px-3.5 py-2.5">
                           <div className="flex items-center gap-1.5">
                             <input
@@ -1073,7 +1341,48 @@ export default function AdminPanelPage() {
                               </button>
                             )}
                           </div>
-                          <div className="text-[10px] text-[#9CA3AF] mt-0.5">@{m.discordUsername}</div>
+                          <div className="text-[10px] text-[#9CA3AF] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                            <span>@{m.discordUsername}</span>
+                            {m.inviteCodeUsed && (
+                              <span className="text-[#6B7280]">· {m.inviteCodeUsed}</span>
+                            )}
+                          </div>
+                          {/* Anti-Alt Overlap & Integrity Pills */}
+                          <div className="flex items-center gap-1 flex-wrap mt-1">
+                            {isFrozen && (
+                              <span className="px-1.5 py-0.5 bg-[#22110C] border border-[#DF4601] text-[9px] font-bold text-[#DF4601] uppercase inline-flex items-center gap-1">
+                                <Ban className="w-2.5 h-2.5" />
+                                FROZEN
+                              </span>
+                            )}
+                            {sec && sec.sameDeviceWith.length > 0 && (
+                              <span
+                                className="px-1.5 py-0.5 bg-[#22110C] border border-[#DF4601] text-[9px] font-bold text-[#DF4601] uppercase inline-flex items-center gap-1"
+                                title={`Exact same browser/device cookie seen on: ${sec.sameDeviceWith.join(", ")}`}
+                              >
+                                <AlertTriangle className="w-2.5 h-2.5" />
+                                ALT DEVICE: {sec.sameDeviceWith.slice(0, 2).join(", ")}
+                              </span>
+                            )}
+                            {sec &&
+                              sec.sameDeviceWith.length === 0 &&
+                              sec.sameNetworkWith.length > 0 && (
+                                <span
+                                  className="px-1.5 py-0.5 bg-[#1E2110] border border-[#E2FD52]/70 text-[9px] font-bold text-[#E2FD52] uppercase inline-flex items-center gap-1"
+                                  title={`Shared Wi-Fi / IP hash with: ${sec.sameNetworkWith.join(", ")} (could be alt or roommate)`}
+                                >
+                                  <AlertTriangle className="w-2.5 h-2.5" />
+                                  SAME IP: {sec.sameNetworkWith.slice(0, 2).join(", ")}
+                                </span>
+                              )}
+                            {sec &&
+                              sec.discordAccountAgeDays !== null &&
+                              sec.discordAccountAgeDays < 30 && (
+                                <span className="px-1.5 py-0.5 bg-[#181612] border border-[#DF4601]/60 text-[9px] text-[#E2FD52] uppercase">
+                                  NEW DISCORD ({sec.discordAccountAgeDays}D)
+                                </span>
+                              )}
+                          </div>
                         </td>
                         <td className="px-3.5 py-2.5">
                           <span
@@ -1114,18 +1423,38 @@ export default function AdminPanelPage() {
                           <span className="text-[10px] text-[#6B7280] ml-1">({m.totalCheckIns} tot)</span>
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleSupporter(m)}
-                            title={
-                              m.isSupporter
-                                ? "Revoke Marketplace redemption access (keeps free site access)"
-                                : "Grant Marketplace redemption access"
-                            }
-                            className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
-                          >
-                            {m.isSupporter ? "Revoke Market" : "Grant Market"}
-                          </button>
+                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleSupporter(m)}
+                              title={
+                                m.isSupporter
+                                  ? "Revoke Marketplace redemption access (keeps free site access)"
+                                  : "Grant Marketplace redemption access"
+                              }
+                              className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
+                            >
+                              {m.isSupporter ? "Revoke Market" : "Grant Market"}
+                            </button>
+                            {m.role !== "OPERATOR" && (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFreezeMember(m)}
+                                title={
+                                  isFrozen
+                                    ? "Unfreeze account so member can check in & spin again"
+                                    : "Freeze alt/duplicate account (blocks check-ins, spins & redemptions)"
+                                }
+                                className={`ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap ${
+                                  isFrozen
+                                    ? "border-[#6BC349] text-[#6BC349]"
+                                    : "text-[#DF4601] border-[#DF4601]/50"
+                                }`}
+                              >
+                                {isFrozen ? "Unfreeze" : "Freeze Alt"}
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
 import {
   listAllMembers,
+  setMemberAccountStatus,
   setMemberSupporterStatus,
   updateProfileGamertag,
 } from "@/lib/data-store";
@@ -12,6 +13,8 @@ const PatchMemberSchema = z.object({
   supporterStatus: z.enum(["ACTIVE", "COMP", "INACTIVE"]).optional(),
   supporterTier: z.string().max(48).optional(),
   gamertag: z.string().trim().min(2).max(24).optional(),
+  accountStatus: z.enum(["ACTIVE", "FROZEN"]).optional(),
+  frozenReason: z.string().trim().max(160).optional(),
 });
 
 export async function GET() {
@@ -44,6 +47,13 @@ export async function PATCH(req: Request) {
     let member = null;
     if (parsed.data.gamertag !== undefined) {
       member = await updateProfileGamertag(parsed.data.userId, parsed.data.gamertag);
+    }
+    if (parsed.data.accountStatus !== undefined) {
+      member = await setMemberAccountStatus(
+        parsed.data.userId,
+        parsed.data.accountStatus,
+        parsed.data.frozenReason
+      );
     }
     if (parsed.data.supporterStatus !== undefined) {
       member = await setMemberSupporterStatus(
