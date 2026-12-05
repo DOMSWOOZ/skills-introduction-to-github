@@ -41,26 +41,26 @@ export interface SeedMarketItem {
 export const SEED_ATLAS_PINS: SeedPin[] = [
   {
     id: "pin-lakeside-fortress",
-    title: "Lakeside Lava-Spire Fortress (Main Base)",
+    title: "SWOOZ-MAHAL (Main Base)",
     category: "HUB",
     dimension: "OVERWORLD",
     x: 915,
     y: 63,
     z: -295,
     notes:
-      "4-story excavated cliff citadel, glass water-level entrance, cathedral circular window, and rooftop summit terrace.",
+      "4-story excavated cliffside SWOOZ-MAHAL, glass water-level entrance, cathedral circular window, and rooftop terrace.",
     ownerGamertag: "DOMSWOOZ",
   },
   {
     id: "pin-summit-overlook",
-    title: "Fortress Summit Overlook & Elevator Top",
+    title: "SWOOZ-MAHAL Rooftop Overlook & Elevator Top",
     category: "POI",
     dimension: "OVERWORLD",
     x: 913,
     y: 96,
     z: -291,
     notes:
-      "Top landing of the Y=63 to Y=96 glass water elevator overlooking the torch-lit highway to the horizon village.",
+      "Top landing of the SWOOZ-MAHAL glass water elevator overlooking the torch-lit highway to the horizon village.",
     ownerGamertag: "DOMSWOOZ",
   },
   {
@@ -116,7 +116,7 @@ export const SEED_ARCHIVE_MEMORIES: SeedMemory[] = [
     id: "mem-night-lava",
     title: "Natural Lava Cascade & 4-Tier Water Entrance",
     caption:
-      "The landmark lava flow that inspired the citadel site, paired with the oxidized copper door entrance and overhanging tree terrace.",
+      "The landmark lava flow that inspired the SWOOZ-MAHAL site, paired with the oxidized copper door entrance and overhanging tree terrace.",
     album: "NORTH LAGOON",
     imageUrl: "/assets/base-night-lava.jpg",
     x: 915,
@@ -152,8 +152,8 @@ export const SEED_ARCHIVE_MEMORIES: SeedMemory[] = [
     id: "mem-rose-window",
     title: "Recessed Cathedral Circular Window & Stepped Gable Peak",
     caption:
-      "Carved directly into the twin mountain spires overlooking the turquoise river lagoon and natural lava cascade.",
-    album: "CITADEL",
+      "Carved directly into the twin mountain spires of SWOOZ-MAHAL overlooking the turquoise river lagoon and natural lava cascade.",
+    album: "SWOOZ-MAHAL",
     imageUrl: "/assets/base-day.jpg",
     x: 895,
     y: 63,
@@ -164,8 +164,8 @@ export const SEED_ARCHIVE_MEMORIES: SeedMemory[] = [
     id: "mem-summit-night",
     title: "Torch-Lit Highway to the Horizon Village",
     caption:
-      "Looking down from the Stone Brick Y=96 summit landing across the crop peninsula toward the lit village settlement.",
-    album: "Y=96 SUMMIT",
+      "Looking down from the SWOOZ-MAHAL rooftop landing across the crop peninsula toward the lit village settlement.",
+    album: "SWOOZ-MAHAL",
     imageUrl: "/assets/base-summit-night.jpg",
     x: 913,
     y: 96,
@@ -176,8 +176,8 @@ export const SEED_ARCHIVE_MEMORIES: SeedMemory[] = [
     id: "mem-vault-art",
     title: "4x2 Classical Ruins Canvas with Gallery Torches",
     caption:
-      "Flush gallery wall installation on the Y=75 observation floor overlooking the 4x4 glass skylight and Deepslate rooftop terrace.",
-    album: "Y=96 SUMMIT",
+      "Flush gallery wall installation inside SWOOZ-MAHAL overlooking the 4x4 glass skylight and Deepslate rooftop terrace.",
+    album: "SWOOZ-MAHAL",
     imageUrl: "/assets/base-vault-art.jpg",
     x: 915,
     y: 75,

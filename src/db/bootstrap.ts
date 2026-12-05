@@ -590,6 +590,41 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "storage_chair_remove_thumb6_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time lore update: rename CITADEL & Y=96 SUMMIT to SWOOZ-MAHAL in existing live DB rows
+  const [swoozMahalRenamed] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "swooz_mahal_region_rename_v1"))
+    .limit(1);
+
+  if (!swoozMahalRenamed) {
+    await pool.query(
+      `UPDATE "archive_memories" SET "album" = 'SWOOZ-MAHAL' WHERE UPPER(TRIM("album")) IN ('CITADEL', 'Y=96 SUMMIT')`
+    );
+    await pool.query(
+      `UPDATE "archive_memories" SET "caption" = 'The landmark lava flow that inspired the SWOOZ-MAHAL site, paired with the oxidized copper door entrance and overhanging tree terrace.' WHERE "id" = 'mem-night-lava'`
+    );
+    await pool.query(
+      `UPDATE "archive_memories" SET "caption" = 'Carved directly into the twin mountain spires of SWOOZ-MAHAL overlooking the turquoise river lagoon and natural lava cascade.' WHERE "id" = 'mem-rose-window'`
+    );
+    await pool.query(
+      `UPDATE "archive_memories" SET "caption" = 'Looking down from the SWOOZ-MAHAL rooftop landing across the crop peninsula toward the lit village settlement.' WHERE "id" = 'mem-summit-night'`
+    );
+    await pool.query(
+      `UPDATE "archive_memories" SET "caption" = 'Flush gallery wall installation inside SWOOZ-MAHAL overlooking the 4x4 glass skylight and Deepslate rooftop terrace.' WHERE "id" = 'mem-vault-art'`
+    );
+    await pool.query(
+      `UPDATE "atlas_pins" SET "title" = 'SWOOZ-MAHAL (Main Base)', "notes" = '4-story excavated cliffside SWOOZ-MAHAL, glass water-level entrance, cathedral circular window, and rooftop terrace.' WHERE "id" = 'pin-lakeside-fortress'`
+    );
+    await pool.query(
+      `UPDATE "atlas_pins" SET "title" = 'SWOOZ-MAHAL Rooftop Overlook & Elevator Top', "notes" = 'Top landing of the SWOOZ-MAHAL glass water elevator overlooking the torch-lit highway to the horizon village.' WHERE "id" = 'pin-summit-overlook'`
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "swooz_mahal_region_rename_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

@@ -1,11 +1,12 @@
 "use client";
 
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Copy, Crosshair, Plus, Trash2, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
-import type { AtlasPinDto, PinCategory, PinDimension } from "@/lib/data-store";
+import type { ArchiveMemoryDto, AtlasPinDto, PinCategory, PinDimension } from "@/lib/data-store";
 
 // Exact unmined world render bounds from export-realm-maps.bat: b(-512,-1024,2560,2560)
 const MAP_ORIGIN_X = -512;
@@ -40,8 +41,10 @@ function WorldAtlasInner() {
   const searchParams = useSearchParams();
   const { me, refreshMe, notify } = useRealm();
   const [pins, setPins] = useState<AtlasPinDto[]>([]);
+  const [memories, setMemories] = useState<ArchiveMemoryDto[]>([]);
   const [layer, setLayer] = useState<MapLayer>("day");
   const [showWater, setShowWater] = useState(false);
+  const [showRegions, setShowRegions] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | PinCategory>("ALL");
   const [search, setSearch] = useState("");
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
@@ -122,12 +125,40 @@ function WorldAtlasInner() {
   const [saving, setSaving] = useState(false);
 
   const loadPins = useCallback(async () => {
-    const res = await fetch("/api/atlas", { cache: "no-store" });
-    const data = await res.json();
-    if (data.ok && Array.isArray(data.pins)) {
-      setPins(data.pins);
+    const [atlasRes, archiveRes] = await Promise.all([
+      fetch("/api/atlas", { cache: "no-store" }),
+      fetch("/api/archive", { cache: "no-store" }),
+    ]);
+    const atlasData = await atlasRes.json().catch(() => ({}));
+    if (atlasData.ok && Array.isArray(atlasData.pins)) {
+      setPins(atlasData.pins);
+    }
+    const archiveData = await archiveRes.json().catch(() => ({}));
+    if (archiveData.ok && Array.isArray(archiveData.memories)) {
+      setMemories(archiveData.memories);
     }
   }, []);
+
+  // Organic player-named regions derived directly from Archive photo coordinates
+  const organicRegions = useMemo(() => {
+    const groups = new Map<string, { sumX: number; sumZ: number; count: number }>();
+    memories.forEach((m) => {
+      if (m.x === null || m.z === null) return;
+      const name = (m.album || "").trim().toUpperCase();
+      if (!name) return;
+      const g = groups.get(name) || { sumX: 0, sumZ: 0, count: 0 };
+      g.sumX += m.x;
+      g.sumZ += m.z;
+      g.count += 1;
+      groups.set(name, g);
+    });
+    return Array.from(groups.entries()).map(([name, g]) => ({
+      name,
+      x: Math.round(g.sumX / g.count),
+      z: Math.round(g.sumZ / g.count),
+      count: g.count,
+    }));
+  }, [memories]);
 
   useEffect(() => {
     loadPins();
@@ -293,10 +324,21 @@ function WorldAtlasInner() {
                 className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
                   showWater
                     ? "bg-[#10202C] border-[#38BDF8] text-[#38BDF8]"
-                    : "bg-[#18181C] border-[#26262E] text-[#9CA3AF]"
+                    : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
                 }`}
               >
                 Water Mask
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRegions((r) => !r)}
+                className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
+                  showRegions
+                    ? "bg-[#1E2110] border-[#E2FD52]/80 text-[#E2FD52]"
+                    : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                }`}
+              >
+                Regions ({organicRegions.length})
               </button>
             </div>
 
@@ -307,7 +349,7 @@ function WorldAtlasInner() {
                 className="ore-btn px-2.5 py-1 text-[11px] font-mono uppercase"
               >
                 <Crosshair className="w-3.5 h-3.5" />
-                <span>Citadel</span>
+                <span>SWOOZ-MAHAL</span>
               </button>
               <button
                 type="button"
@@ -440,6 +482,27 @@ function WorldAtlasInner() {
                   />
                 )}
 
+                {/* Organic Player-Named Regions (from Archive photo coordinates) */}
+                {showRegions &&
+                  organicRegions.map((reg) => {
+                    const leftPct = ((reg.x - MAP_ORIGIN_X) / MAP_SIZE) * 100;
+                    const topPct = ((reg.z - MAP_ORIGIN_Z) / MAP_SIZE) * 100;
+                    if (leftPct < 0 || leftPct > 100 || topPct < 0 || topPct > 100) return null;
+                    return (
+                      <div
+                        key={`region-${reg.name}`}
+                        style={{
+                          left: `${leftPct}%`,
+                          top: `${topPct}%`,
+                          transform: `translate(-50%, -145%) scale(${1 / view.zoom})`,
+                        }}
+                        className="pointer-events-none absolute z-10 px-2 py-0.5 bg-[#0A0A0C]/80 border border-[#E2FD52]/55 font-mono text-[9px] font-bold tracking-[0.12em] uppercase text-[#E2FD52] whitespace-nowrap"
+                      >
+                        {reg.name}
+                      </div>
+                    );
+                  })}
+
                 {/* Plotted Coordinate Pins */}
                 {filteredPins
                   .filter((p) => p.dimension === "OVERWORLD")
@@ -482,6 +545,43 @@ function WorldAtlasInner() {
               DRAG TO PAN · SCROLL OR PINCH TO ZOOM · DOUBLE-CLICK TO FOCUS
             </div>
           </div>
+
+          {/* Organic Player-Named Regions Strip */}
+          {organicRegions.length > 0 && (
+            <div className="ore-panel p-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="micro-label text-[10px] mr-1">CREW-NAMED REGIONS:</span>
+                {organicRegions.map((reg) => (
+                  <div
+                    key={reg.name}
+                    className="inline-flex items-center border border-[#26262E] bg-[#121216] font-mono text-[10px]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => focusCoords(reg.x, reg.z)}
+                      className="px-2 py-1 uppercase text-[#E2FD52] hover:bg-[#1A1A20] cursor-pointer transition-colors"
+                      title={`Focus map on ${reg.name} (${reg.x}, ${reg.z})`}
+                    >
+                      {reg.name}
+                    </button>
+                    <Link
+                      href={`/archive?region=${encodeURIComponent(reg.name)}`}
+                      className="px-1.5 py-1 border-l border-[#26262E] text-[#9CA3AF] hover:text-[#6BC349] hover:bg-[#1A1A20] transition-colors tabular-nums"
+                      title={`View ${reg.count} Archive photo(s) in ${reg.name}`}
+                    >
+                      {reg.count}p →
+                    </Link>
+                  </div>
+                ))}
+              </div>
+              <Link
+                href="/archive"
+                className="font-mono text-[10px] text-[#9CA3AF] hover:text-[#6BC349] uppercase"
+              >
+                + Name a Region in Archive
+              </Link>
+            </div>
+          )}
 
           {/* Selected Pin Telemetry Strip */}
           {selectedPin && (

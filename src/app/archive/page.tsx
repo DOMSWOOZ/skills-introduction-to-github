@@ -1,21 +1,29 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { MapPin, Plus, Trash2, Upload, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { MapPin, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import type { ArchiveMemoryDto } from "@/lib/data-store";
 
-export default function RealmArchivePage() {
+function RealmArchiveInner() {
+  const searchParams = useSearchParams();
   const { me, refreshMe, notify } = useRealm();
   const [memories, setMemories] = useState<ArchiveMemoryDto[]>([]);
   const [albumFilter, setAlbumFilter] = useState("ALL");
   const [activeMemory, setActiveMemory] = useState<ArchiveMemoryDto | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
 
+  // Lightbox inline region rename state
+  const [editingRegion, setEditingRegion] = useState(false);
+  const [regionDraft, setRegionDraft] = useState("");
+  const [savingRegion, setSavingRegion] = useState(false);
+
+  // Upload form state (no hardcoded fake default region — players name regions organically)
   const [title, setTitle] = useState("");
-  const [album, setAlbum] = useState("NORTH LAGOON");
+  const [album, setAlbum] = useState("");
   const [caption, setCaption] = useState("");
   const [xStr, setXStr] = useState("");
   const [yStr, setYStr] = useState("");
@@ -34,16 +42,40 @@ export default function RealmArchivePage() {
     loadMemories();
   }, [loadMemories]);
 
-  const albums = useMemo(() => {
-    const set = new Set<string>();
-    memories.forEach((m) => set.add(m.album || "REALM"));
-    return ["ALL", ...Array.from(set)];
+  // Support deep link /archive?region=SWOOZ-MAHAL from World Atlas
+  useEffect(() => {
+    const qRegion = searchParams.get("region");
+    if (qRegion && qRegion.trim().length > 0) {
+      setAlbumFilter(qRegion.trim().toUpperCase());
+    }
+  }, [searchParams]);
+
+  const regionCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    memories.forEach((m) => {
+      const name = (m.album || "REALM").trim().toUpperCase();
+      counts.set(name, (counts.get(name) || 0) + 1);
+    });
+    return counts;
   }, [memories]);
 
+  const existingRegions = useMemo(() => Array.from(regionCounts.keys()), [regionCounts]);
+
+  const albums = useMemo(() => ["ALL", ...existingRegions], [existingRegions]);
+
   const visible = useMemo(
-    () => (albumFilter === "ALL" ? memories : memories.filter((m) => m.album === albumFilter)),
+    () =>
+      albumFilter === "ALL"
+        ? memories
+        : memories.filter((m) => (m.album || "REALM").trim().toUpperCase() === albumFilter),
     [memories, albumFilter]
   );
+
+  function openLightbox(mem: ArchiveMemoryDto) {
+    setActiveMemory(mem);
+    setEditingRegion(false);
+    setRegionDraft(mem.album || "");
+  }
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -79,6 +111,11 @@ export default function RealmArchivePage() {
       notify("Upload a screenshot first.", "error");
       return;
     }
+    const cleanRegion = album.trim();
+    if (cleanRegion.length < 2) {
+      notify("Name this photo's region (at least 2 characters).", "error");
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch("/api/archive", {
@@ -86,7 +123,7 @@ export default function RealmArchivePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
-          album,
+          album: cleanRegion,
           caption,
           imageUrl,
           x: xStr.trim() ? Number(xStr) : null,
@@ -101,6 +138,7 @@ export default function RealmArchivePage() {
       }
       setShowUploadModal(false);
       setTitle("");
+      setAlbum("");
       setCaption("");
       setImageUrl("");
       setXStr("");
@@ -121,6 +159,36 @@ export default function RealmArchivePage() {
     }
   }
 
+  async function handleSaveRegionRename(e: React.FormEvent) {
+    e.preventDefault();
+    if (!activeMemory) return;
+    const clean = regionDraft.trim();
+    if (clean.length < 2) {
+      notify("Region name must be at least 2 characters.", "error");
+      return;
+    }
+    setSavingRegion(true);
+    try {
+      const res = await fetch(`/api/archive/${encodeURIComponent(activeMemory.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ album: clean }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.memory) {
+        notify(data.error || "Could not rename region.", "error");
+        return;
+      }
+      setActiveMemory(data.memory);
+      setEditingRegion(false);
+      setRegionDraft(data.memory.album);
+      await loadMemories();
+      notify(`Region updated to ${data.memory.album}`, "emerald");
+    } finally {
+      setSavingRegion(false);
+    }
+  }
+
   async function handleDelete(id: string) {
     const res = await fetch(`/api/archive/${encodeURIComponent(id)}`, { method: "DELETE" });
     const data = await res.json();
@@ -134,6 +202,11 @@ export default function RealmArchivePage() {
   }
 
   const profile = me?.profile || null;
+  const canEditActiveMemory = Boolean(
+    activeMemory &&
+      profile &&
+      (profile.role === "OPERATOR" || activeMemory.createdByUserId === profile.userId)
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -144,7 +217,7 @@ export default function RealmArchivePage() {
             REALM ARCHIVE
           </h1>
           <p className="text-xs text-[#9CA3AF] mt-1">
-            Share build screenshots and crew memories.
+            Share build screenshots and name regions organically to shape the Realm map together.
           </p>
         </div>
 
@@ -168,22 +241,27 @@ export default function RealmArchivePage() {
         </div>
       </div>
 
-      {/* Album Filter Strip */}
+      {/* Player-Named Region Filter Strip */}
       <div className="flex flex-wrap items-center gap-1.5">
-        {albums.map((alb) => (
-          <button
-            key={alb}
-            type="button"
-            onClick={() => setAlbumFilter(alb)}
-            className={`px-3 py-1.5 text-xs font-mono uppercase border cursor-pointer transition-colors ${
-              albumFilter === alb
-                ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
-                : "bg-[#121214] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-            }`}
-          >
-            {alb}
-          </button>
-        ))}
+        {albums.map((alb) => {
+          const isSelected = albumFilter === alb;
+          const count = alb === "ALL" ? memories.length : regionCounts.get(alb) || 0;
+          return (
+            <button
+              key={alb}
+              type="button"
+              onClick={() => setAlbumFilter(alb)}
+              className={`px-3 py-1.5 text-xs font-mono uppercase border cursor-pointer transition-colors duration-150 ${
+                isSelected
+                  ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                  : "bg-[#121214] border-[#26262E] text-[#9CA3AF] hover:bg-[#1A1A20] hover:border-white/25 hover:text-[#F3F4F6]"
+              }`}
+            >
+              {alb}{" "}
+              <span className="text-[10px] opacity-75 tabular-nums">({count})</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Sharp-Grid Photo Gallery */}
@@ -191,7 +269,7 @@ export default function RealmArchivePage() {
         {visible.map((mem) => (
           <article
             key={mem.id}
-            onClick={() => setActiveMemory(mem)}
+            onClick={() => openLightbox(mem)}
             className="ore-panel hover:border-[#6BC349] transition-colors cursor-pointer flex flex-col overflow-hidden"
           >
             <div className="relative aspect-[16/10] bg-[#0B0B0D] border-b border-[#26262E] overflow-hidden">
@@ -236,18 +314,67 @@ export default function RealmArchivePage() {
             onClick={(e) => e.stopPropagation()}
             className="ore-panel max-w-3xl w-full overflow-hidden my-auto"
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#26262E]">
-              <span className="font-mono text-xs uppercase text-[#E2FD52]">
-                {activeMemory.album} · BY {activeMemory.authorGamertag}
-              </span>
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#26262E]">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <span className="font-mono text-xs uppercase text-[#E2FD52]">
+                  {activeMemory.album} · BY {activeMemory.authorGamertag}
+                </span>
+                {canEditActiveMemory && !editingRegion && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRegionDraft(activeMemory.album);
+                      setEditingRegion(true);
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#26262E] bg-[#141418] hover:border-white/25 text-[10px] font-mono uppercase text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer transition-colors"
+                  >
+                    <Pencil className="w-2.5 h-2.5" />
+                    <span>Rename Region</span>
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setActiveMemory(null)}
-                className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6]"
+                className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
+
+            {editingRegion && canEditActiveMemory && (
+              <form
+                onSubmit={handleSaveRegionRename}
+                className="px-4 py-2.5 bg-[#121216] border-b border-[#26262E] flex flex-wrap items-center gap-2"
+              >
+                <label className="micro-label text-[10px] shrink-0">Region Name:</label>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={64}
+                  value={regionDraft}
+                  onChange={(e) => setRegionDraft(e.target.value)}
+                  placeholder="e.g. SWOOZ-MAHAL"
+                  className="ore-input flex-1 min-w-[160px] px-2.5 py-1 text-xs font-mono uppercase"
+                />
+                <button
+                  type="submit"
+                  disabled={savingRegion}
+                  className="ore-btn ore-btn-primary px-3 py-1 text-[11px] font-mono uppercase"
+                >
+                  {savingRegion ? "Saving..." : "Save"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingRegion(false)}
+                  className="ore-btn px-2.5 py-1 text-[11px] font-mono uppercase text-[#9CA3AF]"
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
+
             <div className="bg-[#070709] border-b border-[#26262E] max-h-[55vh] flex items-center justify-center overflow-hidden">
               <img
                 src={activeMemory.imageUrl}
@@ -275,8 +402,7 @@ export default function RealmArchivePage() {
                   <span className="font-mono text-xs text-[#6B7280]">No coordinates attached</span>
                 )}
 
-                {(profile?.role === "OPERATOR" ||
-                  (profile && activeMemory.createdByUserId === profile.userId)) && (
+                {canEditActiveMemory && (
                   <button
                     type="button"
                     onClick={() => handleDelete(activeMemory.id)}
@@ -301,7 +427,7 @@ export default function RealmArchivePage() {
               <button
                 type="button"
                 onClick={() => setShowUploadModal(false)}
-                className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6]"
+                className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -341,15 +467,41 @@ export default function RealmArchivePage() {
                 />
               </div>
               <div>
-                <label className="micro-label block mb-1">Album / Zone</label>
+                <label className="micro-label block mb-1">Region Name *</label>
                 <input
                   type="text"
+                  required
+                  minLength={2}
                   maxLength={64}
                   value={album}
                   onChange={(e) => setAlbum(e.target.value)}
-                  placeholder="NORTH LAGOON"
+                  placeholder="Name this region (e.g. SWOOZ-MAHAL, Spawn Bay...)"
                   className="ore-input w-full px-3 py-2 text-xs font-mono uppercase"
                 />
+                <p className="text-[10px] text-[#9CA3AF] mt-1 leading-snug">
+                  Type a brand-new region name to shape the Realm map organically, or pick an existing crew region:
+                </p>
+                {existingRegions.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {existingRegions.map((reg) => {
+                      const active = album.trim().toUpperCase() === reg;
+                      return (
+                        <button
+                          key={reg}
+                          type="button"
+                          onClick={() => setAlbum(reg)}
+                          className={`px-2 py-0.5 text-[10px] font-mono uppercase border cursor-pointer transition-colors ${
+                            active
+                              ? "bg-[#152014] border-[#6BC349] text-[#6BC349]"
+                              : "bg-[#121216] border-[#26262E] text-[#9CA3AF] hover:border-white/25 hover:text-[#F3F4F6]"
+                          }`}
+                        >
+                          {reg}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
               <div>
                 <label className="micro-label block mb-1">Story / Caption</label>
@@ -394,6 +546,9 @@ export default function RealmArchivePage() {
                   />
                 </div>
               </div>
+              <p className="text-[10px] font-mono text-[#6B7280] -mt-1">
+                Adding X / Z coordinates plots your Region Name directly onto the World Atlas.
+              </p>
               <button
                 type="submit"
                 disabled={saving || uploading || !imageUrl}
@@ -406,5 +561,19 @@ export default function RealmArchivePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function RealmArchivePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="ore-panel p-8 text-center font-mono text-xs text-[#9CA3AF]">
+          Loading Realm Archive...
+        </div>
+      }
+    >
+      <RealmArchiveInner />
+    </Suspense>
   );
 }

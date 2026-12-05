@@ -24,9 +24,9 @@ const CreateMemorySchema = z.object({
   album: z
     .string()
     .trim()
-    .max(64, "Album / zone name must be 64 characters or fewer.")
-    .optional()
-    .transform((val) => (val && val.length > 0 ? val : "REALM")),
+    .min(2, "Region name must be at least 2 characters.")
+    .max(64, "Region name must be 64 characters or fewer.")
+    .transform((val) => val.replace(/\s+/g, " ").toUpperCase()),
   imageUrl: z.string().trim().min(1, "Please upload a screenshot first.").max(1000),
   x: OptionalCoord,
   y: OptionalCoord,

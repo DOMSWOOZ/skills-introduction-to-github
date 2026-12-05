@@ -1693,6 +1693,70 @@ export async function createArchiveMemory(
   });
 }
 
+export async function updateArchiveMemoryRegion(
+  userId: string,
+  memoryId: string,
+  regionName: string,
+  isOperator: boolean
+): Promise<ArchiveMemoryDto | null> {
+  const cleanRegion = regionName.trim().replace(/\s+/g, " ").toUpperCase().slice(0, 64);
+  if (cleanRegion.length < 2) {
+    throw new Error("Region name must be at least 2 characters.");
+  }
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (prof) assertNotFrozen(prof.accountStatus);
+    const mem = store.memories.find((m) => m.id === memoryId);
+    if (!mem) return null;
+    if (!isOperator && mem.createdByUserId !== userId) {
+      throw new Error("Only the author or an Operator can rename this photo's region.");
+    }
+    mem.album = cleanRegion;
+    writeDevStore(store);
+    return mem;
+  }
+
+  const db = await getReadyDb();
+  const [prof] = await db
+    .select()
+    .from(realmProfiles)
+    .where(eq(realmProfiles.userId, userId))
+    .limit(1);
+  if (prof) assertNotFrozen(prof.accountStatus);
+
+  const [mem] = await db
+    .select()
+    .from(archiveMemories)
+    .where(eq(archiveMemories.id, memoryId))
+    .limit(1);
+  if (!mem) return null;
+  if (!isOperator && mem.createdByUserId !== userId) {
+    throw new Error("Only the author or an Operator can rename this photo's region.");
+  }
+
+  const [updated] = await db
+    .update(archiveMemories)
+    .set({ album: cleanRegion })
+    .where(eq(archiveMemories.id, memoryId))
+    .returning();
+  if (!updated) return null;
+  return {
+    id: updated.id,
+    title: updated.title,
+    caption: updated.caption,
+    album: updated.album,
+    imageUrl: updated.imageUrl,
+    x: updated.x,
+    y: updated.y,
+    z: updated.z,
+    authorGamertag: updated.authorGamertag,
+    createdByUserId: updated.createdByUserId,
+    createdAt: updated.createdAt.toISOString(),
+  };
+}
+
 export async function deleteArchiveMemory(
   userId: string,
   memoryId: string,

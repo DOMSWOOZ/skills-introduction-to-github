@@ -22,6 +22,7 @@ export default function MarketplacePage() {
   const { me, refreshMe, notify } = useRealm();
   const [tab, setTab] = useState<"store" | "orders">("store");
   const [tierFilter, setTierFilter] = useState<"ALL" | MarketTierNumber>("ALL");
+  const [hoveredTier, setHoveredTier] = useState<MarketTierNumber | null>(null);
   const [items, setItems] = useState<MarketItemDto[]>([]);
   const [orders, setOrders] = useState<MarketOrderDto[]>([]);
   const [checkoutItem, setCheckoutItem] = useState<MarketItemDto | null>(null);
@@ -227,6 +228,7 @@ export default function MarketplacePage() {
           {MARKETPLACE_TIERS.map((t) => {
             const isUnlocked = streakDays >= t.minCheckIns;
             const isSelected = tierFilter === t.tier;
+            const isHovered = hoveredTier === t.tier;
             const itemCount = items.filter((i) => i.tier === t.tier).length;
             const pct =
               t.minCheckIns === 0
@@ -237,26 +239,34 @@ export default function MarketplacePage() {
               <button
                 key={t.tier}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setTierFilter(isSelected ? "ALL" : t.tier)}
-                className={`p-3 border text-left transition-colors cursor-pointer flex flex-col justify-between gap-2 ${
-                  isSelected
-                    ? "bg-[#18181E]"
-                    : isUnlocked
-                    ? "bg-[#141418] hover:bg-[#18181E]"
-                    : "bg-[#101013] opacity-85 hover:opacity-100"
-                }`}
+                onMouseEnter={() => setHoveredTier(t.tier)}
+                onMouseLeave={() => setHoveredTier((prev) => (prev === t.tier ? null : prev))}
+                onFocus={() => setHoveredTier(t.tier)}
+                onBlur={() => setHoveredTier((prev) => (prev === t.tier ? null : prev))}
+                className="p-3 border text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2 active:translate-y-[1px]"
                 style={{
                   borderColor: isSelected
                     ? t.border
-                    : isUnlocked
-                    ? `${t.border}66`
+                    : isHovered
+                    ? `${t.border}CC`
                     : "#26262E",
+                  backgroundColor: isSelected
+                    ? t.bg
+                    : isHovered
+                    ? "#1A1A20"
+                    : isUnlocked
+                    ? "#121216"
+                    : "#101013",
+                  outline: isSelected ? `1px solid ${t.border}` : "none",
+                  outlineOffset: "-1px",
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="font-mc-ten text-sm uppercase"
-                    style={{ color: isUnlocked ? t.accent : "#9CA3AF" }}
+                    className="font-mc-ten text-sm uppercase transition-colors"
+                    style={{ color: isSelected || isHovered || isUnlocked ? t.accent : "#9CA3AF" }}
                   >
                     TIER {t.roman} · {t.name}
                   </span>
@@ -294,7 +304,8 @@ export default function MarketplacePage() {
                         ? "Day 1 Access"
                         : `${Math.min(streakDays, t.minCheckIns)}/${t.minCheckIns}d Streak`}
                     </span>
-                    <span>
+                    <span style={isSelected ? { color: t.accent } : undefined}>
+                      {isSelected ? "SELECTED · " : ""}
                       {itemCount} {itemCount === 1 ? "drop" : "drops"}
                     </span>
                   </div>
@@ -345,21 +356,29 @@ export default function MarketplacePage() {
             >
               ALL TIERS
             </button>
-            {MARKETPLACE_TIERS.map((t) => (
-              <button
-                key={t.tier}
-                type="button"
-                onClick={() => setTierFilter(t.tier)}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase border cursor-pointer ${
-                  tierFilter === t.tier
-                    ? "bg-[#18181C] text-[#F3F4F6]"
-                    : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
-                }`}
-                style={tierFilter === t.tier ? { borderColor: t.border, color: t.accent } : undefined}
-              >
-                TIER {t.roman}
-              </button>
-            ))}
+            {MARKETPLACE_TIERS.map((t) => {
+              const active = tierFilter === t.tier;
+              const hovered = hoveredTier === t.tier;
+              return (
+                <button
+                  key={t.tier}
+                  type="button"
+                  onClick={() => setTierFilter(t.tier)}
+                  onMouseEnter={() => setHoveredTier(t.tier)}
+                  onMouseLeave={() => setHoveredTier((prev) => (prev === t.tier ? null : prev))}
+                  className="px-2.5 py-1 text-[11px] font-mono uppercase border cursor-pointer transition-colors duration-150"
+                  style={
+                    active
+                      ? { borderColor: t.border, color: t.accent, backgroundColor: t.bg }
+                      : hovered
+                      ? { borderColor: `${t.border}B3`, color: t.accent, backgroundColor: "#1A1A20" }
+                      : { borderColor: "#26262E", color: "#9CA3AF", backgroundColor: "#121214" }
+                  }
+                >
+                  TIER {t.roman}
+                </button>
+              );
+            })}
           </div>
         )}
       </div>
