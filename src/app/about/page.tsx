@@ -4,12 +4,19 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Bug,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   ExternalLink,
+  Flame,
+  Gift,
+  HelpCircle,
   Mail,
   Send,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
@@ -26,24 +33,33 @@ import {
 } from "@/lib/slot-engine";
 import type { BugCategory, BugSeverity } from "@/lib/data-store";
 
+type AboutTab = "how" | "tiers" | "odds" | "support";
+
 const PAGE_OPTIONS = [
-  { value: "/", label: "Home Hub (/)" },
-  { value: "/map", label: "World Atlas (/map)" },
-  { value: "/archive", label: "Realm Archive (/archive)" },
-  { value: "/play", label: "Loot Reel (/play)" },
-  { value: "/market", label: "Marketplace (/market)" },
-  { value: "/about", label: "About / Contact (/about)" },
-  { value: "login-discord", label: "Discord Sign-In / Invite Gate" },
+  { value: "/", label: "Home Hub" },
+  { value: "/map", label: "World Atlas" },
+  { value: "/archive", label: "Realm Archive" },
+  { value: "/play", label: "Loot Reel" },
+  { value: "/market", label: "Marketplace" },
+  { value: "/about", label: "About / Contact" },
+  { value: "login-discord", label: "Discord Sign-In / Invite Code" },
   { value: "other", label: "Other / General" },
 ];
 
 const CATEGORY_OPTIONS: { value: BugCategory; label: string }[] = [
-  { value: "BUG", label: "Bug / Broken Feature" },
-  { value: "UI_VISUAL", label: "UI / Layout Issue" },
-  { value: "ACCOUNT_AUTH", label: "Discord Login / Account" },
-  { value: "MARKET_ORDER", label: "Marketplace / Order Issue" },
+  { value: "BUG", label: "Broken Feature / Error" },
+  { value: "UI_VISUAL", label: "Visual / Layout Glitch" },
+  { value: "ACCOUNT_AUTH", label: "Discord Login / Gamertag" },
+  { value: "MARKET_ORDER", label: "Marketplace / Prize Order" },
   { value: "OTHER", label: "Other Feedback" },
 ];
+
+function formatOddsRatio(pct: number): string {
+  if (pct <= 0) return "—";
+  if (pct >= 40) return "~1 in 2";
+  const oneIn = Math.round(100 / pct);
+  return `~1 in ${oneIn}`;
+}
 
 export default function AboutPage() {
   const { me, notify } = useRealm();
@@ -56,7 +72,34 @@ export default function AboutPage() {
   const streakDays = profile?.streakDays || 0;
   const unlockedTier = getUnlockedTier(streakDays);
 
-  // Live math computed directly from slot-engine.ts so odds are always 100% synced
+  const [activeTab, setActiveTab] = useState<AboutTab>("how");
+  const [showTechRng, setShowTechRng] = useState(false);
+
+  // Sync URL hash (#tiers, #odds, #contact, #bug-report) to the matching tab
+  useEffect(() => {
+    function syncFromHash() {
+      const hash = window.location.hash.replace("#", "").toLowerCase();
+      if (hash === "tiers") setActiveTab("tiers");
+      else if (hash === "odds") setActiveTab("odds");
+      else if (hash === "contact" || hash === "bug-report" || hash === "support") {
+        setActiveTab("support");
+      } else if (hash === "how") {
+        setActiveTab("how");
+      }
+    }
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
+  function selectTab(next: AboutTab) {
+    setActiveTab(next);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `#${next}`);
+    }
+  }
+
+  // Live math directly from slot-engine.ts so displayed numbers never drift from the live game
   const slotStats = useMemo(() => {
     const ordered = [...SLOT_LOOT_TABLE].reverse();
     const totalOdds = SLOT_LOOT_TABLE.reduce((acc, row) => acc + row.odds, 0);
@@ -135,582 +178,854 @@ export default function AboutPage() {
     }
   }
 
+  const TABS: { id: AboutTab; num: string; label: string; sub: string }[] = [
+    { id: "how", num: "01", label: "How It Works", sub: "3-step loop & free vs. supporter" },
+    { id: "tiers", num: "02", label: "Tier System", sub: "Streak unlocks & reset rule" },
+    { id: "odds", num: "03", label: "Slot Odds", sub: "Exact Loot Reel chances & RNG" },
+    { id: "support", num: "04", label: "Contact & Bugs", sub: "Email us or report an issue" },
+  ];
+
   return (
-    <div className="flex flex-col gap-6">
-      {/* Header Banner */}
-      <section className="ore-panel p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
-          <div className="border border-[#26262E] shrink-0 bg-[#0B0B0D] overflow-hidden flex items-center justify-center">
+    <div className="flex flex-col gap-5">
+      {/* Compact Page Header */}
+      <section className="ore-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="border border-[#26262E] shrink-0 bg-[#0B0B0D] overflow-hidden hidden sm:flex items-center justify-center">
             <img
               src="/assets/chibizone-realm-logo-showcase.png"
               alt="CHiBi ZONE REALM"
-              className="h-20 sm:h-24 w-auto object-contain block"
+              className="h-16 w-auto object-contain block"
             />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349]/60 font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">
-                TRANSPARENCY &amp; SUPPORT
-              </span>
-              <span className="font-mono text-[11px] text-[#9CA3AF]">
-                CHIBIZONEREALM.COM
-              </span>
-            </div>
-            <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-1.5 leading-none">
-              ABOUT, TIERS &amp; ODDS
+            <span className="micro-label text-[#6BC349]">REALM GUIDE &amp; TRANSPARENCY</span>
+            <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-0.5 leading-none">
+              HOW CHiBi ZONE WORKS
             </h1>
             <p className="text-xs text-[#9CA3AF] mt-1.5 max-w-xl leading-relaxed">
-              Full breakdown of how Marketplace tiers unlock, exact Loot Reel probabilities, how to contact the Operators, and direct bug reporting.
+              Clear rules for earning Emeralds, unlocking prize tiers, Loot Reel probabilities, and reaching the Operators.
             </p>
           </div>
         </div>
 
-        {/* Section Quick-Jump Bar */}
-        <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-          <a href="#tiers" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
-            Tier System
-          </a>
-          <a href="#odds" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
-            Slot Odds
-          </a>
-          <a href="#contact" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
-            Contact Us
-          </a>
-          <a
-            href="#bug-report"
-            className="ore-btn ore-btn-volt px-3 py-1.5 text-xs font-mono uppercase"
-          >
-            Report Bug
-          </a>
-        </div>
-      </section>
-
-      {/* Key Numbers Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="ore-panel p-4">
-          <div className="micro-label text-[10px]">Loot Reel Cost</div>
-          <div className="font-mojangles text-lg font-bold text-[#6BC349] mt-1">
-            FREE TOKENS
-          </div>
-          <div className="font-mono text-[11px] text-[#9CA3AF] mt-0.5">
-            Zero paid spins or wagers
-          </div>
-        </div>
-        <div className="ore-panel p-4">
-          <div className="micro-label text-[10px]">Win Rate / Miss</div>
-          <div className="font-mojangles text-lg font-bold text-[#F3F4F6] tabular-nums mt-1">
-            {slotStats.winRate.toFixed(0)}% / {slotStats.missRate.toFixed(0)}%
-          </div>
-          <div className="font-mono text-[11px] text-[#9CA3AF] mt-0.5">
-            Fixed server-side RNG table
-          </div>
-        </div>
-        <div className="ore-panel p-4">
-          <div className="micro-label text-[10px]">Expected Value / Spin</div>
-          <div className="font-mojangles text-lg font-bold text-[#E2FD52] tabular-nums mt-1">
-            {slotStats.evPerSpin.toFixed(1)} EM
-          </div>
-          <div className="font-mono text-[11px] text-[#9CA3AF] mt-0.5">
-            Mathematical average payout
-          </div>
-        </div>
-        <div className="ore-panel p-4">
-          <div className="micro-label text-[10px]">Prize Calibration</div>
-          <div className="font-mojangles text-lg font-bold text-[#38BDF8] tabular-nums mt-1">
-            {EMERALDS_PER_USD.toLocaleString()} EM = $1
-          </div>
-          <div className="font-mono text-[11px] text-[#9CA3AF] mt-0.5">
-            Matched to real landed cost
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 1: MARKETPLACE TIER SYSTEM */}
-      <section id="tiers" className="ore-panel p-5 flex flex-col gap-4 scroll-mt-20">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26262E] pb-3">
-          <div>
-            <div className="micro-label text-[#6BC349]">PROGRESSION &amp; ECONOMY</div>
-            <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
-              MARKETPLACE TIER SYSTEM
-            </h2>
-          </div>
-          <div className="flex items-center gap-2">
-            {profile && (
-              <span className="px-2.5 py-1 ore-slot font-mono text-[11px] text-[#F3F4F6] tabular-nums">
-                YOUR STATUS: <strong style={{ color: unlockedTier.accent }}>TIER {unlockedTier.roman}</strong> ·{" "}
-                {streakDays}-DAY STREAK
-              </span>
-            )}
-            <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
-              Open Market →
-            </Link>
-          </div>
-        </div>
-
-        {/* 4-Tier Breakdown Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {MARKETPLACE_TIERS.map((t) => {
-            const isUnlocked = streakDays >= t.minCheckIns;
-            const remaining = Math.max(0, t.minCheckIns - streakDays);
-            const emRange =
-              t.tier === 1
-                ? "3,000 – 9,000 EM"
-                : t.tier === 2
-                ? "10,000 – 19,000 EM"
-                : t.tier === 3
-                ? "20,000 – 32,000 EM"
-                : "35,000+ EM";
-
-            return (
-              <div
-                key={t.tier}
-                className="ore-slot p-4 flex flex-col justify-between gap-3 border"
-                style={{
-                  borderColor: profile && isUnlocked ? t.border : "#26262E",
-                }}
-              >
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="px-2 py-0.5 border font-mono text-[10px] font-bold uppercase"
-                      style={{
-                        borderColor: t.border,
-                        color: t.accent,
-                        backgroundColor: t.bg,
-                      }}
-                    >
-                      TIER {t.roman} · {t.name}
-                    </span>
-                    {profile && (
-                      <span
-                        className={`font-mono text-[10px] uppercase ${
-                          isUnlocked ? "text-[#6BC349]" : "text-[#9CA3AF]"
-                        }`}
-                      >
-                        {isUnlocked ? "UNLOCKED ✓" : `${remaining} LEFT`}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="font-mojangles text-base text-[#F3F4F6] tabular-nums">
-                    {t.minCheckIns === 0
-                      ? "Day 1 Access (0-Day Streak)"
-                      : `${t.minCheckIns}-Day Streak`}
-                  </div>
-
-                  <p className="text-xs text-[#9CA3AF] leading-relaxed">{t.summary}</p>
-                </div>
-
-                <div className="border-t border-[#26262E] pt-2.5 flex items-center justify-between font-mono text-[11px] tabular-nums">
-                  <span className="text-[#9CA3AF]">Price Range</span>
-                  <span className="text-[#F3F4F6] font-semibold">{emRange}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* How Earning & Supporter Rules Work */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-          <div className="ore-slot p-3.5">
-            <div className="micro-label text-[#F3F4F6]">1. Consecutive Streak Resets If Missed</div>
-            <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-              To keep the prize pool fair and active, Marketplace tiers require a{" "}
-              <strong className="text-[#F3F4F6]">consecutive daily check-in streak</strong> (0 / 7 /
-              14 / 30 days in a row). Missing a day resets your streak and Tier back to Day 0 — your
-              Emeralds stay safe.
-            </p>
-          </div>
-          <div className="ore-slot p-3.5">
-            <div className="micro-label text-[#F3F4F6]">2. Weekly Free Earnings</div>
-            <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-              A full 7-day check-in week grants{" "}
-              <strong className="text-[#6BC349]">
-                {slotStats.weeklyCheckInEm.toLocaleString()} EM + {slotStats.weeklyCheckInSpins}{" "}
-                Spins
-              </strong>
-              . Adding a daily Map Pin or Archive photo adds{" "}
-              <strong className="text-[#E2FD52]">
-                +{ACTIVITY_BONUS_EM} EM &amp; +{ACTIVITY_BONUS_TOKENS} Spin
-              </strong>{" "}
-              each per day.
-            </p>
-          </div>
-          <div className="ore-slot p-3.5">
-            <div className="micro-label text-[#F3F4F6]">3. Optional ${tierPriceUsd}/mo Patreon Fund</div>
-            <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-              World Atlas, Archive, Daily Check-Ins, and Loot Reel are{" "}
-              <strong className="text-[#F3F4F6]">100% free</strong>. Active{" "}
-              <a
-                href={patreonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#E2FD52] underline hover:text-[#F3F4F6]"
-              >
-                ${tierPriceUsd}/mo Realm Supporters
-              </a>{" "}
-              fund hosting &amp; shipping and unlock physical/digital Marketplace redemptions.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2: COMPLETE SLOT PROBABILITY TRANSPARENCY */}
-      <section id="odds" className="ore-panel p-5 flex flex-col gap-4 scroll-mt-20">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26262E] pb-3">
-          <div>
-            <div className="micro-label text-[#E2FD52]">COMPLETE PROBABILITY TRANSPARENCY</div>
-            <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
-              LOOT REEL ODDS &amp; RNG MATH
-            </h2>
-          </div>
-          <Link href="/play" className="ore-btn ore-btn-volt px-3 py-1.5 text-xs font-mono uppercase">
-            Open Loot Reel →
-          </Link>
-        </div>
-
-        {/* Exact Probability Table */}
-        <div className="overflow-x-auto border border-[#26262E]">
-          <table className="w-full text-left border-collapse font-mono text-xs tabular-nums">
-            <thead>
-              <tr className="bg-[#121216] border-b border-[#26262E] text-[10px] uppercase tracking-[0.08em] text-[#9CA3AF]">
-                <th className="py-2.5 px-3">Outcome / Tier</th>
-                <th className="py-2.5 px-3">Match Type</th>
-                <th className="py-2.5 px-3">RNG Roll Band</th>
-                <th className="py-2.5 px-3 w-48">Exact Probability</th>
-                <th className="py-2.5 px-3 text-right">Payout</th>
-                <th className="py-2.5 px-3 text-right">Avg / Spin</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#26262E]">
-              {slotStats.ordered.map((row) => {
-                const evContribution = (row.odds / 100) * row.emeralds;
-                const upperDisplay = Math.min(1, row.max).toFixed(3);
-                const lowerDisplay = row.min.toFixed(3);
-                return (
-                  <tr key={row.id} className="bg-[#0E0E12] hover:bg-[#16161C] transition-colors">
-                    <td className="py-2.5 px-3">
-                      <div className="flex items-center gap-2.5">
-                        {row.matchType !== "MISS" ? (
-                          <img
-                            src={row.sprite}
-                            alt=""
-                            className="w-5 h-5 pixel-art shrink-0 object-contain"
-                          />
-                        ) : (
-                          <span className="w-5 h-5 border border-[#DF4601]/60 bg-[#22110C] text-[#DF4601] flex items-center justify-center text-[10px] font-bold shrink-0">
-                            ×
-                          </span>
-                        )}
-                        <div>
-                          <div className="font-bold" style={{ color: row.accent }}>
-                            {row.tier}
-                          </div>
-                          <div className="text-[11px] text-[#9CA3AF] font-sans">
-                            {row.itemTitle}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 text-[#9CA3AF]">
-                      {row.matchType === "TRIPLE"
-                        ? "3-of-a-Kind"
-                        : row.matchType === "DOUBLE"
-                        ? "2-Reel Pair"
-                        : "3 Different"}
-                    </td>
-                    <td className="py-2.5 px-3 text-[#9CA3AF]">
-                      [{lowerDisplay}, {upperDisplay})
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <div className="flex items-center gap-2">
-                        <span className="w-11 font-bold text-[#F3F4F6]">{row.odds}%</span>
-                        <div className="flex-1 h-2 bg-[#0A0A0C] border border-[#26262E] overflow-hidden">
-                          <div
-                            className="h-full"
-                            style={{
-                              width: `${Math.max(3, (row.odds / 45) * 100)}%`,
-                              backgroundColor: row.accent,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
-                      {row.emeralds > 0 ? (
-                        <EmeraldAmount
-                          amount={row.emeralds}
-                          prefix="+"
-                          size="sm"
-                          className="text-[#6BC349] justify-end"
-                        />
-                      ) : (
-                        <span className="text-[#6B7280]">0 EM</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-right text-[#9CA3AF]">
-                      +{evContribution.toFixed(2)} EM
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-            <tfoot>
-              <tr className="bg-[#121216] border-t border-[#26262E] font-bold text-[#F3F4F6]">
-                <td className="py-2.5 px-3" colSpan={3}>
-                  TOTAL ({slotStats.winRate.toFixed(0)}% Win Rate · {slotStats.missRate.toFixed(0)}% Miss)
-                </td>
-                <td className="py-2.5 px-3">{slotStats.totalOdds.toFixed(1)}%</td>
-                <td className="py-2.5 px-3 text-right text-[#9CA3AF]">Max +850 EM</td>
-                <td className="py-2.5 px-3 text-right text-[#E2FD52]">
-                  {slotStats.evPerSpin.toFixed(2)} EM / spin
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        {/* Fair RNG Verification Notice */}
-        <div className="ore-slot p-3.5 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-[#6BC349] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#9CA3AF] leading-relaxed">
-            <strong className="text-[#F3F4F6]">How every spin is rolled:</strong> When you pull
-            the lever, our server generates 16 cryptographically secure random bytes via Node.js{" "}
-            <code className="text-[#E2FD52] bg-[#0A0A0C] px-1 py-0.5 border border-[#26262E]">
-              crypto.randomBytes(16)
-            </code>
-            , maps the first 32 bits uniformly into{" "}
-            <code className="text-[#F3F4F6]">[0.000, 1.000)</code>, and matches the exact table
-            above. Odds are identical for every member — Operators, Supporters, and free crew alike
-            — with zero paid spins and every roll saved to the server ledger.
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: CONTACT US + BUG REPORT SPLIT */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left: Contact Us */}
-        <div
-          id="contact"
-          className="lg:col-span-5 ore-panel p-5 flex flex-col gap-4 scroll-mt-20"
+        <button
+          type="button"
+          onClick={() => selectTab("support")}
+          className="ore-btn ore-btn-volt px-3.5 py-2 text-xs font-mono uppercase shrink-0 self-start md:self-center"
         >
-          <div className="flex items-center gap-2 border-b border-[#26262E] pb-3">
-            <Mail className="w-4 h-4 text-[#6BC349]" />
-            <div>
-              <div className="micro-label text-[#6BC349]">GET IN TOUCH</div>
+          <Bug className="w-3.5 h-3.5" />
+          <span>Report a Bug</span>
+        </button>
+      </section>
+
+      {/* 4-Tab Section Switcher */}
+      <nav
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+        aria-label="About sections"
+      >
+        {TABS.map((t) => {
+          const active = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => selectTab(t.id)}
+              className={`p-3.5 border text-left transition-colors cursor-pointer ${
+                active
+                  ? "bg-[#152014] border-[#6BC349]"
+                  : "bg-[#121216] border-[#26262E] hover:bg-[#18181E] hover:border-white/25"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`font-mc-ten text-sm uppercase ${
+                    active ? "text-[#F3F4F6]" : "text-[#9CA3AF]"
+                  }`}
+                >
+                  {t.label}
+                </span>
+                <span
+                  className={`font-mono text-[10px] ${
+                    active ? "text-[#6BC349] font-bold" : "text-[#6B7280]"
+                  }`}
+                >
+                  {t.num}
+                </span>
+              </div>
+              <div className="text-[11px] text-[#9CA3AF] mt-1 leading-snug">{t.sub}</div>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* ==================== TAB 1: HOW IT WORKS ==================== */}
+      {activeTab === "how" && (
+        <div className="flex flex-col gap-5">
+          {/* 3-Step Core Loop */}
+          <section className="ore-panel p-5 flex flex-col gap-4">
+            <div className="border-b border-[#26262E] pb-3">
+              <div className="micro-label text-[#6BC349]">THE DAILY LOOP</div>
               <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
-                CONTACT US
+                3 STEPS TO WIN REAL MINECRAFT PRIZES
               </h2>
             </div>
-          </div>
 
-          <p className="text-xs text-[#9CA3AF] leading-relaxed">
-            Questions about the Realm, Marketplace prize shipping, Patreon syncing, or Crew access?
-            Reach out directly by email or ping an Operator in Discord.
-          </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="ore-slot p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349]/60 font-mono text-[10px] font-bold text-[#6BC349]">
+                      STEP 1
+                    </span>
+                    <img
+                      src="/assets/casino-kit/loot-emerald.svg"
+                      alt=""
+                      className="w-6 h-6 pixel-art"
+                    />
+                  </div>
+                  <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] mt-3">
+                    CHECK IN &amp; CONTRIBUTE
+                  </h3>
+                  <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+                    Claim your daily check-in on Home to earn free Emeralds and Spin Tokens. You can also post a Map Pin or Archive photo once per day for extra bonus rewards.
+                  </p>
+                </div>
+                <div className="border-t border-[#26262E] pt-2.5 font-mono text-[11px] text-[#6BC349] tabular-nums">
+                  Up to {slotStats.weeklyCheckInEm.toLocaleString()} EM + {slotStats.weeklyCheckInSpins} Spins / week
+                </div>
+              </div>
 
-          <div className="ore-slot p-4 flex flex-col gap-3">
-            <div className="micro-label text-[10px]">Official Support Email</div>
-            <div className="font-mono text-sm text-[#F3F4F6] break-all">{contactEmail}</div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <a
-                href={`mailto:${contactEmail}?subject=${encodeURIComponent("CHiBi ZONE REALM Inquiry")}`}
-                className="ore-btn ore-btn-primary px-3.5 py-2 text-xs font-mono uppercase"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Email Us</span>
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="ore-btn px-3 py-2 text-xs font-mono uppercase"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>Copy Email</span>
-              </button>
-            </div>
-          </div>
+              <div className="ore-slot p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 bg-[#1E2110] border border-[#E2FD52]/60 font-mono text-[10px] font-bold text-[#E2FD52]">
+                      STEP 2
+                    </span>
+                    <img
+                      src="/assets/casino-kit/loot-nether-star.svg"
+                      alt=""
+                      className="w-6 h-6 pixel-art"
+                    />
+                  </div>
+                  <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] mt-3">
+                    SPIN THE FREE LOOT REEL
+                  </h3>
+                  <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+                    Spend your free Spin Tokens on the Loot Reel to multiply your Emerald balance. Every spin is 100% free — there are no paid re-spins and 4 out of 5 spins win Emeralds.
+                  </p>
+                </div>
+                <div className="border-t border-[#26262E] pt-2.5 flex items-center justify-between font-mono text-[11px] tabular-nums">
+                  <span className="text-[#E2FD52]">80% Win Rate · Avg ~89 EM</span>
+                  <button
+                    type="button"
+                    onClick={() => selectTab("odds")}
+                    className="text-[#9CA3AF] hover:text-[#F3F4F6] underline cursor-pointer"
+                  >
+                    See odds →
+                  </button>
+                </div>
+              </div>
 
-          <div className="ore-slot p-4 flex flex-col gap-2.5 text-xs">
-            <div className="micro-label text-[10px]">Realm Operators &amp; Links</div>
-            <div className="flex items-center justify-between gap-2 font-mono">
-              <span className="text-[#9CA3AF]">Operators</span>
-              <span className="text-[#F3F4F6]">DOMSWOOZ · ChibiZANIMUS</span>
-            </div>
-            <div className="flex items-center justify-between gap-2 font-mono">
-              <span className="text-[#9CA3AF]">World Spawn</span>
-              <span className="text-[#F3F4F6] tabular-nums">915, 63, -295</span>
-            </div>
-            <div className="flex items-center justify-between gap-2 font-mono pt-1 border-t border-[#26262E]">
-              <span className="text-[#9CA3AF]">Patreon Page</span>
-              <a
-                href={patreonUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#E2FD52] hover:underline flex items-center gap-1"
-              >
-                <span>patreon.com/CHiBiZONE</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Bug Report Form -> Admin Queue */}
-        <div
-          id="bug-report"
-          className="lg:col-span-7 ore-panel p-5 flex flex-col gap-4 scroll-mt-20"
-        >
-          <div className="flex items-center justify-between gap-2 border-b border-[#26262E] pb-3">
-            <div className="flex items-center gap-2">
-              <Bug className="w-4 h-4 text-[#DF4601]" />
-              <div>
-                <div className="micro-label text-[#DF4601]">DIRECT TO ADMIN BACKEND</div>
-                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
-                  REPORT A BUG
-                </h2>
+              <div className="ore-slot p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 bg-[#1D1426] border border-[#C084FC]/60 font-mono text-[10px] font-bold text-[#C084FC]">
+                      STEP 3
+                    </span>
+                    <img
+                      src="/assets/marketplace-icon.png"
+                      alt=""
+                      className="w-6 h-6 pixel-art"
+                    />
+                  </div>
+                  <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] mt-3">
+                    REDEEM REAL DROPS
+                  </h3>
+                  <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
+                    Keep your daily check-in streak alive to unlock higher Marketplace tiers, then trade your Emeralds for real Minecraft plushies, books, magazines, and collector gear.
+                  </p>
+                </div>
+                <div className="border-t border-[#26262E] pt-2.5 flex items-center justify-between font-mono text-[11px] tabular-nums">
+                  <span className="text-[#38BDF8]">{EMERALDS_PER_USD.toLocaleString()} EM = $1.00 prize value</span>
+                  <button
+                    type="button"
+                    onClick={() => selectTab("tiers")}
+                    className="text-[#9CA3AF] hover:text-[#F3F4F6] underline cursor-pointer"
+                  >
+                    See tiers →
+                  </button>
+                </div>
               </div>
             </div>
-            <span className="px-2 py-0.5 bg-[#121216] border border-[#26262E] font-mono text-[10px] text-[#9CA3AF] uppercase">
-              No Login Required
-            </span>
-          </div>
+          </section>
 
-          {submittedTicketId && (
-            <div className="p-3.5 bg-[#122013] border border-[#6BC349] flex items-start gap-3">
-              <CheckCircle2 className="w-4 h-4 text-[#6BC349] shrink-0 mt-0.5" />
-              <div className="text-xs text-[#F3F4F6]">
-                <div className="font-mono font-bold text-[#6BC349]">
-                  REPORT LOGGED · TICKET {submittedTicketId}
+          {/* Free vs. $5/mo Patreon Supporter Comparison */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-6 ore-panel p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
+                  <div>
+                    <span className="micro-label text-[#6BC349]">EVERY CREW MEMBER</span>
+                    <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
+                      FREE REALM ACCESS ($0)
+                    </h2>
+                  </div>
+                  <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349] font-mono text-[10px] text-[#6BC349] uppercase">
+                    Always Free
+                  </span>
                 </div>
-                <p className="text-[#9CA3AF] mt-0.5">
-                  Thanks! Your bug report is now in the Operator Admin queue for review.
+                <ul className="mt-3.5 flex flex-col gap-2 text-xs text-[#9CA3AF]">
+                  {[
+                    "Full World Atlas map & shared Overworld / Nether coordinates",
+                    "Upload & browse crew screenshots in the Realm Archive",
+                    "Claim Daily Check-Ins, build your streak & earn Emeralds",
+                    "Spin the Loot Reel with free daily Spin Tokens",
+                    "Browse all Marketplace drops & track your Tier progress",
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-[#6BC349] shrink-0 mt-0.5" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 ore-panel p-5 flex flex-col justify-between gap-4 border-[#E2FD52]/40">
+              <div>
+                <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
+                  <div>
+                    <span className="micro-label text-[#E2FD52]">OPTIONAL PRIZE POOL FUND</span>
+                    <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
+                      PATREON REALM SUPPORTER (${tierPriceUsd}/MO)
+                    </h2>
+                  </div>
+                  <span className="px-2 py-0.5 bg-[#1E2110] border border-[#E2FD52] font-mono text-[10px] text-[#E2FD52] uppercase">
+                    Optional
+                  </span>
+                </div>
+                <p className="text-xs text-[#9CA3AF] mt-3 leading-relaxed">
+                  Helps cover Bedrock Realm server hosting and real-world Marketplace prize costs &amp; shipping. Syncs automatically via Discord.
+                </p>
+                <ul className="mt-3 flex flex-col gap-2 text-xs text-[#9CA3AF]">
+                  {[
+                    "Everything in Free Realm Access",
+                    "Unlocks real-world Marketplace prize redemptions (plushies, books, magazines & gear)",
+                    "Vote on upcoming Marketplace drops on Patreon",
+                    "Same exact Loot Reel odds as everyone else (zero pay-to-win)",
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <Sparkles className="w-4 h-4 text-[#E2FD52] shrink-0 mt-0.5" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="pt-2 border-t border-[#26262E] flex items-center justify-between gap-3 flex-wrap">
+                <span className="font-mono text-[11px] text-[#9CA3AF]">
+                  Syncs automatically when Discord is linked on Patreon
+                </span>
+                <a
+                  href={patreonUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ore-btn ore-btn-volt px-3.5 py-2 font-mc-ten text-xs uppercase"
+                >
+                  <span>View Patreon (${tierPriceUsd}/mo)</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* 7-Day Reward Schedule Strip */}
+          <section className="ore-panel p-5 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26262E] pb-3">
+              <div>
+                <div className="micro-label text-[#9CA3AF]">WEEKLY REWARD SCHEDULE</div>
+                <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-0.5">
+                  7-DAY CHECK-IN &amp; DAILY BONUSES
+                </h2>
+              </div>
+              <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+                + Map Pin ({ACTIVITY_BONUS_EM} EM &amp; +{ACTIVITY_BONUS_TOKENS} Spin) · + Archive Photo ({ACTIVITY_BONUS_EM} EM &amp; +{ACTIVITY_BONUS_TOKENS} Spin) daily
+              </span>
+            </div>
+
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              {DAILY_STREAK_REWARDS.map((d) => (
+                <div
+                  key={d.day}
+                  className={`ore-slot p-2.5 flex flex-col items-center justify-center text-center gap-1 ${
+                    d.day === 7 ? "col-span-2 sm:col-span-1 border-[#E2FD52]/50" : ""
+                  }`}
+                >
+                  <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
+                    Day {d.day}
+                  </span>
+                  <EmeraldAmount amount={d.emeralds} prefix="+" size="sm" className="text-[#F3F4F6]" />
+                  <span className="font-mojangles text-[10px] text-[#E2FD52] tabular-nums">
+                    +{d.spinTokens} {d.spinTokens === 1 ? "SPIN" : "SPINS"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* ==================== TAB 2: TIER SYSTEM ==================== */}
+      {activeTab === "tiers" && (
+        <div className="flex flex-col gap-5">
+          {/* Streak Reset Rule Banner (Clear & Unmissable) */}
+          <section className="ore-panel p-4 border-[#DF4601]/60 bg-[#171110] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <Flame className="w-5 h-5 text-[#DF4601] shrink-0 mt-0.5" />
+              <div>
+                <div className="font-mc-ten text-base uppercase text-[#F3F4F6]">
+                  PRIZE POOL STREAK RULE: MISS A DAY = STREAK RESETS TO DAY 0
+                </div>
+                <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">
+                  Marketplace Tiers unlock from your <strong className="text-[#F3F4F6]">consecutive daily check-in streak</strong> (0, 7, 14, or 30 days in a row) so active crew stay first in line for limited prize pool drops. If you miss a day, your Tier progress resets to Day 0 — <strong className="text-[#6BC349]">your Emerald balance is always safe and never resets.</strong>
                 </p>
               </div>
             </div>
-          )}
 
-          <form onSubmit={handleSubmitBug} className="flex flex-col gap-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label className="micro-label block mb-1">Category</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as BugCategory)}
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono"
-                >
-                  {CATEGORY_OPTIONS.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+            {profile && (
+              <div className="ore-slot px-3.5 py-2.5 shrink-0 font-mono text-xs tabular-nums">
+                <div className="text-[10px] uppercase text-[#9CA3AF]">Your Active Streak</div>
+                <div className="font-mojangles text-base font-bold text-[#F3F4F6] mt-0.5">
+                  {streakDays} {streakDays === 1 ? "DAY" : "DAYS"} ·{" "}
+                  <span style={{ color: unlockedTier.accent }}>TIER {unlockedTier.roman}</span>
+                </div>
               </div>
+            )}
+          </section>
 
+          {/* 4-Tier Visual Ladder */}
+          <section className="ore-panel p-5 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26262E] pb-3">
               <div>
-                <label className="micro-label block mb-1">Severity</label>
-                <select
-                  value={severity}
-                  onChange={(e) => setSeverity(e.target.value as BugSeverity)}
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono"
-                >
-                  <option value="LOW">Low (Minor glitch)</option>
-                  <option value="NORMAL">Normal (Needs fix)</option>
-                  <option value="HIGH">High (Blocks usage)</option>
-                </select>
+                <div className="micro-label text-[#6BC349]">4-TIER PROGRESSION LADDER</div>
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
+                  WHAT EACH TIER UNLOCKS
+                </h2>
               </div>
-
-              <div>
-                <label className="micro-label block mb-1">Page / Area</label>
-                <select
-                  value={pagePath}
-                  onChange={(e) => setPagePath(e.target.value)}
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono"
-                >
-                  {PAGE_OPTIONS.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
+                Browse Marketplace →
+              </Link>
             </div>
 
-            <div>
-              <label className="micro-label block mb-1">Short Summary</label>
-              <input
-                type="text"
-                required
-                minLength={3}
-                maxLength={120}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Archive upload button didn't respond on iPhone Safari"
-                className="ore-input w-full px-3 py-2 text-xs font-mono"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {MARKETPLACE_TIERS.map((t) => {
+                const isUnlocked = streakDays >= t.minCheckIns;
+                const remaining = Math.max(0, t.minCheckIns - streakDays);
+                const emRange =
+                  t.tier === 1
+                    ? "3,000 – 9,000 EM"
+                    : t.tier === 2
+                    ? "10,000 – 19,000 EM"
+                    : t.tier === 3
+                    ? "20,000 – 32,000 EM"
+                    : "35,000+ EM";
+                const usdRange =
+                  t.tier === 1
+                    ? "$3 – $9 value"
+                    : t.tier === 2
+                    ? "$10 – $19 value"
+                    : t.tier === 3
+                    ? "$20 – $32 value"
+                    : "$35+ grail drops";
+
+                return (
+                  <div
+                    key={t.tier}
+                    className="ore-slot p-4 flex flex-col justify-between gap-3 border"
+                    style={{
+                      borderColor: profile && isUnlocked ? t.border : "#26262E",
+                    }}
+                  >
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className="px-2 py-0.5 border font-mono text-[10px] font-bold uppercase"
+                          style={{
+                            borderColor: t.border,
+                            color: t.accent,
+                            backgroundColor: t.bg,
+                          }}
+                        >
+                          TIER {t.roman} · {t.name}
+                        </span>
+                        {profile && (
+                          <span
+                            className={`font-mono text-[10px] uppercase ${
+                              isUnlocked ? "text-[#6BC349]" : "text-[#9CA3AF]"
+                            }`}
+                          >
+                            {isUnlocked ? "UNLOCKED ✓" : `${remaining}d LEFT`}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="font-mojangles text-lg text-[#F3F4F6] tabular-nums">
+                        {t.minCheckIns === 0
+                          ? "Day 1 Access"
+                          : `${t.minCheckIns}-Day Streak`}
+                      </div>
+
+                      <p className="text-xs text-[#9CA3AF] leading-relaxed">{t.summary}</p>
+                    </div>
+
+                    <div className="border-t border-[#26262E] pt-2.5 flex flex-col gap-1 font-mono text-[11px] tabular-nums">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#9CA3AF]">Cost</span>
+                        <span className="text-[#F3F4F6] font-semibold">{emRange}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#9CA3AF]">Real Value</span>
+                        <span style={{ color: t.accent }}>{usdRange}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <div>
-              <label className="micro-label block mb-1">Details &amp; Steps to Reproduce</label>
-              <textarea
-                required
-                minLength={10}
-                maxLength={2000}
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="What happened, what you expected, and your browser/device if helpful..."
-                className="ore-input w-full px-3 py-2 text-xs font-mono"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label className="micro-label block mb-1">Gamertag</label>
-                <input
-                  type="text"
-                  maxLength={48}
-                  value={reporterGamertag}
-                  onChange={(e) => setReporterGamertag(e.target.value)}
-                  placeholder="Optional"
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <label className="micro-label block mb-1">Discord Handle</label>
-                <input
-                  type="text"
-                  maxLength={64}
-                  value={reporterDiscord}
-                  onChange={(e) => setReporterDiscord(e.target.value)}
-                  placeholder="@username"
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <label className="micro-label block mb-1">Reply Email (Optional)</label>
-                <input
-                  type="email"
-                  maxLength={160}
-                  value={reporterEmail}
-                  onChange={(e) => setReporterEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono"
-                />
+            <div className="ore-slot p-3.5 flex items-start gap-3">
+              <Gift className="w-5 h-5 text-[#38BDF8] shrink-0 mt-0.5" />
+              <div className="text-xs text-[#9CA3AF] leading-relaxed">
+                <strong className="text-[#F3F4F6]">Transparent Emerald Pricing:</strong> Every item
+                in the Marketplace is priced cleanly at{" "}
+                <strong className="text-[#38BDF8]">
+                  {EMERALDS_PER_USD.toLocaleString()} EM = $1.00 USD
+                </strong>{" "}
+                based on real landed item cost (including shipping/import cost). No inflated mystery
+                points.
               </div>
             </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="ore-btn ore-btn-primary w-full py-2.5 mt-1 font-mc-ten text-sm uppercase"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{submitting ? "Submitting Report..." : "Submit Bug Report"}</span>
-            </button>
-          </form>
+          </section>
         </div>
-      </section>
+      )}
+
+      {/* ==================== TAB 3: SLOT ODDS & FAIRNESS ==================== */}
+      {activeTab === "odds" && (
+        <div className="flex flex-col gap-5">
+          {/* Plain-English Odds Summary Strip */}
+          <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="ore-panel p-4">
+              <div className="micro-label text-[10px] text-[#6BC349]">WIN RATE</div>
+              <div className="font-mojangles text-xl font-bold text-[#F3F4F6] tabular-nums mt-1">
+                {slotStats.winRate.toFixed(0)}% Win · {slotStats.missRate.toFixed(0)}% Miss
+              </div>
+              <div className="text-xs text-[#9CA3AF] mt-0.5">
+                4 out of every 5 free spins award Emeralds
+              </div>
+            </div>
+
+            <div className="ore-panel p-4">
+              <div className="micro-label text-[10px] text-[#E2FD52]">AVERAGE WIN PER SPIN</div>
+              <div className="font-mojangles text-xl font-bold text-[#E2FD52] tabular-nums mt-1">
+                ~{Math.round(slotStats.evPerSpin)} EM / Spin
+              </div>
+              <div className="text-xs text-[#9CA3AF] mt-0.5">
+                Exact mathematical average: {slotStats.evPerSpin.toFixed(2)} EM
+              </div>
+            </div>
+
+            <div className="ore-panel p-4">
+              <div className="micro-label text-[10px] text-[#38BDF8]">COST TO PLAY</div>
+              <div className="font-mojangles text-xl font-bold text-[#6BC349] mt-1">
+                100% Free Tokens
+              </div>
+              <div className="text-xs text-[#9CA3AF] mt-0.5">
+                Identical odds for everyone — zero paid spins
+              </div>
+            </div>
+          </section>
+
+          {/* Clean 4-Column Human-Readable Odds Table */}
+          <section className="ore-panel p-5 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26262E] pb-3">
+              <div>
+                <div className="micro-label text-[#E2FD52]">EXACT LOOT TABLE</div>
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
+                  EVERY POSSIBLE SPIN OUTCOME
+                </h2>
+              </div>
+              <Link href="/play" className="ore-btn ore-btn-volt px-3 py-1.5 text-xs font-mono uppercase">
+                Spin Loot Reel →
+              </Link>
+            </div>
+
+            <div className="overflow-x-auto border border-[#26262E]">
+              <table className="w-full text-left border-collapse font-mono text-xs tabular-nums">
+                <thead>
+                  <tr className="bg-[#121216] border-b border-[#26262E] text-[10px] uppercase tracking-[0.08em] text-[#9CA3AF]">
+                    <th className="py-2.5 px-3">Prize</th>
+                    <th className="py-2.5 px-3">How to Hit</th>
+                    <th className="py-2.5 px-3 w-56">Chance to Win</th>
+                    <th className="py-2.5 px-3 text-right">Reward</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#26262E]">
+                  {slotStats.ordered.map((row) => (
+                    <tr key={row.id} className="bg-[#0E0E12] hover:bg-[#16161C] transition-colors">
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2.5">
+                          {row.matchType !== "MISS" ? (
+                            <img
+                              src={row.sprite}
+                              alt=""
+                              className="w-5 h-5 pixel-art shrink-0 object-contain"
+                            />
+                          ) : (
+                            <span className="w-5 h-5 border border-[#DF4601]/60 bg-[#22110C] text-[#DF4601] flex items-center justify-center text-[10px] font-bold shrink-0">
+                              ×
+                            </span>
+                          )}
+                          <div>
+                            <div className="font-bold" style={{ color: row.accent }}>
+                              {row.itemTitle}
+                            </div>
+                            <div className="text-[10px] text-[#9CA3AF] uppercase">{row.tier}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 text-[#9CA3AF] font-sans text-xs">
+                        {row.matchType === "TRIPLE"
+                          ? "3 matching symbols"
+                          : row.matchType === "DOUBLE"
+                          ? "Any 2 matching symbols"
+                          : "3 different symbols"}
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-11 font-bold text-[#F3F4F6]">{row.odds}%</span>
+                          <div className="flex-1 h-2 bg-[#0A0A0C] border border-[#26262E] overflow-hidden">
+                            <div
+                              className="h-full"
+                              style={{
+                                width: `${Math.max(4, (row.odds / 45) * 100)}%`,
+                                backgroundColor: row.accent,
+                              }}
+                            />
+                          </div>
+                          <span className="text-[10px] text-[#9CA3AF] w-20 text-right whitespace-nowrap hidden sm:inline">
+                            {formatOddsRatio(row.odds)}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-3 text-right">
+                        {row.emeralds > 0 ? (
+                          <EmeraldAmount
+                            amount={row.emeralds}
+                            prefix="+"
+                            size="sm"
+                            className="text-[#6BC349] justify-end"
+                          />
+                        ) : (
+                          <span className="text-[#6B7280]">0 EM</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-[#121216] border-t border-[#26262E] font-bold text-[#F3F4F6]">
+                    <td className="py-2.5 px-3" colSpan={2}>
+                      TOTAL ACROSS ALL OUTCOMES
+                    </td>
+                    <td className="py-2.5 px-3">{slotStats.totalOdds.toFixed(1)}%</td>
+                    <td className="py-2.5 px-3 text-right text-[#E2FD52]">
+                      Avg +{slotStats.evPerSpin.toFixed(2)} EM
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            {/* Expandable Technical RNG Proof (Clean by default, full transparency on click) */}
+            <div className="border border-[#26262E] bg-[#101014]">
+              <button
+                type="button"
+                onClick={() => setShowTechRng((v) => !v)}
+                className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-[#16161C] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#6BC349] shrink-0" />
+                  <span className="font-mono text-xs text-[#F3F4F6] uppercase">
+                    Technical RNG Proof &amp; Exact Roll Intervals
+                  </span>
+                </div>
+                {showTechRng ? (
+                  <ChevronUp className="w-4 h-4 text-[#9CA3AF]" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[#9CA3AF]" />
+                )}
+              </button>
+
+              {showTechRng && (
+                <div className="px-4 pb-4 pt-2 border-t border-[#26262E] flex flex-col gap-3">
+                  <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                    Every spin runs server-side using Node.js cryptographic randomness (
+                    <code className="text-[#E2FD52] bg-[#0A0A0C] px-1 py-0.5 border border-[#26262E]">
+                      crypto.randomBytes(16)
+                    </code>
+                    ), converting the first 32 bits into a uniform decimal in{" "}
+                    <code className="text-[#F3F4F6]">[0.000, 1.000)</code>. There is no dynamic
+                    throttling, no streak penalty, and every roll is permanently stored in the
+                    server spin ledger.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-[11px] tabular-nums">
+                    {slotStats.ordered.map((row) => (
+                      <div key={row.id} className="ore-slot p-2.5 flex flex-col gap-0.5">
+                        <span className="font-bold" style={{ color: row.accent }}>
+                          {row.tier} ({row.odds}%)
+                        </span>
+                        <span className="text-[#9CA3AF]">
+                          Band: [{row.min.toFixed(3)}, {Math.min(1, row.max).toFixed(3)})
+                        </span>
+                        <span className="text-[#6B7280]">
+                          EV share: +{((row.odds / 100) * row.emeralds).toFixed(2)} EM
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* ==================== TAB 4: CONTACT & BUG REPORT ==================== */}
+      {activeTab === "support" && (
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left: Contact Us */}
+          <div id="contact" className="lg:col-span-5 ore-panel p-5 flex flex-col gap-4">
+            <div className="flex items-center gap-2 border-b border-[#26262E] pb-3">
+              <Mail className="w-4 h-4 text-[#6BC349]" />
+              <div>
+                <div className="micro-label text-[#6BC349]">DIRECT SUPPORT</div>
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
+                  CONTACT US
+                </h2>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              Need help with prize shipping, Patreon syncing, or Realm access? Email us directly or ping an Operator in Discord.
+            </p>
+
+            <div className="ore-slot p-4 flex flex-col gap-3">
+              <div className="micro-label text-[10px]">Official Realm Email</div>
+              <div className="font-mono text-sm text-[#F3F4F6] break-all">{contactEmail}</div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <a
+                  href={`mailto:${contactEmail}?subject=${encodeURIComponent("CHiBi ZONE REALM Inquiry")}`}
+                  className="ore-btn ore-btn-primary px-3.5 py-2 text-xs font-mono uppercase"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Email Us</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="ore-btn px-3 py-2 text-xs font-mono uppercase"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy Email</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="ore-slot p-4 flex flex-col gap-2.5 text-xs">
+              <div className="micro-label text-[10px]">Quick Realm Info</div>
+              <div className="flex items-center justify-between gap-2 font-mono">
+                <span className="text-[#9CA3AF]">Operators</span>
+                <span className="text-[#F3F4F6]">DOMSWOOZ · ChibiZANIMUS</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 font-mono">
+                <span className="text-[#9CA3AF]">World Spawn</span>
+                <span className="text-[#F3F4F6] tabular-nums">915, 63, -295</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 font-mono pt-1.5 border-t border-[#26262E]">
+                <span className="text-[#9CA3AF]">Patreon Page</span>
+                <a
+                  href={patreonUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#E2FD52] hover:underline flex items-center gap-1"
+                >
+                  <span>patreon.com/CHiBiZONE</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="ore-slot p-3.5 flex items-start gap-2.5 text-xs text-[#9CA3AF]">
+              <HelpCircle className="w-4 h-4 text-[#9CA3AF] shrink-0 mt-0.5" />
+              <span>
+                Tip: If you need to set or change your Minecraft Gamertag, click your profile button in the top-right header anytime.
+              </span>
+            </div>
+          </div>
+
+          {/* Right: Bug Report Form -> Admin Queue */}
+          <div id="bug-report" className="lg:col-span-7 ore-panel p-5 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2 border-b border-[#26262E] pb-3">
+              <div className="flex items-center gap-2">
+                <Bug className="w-4 h-4 text-[#DF4601]" />
+                <div>
+                  <div className="micro-label text-[#DF4601]">SENT STRAIGHT TO OPERATORS</div>
+                  <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
+                    REPORT A BUG
+                  </h2>
+                </div>
+              </div>
+              <span className="px-2 py-0.5 bg-[#121216] border border-[#26262E] font-mono text-[10px] text-[#9CA3AF] uppercase">
+                No Login Needed
+              </span>
+            </div>
+
+            {submittedTicketId && (
+              <div className="p-3.5 bg-[#122013] border border-[#6BC349] flex items-start gap-3">
+                <CheckCircle2 className="w-4 h-4 text-[#6BC349] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#F3F4F6]">
+                  <div className="font-mono font-bold text-[#6BC349]">
+                    TICKET {submittedTicketId} RECEIVED
+                  </div>
+                  <p className="text-[#9CA3AF] mt-0.5">
+                    Thanks! Your report is live in the Operator Admin bug queue.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitBug} className="flex flex-col gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="micro-label block mb-1">Issue Type</label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as BugCategory)}
+                    className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                  >
+                    {CATEGORY_OPTIONS.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="micro-label block mb-1">Urgency</label>
+                  <select
+                    value={severity}
+                    onChange={(e) => setSeverity(e.target.value as BugSeverity)}
+                    className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                  >
+                    <option value="LOW">Low — minor glitch</option>
+                    <option value="NORMAL">Normal — needs fix</option>
+                    <option value="HIGH">High — blocks usage</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="micro-label block mb-1">Where It Happened</label>
+                  <select
+                    value={pagePath}
+                    onChange={(e) => setPagePath(e.target.value)}
+                    className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                  >
+                    {PAGE_OPTIONS.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="micro-label block mb-1">Short Summary</label>
+                <input
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={120}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. Archive upload didn't submit on iPhone"
+                  className="ore-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="micro-label block mb-1">What Happened?</label>
+                <textarea
+                  required
+                  minLength={10}
+                  maxLength={2000}
+                  rows={4}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Tell us what you clicked, what happened, and what device/browser you were using..."
+                  className="ore-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="micro-label block mb-1">Gamertag</label>
+                  <input
+                    type="text"
+                    maxLength={48}
+                    value={reporterGamertag}
+                    onChange={(e) => setReporterGamertag(e.target.value)}
+                    placeholder="Optional"
+                    className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="micro-label block mb-1">Discord</label>
+                  <input
+                    type="text"
+                    maxLength={64}
+                    value={reporterDiscord}
+                    onChange={(e) => setReporterDiscord(e.target.value)}
+                    placeholder="@username"
+                    className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="micro-label block mb-1">Email (Optional)</label>
+                  <input
+                    type="email"
+                    maxLength={160}
+                    value={reporterEmail}
+                    onChange={(e) => setReporterEmail(e.target.value)}
+                    placeholder="For follow-up"
+                    className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="ore-btn ore-btn-primary w-full py-2.5 mt-1 font-mc-ten text-sm uppercase"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{submitting ? "Sending Report..." : "Submit Bug Report"}</span>
+              </button>
+            </form>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
