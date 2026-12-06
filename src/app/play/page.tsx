@@ -553,7 +553,7 @@ export default function LootReelPage() {
         <div className="lg:col-span-3 flex flex-col gap-4">
           <div className="ore-panel p-4 flex flex-col gap-2.5">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#E2FD52]">EARN FREE SPINS (24H RESET)</span>
+              <span className="micro-label text-[#E2FD52]">EARN FREE SPINS</span>
               <span className="font-mojangles text-xs text-[#E2FD52] tabular-nums">
                 {spinTokens} READY
               </span>
