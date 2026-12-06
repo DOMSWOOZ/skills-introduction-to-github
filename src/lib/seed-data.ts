@@ -234,6 +234,48 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
     active: true,
   },
   {
+    id: "item-uber-egift",
+    title: "Uber Digital eGift Card",
+    description:
+      "Official Uber digital gift code (works for Uber rides & Uber Eats) delivered straight to your Discord DM once marked Fulfilled in /admin. Toggle visibility, Emerald price, tier & stock anytime in /admin.",
+    itemType: "DIGITAL",
+    tier: 2,
+    imageUrl: "/assets/market-uber-egift.png",
+    galleryImages: ["/assets/market-uber-egift.png"],
+    priceEm: 10000,
+    stock: 3,
+    variants: ["Uber Digital eGift Code"],
+    active: false,
+  },
+  {
+    id: "item-ubereats-egift",
+    title: "Uber Eats Digital eGift Card",
+    description:
+      "Official Uber Eats food delivery digital gift code sent straight to your Discord DM once marked Fulfilled in /admin. Toggle visibility, Emerald price, tier & stock anytime in /admin.",
+    itemType: "DIGITAL",
+    tier: 2,
+    imageUrl: "/assets/market-ubereats-egift.png",
+    galleryImages: ["/assets/market-ubereats-egift.png"],
+    priceEm: 10000,
+    stock: 3,
+    variants: ["Uber Eats Digital eGift Code"],
+    active: false,
+  },
+  {
+    id: "item-doordash-egift",
+    title: "DoorDash Digital eGift Card",
+    description:
+      "Official DoorDash food & convenience delivery digital gift code sent straight to your Discord DM once marked Fulfilled in /admin. Toggle visibility, Emerald price, tier & stock anytime in /admin.",
+    itemType: "DIGITAL",
+    tier: 2,
+    imageUrl: "/assets/market-doordash-egift.png",
+    galleryImages: ["/assets/market-doordash-egift.png"],
+    priceEm: 10000,
+    stock: 3,
+    variants: ["DoorDash Digital eGift Code"],
+    active: false,
+  },
+  {
     id: "item-sticker-pack",
     title: "CHiBi~ZONE Die-Cut Sticker Pack",
     description:

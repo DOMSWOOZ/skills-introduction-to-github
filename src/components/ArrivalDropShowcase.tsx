@@ -102,6 +102,21 @@ const DEV_BOOK_SLIDE: ShowcaseSlide = {
   isPortraitCard: true,
 };
 
+interface LiveMarketMeta {
+  id: string;
+  priceEm: number;
+  tier: number;
+  stock: number;
+}
+
+const ROMAN = ["I", "I", "II", "III", "IV"];
+
+function formatTierPrice(meta?: LiveMarketMeta): string {
+  if (!meta) return "DIGITAL eGIFT";
+  const roman = ROMAN[meta.tier] || "II";
+  return `${meta.priceEm.toLocaleString()} EM · TIER ${roman}`;
+}
+
 const ROTATE_MS = 5000;
 
 export function ArrivalDropShowcase({
@@ -117,22 +132,29 @@ export function ArrivalDropShowcase({
   isSupporter: boolean;
   onDismiss: () => void;
 }) {
-  const [carePackageActive, setCarePackageActive] = useState(false);
+  const [liveItems, setLiveItems] = useState<Record<string, LiveMarketMeta>>({});
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  // Sync with live /admin Inventory visibility so hidden drops are never advertised
+  // Sync with live /admin Inventory visibility & prices so hidden drops are never advertised
   useEffect(() => {
     let alive = true;
     fetch("/api/market", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!alive || !data?.ok || !Array.isArray(data.items)) return;
-        const hasCarePkg = data.items.some(
-          (item: { id?: string; stock?: number }) =>
-            item.id === "item-realm-care-package" && (item.stock ?? 0) > 0
-        );
-        setCarePackageActive(hasCarePkg);
+        const map: Record<string, LiveMarketMeta> = {};
+        for (const item of data.items) {
+          if (item?.id && (item.stock ?? 0) > 0) {
+            map[item.id] = {
+              id: item.id,
+              priceEm: Number(item.priceEm) || 0,
+              tier: Number(item.tier) || 1,
+              stock: Number(item.stock) || 0,
+            };
+          }
+        }
+        setLiveItems(map);
       })
       .catch(() => {});
     return () => {
@@ -140,12 +162,64 @@ export function ArrivalDropShowcase({
     };
   }, []);
 
-  const slides: ShowcaseSlide[] = [
-    STARBUCKS_SLIDE,
-    WAYMO_SLIDE,
-    carePackageActive ? CARE_PACKAGE_SLIDE : COLLECTIBLES_SLIDE,
-    DEV_BOOK_SLIDE,
-  ];
+  const slides: ShowcaseSlide[] = [STARBUCKS_SLIDE, WAYMO_SLIDE];
+
+  if (liveItems["item-uber-egift"]) {
+    slides.push({
+      id: "uber-egift",
+      badge: "RIDE DROP",
+      priceTag: formatTierPrice(liveItems["item-uber-egift"]),
+      headline: "UBER DIGITAL eGIFT CARD LIVE IN MARKET",
+      subline:
+        "Stack Emeralds via daily check-ins & Loot Reel spins — redeem official Uber ride & eats gift codes via Discord DM.",
+      imageSrc: "/assets/market-uber-egift.png",
+      imageAlt: "Uber Digital eGift Card",
+      ctaLabel: "View Drop",
+      ctaHref: "/market",
+      accentHex: "#EDEBE4",
+      bgTint: "radial-gradient(circle at 14% 50%, rgba(237,235,228,0.13) 0%, rgba(14,15,18,0.98) 54%)",
+      borderHex: "#525560",
+    });
+  }
+  if (liveItems["item-ubereats-egift"]) {
+    slides.push({
+      id: "ubereats-egift",
+      badge: "FOOD DROP",
+      priceTag: formatTierPrice(liveItems["item-ubereats-egift"]),
+      headline: "UBER EATS DIGITAL eGIFT CARD LIVE IN MARKET",
+      subline:
+        "Dinner on the Realm! Redeem Emeralds for official Uber Eats digital codes delivered straight to your Discord DM.",
+      imageSrc: "/assets/market-ubereats-egift.png",
+      imageAlt: "Uber Eats Digital eGift Card",
+      ctaLabel: "View Drop",
+      ctaHref: "/market",
+      accentHex: "#06C167",
+      bgTint: "radial-gradient(circle at 14% 50%, rgba(6,193,103,0.16) 0%, rgba(10,18,14,0.98) 54%)",
+      borderHex: "#068A49",
+    });
+  }
+  if (liveItems["item-doordash-egift"]) {
+    slides.push({
+      id: "doordash-egift",
+      badge: "FOOD DROP",
+      priceTag: formatTierPrice(liveItems["item-doordash-egift"]),
+      headline: "DOORDASH DIGITAL eGIFT CARD LIVE IN MARKET",
+      subline:
+        "Fuel late-night Minecraft sessions — redeem Emeralds for official DoorDash digital codes via Discord DM.",
+      imageSrc: "/assets/market-doordash-egift.png",
+      imageAlt: "DoorDash Digital eGift Card",
+      ctaLabel: "View Drop",
+      ctaHref: "/market",
+      accentHex: "#FF4D2E",
+      bgTint: "radial-gradient(circle at 14% 50%, rgba(255,48,8,0.16) 0%, rgba(20,10,11,0.98) 54%)",
+      borderHex: "#A82410",
+    });
+  }
+
+  slides.push(
+    liveItems["item-realm-care-package"] ? CARE_PACKAGE_SLIDE : COLLECTIBLES_SLIDE,
+    DEV_BOOK_SLIDE
+  );
 
   useEffect(() => {
     if (paused) return;
