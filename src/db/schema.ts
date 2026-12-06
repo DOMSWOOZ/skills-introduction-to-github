@@ -67,6 +67,11 @@ export const realmProfiles = pgTable("realm_profiles", {
   discordUsername: text("discord_username").notNull().default(""),
   gamertag: text("gamertag").notNull().default(""),
   avatarUrl: text("avatar_url"),
+  skinUrl: text("skin_url").notNull().default(""),
+  savedSkins: jsonb("saved_skins")
+    .$type<Array<{ id: string; label: string; url: string; addedAt: string }>>()
+    .notNull()
+    .default([]),
   role: text("role").notNull().default("MEMBER"), // 'OPERATOR' | 'MEMBER'
   inviteVerified: boolean("invite_verified").notNull().default(false),
   accountStatus: text("account_status").notNull().default("ACTIVE"), // 'ACTIVE' | 'FROZEN'

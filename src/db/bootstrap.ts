@@ -213,6 +213,8 @@ async function runBootstrap(): Promise<void> {
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "last_ip_hash" text DEFAULT '' NOT NULL`);
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "last_device_hash" text DEFAULT '' NOT NULL`);
   await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "invite_code_used" text DEFAULT '' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "skin_url" text DEFAULT '' NOT NULL`);
+  await pool.query(`ALTER TABLE "realm_profiles" ADD COLUMN IF NOT EXISTS "saved_skins" jsonb DEFAULT '[]'::jsonb NOT NULL`);
   await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
   await pool.query(`ALTER TABLE "market_items" ADD COLUMN IF NOT EXISTS "gallery_images" jsonb DEFAULT '[]'::jsonb NOT NULL`);
   await pool.query(`ALTER TABLE "market_orders" ADD COLUMN IF NOT EXISTS "tier" integer DEFAULT 1 NOT NULL`);
