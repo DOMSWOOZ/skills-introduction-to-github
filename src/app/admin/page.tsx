@@ -4,16 +4,21 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   Ban,
   Bug,
   Copy,
   Heart,
   KeyRound,
+  Pencil,
   Plus,
   RefreshCw,
   ShieldAlert,
+  Star,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
@@ -71,7 +76,9 @@ export default function AdminPanelPage() {
   const [requireSingleUseInvite, setRequireSingleUseInvite] = useState(false);
   const [savingPatreon, setSavingPatreon] = useState(false);
 
-  // New Marketplace item form
+  // Create / Edit Marketplace drop modal state
+  const [dropModalOpen, setDropModalOpen] = useState(false);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [itemType, setItemType] = useState<MarketItemType>("PHYSICAL");
@@ -79,6 +86,7 @@ export default function AdminPanelPage() {
   const [priceEm, setPriceEm] = useState("5000");
   const [stock, setStock] = useState("3");
   const [variantsCsv, setVariantsCsv] = useState("Standard");
+  const [activeDraft, setActiveDraft] = useState(true);
   const [imageUrl, setImageUrl] = useState("/assets/chest.png");
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -211,29 +219,115 @@ export default function AdminPanelPage() {
     }
   }
 
+  function openAddDropModal() {
+    setEditingItemId(null);
+    setTitle("");
+    setDescription("");
+    setItemType("PHYSICAL");
+    setTier(inventoryTierTab === "ALL" ? 1 : inventoryTierTab);
+    setPriceEm("5000");
+    setStock("3");
+    setVariantsCsv("Standard");
+    setActiveDraft(true);
+    setImageUrl("/assets/chest.png");
+    setGalleryImages([]);
+    setDropModalOpen(true);
+  }
+
+  function openEditDropModal(item: MarketItemDto) {
+    const rawGallery = Array.isArray(item.galleryImages) ? item.galleryImages.filter(Boolean) : [];
+    const dedupGallery = item.imageUrl && !rawGallery.includes(item.imageUrl)
+      ? [item.imageUrl, ...rawGallery]
+      : rawGallery.length > 0
+      ? rawGallery
+      : item.imageUrl
+      ? [item.imageUrl]
+      : [];
+    setEditingItemId(item.id);
+    setTitle(item.title);
+    setDescription(item.description || "");
+    setItemType(item.itemType);
+    setTier((item.tier as MarketTierNumber) || 1);
+    setPriceEm(String(item.priceEm));
+    setStock(String(item.stock));
+    setVariantsCsv(Array.isArray(item.variants) ? item.variants.join(", ") : "");
+    setActiveDraft(Boolean(item.active));
+    setImageUrl(item.imageUrl || dedupGallery[0] || "/assets/chest.png");
+    setGalleryImages(dedupGallery.slice(0, 8));
+    setDropModalOpen(true);
+  }
+
+  function closeDropModal() {
+    setDropModalOpen(false);
+    setEditingItemId(null);
+  }
+
   async function handleItemImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("scope", "market");
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        notify(data.error || "Upload failed.", "error");
-        return;
+      const uploadedUrls: string[] = [];
+      for (const file of files.slice(0, Math.max(1, 8 - galleryImages.length))) {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("scope", "market");
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          notify(data.error || `Upload failed for ${file.name}.`, "error");
+          continue;
+        }
+        if (data.url) uploadedUrls.push(data.url);
       }
-      if (imageUrl === "/assets/chest.png") {
-        setImageUrl(data.url);
+      if (uploadedUrls.length > 0) {
+        setGalleryImages((prev) => {
+          const merged = [...prev];
+          for (const u of uploadedUrls) {
+            if (!merged.includes(u)) merged.push(u);
+          }
+          return merged.slice(0, 8);
+        });
+        setImageUrl((prev) =>
+          !prev || prev === "/assets/chest.png" ? uploadedUrls[0] : prev
+        );
+        notify(
+          uploadedUrls.length === 1
+            ? "Product photo uploaded!"
+            : `Uploaded ${uploadedUrls.length} product photos!`,
+          "emerald"
+        );
       }
-      setGalleryImages((prev) => (prev.includes(data.url) ? prev : [...prev, data.url].slice(0, 8)));
-      notify("Product photo added!", "emerald");
     } finally {
       setUploading(false);
       e.target.value = "";
     }
+  }
+
+  function handleMoveGalleryPhoto(index: number, delta: -1 | 1) {
+    const target = index + delta;
+    if (target < 0 || target >= galleryImages.length) return;
+    const next = [...galleryImages];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    setGalleryImages(next);
+    if (next[0]) setImageUrl(next[0]);
+  }
+
+  function handleRemoveGalleryPhoto(url: string) {
+    const next = galleryImages.filter((x) => x !== url);
+    setGalleryImages(next);
+    if (imageUrl === url) {
+      setImageUrl(next[0] || "/assets/chest.png");
+    }
+  }
+
+  function handleSetCoverPhoto(url: string) {
+    setImageUrl(url);
+    setGalleryImages((prev) => {
+      const rest = prev.filter((x) => x !== url);
+      return [url, ...rest].slice(0, 8);
+    });
   }
 
   async function handleAddPhotoToListing(item: MarketItemDto, e: React.ChangeEvent<HTMLInputElement>) {
@@ -261,7 +355,7 @@ export default function AdminPanelPage() {
     }
   }
 
-  async function handleCreateItem(e: React.FormEvent) {
+  async function handleSaveDropModal(e: React.FormEvent) {
     e.preventDefault();
     setCreating(true);
     try {
@@ -269,33 +363,49 @@ export default function AdminPanelPage() {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
-      const res = await fetch("/api/admin/items", {
-        method: "POST",
+      const cleanCover = imageUrl.trim() || galleryImages[0] || "/assets/chest.png";
+      const cleanGallery =
+        galleryImages.length > 0
+          ? galleryImages.includes(cleanCover)
+            ? galleryImages
+            : [cleanCover, ...galleryImages].slice(0, 8)
+          : [cleanCover];
+
+      const payload = {
+        title: title.trim(),
+        description,
+        itemType,
+        tier,
+        priceEm: Number(priceEm),
+        stock: Number(stock),
+        variants,
+        imageUrl: cleanCover,
+        galleryImages: cleanGallery,
+        active: activeDraft,
+      };
+
+      const isEdit = Boolean(editingItemId);
+      const url = isEdit
+        ? `/api/admin/items/${encodeURIComponent(editingItemId!)}`
+        : "/api/admin/items";
+      const res = await fetch(url, {
+        method: isEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          description,
-          itemType,
-          tier,
-          priceEm: Number(priceEm),
-          stock: Number(stock),
-          variants,
-          imageUrl,
-          galleryImages,
-          active: true,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
-        notify(data.error || "Could not create item.", "error");
+        notify(data.error || (isEdit ? "Could not save changes." : "Could not create item."), "error");
         return;
       }
-      setTitle("");
-      setDescription("");
-      setImageUrl("/assets/chest.png");
-      setGalleryImages([]);
       await loadAdminData();
-      notify(`Listed "${data.item.title}" in the Marketplace!`, "emerald");
+      closeDropModal();
+      notify(
+        isEdit
+          ? `Saved changes to "${data.item?.title || title}"!`
+          : `Listed "${data.item?.title || title}" in the Marketplace!`,
+        "emerald"
+      );
     } finally {
       setCreating(false);
     }
@@ -648,248 +758,109 @@ export default function AdminPanelPage() {
         </div>
       </div>
 
-      {/* TAB 1: MARKETPLACE INVENTORY */}
+      {/* TAB 1: MARKETPLACE INVENTORY (FULL-WIDTH TIER BAR DIRECTLY UNDER ADMIN MENU) */}
       {tab === "inventory" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <form onSubmit={handleCreateItem} className="lg:col-span-5 ore-panel p-5 flex flex-col gap-3">
-            <div className="border-b border-[#26262E] pb-2.5 flex items-center gap-2">
-              <Plus className="w-4 h-4 text-[#6BC349]" />
-              <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">ADD MARKETPLACE DROP</h2>
-            </div>
-
-            <div>
-              <label className="micro-label block mb-1">
-                Item Photos (Upload up to 8 to Cloud)
-              </label>
-              <label className="ore-slot p-3 flex items-center gap-3 cursor-pointer hover:border-[#6BC349]">
-                <img src={imageUrl} alt="" className="w-12 h-12 object-cover border border-[#26262E]" />
-                <div className="text-xs font-mono text-[#9CA3AF]">
-                  <Upload className="w-4 h-4 inline mr-1.5 text-[#6BC349]" />
-                  {uploading
-                    ? "Uploading..."
-                    : galleryImages.length > 0
-                    ? `Add another photo (${galleryImages.length} attached)`
-                    : "Click to upload item photo"}
-                </div>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleItemImageUpload}
-                  className="hidden"
-                />
-              </label>
-              {galleryImages.length > 1 && (
-                <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                  {galleryImages.map((u, idx) => (
-                    <div key={u} className="relative w-10 h-10 border border-[#26262E]">
-                      <img src={u} alt="" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        aria-label={`Remove photo ${idx + 1}`}
-                        onClick={() => {
-                          const next = galleryImages.filter((x) => x !== u);
-                          setGalleryImages(next);
-                          if (imageUrl === u) setImageUrl(next[0] || "/assets/chest.png");
-                        }}
-                        className="absolute -top-1 -right-1 w-4 h-4 bg-[#0A0A0C] border border-[#DF4601] text-[#DF4601] text-[10px] leading-none flex items-center justify-center cursor-pointer"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <label className="micro-label block mb-1">Title *</label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Minecraft Official Magazine Issue"
-                className="ore-input w-full px-3 py-2 text-xs font-mono"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="micro-label block mb-1">Prize Tier *</label>
-                <select
-                  value={tier}
-                  onChange={(e) => setTier(Number(e.target.value) as MarketTierNumber)}
-                  className="ore-input w-full px-2 py-2 text-xs font-mono"
+        <div className="flex flex-col gap-4">
+          {/* Full-Width Tier Sub-Tabs + Live/Hidden Filter + + Add Marketplace Drop Button */}
+          <div className="ore-panel px-3.5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Inventory tiers">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inventoryTierTab === "ALL"}
+                  onClick={() => setInventoryTierTab("ALL")}
+                  className={`px-3 py-1.5 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
+                    inventoryTierTab === "ALL"
+                      ? "bg-[#182419] border-[#6BC349] text-[#F3F4F6] font-bold"
+                      : "bg-[#111216] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                  }`}
                 >
-                  {MARKETPLACE_TIERS.map((t) => (
-                    <option key={t.tier} value={t.tier}>
-                      Tier {t.roman} · {t.name} ({t.minCheckIns === 0 ? "Day 1" : `${t.minCheckIns}d`})
-                    </option>
-                  ))}
-                </select>
+                  All Tiers ({items.length})
+                </button>
+                {MARKETPLACE_TIERS.map((t) => {
+                  const count = items.filter((it) => it.tier === t.tier).length;
+                  const active = inventoryTierTab === t.tier;
+                  return (
+                    <button
+                      key={t.tier}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setInventoryTierTab(t.tier)}
+                      className="px-3 py-1.5 text-[11px] font-mono uppercase border transition-colors cursor-pointer"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: t.bg,
+                              borderColor: t.border,
+                              color: t.accent,
+                              fontWeight: 700,
+                            }
+                          : {
+                              backgroundColor: "#111216",
+                              borderColor: "#26262E",
+                              color: "#9CA3AF",
+                            }
+                      }
+                    >
+                      Tier {t.roman} ({count})
+                    </button>
+                  );
+                })}
               </div>
-              <div>
-                <label className="micro-label block mb-1">Type</label>
-                <select
-                  value={itemType}
-                  onChange={(e) => setItemType(e.target.value as MarketItemType)}
-                  className="ore-input w-full px-2 py-2 text-xs font-mono"
-                >
-                  <option value="PHYSICAL">Physical</option>
-                  <option value="DIGITAL">Digital</option>
-                  <option value="REALM_PERK">Realm Perk</option>
-                </select>
+
+              <div className="hidden sm:block w-[1px] h-5 bg-[#26262E] mx-0.5" />
+
+              {/* Live / Hidden Quick Filter */}
+              <div className="flex items-center gap-1">
+                {(["ALL", "LIVE", "HIDDEN"] as const).map((vis) => {
+                  const tierPool =
+                    inventoryTierTab === "ALL"
+                      ? items
+                      : items.filter((it) => it.tier === inventoryTierTab);
+                  const c =
+                    vis === "ALL"
+                      ? tierPool.length
+                      : vis === "LIVE"
+                      ? tierPool.filter((it) => it.active).length
+                      : tierPool.filter((it) => !it.active).length;
+                  const active = inventoryVisFilter === vis;
+                  return (
+                    <button
+                      key={vis}
+                      type="button"
+                      onClick={() => setInventoryVisFilter(vis)}
+                      className={`px-2 py-1.5 text-[10px] font-mono uppercase border cursor-pointer transition-colors ${
+                        active
+                          ? vis === "LIVE"
+                            ? "bg-[#142215] border-[#6BC349] text-[#6BC349] font-bold"
+                            : vis === "HIDDEN"
+                            ? "bg-[#1C1D22] border-[#9CA3AF] text-[#F3F4F6] font-bold"
+                            : "bg-[#1A1B20] border-white/30 text-[#F3F4F6] font-bold"
+                          : "bg-[#0E0F12] border-[#26262E] text-[#6B7280] hover:text-[#9CA3AF]"
+                      }`}
+                    >
+                      {vis} ({c})
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="micro-label block mb-1">Emerald Price (1,000 EM = $1)</label>
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  value={priceEm}
-                  onChange={(e) => setPriceEm(e.target.value)}
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
-                />
-                <div className="font-mono text-[10px] text-[#9CA3AF] mt-1 tabular-nums">
-                  ≈ ${(Math.max(0, Number(priceEm) || 0) / 1000).toFixed(2)} USD · Fits Tier{" "}
-                  {getMarketplaceTier(getSuggestedTierForEmeralds(Number(priceEm) || 0)).roman}
-                </div>
-              </div>
-              <div>
-                <label className="micro-label block mb-1">Stock (-1 = ∞)</label>
-                <input
-                  type="number"
-                  required
-                  min={-1}
-                  value={stock}
-                  onChange={(e) => setStock(e.target.value)}
-                  className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="micro-label block mb-1">Sizes / Variants (comma separated)</label>
-              <input
-                type="text"
-                value={variantsCsv}
-                onChange={(e) => setVariantsCsv(e.target.value)}
-                placeholder="S, M, L, XL (or leave blank)"
-                className="ore-input w-full px-3 py-2 text-xs font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="micro-label block mb-1">Description</label>
-              <textarea
-                rows={2}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Material, shipping notes, or perk details..."
-                className="ore-input w-full px-3 py-2 text-xs font-mono"
-              />
-            </div>
-
+            {/* + Add Marketplace Drop Modal Trigger */}
             <button
-              type="submit"
-              disabled={creating || uploading}
-              className="ore-btn ore-btn-primary w-full py-2.5 font-mc-ten text-xs uppercase mt-1"
+              type="button"
+              onClick={openAddDropModal}
+              className="ore-btn ore-btn-primary px-3.5 py-2 font-mc-ten text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
-              {creating ? "Publishing..." : "Publish Marketplace Drop"}
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Marketplace Drop</span>
             </button>
-          </form>
+          </div>
 
-          <div className="lg:col-span-7 flex flex-col gap-3.5">
-            {/* Inventory Tier Sub-Tabs & Live/Hidden Filter */}
-            <div className="ore-panel p-3 flex flex-col gap-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Inventory tiers">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={inventoryTierTab === "ALL"}
-                    onClick={() => setInventoryTierTab("ALL")}
-                    className={`px-2.5 py-1.5 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
-                      inventoryTierTab === "ALL"
-                        ? "bg-[#182419] border-[#6BC349] text-[#F3F4F6] font-bold"
-                        : "bg-[#111216] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-                    }`}
-                  >
-                    All Tiers ({items.length})
-                  </button>
-                  {MARKETPLACE_TIERS.map((t) => {
-                    const count = items.filter((it) => it.tier === t.tier).length;
-                    const active = inventoryTierTab === t.tier;
-                    return (
-                      <button
-                        key={t.tier}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setInventoryTierTab(t.tier)}
-                        className="px-2.5 py-1.5 text-[11px] font-mono uppercase border transition-colors cursor-pointer"
-                        style={
-                          active
-                            ? {
-                                backgroundColor: t.bg,
-                                borderColor: t.border,
-                                color: t.accent,
-                                fontWeight: 700,
-                              }
-                            : {
-                                backgroundColor: "#111216",
-                                borderColor: "#26262E",
-                                color: "#9CA3AF",
-                              }
-                        }
-                      >
-                        Tier {t.roman} ({count})
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Live / Hidden Quick Filter */}
-                <div className="flex items-center gap-1">
-                  {(["ALL", "LIVE", "HIDDEN"] as const).map((vis) => {
-                    const tierPool =
-                      inventoryTierTab === "ALL"
-                        ? items
-                        : items.filter((it) => it.tier === inventoryTierTab);
-                    const c =
-                      vis === "ALL"
-                        ? tierPool.length
-                        : vis === "LIVE"
-                        ? tierPool.filter((it) => it.active).length
-                        : tierPool.filter((it) => !it.active).length;
-                    const active = inventoryVisFilter === vis;
-                    return (
-                      <button
-                        key={vis}
-                        type="button"
-                        onClick={() => setInventoryVisFilter(vis)}
-                        className={`px-2 py-1 text-[10px] font-mono uppercase border cursor-pointer transition-colors ${
-                          active
-                            ? vis === "LIVE"
-                              ? "bg-[#142215] border-[#6BC349] text-[#6BC349] font-bold"
-                              : vis === "HIDDEN"
-                              ? "bg-[#1C1D22] border-[#9CA3AF] text-[#F3F4F6] font-bold"
-                              : "bg-[#1A1B20] border-white/30 text-[#F3F4F6] font-bold"
-                            : "bg-[#0E0F12] border-[#26262E] text-[#6B7280] hover:text-[#9CA3AF]"
-                        }`}
-                      >
-                        {vis} ({c})
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Tier-Grouped or Single-Tier Filtered Inventory List */}
+          {/* Full-Width Tier-Grouped or Single-Tier Inventory List */}
+          <div className="flex flex-col gap-4">
             {(() => {
               const tiersToRender =
                 inventoryTierTab === "ALL"
@@ -898,6 +869,10 @@ export default function AdminPanelPage() {
 
               const renderItemCard = (item: MarketItemDto) => {
                 const tierDef = getMarketplaceTier(item.tier);
+                const photoCount = Math.max(
+                  item.galleryImages?.length || 0,
+                  item.imageUrl ? 1 : 0
+                );
                 return (
                   <div
                     key={item.id}
@@ -905,8 +880,13 @@ export default function AdminPanelPage() {
                       !item.active ? "opacity-80" : ""
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditDropModal(item)}
+                        title="Edit drop details & uploaded photos"
+                        className="w-14 h-14 bg-[#0E0E12] border border-[#26262E] hover:border-[#6BC349] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer transition-colors"
+                      >
                         <img
                           src={item.imageUrl}
                           alt={item.title}
@@ -915,11 +895,11 @@ export default function AdminPanelPage() {
                             !item.imageUrl.includes("/archive/") &&
                             !item.imageUrl.includes("market-") &&
                             (item.imageUrl.endsWith(".svg") || item.imageUrl.endsWith(".png"))
-                              ? "w-8 h-8 object-contain pixel-art"
+                              ? "w-9 h-9 object-contain pixel-art"
                               : "w-full h-full object-contain p-0.5"
                           }
                         />
-                      </div>
+                      </button>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
@@ -944,9 +924,7 @@ export default function AdminPanelPage() {
                           <span className="font-mono text-[10px] text-[#9CA3AF]">
                             {item.itemType.replace("_", " ")} ·{" "}
                             {item.stock < 0 ? "UNLIMITED" : `${item.stock} IN STOCK`}
-                            {item.galleryImages && item.galleryImages.length > 1
-                              ? ` · ${item.galleryImages.length} PHOTOS`
-                              : ""}
+                            {` · ${photoCount} ${photoCount === 1 ? "PHOTO" : "PHOTOS"}`}
                           </span>
                         </div>
                         <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] truncate mt-0.5">
@@ -988,7 +966,7 @@ export default function AdminPanelPage() {
                                   priceEm: Math.max(1, Math.round(Number(priceDrafts[item.id]))),
                                 })
                               }
-                              className="ore-btn ore-btn-primary px-2 py-1 text-[10px] font-mono uppercase"
+                              className="ore-btn ore-btn-primary px-2 py-1 text-[10px] font-mono uppercase cursor-pointer"
                             >
                               Save
                             </button>
@@ -1006,6 +984,15 @@ export default function AdminPanelPage() {
                           </option>
                         ))}
                       </select>
+                      <button
+                        type="button"
+                        onClick={() => openEditDropModal(item)}
+                        className="ore-btn px-2.5 py-1 text-[11px] font-mono text-[#E2FD52] border-[#E2FD52]/50 hover:border-[#E2FD52] inline-flex items-center gap-1 cursor-pointer"
+                        title="Edit drop details, cover photo & gallery uploads"
+                      >
+                        <Pencil className="w-3 h-3" />
+                        <span>Edit / Photos</span>
+                      </button>
                       <label className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer">
                         <span>{uploadingForId === item.id ? "Uploading..." : "+ Photo"}</span>
                         <input
@@ -1019,7 +1006,7 @@ export default function AdminPanelPage() {
                         <button
                           type="button"
                           onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
-                          className="ore-btn px-2.5 py-1 text-[11px] font-mono"
+                          className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer"
                         >
                           +1 Stock
                         </button>
@@ -1027,14 +1014,14 @@ export default function AdminPanelPage() {
                       <button
                         type="button"
                         onClick={() => handlePatchItem(item.id, { active: !item.active })}
-                        className="ore-btn px-2.5 py-1 text-[11px] font-mono"
+                        className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer"
                       >
                         {item.active ? "Hide" : "Show"}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteItem(item.id)}
-                        className="ore-btn px-2 py-1 text-[#DF4601]"
+                        className="ore-btn px-2 py-1 text-[#DF4601] cursor-pointer"
                         title="Delete item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1063,7 +1050,7 @@ export default function AdminPanelPage() {
                 return (
                   <div key={t.tier} className="flex flex-col gap-2.5">
                     <div
-                      className="px-3 py-1.5 border flex flex-wrap items-center justify-between gap-2"
+                      className="px-3.5 py-1.5 border flex flex-wrap items-center justify-between gap-2"
                       style={{
                         borderColor: `${t.border}80`,
                         backgroundColor: t.bg,
@@ -1104,6 +1091,280 @@ export default function AdminPanelPage() {
               return groups;
             })()}
           </div>
+
+          {/* ADD / EDIT MARKETPLACE DROP & PHOTO UPLOADS MODAL */}
+          {dropModalOpen && (
+            <div
+              className="fixed inset-0 z-50 bg-[#0A0A0C]/85 flex items-center justify-center p-4 overflow-y-auto"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) closeDropModal();
+              }}
+            >
+              <form
+                onSubmit={handleSaveDropModal}
+                className="ore-panel border-[#6BC349] max-w-2xl w-full p-5 sm:p-6 flex flex-col gap-4 my-auto max-h-[90vh] overflow-y-auto ore-scroll"
+              >
+                <div className="border-b border-[#26262E] pb-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    {editingItemId ? (
+                      <Pencil className="w-4 h-4 text-[#E2FD52]" />
+                    ) : (
+                      <Plus className="w-4 h-4 text-[#6BC349]" />
+                    )}
+                    <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
+                      {editingItemId ? "EDIT MARKETPLACE DROP & PHOTOS" : "ADD MARKETPLACE DROP"}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={closeDropModal}
+                    aria-label="Close modal"
+                    className="p-1.5 border border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6] hover:border-white/25 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* FULL UPLOADED PHOTO MANAGER (Add, Reorder, Set Cover, Remove) */}
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="micro-label">
+                      Uploaded Photos ({galleryImages.length} / 8) — Click Star to Set Cover
+                    </label>
+                    <label className="ore-btn px-2.5 py-1 text-[11px] font-mono text-[#6BC349] border-[#6BC349]/60 cursor-pointer inline-flex items-center gap-1.5">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{uploading ? "Uploading..." : "Upload Photo(s)"}</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleItemImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {galleryImages.length > 0 ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {galleryImages.map((u, idx) => {
+                        const isCover = imageUrl === u;
+                        return (
+                          <div
+                            key={`${u}-${idx}`}
+                            className={`bg-[#0D0E12] border p-1.5 flex flex-col gap-1.5 ${
+                              isCover ? "border-[#6BC349]" : "border-[#26262E]"
+                            }`}
+                          >
+                            <div className="relative aspect-square bg-[#09090B] overflow-hidden border border-[#26262E]">
+                              <img src={u} alt={`Photo ${idx + 1}`} className="w-full h-full object-contain" />
+                              {isCover && (
+                                <span className="absolute top-1 left-1 px-1.5 py-0.5 bg-[#6BC349] text-[#09090A] font-mono text-[9px] font-bold uppercase">
+                                  COVER
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center justify-between gap-1">
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={idx === 0}
+                                  onClick={() => handleMoveGalleryPhoto(idx, -1)}
+                                  title="Move photo left"
+                                  className="p-1 bg-[#16171C] border border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6] disabled:opacity-30 cursor-pointer"
+                                >
+                                  <ArrowLeft className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={idx === galleryImages.length - 1}
+                                  onClick={() => handleMoveGalleryPhoto(idx, 1)}
+                                  title="Move photo right"
+                                  className="p-1 bg-[#16171C] border border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6] disabled:opacity-30 cursor-pointer"
+                                >
+                                  <ArrowRight className="w-3 h-3" />
+                                </button>
+                                {!isCover && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSetCoverPhoto(u)}
+                                    title="Set as main cover photo"
+                                    className="p-1 bg-[#16171C] border border-[#26262E] text-[#E2FD52] hover:border-[#E2FD52] cursor-pointer"
+                                  >
+                                    <Star className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveGalleryPhoto(u)}
+                                title="Remove photo"
+                                className="p-1 bg-[#16171C] border border-[#26262E] text-[#DF4601] hover:border-[#DF4601] cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <label className="ore-slot p-4 flex items-center gap-3 cursor-pointer hover:border-[#6BC349]">
+                      <img src={imageUrl} alt="" className="w-12 h-12 object-cover border border-[#26262E]" />
+                      <div className="text-xs font-mono text-[#9CA3AF]">
+                        <Upload className="w-4 h-4 inline mr-1.5 text-[#6BC349]" />
+                        {uploading ? "Uploading..." : "Click to upload drop photo(s) to cloud"}
+                      </div>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleItemImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+
+                  {/* Optional Direct Cover URL Override */}
+                  <div>
+                    <label className="micro-label block mb-1 text-[10px]">
+                      Primary Cover Image Path / URL
+                    </label>
+                    <input
+                      type="text"
+                      value={imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      placeholder="/assets/market-starbucks-5.png or https://..."
+                      className="ore-input w-full px-3 py-1.5 text-[11px] font-mono text-[#9CA3AF]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="micro-label block mb-1">Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. Minecraft Official Magazine Issue"
+                    className="ore-input w-full px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="micro-label block mb-1">Prize Tier *</label>
+                    <select
+                      value={tier}
+                      onChange={(e) => setTier(Number(e.target.value) as MarketTierNumber)}
+                      className="ore-input w-full px-2 py-2 text-xs font-mono"
+                    >
+                      {MARKETPLACE_TIERS.map((t) => (
+                        <option key={t.tier} value={t.tier}>
+                          Tier {t.roman} · {t.name} ({t.minCheckIns === 0 ? "Day 1" : `${t.minCheckIns}d`})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="micro-label block mb-1">Type</label>
+                    <select
+                      value={itemType}
+                      onChange={(e) => setItemType(e.target.value as MarketItemType)}
+                      className="ore-input w-full px-2 py-2 text-xs font-mono"
+                    >
+                      <option value="PHYSICAL">Physical</option>
+                      <option value="DIGITAL">Digital</option>
+                      <option value="REALM_PERK">Realm Perk</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="micro-label block mb-1">Visibility</label>
+                    <select
+                      value={activeDraft ? "LIVE" : "HIDDEN"}
+                      onChange={(e) => setActiveDraft(e.target.value === "LIVE")}
+                      className="ore-input w-full px-2 py-2 text-xs font-mono"
+                    >
+                      <option value="LIVE">Live in Storefront</option>
+                      <option value="HIDDEN">Hidden (Draft)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="micro-label block mb-1">Emerald Price (1,000 EM = $1)</label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={priceEm}
+                      onChange={(e) => setPriceEm(e.target.value)}
+                      className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
+                    />
+                    <div className="font-mono text-[10px] text-[#9CA3AF] mt-1 tabular-nums">
+                      ≈ ${(Math.max(0, Number(priceEm) || 0) / 1000).toFixed(2)} USD · Fits Tier{" "}
+                      {getMarketplaceTier(getSuggestedTierForEmeralds(Number(priceEm) || 0)).roman}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="micro-label block mb-1">Stock (-1 = ∞)</label>
+                    <input
+                      type="number"
+                      required
+                      min={-1}
+                      value={stock}
+                      onChange={(e) => setStock(e.target.value)}
+                      className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="micro-label block mb-1">Sizes / Variants (comma separated)</label>
+                  <input
+                    type="text"
+                    value={variantsCsv}
+                    onChange={(e) => setVariantsCsv(e.target.value)}
+                    placeholder="S, M, L, XL (or leave blank)"
+                    className="ore-input w-full px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="micro-label block mb-1">Description</label>
+                  <textarea
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Material, shipping notes, or perk details..."
+                    className="ore-input w-full px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#26262E]">
+                  <button
+                    type="button"
+                    onClick={closeDropModal}
+                    className="ore-btn px-4 py-2 text-xs font-mono uppercase text-[#9CA3AF] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creating || uploading}
+                    className="ore-btn ore-btn-primary px-5 py-2 font-mc-ten text-xs uppercase cursor-pointer"
+                  >
+                    {creating
+                      ? "Saving..."
+                      : editingItemId
+                      ? "Save Drop Changes"
+                      : "Publish Marketplace Drop"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
         </div>
       )}
 
