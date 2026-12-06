@@ -20,15 +20,6 @@ function clampZoom(z: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +z.toFixed(3)));
 }
 
-type MapLayer = "day" | "night" | "y55" | "y0";
-
-const LAYER_SRC: Record<MapLayer, string> = {
-  day: "/assets/map/overworld-day.webp",
-  night: "/assets/map/overworld-night.webp",
-  y55: "/assets/map/overworld-y55.webp",
-  y0: "/assets/map/overworld-y0.webp",
-};
-
 const CATEGORY_META: Record<PinCategory, { label: string; color: string; icon: string }> = {
   BASE: { label: "Base", color: "#6BC349", icon: "/assets/chest.png" },
   FARM: { label: "Farm", color: "#E2FD52", icon: "/assets/water-block.png" },
@@ -42,8 +33,6 @@ function WorldAtlasInner() {
   const { me, refreshMe, notify } = useRealm();
   const [pins, setPins] = useState<AtlasPinDto[]>([]);
   const [memories, setMemories] = useState<ArchiveMemoryDto[]>([]);
-  const [layer, setLayer] = useState<MapLayer>("day");
-  const [showWater, setShowWater] = useState(false);
   const [showRegions, setShowRegions] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | PinCategory>("ALL");
   const [search, setSearch] = useState("");
@@ -301,34 +290,9 @@ function WorldAtlasInner() {
       {/* Main Split: 8-Col Map Canvas + 4-Col Coordinate Directory */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className="lg:col-span-8 flex flex-col gap-3">
-          {/* Layer & Zoom Controls */}
+          {/* Map & Zoom Controls */}
           <div className="ore-panel p-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1 flex-wrap">
-              {(["day", "night", "y55", "y0"] as MapLayer[]).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setLayer(l)}
-                  className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
-                    layer === l
-                      ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
-                      : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-                  }`}
-                >
-                  {l === "day" ? "Surface" : l === "night" ? "Night" : l.toUpperCase()}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setShowWater((w) => !w)}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
-                  showWater
-                    ? "bg-[#10202C] border-[#38BDF8] text-[#38BDF8]"
-                    : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-                }`}
-              >
-                Water Mask
-              </button>
               <button
                 type="button"
                 onClick={() => setShowRegions((r) => !r)}
@@ -468,19 +432,11 @@ function WorldAtlasInner() {
             >
               <div className="relative w-[760px] h-[760px] shrink-0">
                 <img
-                  src={LAYER_SRC[layer]}
+                  src="/assets/map/overworld-day.webp"
                   alt="CHiBi~ZONE Overworld Map"
                   draggable={false}
                   className="w-full h-full object-cover pixel-art block"
                 />
-                {showWater && (
-                  <img
-                    src="/assets/map/overworld-water.webp"
-                    alt=""
-                    draggable={false}
-                    className="absolute inset-0 w-full h-full object-cover pixel-art opacity-65 pointer-events-none"
-                  />
-                )}
 
                 {/* Organic Player-Named Regions (from Archive photo coordinates) */}
                 {showRegions &&
@@ -550,7 +506,7 @@ function WorldAtlasInner() {
           {organicRegions.length > 0 && (
             <div className="ore-panel p-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="micro-label text-[10px] mr-1">CREW-NAMED REGIONS:</span>
+                <span className="micro-label text-[10px] mr-1">REGIONS:</span>
                 {organicRegions.map((reg) => (
                   <div
                     key={reg.name}
