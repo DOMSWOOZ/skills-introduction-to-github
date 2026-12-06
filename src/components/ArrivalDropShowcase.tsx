@@ -86,19 +86,19 @@ const WAYMO_SLIDE: ShowcaseSlide = {
 };
 
 const DEV_BOOK_SLIDE: ShowcaseSlide = {
-  id: "dev-book-v1",
-  badge: "3D INTERACTIVE",
-  priceTag: "VOL. 1 · 6 CHAPTERS",
-  headline: "FLIP THROUGH DEV PICTURE BOOK VOL. 1",
+  id: "dev-book-v2",
+  badge: "NEW · 3D BOOK",
+  priceTag: "VOL. 2 · 6 CHAPTERS",
+  headline: "FLIP THROUGH DEV PICTURE BOOK VOL. 2",
   subline:
-    "Real 3D page-turning storybook showing our auto-sync World Atlas, Overseer Watchdog, Loot Reel & V2 sneak peek.",
-  imageSrc: "/assets/books/vol-01/cover-front.webp",
-  imageAlt: "Dev Picture Book Vol. 1 Hardcover",
-  ctaLabel: "Open 3D Book",
+    "Inside Vol. 2: 3D Corner Buddy, $10 Waymo & food cards, Admin Photo Suite & real Minecraft bookshelf icons.",
+  imageSrc: "/assets/books/vol-02/cover-front.webp",
+  imageAlt: "Dev Picture Book Vol. 2 Hardcover",
+  ctaLabel: "Open Vol. 2",
   ctaHref: "/books",
-  accentHex: "#38BDF8",
-  bgTint: "radial-gradient(circle at 14% 50%, rgba(56,189,248,0.15) 0%, rgba(11,16,20,0.98) 54%)",
-  borderHex: "#2578A3",
+  accentHex: "#E2FD52",
+  bgTint: "radial-gradient(circle at 14% 50%, rgba(226,253,82,0.15) 0%, rgba(15,17,12,0.98) 54%)",
+  borderHex: "#8C9C26",
   isPortraitCard: true,
 };
 
@@ -418,9 +418,15 @@ export function ArrivalDropShowcase({
             ) : !pathname?.startsWith("/books") && primaryHref !== "/books" ? (
               <Link
                 href="/books"
-                className="px-3 py-1.5 bg-[#111820] border border-[#38BDF8]/75 text-[#38BDF8] hover:bg-[#172330] font-mojangles text-[11px] uppercase tracking-wider active:translate-y-[1px] transition-colors whitespace-nowrap"
+                className="px-3 py-1.5 bg-[#111820] border border-[#38BDF8]/75 text-[#38BDF8] hover:bg-[#172330] font-mojangles text-[11px] uppercase tracking-wider active:translate-y-[1px] transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
               >
-                Vol. 1 Book
+                <img
+                  src="/assets/mc-icons/book_portfolio.png"
+                  alt=""
+                  className="w-3.5 h-3.5 object-contain"
+                  style={{ imageRendering: "pixelated" }}
+                />
+                <span>Vol. 2 Book</span>
               </Link>
             ) : null}
           </div>

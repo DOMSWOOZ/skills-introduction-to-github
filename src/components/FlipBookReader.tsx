@@ -3,9 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Download,
   RotateCcw,
   Volume2,
@@ -170,6 +167,12 @@ export function FlipBookReader({
       {/* Top Reader Controls Strip */}
       <div className="ore-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/assets/mc-icons/book_portfolio.png"
+            alt=""
+            className="w-5 h-5 shrink-0 object-contain"
+            style={{ imageRendering: "pixelated" }}
+          />
           <span className="px-2 py-0.5 bg-[#E2FD52] text-[#09090A] font-mojangles text-[11px] font-bold tracking-wider shrink-0">
             {volume.volumeLabel}
           </span>
@@ -438,9 +441,14 @@ export function FlipBookReader({
           type="button"
           onClick={prev}
           disabled={isClosedFront}
-          className="ore-btn px-3.5 py-2 text-xs font-mojangles uppercase flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+          className="ore-btn px-3.5 py-2 text-xs font-mojangles uppercase flex items-center gap-2 disabled:opacity-40 cursor-pointer"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <img
+            src="/assets/mc-icons/book_arrowleft_default.png"
+            alt=""
+            className="w-3.5 h-3.5 object-contain"
+            style={{ imageRendering: "pixelated" }}
+          />
           <span>{isClosedBack ? "Reopen" : "Prev Page"}</span>
         </button>
 
@@ -465,13 +473,21 @@ export function FlipBookReader({
                 type="button"
                 onClick={() => flipTo(ch.number)}
                 title={`Chapter ${ch.number}: ${ch.title}`}
-                className={`px-2.5 py-1.5 text-[10px] font-mojangles uppercase border transition-colors cursor-pointer ${
+                className={`px-2.5 py-1.5 text-[10px] font-mojangles uppercase border transition-colors cursor-pointer inline-flex items-center gap-1 ${
                   active
                     ? "bg-[#3C8527] text-[#EDEBE4] border-[#6BC349] font-bold"
                     : "bg-[#141518] text-[#9CA3AF] border-[#26262E] hover:text-[#F3F4F6] hover:border-[#6BC349]/50"
                 }`}
               >
-                Ch.{ch.number}
+                {active && (
+                  <img
+                    src="/assets/mc-icons/bookmark.png"
+                    alt=""
+                    className="w-2.5 h-2.5 object-contain"
+                    style={{ imageRendering: "pixelated" }}
+                  />
+                )}
+                <span>Ch.{ch.number}</span>
               </button>
             );
           })}
@@ -492,10 +508,21 @@ export function FlipBookReader({
           type="button"
           onClick={next}
           disabled={isClosedBack}
-          className="ore-btn ore-btn-primary px-3.5 py-2 text-xs font-mojangles uppercase flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+          className="ore-btn ore-btn-primary px-3.5 py-2 text-xs font-mojangles uppercase flex items-center gap-2 disabled:opacity-40 cursor-pointer"
         >
-          <span>{isClosedFront ? "Open Vol. 1" : flippedCount === volume.chapters.length ? "Close Book" : "Next Page"}</span>
-          <ChevronRight className="w-4 h-4" />
+          <span>
+            {isClosedFront
+              ? `Open ${volume.volumeLabel}`
+              : flippedCount === volume.chapters.length
+                ? "Close Book"
+                : "Next Page"}
+          </span>
+          <img
+            src="/assets/mc-icons/book_arrowright_default.png"
+            alt=""
+            className="w-3.5 h-3.5 object-contain"
+            style={{ imageRendering: "pixelated" }}
+          />
         </button>
       </div>
 
@@ -503,13 +530,19 @@ export function FlipBookReader({
       {isClosedBack && (
         <div className="ore-panel border-[#6BC349] bg-[#101812] p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BookOpen className="w-5 h-5 text-[#6BC349] shrink-0" />
+            <img
+              src="/assets/mc-icons/icon_bookshelf.png"
+              alt=""
+              className="w-8 h-8 shrink-0 object-contain"
+              style={{ imageRendering: "pixelated" }}
+            />
             <div>
               <div className="font-mojangles text-xs uppercase text-[#EDEBE4]">
                 Finished {volume.title}!
               </div>
               <div className="text-xs font-mono text-[#9CA3AF]">
-                Jump into the Loot Reel or check out the new $5 Starbucks &amp; 500 EM Care Package drops.
+                {volume.finishNote ||
+                  "Jump into the Loot Reel or check out the latest Marketplace drops."}
               </div>
             </div>
           </div>
