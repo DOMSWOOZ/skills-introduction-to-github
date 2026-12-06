@@ -117,7 +117,7 @@ function DevBooksInner() {
             style={{ imageRendering: "pixelated" }}
           />
           <div>
-            <strong className="text-[#EDEBE4] uppercase">Want to see your build in Vol. 3?</strong>{" "}
+            <strong className="text-[#EDEBE4] uppercase">Want to see your build in Vol. 2?</strong>{" "}
             Post a screenshot in the{" "}
             <Link href="/archive" className="text-[#6BC349] hover:underline">
               Photo Archive
