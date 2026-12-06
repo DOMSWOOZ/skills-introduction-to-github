@@ -141,18 +141,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col text-[#F3F4F6] pb-16 md:pb-0">
       {/* V2 Stepped-Voxel Ore UI Sticky Header */}
       <header className="sticky top-0 z-40 vx-navbar">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[76px] sm:h-[86px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             {/* CHiBi ZONE REALM Stepped-Voxel Logo */}
-            <Link href="/" className="flex items-center shrink-0 select-none">
+            <Link href="/" className="flex items-center shrink-0 select-none py-1">
               <img
                 src="/assets/chibizone-realm-logo-nav.svg"
                 alt="CHiBi ZONE REALM"
-                className="h-10 sm:h-11 w-auto object-contain"
+                className="h-14 sm:h-[70px] w-auto object-contain"
               />
             </Link>
 
-            <div className="hidden md:block w-[2px] h-7 bg-[#2A2B30] shrink-0" />
+            <div className="hidden md:block w-[2px] h-9 bg-[#2A2B30] shrink-0" />
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary Navigation">

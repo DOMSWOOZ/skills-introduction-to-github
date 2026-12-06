@@ -90,6 +90,11 @@ export default function AdminPanelPage() {
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
   const [memberTagDrafts, setMemberTagDrafts] = useState<Record<string, string>>({});
 
+  // Inventory & Fulfillment Tier Sub-Tabs + Visibility Filter
+  const [inventoryTierTab, setInventoryTierTab] = useState<"ALL" | MarketTierNumber>("ALL");
+  const [inventoryVisFilter, setInventoryVisFilter] = useState<"ALL" | "LIVE" | "HIDDEN">("ALL");
+  const [orderTierTab, setOrderTierTab] = useState<"ALL" | MarketTierNumber>("ALL");
+
   const isOperator = me?.profile?.role === "OPERATOR";
 
   const loadAdminData = useCallback(async () => {
@@ -797,223 +802,444 @@ export default function AdminPanelPage() {
             </button>
           </form>
 
-          <div className="lg:col-span-7 flex flex-col gap-3">
-            {items.map((item) => {
-              const tierDef = getMarketplaceTier(item.tier);
-              return (
-                <div
-                  key={item.id}
-                  className="ore-panel p-4 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        className={
-                          item.imageUrl.startsWith("/assets/") &&
-                          !item.imageUrl.includes("/archive/") &&
-                          !item.imageUrl.includes("market-") &&
-                          (item.imageUrl.endsWith(".svg") || item.imageUrl.endsWith(".png"))
-                            ? "w-8 h-8 object-contain pixel-art"
-                            : "w-full h-full object-contain p-0.5"
+          <div className="lg:col-span-7 flex flex-col gap-3.5">
+            {/* Inventory Tier Sub-Tabs & Live/Hidden Filter */}
+            <div className="ore-panel p-3 flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Inventory tiers">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inventoryTierTab === "ALL"}
+                    onClick={() => setInventoryTierTab("ALL")}
+                    className={`px-2.5 py-1.5 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
+                      inventoryTierTab === "ALL"
+                        ? "bg-[#182419] border-[#6BC349] text-[#F3F4F6] font-bold"
+                        : "bg-[#111216] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                    }`}
+                  >
+                    All Tiers ({items.length})
+                  </button>
+                  {MARKETPLACE_TIERS.map((t) => {
+                    const count = items.filter((it) => it.tier === t.tier).length;
+                    const active = inventoryTierTab === t.tier;
+                    return (
+                      <button
+                        key={t.tier}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setInventoryTierTab(t.tier)}
+                        className="px-2.5 py-1.5 text-[11px] font-mono uppercase border transition-colors cursor-pointer"
+                        style={
+                          active
+                            ? {
+                                backgroundColor: t.bg,
+                                borderColor: t.border,
+                                color: t.accent,
+                                fontWeight: 700,
+                              }
+                            : {
+                                backgroundColor: "#111216",
+                                borderColor: "#26262E",
+                                color: "#9CA3AF",
+                              }
                         }
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className="px-1.5 py-0.5 font-mono text-[10px] border font-bold"
-                          style={{
-                            borderColor: tierDef.border,
-                            color: tierDef.accent,
-                            backgroundColor: tierDef.bg,
-                          }}
-                        >
-                          TIER {tierDef.roman}
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.5 font-mono text-[10px] border ${
-                            item.active
-                              ? "border-[#6BC349] text-[#6BC349]"
-                              : "border-[#6B7280] text-[#6B7280]"
-                          }`}
-                        >
-                          {item.active ? "LIVE" : "HIDDEN"}
-                        </span>
-                        <span className="font-mono text-[10px] text-[#9CA3AF]">
-                          {item.itemType.replace("_", " ")} ·{" "}
-                          {item.stock < 0 ? "UNLIMITED" : `${item.stock} IN STOCK`}
-                          {item.galleryImages && item.galleryImages.length > 1
-                            ? ` · ${item.galleryImages.length} PHOTOS`
-                            : ""}
-                        </span>
-                      </div>
-                      <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] truncate mt-0.5">
-                        {item.title}
-                      </h3>
-                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                        <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349] text-xs" />
-                        <span className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
-                          (≈ ${(item.priceEm / 1000).toFixed(2)} USD)
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                      >
+                        Tier {t.roman} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
 
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <div className="flex items-center gap-1">
-                      <input
-                        type="number"
-                        min={1}
-                        aria-label={`Emerald price for ${item.title}`}
-                        value={priceDrafts[item.id] ?? String(item.priceEm)}
-                        onChange={(e) =>
-                          setPriceDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
-                        }
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            const val = Math.max(1, Math.round(Number(priceDrafts[item.id]) || 0));
-                            if (val !== item.priceEm) handlePatchItem(item.id, { priceEm: val });
+                {/* Live / Hidden Quick Filter */}
+                <div className="flex items-center gap-1">
+                  {(["ALL", "LIVE", "HIDDEN"] as const).map((vis) => {
+                    const tierPool =
+                      inventoryTierTab === "ALL"
+                        ? items
+                        : items.filter((it) => it.tier === inventoryTierTab);
+                    const c =
+                      vis === "ALL"
+                        ? tierPool.length
+                        : vis === "LIVE"
+                        ? tierPool.filter((it) => it.active).length
+                        : tierPool.filter((it) => !it.active).length;
+                    const active = inventoryVisFilter === vis;
+                    return (
+                      <button
+                        key={vis}
+                        type="button"
+                        onClick={() => setInventoryVisFilter(vis)}
+                        className={`px-2 py-1 text-[10px] font-mono uppercase border cursor-pointer transition-colors ${
+                          active
+                            ? vis === "LIVE"
+                              ? "bg-[#142215] border-[#6BC349] text-[#6BC349] font-bold"
+                              : vis === "HIDDEN"
+                              ? "bg-[#1C1D22] border-[#9CA3AF] text-[#F3F4F6] font-bold"
+                              : "bg-[#1A1B20] border-white/30 text-[#F3F4F6] font-bold"
+                            : "bg-[#0E0F12] border-[#26262E] text-[#6B7280] hover:text-[#9CA3AF]"
+                        }`}
+                      >
+                        {vis} ({c})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Tier-Grouped or Single-Tier Filtered Inventory List */}
+            {(() => {
+              const tiersToRender =
+                inventoryTierTab === "ALL"
+                  ? MARKETPLACE_TIERS
+                  : MARKETPLACE_TIERS.filter((t) => t.tier === inventoryTierTab);
+
+              const renderItemCard = (item: MarketItemDto) => {
+                const tierDef = getMarketplaceTier(item.tier);
+                return (
+                  <div
+                    key={item.id}
+                    className={`ore-panel p-4 flex flex-wrap items-center justify-between gap-3 ${
+                      !item.active ? "opacity-80" : ""
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          className={
+                            item.imageUrl.startsWith("/assets/") &&
+                            !item.imageUrl.includes("/archive/") &&
+                            !item.imageUrl.includes("market-") &&
+                            (item.imageUrl.endsWith(".svg") || item.imageUrl.endsWith(".png"))
+                              ? "w-8 h-8 object-contain pixel-art"
+                              : "w-full h-full object-contain p-0.5"
                           }
-                        }}
-                        className="ore-input w-20 px-2 py-1 text-[11px] font-mono tabular-nums"
-                      />
-                      {Number(priceDrafts[item.id]) > 0 &&
-                        Math.round(Number(priceDrafts[item.id])) !== item.priceEm && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handlePatchItem(item.id, {
-                                priceEm: Math.max(1, Math.round(Number(priceDrafts[item.id]))),
-                              })
-                            }
-                            className="ore-btn ore-btn-primary px-2 py-1 text-[10px] font-mono uppercase"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span
+                            className="px-1.5 py-0.5 font-mono text-[10px] border font-bold"
+                            style={{
+                              borderColor: tierDef.border,
+                              color: tierDef.accent,
+                              backgroundColor: tierDef.bg,
+                            }}
                           >
-                            Save
-                          </button>
-                        )}
+                            TIER {tierDef.roman}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 font-mono text-[10px] border ${
+                              item.active
+                                ? "border-[#6BC349] text-[#6BC349]"
+                                : "border-[#6B7280] text-[#6B7280]"
+                            }`}
+                          >
+                            {item.active ? "LIVE" : "HIDDEN"}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#9CA3AF]">
+                            {item.itemType.replace("_", " ")} ·{" "}
+                            {item.stock < 0 ? "UNLIMITED" : `${item.stock} IN STOCK`}
+                            {item.galleryImages && item.galleryImages.length > 1
+                              ? ` · ${item.galleryImages.length} PHOTOS`
+                              : ""}
+                          </span>
+                        </div>
+                        <h3 className="font-mc-ten text-base uppercase text-[#F3F4F6] truncate mt-0.5">
+                          {item.title}
+                        </h3>
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                          <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349] text-xs" />
+                          <span className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+                            (≈ ${(item.priceEm / 1000).toFixed(2)} USD)
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <select
-                      aria-label={`Tier for ${item.title}`}
-                      value={item.tier}
-                      onChange={(e) => handlePatchItem(item.id, { tier: Number(e.target.value) })}
-                      className="ore-input px-2 py-1 text-[11px] font-mono"
-                    >
-                      {MARKETPLACE_TIERS.map((t) => (
-                        <option key={t.tier} value={t.tier}>
-                          T{t.tier} ({t.name})
-                        </option>
-                      ))}
-                    </select>
-                    <label className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer">
-                      <span>{uploadingForId === item.id ? "Uploading..." : "+ Photo"}</span>
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        onChange={(e) => handleAddPhotoToListing(item, e)}
-                        className="hidden"
-                      />
-                    </label>
-                    {item.stock >= 0 && (
+
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="number"
+                          min={1}
+                          aria-label={`Emerald price for ${item.title}`}
+                          value={priceDrafts[item.id] ?? String(item.priceEm)}
+                          onChange={(e) =>
+                            setPriceDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              const val = Math.max(1, Math.round(Number(priceDrafts[item.id]) || 0));
+                              if (val !== item.priceEm) handlePatchItem(item.id, { priceEm: val });
+                            }
+                          }}
+                          className="ore-input w-20 px-2 py-1 text-[11px] font-mono tabular-nums"
+                        />
+                        {Number(priceDrafts[item.id]) > 0 &&
+                          Math.round(Number(priceDrafts[item.id])) !== item.priceEm && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handlePatchItem(item.id, {
+                                  priceEm: Math.max(1, Math.round(Number(priceDrafts[item.id]))),
+                                })
+                              }
+                              className="ore-btn ore-btn-primary px-2 py-1 text-[10px] font-mono uppercase"
+                            >
+                              Save
+                            </button>
+                          )}
+                      </div>
+                      <select
+                        aria-label={`Tier for ${item.title}`}
+                        value={item.tier}
+                        onChange={(e) => handlePatchItem(item.id, { tier: Number(e.target.value) })}
+                        className="ore-input px-2 py-1 text-[11px] font-mono"
+                      >
+                        {MARKETPLACE_TIERS.map((t) => (
+                          <option key={t.tier} value={t.tier}>
+                            T{t.tier} ({t.name})
+                          </option>
+                        ))}
+                      </select>
+                      <label className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer">
+                        <span>{uploadingForId === item.id ? "Uploading..." : "+ Photo"}</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={(e) => handleAddPhotoToListing(item, e)}
+                          className="hidden"
+                        />
+                      </label>
+                      {item.stock >= 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
+                          className="ore-btn px-2.5 py-1 text-[11px] font-mono"
+                        >
+                          +1 Stock
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
+                        onClick={() => handlePatchItem(item.id, { active: !item.active })}
                         className="ore-btn px-2.5 py-1 text-[11px] font-mono"
                       >
-                        +1 Stock
+                        {item.active ? "Hide" : "Show"}
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handlePatchItem(item.id, { active: !item.active })}
-                      className="ore-btn px-2.5 py-1 text-[11px] font-mono"
-                    >
-                      {item.active ? "Hide" : "Show"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteItem(item.id)}
-                      className="ore-btn px-2 py-1 text-[#DF4601]"
-                      title="Delete item"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteItem(item.id)}
+                        className="ore-btn px-2 py-1 text-[#DF4601]"
+                        title="Delete item"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              };
+
+              let totalShown = 0;
+              const groups = tiersToRender.map((t) => {
+                const groupItems = items
+                  .filter((it) => it.tier === t.tier)
+                  .filter((it) =>
+                    inventoryVisFilter === "ALL"
+                      ? true
+                      : inventoryVisFilter === "LIVE"
+                      ? it.active
+                      : !it.active
+                  )
+                  .sort((a, b) => a.priceEm - b.priceEm);
+                totalShown += groupItems.length;
+                if (groupItems.length === 0) return null;
+                const liveCount = groupItems.filter((i) => i.active).length;
+                const hiddenCount = groupItems.length - liveCount;
+                return (
+                  <div key={t.tier} className="flex flex-col gap-2.5">
+                    <div
+                      className="px-3 py-1.5 border flex flex-wrap items-center justify-between gap-2"
+                      style={{
+                        borderColor: `${t.border}80`,
+                        backgroundColor: t.bg,
+                      }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="font-mc-ten text-xs uppercase tracking-wider"
+                          style={{ color: t.accent }}
+                        >
+                          TIER {t.roman} · {t.name}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#9CA3AF]">
+                          {t.minCheckIns === 0 ? "Day 1 Access" : `${t.minCheckIns}d Streak`}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-[#EDEBE4] tabular-nums">
+                        {liveCount} LIVE{hiddenCount > 0 ? ` · ${hiddenCount} HIDDEN` : ""}
+                      </span>
+                    </div>
+                    {groupItems.map(renderItemCard)}
+                  </div>
+                );
+              });
+
+              if (totalShown === 0) {
+                return (
+                  <div className="ore-panel p-8 text-center text-xs font-mono text-[#9CA3AF]">
+                    No {inventoryVisFilter !== "ALL" ? inventoryVisFilter.toLowerCase() + " " : ""}
+                    items in{" "}
+                    {inventoryTierTab === "ALL"
+                      ? "inventory"
+                      : `Tier ${getMarketplaceTier(inventoryTierTab).roman}`}
+                    .
+                  </div>
+                );
+              }
+              return groups;
+            })()}
           </div>
         </div>
       )}
 
-      {/* TAB 2: ORDER FULFILLMENT QUEUE */}
+      {/* TAB 2: ORDER FULFILLMENT QUEUE (ORGANIZED BY TIER) */}
       {tab === "orders" && (
-        <div className="flex flex-col gap-3">
-          {orders.map((ord) => (
-            <div key={ord.id} className="ore-panel p-4 flex flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap font-mono text-xs">
-                    <span className="px-2 py-0.5 border border-[#E2FD52] text-[#E2FD52] text-[10px] uppercase">
-                      {ord.status}
-                    </span>
-                    <span className="text-[#9CA3AF]">#{ord.id}</span>
-                    <strong className="text-[#F3F4F6]">{ord.gamertag}</strong>
-                    <span className="text-[#9CA3AF]">(Discord: {ord.discordHandle})</span>
+        <div className="flex flex-col gap-3.5">
+          {/* Tier Filter Sub-Tabs for Fulfillment Orders */}
+          <div className="ore-panel p-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setOrderTierTab("ALL")}
+                className={`px-2.5 py-1.5 text-[11px] font-mono uppercase border cursor-pointer ${
+                  orderTierTab === "ALL"
+                    ? "bg-[#182419] border-[#6BC349] text-[#F3F4F6] font-bold"
+                    : "bg-[#111216] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                }`}
+              >
+                All Orders ({orders.length})
+              </button>
+              {MARKETPLACE_TIERS.map((t) => {
+                const cnt = orders.filter((o) => (o.tier || 1) === t.tier).length;
+                const active = orderTierTab === t.tier;
+                return (
+                  <button
+                    key={t.tier}
+                    type="button"
+                    onClick={() => setOrderTierTab(t.tier)}
+                    className="px-2.5 py-1.5 text-[11px] font-mono uppercase border cursor-pointer"
+                    style={
+                      active
+                        ? { backgroundColor: t.bg, borderColor: t.border, color: t.accent, fontWeight: 700 }
+                        : { backgroundColor: "#111216", borderColor: "#26262E", color: "#9CA3AF" }
+                    }
+                  >
+                    Tier {t.roman} ({cnt})
+                  </button>
+                );
+              })}
+            </div>
+            <span className="font-mono text-[10px] text-[#9CA3AF] uppercase">
+              {pendingOrdersCount} pending fulfillment
+            </span>
+          </div>
+
+          {(() => {
+            const visibleOrders =
+              orderTierTab === "ALL"
+                ? [...orders].sort((a, b) => (a.tier || 1) - (b.tier || 1))
+                : orders.filter((o) => (o.tier || 1) === orderTierTab);
+
+            if (visibleOrders.length === 0) {
+              return (
+                <div className="ore-panel p-8 text-center text-xs font-mono text-[#9CA3AF]">
+                  No redemption orders in{" "}
+                  {orderTierTab === "ALL"
+                    ? "the queue"
+                    : `Tier ${getMarketplaceTier(orderTierTab).roman}`}{" "}
+                  yet.
+                </div>
+              );
+            }
+
+            return visibleOrders.map((ord) => {
+              const ordTier = getMarketplaceTier(ord.tier || 1);
+              return (
+                <div key={ord.id} className="ore-panel p-4 flex flex-col gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap font-mono text-xs">
+                        <span
+                          className="px-1.5 py-0.5 text-[10px] border font-bold uppercase"
+                          style={{
+                            borderColor: ordTier.border,
+                            color: ordTier.accent,
+                            backgroundColor: ordTier.bg,
+                          }}
+                        >
+                          TIER {ordTier.roman}
+                        </span>
+                        <span className="px-2 py-0.5 border border-[#E2FD52] text-[#E2FD52] text-[10px] uppercase">
+                          {ord.status}
+                        </span>
+                        <span className="text-[#9CA3AF]">#{ord.id}</span>
+                        <strong className="text-[#F3F4F6]">{ord.gamertag}</strong>
+                        <span className="text-[#9CA3AF]">(Discord: {ord.discordHandle})</span>
+                      </div>
+                      <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-1">
+                        {ord.itemTitle} {ord.variant ? `(${ord.variant})` : ""}
+                      </h3>
+                      <div className="font-mono text-xs text-[#9CA3AF] mt-1">
+                        Delivery: <strong className="text-[#F3F4F6]">{ord.deliveryMethod}</strong> · Private Note:{" "}
+                        <span className="text-[#EDEBE4]">{ord.deliveryNotes || "None provided"}</span>
+                      </div>
+                    </div>
+                    <EmeraldAmount amount={ord.priceEm} size="md" className="text-[#6BC349] font-bold" />
                   </div>
-                  <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-1">
-                    {ord.itemTitle} {ord.variant ? `(${ord.variant})` : ""}
-                  </h3>
-                  <div className="font-mono text-xs text-[#9CA3AF] mt-1">
-                    Delivery: <strong className="text-[#F3F4F6]">{ord.deliveryMethod}</strong> · Private Note:{" "}
-                    <span className="text-[#EDEBE4]">{ord.deliveryNotes || "None provided"}</span>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#26262E]">
+                    <input
+                      type="text"
+                      value={trackingDrafts[ord.id] ?? ""}
+                      onChange={(e) =>
+                        setTrackingDrafts((prev) => ({ ...prev, [ord.id]: e.target.value }))
+                      }
+                      placeholder="Tracking # or DM confirmation note..."
+                      className="ore-input flex-1 min-w-[220px] px-3 py-1.5 text-xs font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateOrder(ord.id, "FULFILLED")}
+                      className="ore-btn px-3 py-1.5 text-xs font-mono uppercase text-[#38BDF8] border-[#38BDF8]/60"
+                    >
+                      Mark Shipped / Sent
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateOrder(ord.id, "COMPLETED")}
+                      className="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase"
+                    >
+                      Complete ✓
+                    </button>
+                    {ord.status !== "REFUNDED" && (
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateOrder(ord.id, "REFUNDED")}
+                        className="ore-btn px-3 py-1.5 text-xs font-mono uppercase text-[#DF4601]"
+                      >
+                        Refund + Restock
+                      </button>
+                    )}
                   </div>
                 </div>
-                <EmeraldAmount amount={ord.priceEm} size="md" className="text-[#6BC349] font-bold" />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#26262E]">
-                <input
-                  type="text"
-                  value={trackingDrafts[ord.id] ?? ""}
-                  onChange={(e) =>
-                    setTrackingDrafts((prev) => ({ ...prev, [ord.id]: e.target.value }))
-                  }
-                  placeholder="Tracking # or DM confirmation note..."
-                  className="ore-input flex-1 min-w-[220px] px-3 py-1.5 text-xs font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleUpdateOrder(ord.id, "FULFILLED")}
-                  className="ore-btn px-3 py-1.5 text-xs font-mono uppercase text-[#38BDF8] border-[#38BDF8]/60"
-                >
-                  Mark Shipped / Sent
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleUpdateOrder(ord.id, "COMPLETED")}
-                  className="ore-btn ore-btn-primary px-3 py-1.5 text-xs font-mono uppercase"
-                >
-                  Complete ✓
-                </button>
-                {ord.status !== "REFUNDED" && (
-                  <button
-                    type="button"
-                    onClick={() => handleUpdateOrder(ord.id, "REFUNDED")}
-                    className="ore-btn px-3 py-1.5 text-xs font-mono uppercase text-[#DF4601]"
-                  >
-                    Refund + Restock
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-          {orders.length === 0 && (
-            <div className="ore-panel p-8 text-center text-xs font-mono text-[#9CA3AF]">
-              No redemption orders in the queue yet.
-            </div>
-          )}
+              );
+            });
+          })()}
         </div>
       )}
 
