@@ -1003,13 +1003,27 @@ export default function AdminPanelPage() {
                         />
                       </label>
                       {item.stock >= 0 && (
-                        <button
-                          type="button"
-                          onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
-                          className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer"
-                        >
-                          +1 Stock
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={item.stock <= 0}
+                            onClick={() =>
+                              handlePatchItem(item.id, { stock: Math.max(0, item.stock - 1) })
+                            }
+                            className="ore-btn px-2.5 py-1 text-[11px] font-mono disabled:opacity-40 cursor-pointer"
+                            title="Decrease stock by 1"
+                          >
+                            -1 Stock
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePatchItem(item.id, { stock: item.stock + 1 })}
+                            className="ore-btn px-2.5 py-1 text-[11px] font-mono cursor-pointer"
+                            title="Increase stock by 1"
+                          >
+                            +1 Stock
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"

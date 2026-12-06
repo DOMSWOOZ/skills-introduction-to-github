@@ -765,6 +765,23 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "patreon_1mo_free_promo_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time cap: set 1-Month Patreon Free Claim promo to 3 spots
+  const [patreonStock3] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "patreon_1mo_stock_3_v1"))
+    .limit(1);
+
+  if (!patreonStock3) {
+    await pool.query(
+      `UPDATE "market_items" SET "stock" = 3, "description" = 'PROMO · OPEN TO FREE ACCOUNTS (3 SPOTS)! Trade 5,000 Emeralds ($5 value) for 1 full month of CHiBi ZONE Patreon Realm Supporter access — unlocking ALL real-world Marketplace prize redemptions (Starbucks, Waymo, plushies, books & collector gear) for 30 days. Fulfilled via Discord DM / COMP Supporter pass in /admin.', "updated_at" = now() WHERE "id" = 'item-patreon-1mo-free'`
+    );
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "patreon_1mo_stock_3_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {
