@@ -287,7 +287,7 @@ export default function AboutPage() {
                     CHECK IN &amp; CONTRIBUTE
                   </h3>
                   <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-                    Claim your daily check-in on Home to earn free Emeralds and Spin Tokens. You can also post a Map Pin or Archive photo once per day for extra bonus rewards.
+                    Claim your daily check-in on Home to earn free Emeralds and Spin Tokens, plus post a Map Pin or Archive photo for extra bonus spins. Every free-spin bonus starts its own 24-hour reset timer once you claim it.
                   </p>
                 </div>
                 <div className="border-t border-[#26262E] pt-2.5 font-mono text-[11px] text-[#6BC349] tabular-nums">
@@ -311,7 +311,7 @@ export default function AboutPage() {
                     SPIN THE FREE LOOT REEL
                   </h3>
                   <p className="text-xs text-[#9CA3AF] mt-1.5 leading-relaxed">
-                    Spend your free Spin Tokens on the Loot Reel to multiply your Emerald balance. Every spin is 100% free — there are no paid re-spins and 4 out of 5 spins win Emeralds.
+                    Spend your free Spin Tokens on the Loot Reel to multiply your Emerald balance. Unused Spin Tokens stack with no time limit, there are zero paid re-spins, and 4 out of 5 spins win Emeralds.
                   </p>
                 </div>
                 <div className="border-t border-[#26262E] pt-2.5 flex items-center justify-between font-mono text-[11px] tabular-nums">

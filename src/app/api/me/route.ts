@@ -6,7 +6,7 @@ import {
   recordMemberSecuritySignals,
   updateProfileGamertag,
 } from "@/lib/data-store";
-import { getUtcDayKey } from "@/lib/slot-engine";
+import { getCooldownStatus, getUtcDayKey } from "@/lib/slot-engine";
 import { attachDeviceCookie, extractClientSignals } from "@/lib/anti-alt";
 
 const UpdateProfileSchema = z.object({
@@ -20,7 +20,8 @@ export async function GET(req: Request) {
       getCurrentSession(),
       getSupporterConfig(),
     ]);
-    const todayKey = getUtcDayKey();
+    const nowMs = Date.now();
+    const todayKey = getUtcDayKey(new Date(nowMs));
     const profile = sess.profile;
     if (sess.authenticated && profile) {
       await recordMemberSecuritySignals(profile.userId, {
@@ -28,6 +29,10 @@ export async function GET(req: Request) {
         deviceHash: signals.deviceHash,
       }).catch(() => {});
     }
+    const checkInCd = profile ? getCooldownStatus(profile.lastCheckInDate, nowMs) : null;
+    const atlasCd = profile ? getCooldownStatus(profile.lastAtlasBonusDate, nowMs) : null;
+    const archiveCd = profile ? getCooldownStatus(profile.lastArchiveBonusDate, nowMs) : null;
+
     const res = NextResponse.json({
       ok: true,
       authenticated: sess.authenticated,
@@ -35,9 +40,12 @@ export async function GET(req: Request) {
       profile,
       supporterConfig,
       todayKey,
-      checkedInToday: profile ? profile.lastCheckInDate === todayKey : false,
-      canClaimAtlasBonus: profile ? profile.lastAtlasBonusDate !== todayKey : false,
-      canClaimArchiveBonus: profile ? profile.lastArchiveBonusDate !== todayKey : false,
+      checkedInToday: checkInCd ? !checkInCd.ready : false,
+      canClaimAtlasBonus: atlasCd ? atlasCd.ready : false,
+      canClaimArchiveBonus: archiveCd ? archiveCd.ready : false,
+      checkInNextAt: checkInCd?.nextAvailableAt ?? null,
+      atlasBonusNextAt: atlasCd?.nextAvailableAt ?? null,
+      archiveBonusNextAt: archiveCd?.nextAvailableAt ?? null,
     });
     if (signals.needsSetDeviceCookie) {
       attachDeviceCookie(res, signals.deviceCookieValue);

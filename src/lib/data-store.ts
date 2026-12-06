@@ -31,9 +31,9 @@ import {
   ACTIVITY_BONUS_EM,
   ACTIVITY_BONUS_TOKENS,
   DAILY_STREAK_REWARDS,
+  formatCountdown,
+  getCooldownStatus,
   getEffectiveStreakDays,
-  getUtcDayKey,
-  getYesterdayUtcDayKey,
   rollDailyRewardReel,
 } from "./slot-engine";
 
@@ -274,7 +274,7 @@ function createInitialDevStore(): DevStoreFile {
         spinTokens: 2,
         streakDays: 2,
         totalCheckIns: 14,
-        lastCheckInDate: getYesterdayUtcDayKey(),
+        lastCheckInDate: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
         lastAtlasBonusDate: null,
         lastArchiveBonusDate: null,
         totalSpins: 0,
@@ -1325,8 +1325,8 @@ export async function claimDailyCheckIn(userId: string): Promise<{
   emeraldsAwarded: number;
   spinTokensAwarded: number;
 }> {
-  const today = getUtcDayKey();
-  const yesterday = getYesterdayUtcDayKey();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
 
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
@@ -1334,17 +1334,18 @@ export async function claimDailyCheckIn(userId: string): Promise<{
     if (!prof) throw new Error("Profile not found.");
     assertNotFrozen(prof.accountStatus);
     if (!prof.inviteVerified) throw new Error("Complete Realm onboarding first.");
-    if (prof.lastCheckInDate === today) {
-      throw new Error("Daily check-in already claimed today. Come back tomorrow!");
+    const cd = getCooldownStatus(prof.lastCheckInDate, nowMs);
+    if (!cd.ready) {
+      throw new Error(`Daily check-in resets in ${formatCountdown(cd.remainingMs)} (24-hour timer).`);
     }
-    const prevStreak = prof.lastCheckInDate === yesterday ? prof.streakDays : 0;
+    const prevStreak = getEffectiveStreakDays(prof.streakDays, prof.lastCheckInDate, nowMs);
     const nextStreak = prevStreak + 1;
     const cycleDay = ((nextStreak - 1) % 7) + 1;
     const reward = DAILY_STREAK_REWARDS[cycleDay - 1] || DAILY_STREAK_REWARDS[0];
 
     prof.streakDays = nextStreak;
     prof.totalCheckIns += 1;
-    prof.lastCheckInDate = today;
+    prof.lastCheckInDate = nowIso;
     prof.emeraldBalance += reward.emeralds;
     prof.spinTokens += reward.spinTokens;
     writeDevStore(store);
@@ -1366,33 +1367,37 @@ export async function claimDailyCheckIn(userId: string): Promise<{
     if (!prof) throw new Error("Profile not found.");
     assertNotFrozen(prof.accountStatus);
     if (!prof.inviteVerified) throw new Error("Complete Realm onboarding first.");
-    if (prof.lastCheckInDate === today) {
-      throw new Error("Daily check-in already claimed today. Come back tomorrow!");
+    const cd = getCooldownStatus(prof.lastCheckInDate, nowMs);
+    if (!cd.ready) {
+      throw new Error(`Daily check-in resets in ${formatCountdown(cd.remainingMs)} (24-hour timer).`);
     }
-    const prevStreak = prof.lastCheckInDate === yesterday ? prof.streakDays : 0;
+    const prevStreak = getEffectiveStreakDays(prof.streakDays, prof.lastCheckInDate, nowMs);
     const nextStreak = prevStreak + 1;
     const cycleDay = ((nextStreak - 1) % 7) + 1;
     const reward = DAILY_STREAK_REWARDS[cycleDay - 1] || DAILY_STREAK_REWARDS[0];
+    const prevLast = prof.lastCheckInDate;
 
     const [updated] = await tx
       .update(realmProfiles)
       .set({
         streakDays: nextStreak,
         totalCheckIns: sql`${realmProfiles.totalCheckIns} + 1`,
-        lastCheckInDate: today,
+        lastCheckInDate: nowIso,
         emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${reward.emeralds}`,
         spinTokens: sql`${realmProfiles.spinTokens} + ${reward.spinTokens}`,
-        updatedAt: new Date(),
+        updatedAt: new Date(nowMs),
       })
       .where(
         and(
           eq(realmProfiles.userId, userId),
-          sql`(${realmProfiles.lastCheckInDate} IS NULL OR ${realmProfiles.lastCheckInDate} <> ${today})`
+          prevLast === null
+            ? sql`${realmProfiles.lastCheckInDate} IS NULL`
+            : eq(realmProfiles.lastCheckInDate, prevLast)
         )
       )
       .returning();
 
-    if (!updated) throw new Error("Daily check-in already claimed today.");
+    if (!updated) throw new Error("Daily check-in already claimed. Your 24-hour timer is running.");
     return {
       profile: mapPgProfile(updated),
       dayClaimed: cycleDay,
@@ -1437,7 +1442,8 @@ export async function createAtlasPin(
   }
 ): Promise<{ pin: AtlasPinDto; bonusAwarded: boolean; profile: RealmProfileDto }> {
   const id = `pin-${crypto.randomBytes(6).toString("hex")}`;
-  const today = getUtcDayKey();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
 
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
@@ -1455,12 +1461,12 @@ export async function createAtlasPin(
       notes: input.notes.trim().slice(0, 600),
       ownerGamertag: prof.gamertag || prof.discordUsername,
       createdByUserId: userId,
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
     };
     store.pins.unshift(pin);
     let bonusAwarded = false;
-    if (prof.lastAtlasBonusDate !== today) {
-      prof.lastAtlasBonusDate = today;
+    if (getCooldownStatus(prof.lastAtlasBonusDate, nowMs).ready) {
+      prof.lastAtlasBonusDate = nowIso;
       prof.emeraldBalance += ACTIVITY_BONUS_EM;
       prof.spinTokens += ACTIVITY_BONUS_TOKENS;
       bonusAwarded = true;
@@ -1497,16 +1503,24 @@ export async function createAtlasPin(
 
     let bonusAwarded = false;
     let updatedProf = prof;
-    if (prof.lastAtlasBonusDate !== today) {
+    if (getCooldownStatus(prof.lastAtlasBonusDate, nowMs).ready) {
+      const prevAtlas = prof.lastAtlasBonusDate;
       const [u] = await tx
         .update(realmProfiles)
         .set({
-          lastAtlasBonusDate: today,
+          lastAtlasBonusDate: nowIso,
           emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${ACTIVITY_BONUS_EM}`,
           spinTokens: sql`${realmProfiles.spinTokens} + ${ACTIVITY_BONUS_TOKENS}`,
-          updatedAt: new Date(),
+          updatedAt: new Date(nowMs),
         })
-        .where(eq(realmProfiles.userId, userId))
+        .where(
+          and(
+            eq(realmProfiles.userId, userId),
+            prevAtlas === null
+              ? sql`${realmProfiles.lastAtlasBonusDate} IS NULL`
+              : eq(realmProfiles.lastAtlasBonusDate, prevAtlas)
+          )
+        )
         .returning();
       if (u) {
         updatedProf = u;
@@ -1596,7 +1610,8 @@ export async function createArchiveMemory(
   }
 ): Promise<{ memory: ArchiveMemoryDto; bonusAwarded: boolean; profile: RealmProfileDto }> {
   const id = `mem-${crypto.randomBytes(6).toString("hex")}`;
-  const today = getUtcDayKey();
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
 
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
@@ -1614,12 +1629,12 @@ export async function createArchiveMemory(
       z: input.z !== null ? Math.round(input.z) : null,
       authorGamertag: prof.gamertag || prof.discordUsername,
       createdByUserId: userId,
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
     };
     store.memories.unshift(memory);
     let bonusAwarded = false;
-    if (prof.lastArchiveBonusDate !== today) {
-      prof.lastArchiveBonusDate = today;
+    if (getCooldownStatus(prof.lastArchiveBonusDate, nowMs).ready) {
+      prof.lastArchiveBonusDate = nowIso;
       prof.emeraldBalance += ACTIVITY_BONUS_EM;
       prof.spinTokens += ACTIVITY_BONUS_TOKENS;
       bonusAwarded = true;
@@ -1656,16 +1671,24 @@ export async function createArchiveMemory(
 
     let bonusAwarded = false;
     let updatedProf = prof;
-    if (prof.lastArchiveBonusDate !== today) {
+    if (getCooldownStatus(prof.lastArchiveBonusDate, nowMs).ready) {
+      const prevArchive = prof.lastArchiveBonusDate;
       const [u] = await tx
         .update(realmProfiles)
         .set({
-          lastArchiveBonusDate: today,
+          lastArchiveBonusDate: nowIso,
           emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${ACTIVITY_BONUS_EM}`,
           spinTokens: sql`${realmProfiles.spinTokens} + ${ACTIVITY_BONUS_TOKENS}`,
-          updatedAt: new Date(),
+          updatedAt: new Date(nowMs),
         })
-        .where(eq(realmProfiles.userId, userId))
+        .where(
+          and(
+            eq(realmProfiles.userId, userId),
+            prevArchive === null
+              ? sql`${realmProfiles.lastArchiveBonusDate} IS NULL`
+              : eq(realmProfiles.lastArchiveBonusDate, prevArchive)
+          )
+        )
         .returning();
       if (u) {
         updatedProf = u;

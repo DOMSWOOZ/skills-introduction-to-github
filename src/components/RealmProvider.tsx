@@ -12,6 +12,9 @@ export interface MePayload {
   checkedInToday: boolean;
   canClaimAtlasBonus: boolean;
   canClaimArchiveBonus: boolean;
+  checkInNextAt: string | null;
+  atlasBonusNextAt: string | null;
+  archiveBonusNextAt: string | null;
 }
 
 interface ToastItem {
@@ -58,6 +61,9 @@ export function RealmProvider({ children }: { children: React.ReactNode }) {
           checkedInToday: Boolean(data.checkedInToday),
           canClaimAtlasBonus: Boolean(data.canClaimAtlasBonus),
           canClaimArchiveBonus: Boolean(data.canClaimArchiveBonus),
+          checkInNextAt: typeof data.checkInNextAt === "string" ? data.checkInNextAt : null,
+          atlasBonusNextAt: typeof data.atlasBonusNextAt === "string" ? data.atlasBonusNextAt : null,
+          archiveBonusNextAt: typeof data.archiveBonusNextAt === "string" ? data.archiveBonusNextAt : null,
         });
       }
     } catch {
@@ -85,6 +91,29 @@ export function RealmProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     refreshMe();
   }, [refreshMe]);
+
+  // Silent background timer: auto-refreshes session the moment any of the 3 player-activated 24h timers expire
+  useEffect(() => {
+    if (!me) return;
+    const candidates = [me.checkInNextAt, me.atlasBonusNextAt, me.archiveBonusNextAt]
+      .filter((iso): iso is string => Boolean(iso))
+      .map((iso) => Date.parse(iso))
+      .filter((ms) => Number.isFinite(ms));
+    if (candidates.length === 0) return;
+
+    const earliestMs = Math.min(...candidates);
+    const delayMs = earliestMs - Date.now();
+    if (delayMs <= 0) {
+      refreshMe();
+      return;
+    }
+    // Cap timer at 24h + 1s (safe within 32-bit setTimeout limit)
+    const clampedDelay = Math.min(delayMs + 500, 24 * 60 * 60 * 1000 + 1000);
+    const id = window.setTimeout(() => {
+      refreshMe();
+    }, clampedDelay);
+    return () => window.clearTimeout(id);
+  }, [me, refreshMe]);
 
   return (
     <RealmContext.Provider value={{ me, loading, refreshMe, notify, switchDevProfile }}>

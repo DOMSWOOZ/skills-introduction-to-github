@@ -183,27 +183,84 @@ export function rollDailyRewardReel() {
   };
 }
 
+export const DAILY_RESET_MS = 24 * 60 * 60 * 1000;
+export const STREAK_GRACE_MS = 48 * 60 * 60 * 1000;
+
 export function getUtcDayKey(d: Date = new Date()): string {
   return d.toISOString().slice(0, 10);
 }
 
 export function getYesterdayUtcDayKey(now: Date = new Date()): string {
-  const prev = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const prev = new Date(now.getTime() - DAILY_RESET_MS);
   return getUtcDayKey(prev);
 }
 
 /**
- * Consecutive daily check-in streak: stays active only if the member checked in
- * today or yesterday (UTC). Missing a day resets effective streak to 0.
+ * Parses either a full ISO-8601 timestamp ("2026-12-05T23:55:00.000Z") or a
+ * legacy UTC date-only string ("2026-12-05") into epoch milliseconds.
+ */
+export function parseClaimTimestampMs(value?: string | null): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    const ms = Date.parse(`${trimmed}T00:00:00.000Z`);
+    return Number.isFinite(ms) ? ms : null;
+  }
+  const ms = Date.parse(trimmed);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export interface CooldownStatus {
+  ready: boolean;
+  nextAvailableAt: string | null;
+  remainingMs: number;
+}
+
+/**
+ * Evaluates a player-activated 24-hour rolling cooldown timer.
+ */
+export function getCooldownStatus(
+  lastClaimValue?: string | null,
+  nowMs: number = Date.now(),
+  cooldownMs: number = DAILY_RESET_MS
+): CooldownStatus {
+  const lastMs = parseClaimTimestampMs(lastClaimValue);
+  if (lastMs === null) {
+    return { ready: true, nextAvailableAt: null, remainingMs: 0 };
+  }
+  const nextMs = lastMs + cooldownMs;
+  if (nowMs >= nextMs) {
+    return { ready: true, nextAvailableAt: null, remainingMs: 0 };
+  }
+  return {
+    ready: false,
+    nextAvailableAt: new Date(nextMs).toISOString(),
+    remainingMs: Math.max(0, nextMs - nowMs),
+  };
+}
+
+export function formatCountdown(remainingMs: number): string {
+  const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+/**
+ * Consecutive daily check-in streak: stays active as long as the player checks
+ * in within 48 hours of their previous check-in (24h cooldown + full 24h claim window).
+ * Missing that window resets effective streak to 0 (Emeralds & Spin Tokens stay safe).
  */
 export function getEffectiveStreakDays(
   streakDays: number,
   lastCheckInDate?: string | null,
-  todayKey: string = getUtcDayKey(),
-  yesterdayKey: string = getYesterdayUtcDayKey()
+  nowMs: number = Date.now()
 ): number {
-  if (!lastCheckInDate) return 0;
-  if (lastCheckInDate === todayKey || lastCheckInDate === yesterdayKey) {
+  const lastMs = parseClaimTimestampMs(lastCheckInDate);
+  if (lastMs === null) return 0;
+  if (nowMs - lastMs <= STREAK_GRACE_MS) {
     return Math.max(0, Math.floor(Number(streakDays) || 0));
   }
   return 0;

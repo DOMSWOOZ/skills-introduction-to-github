@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { CountdownTimer } from "@/components/CountdownTimer";
 import { REEL_SYMBOLS, SLOT_LOOT_TABLE } from "@/lib/slot-engine";
 import type { SpinRecordDto } from "@/lib/data-store";
 
@@ -552,7 +553,7 @@ export default function LootReelPage() {
         <div className="lg:col-span-3 flex flex-col gap-4">
           <div className="ore-panel p-4 flex flex-col gap-2.5">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#E2FD52]">EARN FREE SPINS TODAY</span>
+              <span className="micro-label text-[#E2FD52]">EARN FREE SPINS (24H RESET)</span>
               <span className="font-mojangles text-xs text-[#E2FD52] tabular-nums">
                 {spinTokens} READY
               </span>
@@ -569,8 +570,12 @@ export default function LootReelPage() {
                   </div>
                 </div>
                 {me?.checkedInToday ? (
-                  <span className="px-2 py-0.5 border border-[#26262E] font-mono text-[10px] text-[#6B7280]">
-                    DONE ✓
+                  <span className="px-2 py-0.5 border border-[#26262E] font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+                    {me.checkInNextAt ? (
+                      <CountdownTimer targetIso={me.checkInNextAt} onExpire={refreshMe} />
+                    ) : (
+                      "DONE ✓"
+                    )}
                   </span>
                 ) : (
                   <button
@@ -597,13 +602,19 @@ export default function LootReelPage() {
                   </div>
                 </div>
                 <span
-                  className={`px-2 py-0.5 border font-mono text-[10px] ${
+                  className={`px-2 py-0.5 border font-mono text-[10px] tabular-nums ${
                     me?.canClaimAtlasBonus
                       ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
-                      : "border-[#26262E] text-[#6B7280]"
+                      : "border-[#26262E] text-[#9CA3AF]"
                   }`}
                 >
-                  {me?.canClaimAtlasBonus ? "READY" : "DONE ✓"}
+                  {me?.canClaimAtlasBonus ? (
+                    "READY"
+                  ) : me?.atlasBonusNextAt ? (
+                    <CountdownTimer targetIso={me.atlasBonusNextAt} onExpire={refreshMe} />
+                  ) : (
+                    "DONE ✓"
+                  )}
                 </span>
               </Link>
 
@@ -620,13 +631,19 @@ export default function LootReelPage() {
                   </div>
                 </div>
                 <span
-                  className={`px-2 py-0.5 border font-mono text-[10px] ${
+                  className={`px-2 py-0.5 border font-mono text-[10px] tabular-nums ${
                     me?.canClaimArchiveBonus
                       ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
-                      : "border-[#26262E] text-[#6B7280]"
+                      : "border-[#26262E] text-[#9CA3AF]"
                   }`}
                 >
-                  {me?.canClaimArchiveBonus ? "READY" : "DONE ✓"}
+                  {me?.canClaimArchiveBonus ? (
+                    "READY"
+                  ) : me?.archiveBonusNextAt ? (
+                    <CountdownTimer targetIso={me.archiveBonusNextAt} onExpire={refreshMe} />
+                  ) : (
+                    "DONE ✓"
+                  )}
                 </span>
               </Link>
             </div>
