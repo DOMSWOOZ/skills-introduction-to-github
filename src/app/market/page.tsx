@@ -12,6 +12,7 @@ import {
   getMarketplaceTier,
   getNextTierDef,
   getUnlockedTier,
+  isFreeAccountEligibleDrop,
   type MarketTierNumber,
 } from "@/lib/marketplace-tiers";
 import type {
@@ -183,23 +184,45 @@ export default function MarketplacePage() {
                       : `SUPPORT THE REALM & MONTHLY PRIZE POOL ($${supporterConfig.tierPriceUsd}/MO)`}
                   </div>
                   <div className="text-xs text-[#9CA3AF] mt-0.5">
-                    Atlas, Archive &amp; Loot Reel stay 100% free — Patreon supporters fund the Realm &amp; unlock real-world prize redemptions.
+                    Atlas, Archive &amp; Loot Reel stay 100% free — join on Patreon{" "}
+                    <strong className="text-[#E2FD52]">or claim 1 month FREE with 5,000 Emeralds</strong>{" "}
+                    right below (open to free accounts!).
                   </div>
                 </>
               )}
             </div>
           </div>
 
-          {!profile?.isSupporter && supporterConfig.patreonUrl && (
-            <a
-              href={supporterConfig.patreonUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ore-btn ore-btn-volt px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase shrink-0"
-            >
-              <span>Join on Patreon (${supporterConfig.tierPriceUsd}/mo)</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+          {!profile?.isSupporter && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {items.some((i) => i.id === "item-patreon-1mo-free" && i.stock !== 0) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const promo = items.find((i) => i.id === "item-patreon-1mo-free");
+                    setTab("store");
+                    setTierFilter(1);
+                    if (promo && balance >= promo.priceEm && profile?.inviteVerified) {
+                      openCheckout(promo);
+                    }
+                  }}
+                  className="ore-btn ore-btn-primary px-3.5 py-2 pb-2.5 font-mc-ten text-xs uppercase cursor-pointer"
+                >
+                  Claim 1 Mo Free (5,000 EM)
+                </button>
+              )}
+              {supporterConfig.patreonUrl && (
+                <a
+                  href={supporterConfig.patreonUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ore-btn ore-btn-volt px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase shrink-0"
+                >
+                  <span>Join on Patreon (${supporterConfig.tierPriceUsd}/mo)</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
           )}
         </section>
       )}
@@ -388,6 +411,8 @@ export default function MarketplacePage() {
             const tierDef = getMarketplaceTier(item.tier);
             const tierLocked = streakDays < tierDef.minCheckIns;
             const daysRemaining = Math.max(0, tierDef.minCheckIns - streakDays);
+            const freeEligible = isFreeAccountEligibleDrop(item.id);
+            const itemSupporterBlocked = supporterBlocked && !freeEligible;
             const soldOut = item.stock === 0;
             const canAfford = balance >= item.priceEm;
             const photos = getItemPhotos(item);
@@ -449,6 +474,11 @@ export default function MarketplacePage() {
                     >
                       {soldOut ? "SOLD OUT" : item.stock < 0 ? "IN STOCK" : `${item.stock} LEFT`}
                     </span>
+                    {freeEligible && (
+                      <span className="absolute bottom-2 left-2 px-2 py-0.5 bg-[#E2FD52] border border-[#09090A] font-mojangles text-[10px] font-bold uppercase text-[#09090A] tracking-wider pointer-events-none">
+                        OPEN TO FREE ACCOUNTS
+                      </span>
+                    )}
 
                     {photos.length > 1 && (
                       <>
@@ -561,7 +591,7 @@ export default function MarketplacePage() {
 
                 <div className="px-4 py-3 border-t border-[#26262E] flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums flex items-center gap-1.5">
-                    {supporterBlocked ? (
+                    {itemSupporterBlocked ? (
                       <>
                         <Heart className="w-3.5 h-3.5 text-[#E2FD52] shrink-0" />
                         <span>Patreon Supporter (${supporterConfig?.tierPriceUsd || 5}/mo)</span>
@@ -576,7 +606,11 @@ export default function MarketplacePage() {
                     ) : soldOut ? (
                       "Out of stock"
                     ) : canAfford ? (
-                      "Ready to redeem"
+                      freeEligible ? (
+                        <span className="text-[#E2FD52]">Free accounts eligible · Ready!</span>
+                      ) : (
+                        "Ready to redeem"
+                      )
                     ) : (
                       `Need ${(item.priceEm - balance).toLocaleString()} more`
                     )}
@@ -584,7 +618,7 @@ export default function MarketplacePage() {
                   <button
                     type="button"
                     disabled={
-                      supporterBlocked ||
+                      itemSupporterBlocked ||
                       tierLocked ||
                       soldOut ||
                       !canAfford ||
@@ -593,7 +627,7 @@ export default function MarketplacePage() {
                     onClick={() => openCheckout(item)}
                     className="ore-btn ore-btn-primary px-3.5 py-1.5 font-mc-ten text-xs uppercase shrink-0"
                   >
-                    {supporterBlocked
+                    {itemSupporterBlocked
                       ? "Supporters"
                       : tierLocked
                       ? `Tier ${tierDef.roman} Locked`
