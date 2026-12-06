@@ -8,7 +8,6 @@ import { authClient } from "@/lib/auth-client";
 import { useRealm } from "./RealmProvider";
 import { EmeraldAmount } from "./CurrencyDisplay";
 import { ArrivalDropShowcase } from "./ArrivalDropShowcase";
-import { CornerAvatarBuddy } from "./CornerAvatarBuddy";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: "/assets/chest.png" },
@@ -410,9 +409,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">{children}</main>
-
-      {/* Stepped-Voxel 3D Cursor-Tracking Player Corner Buddy */}
-      <CornerAvatarBuddy />
 
       {/* Mobile Bottom Tab Bar (< md) */}
       <nav
