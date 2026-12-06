@@ -188,6 +188,20 @@ export const SEED_ARCHIVE_MEMORIES: SeedMemory[] = [
 
 export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
   {
+    id: "item-patreon-1mo-free",
+    title: "1 Month Patreon Realm Supporter Pass (Free Claim)",
+    description:
+      "PROMO · OPEN TO FREE ACCOUNTS! Trade 5,000 Emeralds ($5 value) for 1 full month of CHiBi ZONE Patreon Realm Supporter access — unlocking ALL real-world Marketplace prize redemptions (Starbucks, Waymo, plushies, books & collector gear) for 30 days. Fulfilled via Discord DM / COMP Supporter pass in /admin.",
+    itemType: "DIGITAL",
+    tier: 1,
+    imageUrl: "/assets/market-patreon-1mo.png",
+    galleryImages: ["/assets/market-patreon-1mo.png"],
+    priceEm: 5000,
+    stock: 10,
+    variants: ["1 Month Free Realm Supporter ($5 Value)"],
+    active: true,
+  },
+  {
     id: "item-realm-care-package",
     title: "Realm Survival Care Package (In-Game Delivery)",
     description:

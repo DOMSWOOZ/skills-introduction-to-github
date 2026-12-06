@@ -732,6 +732,39 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "uber_ubereats_doordash_egifts_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time addition: Tier I 1-Month Patreon Realm Supporter Pass (5,000 EM · Open to Free Accounts)
+  const [patreonFreeAdded] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "patreon_1mo_free_promo_v1"))
+    .limit(1);
+
+  if (!patreonFreeAdded) {
+    const drop = SEED_MARKET_ITEMS.find((i) => i.id === "item-patreon-1mo-free");
+    if (drop) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: drop.id,
+          title: drop.title,
+          description: drop.description,
+          itemType: drop.itemType,
+          tier: drop.tier,
+          imageUrl: drop.imageUrl,
+          galleryImages: drop.galleryImages,
+          priceEm: drop.priceEm,
+          stock: drop.stock,
+          variants: drop.variants,
+          active: drop.active,
+        })
+        .onConflictDoNothing();
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "patreon_1mo_free_promo_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

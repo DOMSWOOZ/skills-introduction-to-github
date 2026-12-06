@@ -20,6 +20,22 @@ interface ShowcaseSlide {
   isPortraitCard?: boolean;
 }
 
+const PATREON_FREE_SLIDE: ShowcaseSlide = {
+  id: "patreon-1mo-free",
+  badge: "FREE ACCOUNTS OK",
+  priceTag: "5,000 EM · $5 VALUE",
+  headline: "CLAIM 1 MONTH PATREON FREE WITH EMERALDS",
+  subline:
+    "Open to free accounts! Trade 5,000 EM ($5 value) to unlock 1 full month of Realm Supporter perks.",
+  imageSrc: "/assets/market-patreon-1mo.png",
+  imageAlt: "1 Month Patreon Realm Supporter Pass",
+  ctaLabel: "Claim Pass",
+  ctaHref: "/market",
+  accentHex: "#E2FD52",
+  bgTint: "radial-gradient(circle at 14% 50%, rgba(226,253,82,0.16) 0%, rgba(15,17,12,0.98) 54%)",
+  borderHex: "#8C9C26",
+};
+
 const STARBUCKS_SLIDE: ShowcaseSlide = {
   id: "starbucks",
   badge: "NEW DROP",
@@ -145,7 +161,7 @@ export function ArrivalDropShowcase({
         if (!alive || !data?.ok || !Array.isArray(data.items)) return;
         const map: Record<string, LiveMarketMeta> = {};
         for (const item of data.items) {
-          if (item?.id && (item.stock ?? 0) > 0) {
+          if (item?.id && (item.stock ?? 0) !== 0) {
             map[item.id] = {
               id: item.id,
               priceEm: Number(item.priceEm) || 0,
@@ -162,7 +178,14 @@ export function ArrivalDropShowcase({
     };
   }, []);
 
-  const slides: ShowcaseSlide[] = [STARBUCKS_SLIDE, WAYMO_SLIDE];
+  const slides: ShowcaseSlide[] = [];
+  if (liveItems["item-patreon-1mo-free"]) {
+    slides.push({
+      ...PATREON_FREE_SLIDE,
+      priceTag: formatTierPrice(liveItems["item-patreon-1mo-free"]),
+    });
+  }
+  slides.push(STARBUCKS_SLIDE, WAYMO_SLIDE);
 
   if (liveItems["item-uber-egift"]) {
     slides.push({

@@ -13,6 +13,14 @@ export interface MarketplaceTierDef {
 
 export const EMERALDS_PER_USD = 1000;
 
+export const FREE_ACCOUNT_ELIGIBLE_ITEM_IDS = new Set<string>([
+  "item-patreon-1mo-free",
+]);
+
+export function isFreeAccountEligibleDrop(itemId: string): boolean {
+  return FREE_ACCOUNT_ELIGIBLE_ITEM_IDS.has(itemId);
+}
+
 export function getSuggestedTierForEmeralds(priceEm: number): MarketTierNumber {
   const usd = (Number(priceEm) || 0) / EMERALDS_PER_USD;
   if (usd >= 35) return 4;

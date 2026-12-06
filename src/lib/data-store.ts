@@ -24,6 +24,7 @@ import {
 } from "./seed-data";
 import {
   getMarketplaceTier,
+  isFreeAccountEligibleDrop,
   normalizeTier,
   type MarketTierNumber,
 } from "./marketplace-tiers";
@@ -2307,13 +2308,13 @@ export async function redeemMarketItem(
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
     assertNotFrozen(prof.accountStatus);
     const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
-    if (supporterCfg.requireForMarket && !isSupporter) {
-      throw new Error(
-        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
-      );
-    }
     const item = store.items.find((i) => i.id === input.itemId && i.active);
     if (!item) throw new Error("Marketplace item not found or no longer active.");
+    if (supporterCfg.requireForMarket && !isSupporter && !isFreeAccountEligibleDrop(item.id)) {
+      throw new Error(
+        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) — or redeem the 1-Month Patreon Pass (5,000 EM) — to unlock real-world Marketplace drops.`
+      );
+    }
     const tierMeta = getMarketplaceTier(item.tier);
     const liveStreak = getEffectiveStreakDays(prof.streakDays, prof.lastCheckInDate);
     if (liveStreak < tierMeta.minCheckIns) {
@@ -2364,11 +2365,6 @@ export async function redeemMarketItem(
     if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
     assertNotFrozen(prof.accountStatus);
     const isSupporter = prof.supporterStatus === "ACTIVE" || prof.supporterStatus === "COMP";
-    if (supporterCfg.requireForMarket && !isSupporter) {
-      throw new Error(
-        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) to redeem real-world Marketplace drops.`
-      );
-    }
 
     const [item] = await tx
       .select()
@@ -2376,6 +2372,12 @@ export async function redeemMarketItem(
       .where(and(eq(marketItems.id, input.itemId), eq(marketItems.active, true)))
       .limit(1);
     if (!item) throw new Error("Marketplace item not found or inactive.");
+
+    if (supporterCfg.requireForMarket && !isSupporter && !isFreeAccountEligibleDrop(item.id)) {
+      throw new Error(
+        `Join our Realm Supporter Patreon ($${supporterCfg.tierPriceUsd}/mo) — or redeem the 1-Month Patreon Pass (5,000 EM) — to unlock real-world Marketplace drops.`
+      );
+    }
 
     const tierMeta = getMarketplaceTier(item.tier);
     const liveStreak = getEffectiveStreakDays(prof.streakDays, prof.lastCheckInDate);
