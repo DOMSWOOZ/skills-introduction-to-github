@@ -231,13 +231,13 @@ export default function AboutPage() {
       {/* Featured Interactive 3D Dev Picture Book Shelf */}
       <Link
         href="/books"
-        className="group ore-panel border-[#3C8527] hover:border-[#E2FD52] bg-[#101612] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+        className="group ore-panel border-[#3C8527] hover:border-[#6BC349] bg-[#101612] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
       >
         <div className="flex items-center gap-4 min-w-0">
           <img
-            src="/assets/books/vol-02/cover-front.webp"
-            alt="Dev Picture Book Vol. 2 Hardcover"
-            className="w-16 h-20 object-cover border-2 border-[#09090A] outline outline-1 outline-[#E2FD52] shrink-0 group-hover:scale-[1.03] transition-transform"
+            src="/assets/books/vol-01/cover-front.webp"
+            alt="Dev Picture Book Vol. 1 Hardcover"
+            className="w-16 h-20 object-cover border-2 border-[#09090A] outline outline-1 outline-[#6BC349] shrink-0 group-hover:scale-[1.03] transition-transform"
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -248,20 +248,20 @@ export default function AboutPage() {
                 style={{ imageRendering: "pixelated" }}
               />
               <span className="px-1.5 py-0.5 bg-[#E2FD52] text-[#09090A] font-mojangles text-[10px] font-bold uppercase tracking-wider">
-                NEW · VOL. 2 LIVE
+                NEW · VOL. 1
               </span>
-              <span className="micro-label text-[#6BC349]">INTERACTIVE 3D BOOKSHELF (VOL. 1 &amp; 2)</span>
+              <span className="micro-label text-[#6BC349]">INTERACTIVE 3D PICTURE BOOK</span>
             </div>
             <h2 className="font-mc-ten text-lg sm:text-xl uppercase text-[#EDEBE4] leading-tight">
-              DEV PICTURE BOOK — VOL. 2: &ldquo;I CAN&apos;T STOP ITERATING&rdquo;
+              DEV PICTURE BOOK — VOL. 1: FROM A TO-DO LIST TO REALM HQ
             </h2>
             <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">
-              Flip real 3D illustrated pages for our new 3D Corner Buddy, $10 Waymo &amp; food drops, Admin Photo Manager &amp; Vol. 1 on the Chiseled Bookshelf.
+              Flip real 3D illustrated pages to see how our self-painting World Atlas, 24h Loot Reel, Overseer Watchdog &amp; Starbucks drops work behind the scenes.
             </p>
           </div>
         </div>
         <span className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase shrink-0 self-start sm:self-center">
-          Open 3D Shelf →
+          Open 3D Book →
         </span>
       </Link>
 
