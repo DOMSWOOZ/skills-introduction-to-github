@@ -625,6 +625,42 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "swooz_mahal_region_rename_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time addition: Tier I $5 Starbucks Digital eGift Card + 500 EM In-Game Survival Care Package
+  const [starbucksDropsAdded] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "starbucks_and_care_package_v1"))
+    .limit(1);
+
+  if (!starbucksDropsAdded) {
+    const newIds = ["item-starbucks-5-egift", "item-realm-care-package"];
+    for (const itemId of newIds) {
+      const drop = SEED_MARKET_ITEMS.find((i) => i.id === itemId);
+      if (drop) {
+        await db
+          .insert(schema.marketItems)
+          .values({
+            id: drop.id,
+            title: drop.title,
+            description: drop.description,
+            itemType: drop.itemType,
+            tier: drop.tier,
+            imageUrl: drop.imageUrl,
+            galleryImages: drop.galleryImages,
+            priceEm: drop.priceEm,
+            stock: drop.stock,
+            variants: drop.variants,
+            active: drop.active,
+          })
+          .onConflictDoNothing();
+      }
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "starbucks_and_care_package_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {

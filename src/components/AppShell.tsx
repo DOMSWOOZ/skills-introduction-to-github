@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useRealm } from "./RealmProvider";
 import { EmeraldAmount } from "./CurrencyDisplay";
@@ -26,10 +27,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [editTag, setEditTag] = useState("");
   const [savingTag, setSavingTag] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem("chibi_arrival_banner_v1") === "1") {
+        setBannerDismissed(true);
+      }
+    } catch {
+      // Ignore restricted storage environments
+    }
+  }, []);
+
+  function dismissBanner() {
+    setBannerDismissed(true);
+    try {
+      window.sessionStorage.setItem("chibi_arrival_banner_v1", "1");
+    } catch {
+      // Ignore
+    }
+  }
 
   const profile = me?.profile || null;
   const isOperator = profile?.role === "OPERATOR";
   const needsOnboarding = Boolean(me?.authenticated && profile && !profile.inviteVerified);
+  const missingGamertag = Boolean(
+    me?.authenticated && profile && profile.inviteVerified && !profile.gamertag?.trim()
+  );
+  const showArrivalBanner = !bannerDismissed && !pathname?.startsWith("/admin");
+  const patreonUrl = me?.supporterConfig?.patreonUrl || "https://www.patreon.com/CHiBiZONE";
+  const patreonPrice = me?.supporterConfig?.tierPriceUsd || 5;
 
   async function handleDiscordSignIn() {
     if (me?.authMode === "dev-preview") {
@@ -331,6 +358,95 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
         </div>
+      )}
+
+      {/* Arrival Realm Perks / Marketplace & Patreon Info Banner */}
+      {showArrivalBanner && profile?.accountStatus !== "FROZEN" && (
+        missingGamertag ? (
+          <div className="bg-[#1B1D10] border-b border-[#E2FD52]/45 px-4 py-2">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="px-1.5 py-0.5 bg-[#E2FD52] text-[#09090A] font-mojangles text-[10px] uppercase tracking-wider shrink-0">
+                  FINISH SETUP
+                </span>
+                <span className="text-[#F3F4F6] font-mono text-[11px]">
+                  Add your Minecraft Gamertag to track Check-In Streaks, unlock Free Spins &amp; claim Marketplace drops.
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditTag("");
+                    setMenuOpen(true);
+                  }}
+                  className="px-2.5 py-1 bg-[#E2FD52] text-[#09090A] font-mojangles text-[10px] uppercase tracking-wider hover:brightness-110 transition-all cursor-pointer"
+                >
+                  Set Gamertag →
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissBanner}
+                  aria-label="Dismiss announcement"
+                  className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-[#0F1511] border-b border-[#2A3B28] px-4 py-2">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
+                <span className="px-1.5 py-0.5 bg-[#192F1A] border border-[#6BC349]/70 text-[#6BC349] font-mojangles text-[10px] uppercase tracking-wider shrink-0">
+                  NEW IN MARKET
+                </span>
+                <span className="text-[#F3F4F6] font-mono text-[11px] leading-snug">
+                  <strong className="text-[#EDEBE4]">$5 Starbucks eGifts, 500 EM Care Packages &amp; Real Drops</strong>
+                  <span className="text-[#9CA3AF] hidden sm:inline">
+                    {" "}— Check in daily, pin builds &amp; post photos to earn Emeralds. Patreon Supporters (${patreonPrice}/mo) fund the Realm &amp; unlock Marketplace drops.
+                  </span>
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {pathname?.startsWith("/market") ? (
+                  <Link
+                    href="/play"
+                    className="px-2.5 py-1 bg-[#182619] border border-[#6BC349] text-[#6BC349] hover:bg-[#223823] font-mojangles text-[10px] uppercase tracking-wider transition-colors whitespace-nowrap"
+                  >
+                    Spin Loot Reel
+                  </Link>
+                ) : (
+                  <Link
+                    href="/market"
+                    className="px-2.5 py-1 bg-[#182619] border border-[#6BC349] text-[#6BC349] hover:bg-[#223823] font-mojangles text-[10px] uppercase tracking-wider transition-colors whitespace-nowrap"
+                  >
+                    Browse Drops
+                  </Link>
+                )}
+                {!profile?.isSupporter && (
+                  <a
+                    href={patreonUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-2.5 py-1 bg-[#1C1E10] border border-[#E2FD52]/70 text-[#E2FD52] hover:bg-[#272A14] font-mojangles text-[10px] uppercase tracking-wider transition-colors whitespace-nowrap"
+                  >
+                    Patreon (${patreonPrice}/mo)
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={dismissBanner}
+                  aria-label="Dismiss announcement"
+                  className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )
       )}
 
       {/* Main Content */}
