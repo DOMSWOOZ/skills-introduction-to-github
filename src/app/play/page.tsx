@@ -325,7 +325,7 @@ export default function LootReelPage() {
               <span className="micro-label text-[#F3F4F6]">RECENT REALM WINS</span>
               <span className="w-2 h-2 bg-[#6BC349] inline-block" />
             </div>
-            <div className="flex flex-col divide-y divide-[#26262E] max-h-56 overflow-y-auto font-mono text-[11px] tabular-nums">
+            <div className="ore-scroll -mr-2 pr-3 flex flex-col divide-y divide-[#26262E] max-h-56 overflow-y-auto font-mono text-[11px] tabular-nums">
               {recentSpins
                 .filter((s) => s.matchType !== "MISS")
                 .slice(0, 10)
