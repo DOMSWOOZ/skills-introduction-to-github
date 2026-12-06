@@ -97,12 +97,21 @@ export interface BugReportDto {
   updatedAt: string;
 }
 
+export interface PlayerSkinEntry {
+  id: string;
+  label: string;
+  url: string;
+  addedAt: string;
+}
+
 export interface RealmProfileDto {
   userId: string;
   discordId: string | null;
   discordUsername: string;
   gamertag: string;
   avatarUrl: string | null;
+  skinUrl?: string;
+  savedSkins?: PlayerSkinEntry[];
   role: MemberRole;
   inviteVerified: boolean;
   accountStatus: AccountStatus;
@@ -387,6 +396,8 @@ function mapPgProfile(row: typeof realmProfiles.$inferSelect): RealmProfileDto {
     discordUsername: row.discordUsername,
     gamertag: row.gamertag,
     avatarUrl: row.avatarUrl,
+    skinUrl: row.skinUrl || "",
+    savedSkins: Array.isArray(row.savedSkins) ? row.savedSkins : [],
     role: row.role === "OPERATOR" ? "OPERATOR" : "MEMBER",
     inviteVerified: row.inviteVerified,
     accountStatus: row.accountStatus === "FROZEN" ? "FROZEN" : "ACTIVE",
@@ -748,10 +759,131 @@ export async function updateProfileGamertag(
     throw new Error("That Minecraft Gamertag is already linked to another Realm account.");
   }
 
-  const [updated] = await db
+  const updated = await db
     .update(realmProfiles)
     .set({
       gamertag: cleanTag,
+      updatedAt: new Date(),
+    })
+    .where(eq(realmProfiles.userId, userId))
+    .returning();
+  return updated[0] ? mapPgProfile(updated[0]) : null;
+}
+
+export async function addPlayerSkin(
+  userId: string,
+  input: { label: string; url: string }
+): Promise<RealmProfileDto | null> {
+  const entry: PlayerSkinEntry = {
+    id: `skin-${crypto.randomBytes(4).toString("hex")}`,
+    label: input.label.trim().slice(0, 28) || "My Skin",
+    url: input.url.trim(),
+    addedAt: new Date().toISOString(),
+  };
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof) return null;
+    const prev = Array.isArray(prof.savedSkins) ? prof.savedSkins : [];
+    prof.savedSkins = [entry, ...prev].slice(0, 8);
+    prof.skinUrl = entry.url;
+    writeDevStore(store);
+    return prof;
+  }
+
+  const db = await getReadyDb();
+  const [existing] = await db
+    .select()
+    .from(realmProfiles)
+    .where(eq(realmProfiles.userId, userId))
+    .limit(1);
+  if (!existing) return null;
+  const prev = Array.isArray(existing.savedSkins) ? existing.savedSkins : [];
+  const next = [entry, ...prev].slice(0, 8);
+  const [updated] = await db
+    .update(realmProfiles)
+    .set({
+      skinUrl: entry.url,
+      savedSkins: next,
+      updatedAt: new Date(),
+    })
+    .where(eq(realmProfiles.userId, userId))
+    .returning();
+  return updated ? mapPgProfile(updated) : null;
+}
+
+export async function selectPlayerSkin(
+  userId: string,
+  skinUrl: string
+): Promise<RealmProfileDto | null> {
+  const cleanUrl = skinUrl.trim();
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof) return null;
+    const owned = (prof.savedSkins || []).some((s) => s.url === cleanUrl);
+    prof.skinUrl = cleanUrl && owned ? cleanUrl : "";
+    writeDevStore(store);
+    return prof;
+  }
+
+  const db = await getReadyDb();
+  const [existing] = await db
+    .select()
+    .from(realmProfiles)
+    .where(eq(realmProfiles.userId, userId))
+    .limit(1);
+  if (!existing) return null;
+  const owned = (Array.isArray(existing.savedSkins) ? existing.savedSkins : []).some(
+    (s) => s.url === cleanUrl
+  );
+  const [updated] = await db
+    .update(realmProfiles)
+    .set({
+      skinUrl: cleanUrl && owned ? cleanUrl : "",
+      updatedAt: new Date(),
+    })
+    .where(eq(realmProfiles.userId, userId))
+    .returning();
+  return updated ? mapPgProfile(updated) : null;
+}
+
+export async function removePlayerSkin(
+  userId: string,
+  skinId: string
+): Promise<RealmProfileDto | null> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof) return null;
+    const prev = Array.isArray(prof.savedSkins) ? prof.savedSkins : [];
+    const target = prev.find((s) => s.id === skinId);
+    const next = prev.filter((s) => s.id !== skinId);
+    prof.savedSkins = next;
+    if (target && prof.skinUrl === target.url) {
+      prof.skinUrl = next[0]?.url || "";
+    }
+    writeDevStore(store);
+    return prof;
+  }
+
+  const db = await getReadyDb();
+  const [existing] = await db
+    .select()
+    .from(realmProfiles)
+    .where(eq(realmProfiles.userId, userId))
+    .limit(1);
+  if (!existing) return null;
+  const prev = Array.isArray(existing.savedSkins) ? existing.savedSkins : [];
+  const target = prev.find((s) => s.id === skinId);
+  const next = prev.filter((s) => s.id !== skinId);
+  const nextActive = target && existing.skinUrl === target.url ? next[0]?.url || "" : existing.skinUrl;
+  const [updated] = await db
+    .update(realmProfiles)
+    .set({
+      skinUrl: nextActive,
+      savedSkins: next,
       updatedAt: new Date(),
     })
     .where(eq(realmProfiles.userId, userId))
