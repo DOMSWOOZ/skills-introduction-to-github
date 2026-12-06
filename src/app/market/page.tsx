@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Expand, ExternalLink, Heart, Lock, Package, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { WaymoCrewPerkCard } from "@/components/WaymoCrewPerkCard";
 import { VoxelSegmentBar, VoxelSwoosh } from "@/components/VoxelMotifs";
 import {
   MARKETPLACE_TIERS,
@@ -309,6 +310,9 @@ export default function MarketplacePage() {
           })}
         </div>
       </section>
+
+      {/* Free Real-World Crew Perks (0 EM · All Members) */}
+      <WaymoCrewPerkCard />
 
       {/* Mode Tabs + Tier Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
