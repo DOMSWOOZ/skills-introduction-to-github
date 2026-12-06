@@ -55,6 +55,12 @@ export default function AdminPanelPage() {
   const [inviteNote, setInviteNote] = useState("");
   const [inviteMaxUses, setInviteMaxUses] = useState("1");
   const [generatingInvite, setGeneratingInvite] = useState(false);
+  const [mapSnapshot, setMapSnapshot] = useState<{
+    imageUrl: string;
+    updatedAt: string | null;
+    sourceLabel: string;
+  } | null>(null);
+  const [uploadingMap, setUploadingMap] = useState(false);
 
   // Patreon Realm Supporter, Invite Policy & Contact Email settings
   const [patreonUrl, setPatreonUrl] = useState("");
@@ -88,7 +94,7 @@ export default function AdminPanelPage() {
 
   const loadAdminData = useCallback(async () => {
     if (!isOperator) return;
-    const [iRes, oRes, sRes, mRes, bRes, ovRes, invRes] = await Promise.all([
+    const [iRes, oRes, sRes, mRes, bRes, ovRes, invRes, mapRes] = await Promise.all([
       fetch("/api/market?all=1", { cache: "no-store" }),
       fetch("/api/orders?scope=all", { cache: "no-store" }),
       fetch("/api/admin/settings", { cache: "no-store" }),
@@ -96,8 +102,9 @@ export default function AdminPanelPage() {
       fetch("/api/bugs", { cache: "no-store" }),
       fetch("/api/overseer/audit", { cache: "no-store" }),
       fetch("/api/admin/invites", { cache: "no-store" }),
+      fetch("/api/admin/map-snapshot", { cache: "no-store" }),
     ]);
-    const [iData, oData, sData, mData, bData, ovData, invData] = await Promise.all([
+    const [iData, oData, sData, mData, bData, ovData, invData, mapData] = await Promise.all([
       iRes.json().catch(() => ({})),
       oRes.json().catch(() => ({})),
       sRes.json().catch(() => ({})),
@@ -105,6 +112,7 @@ export default function AdminPanelPage() {
       bRes.json().catch(() => ({})),
       ovRes.json().catch(() => ({})),
       invRes.json().catch(() => ({})),
+      mapRes.json().catch(() => ({})),
     ]);
     if (iData.ok && Array.isArray(iData.items)) {
       setItems(iData.items);
@@ -156,6 +164,9 @@ export default function AdminPanelPage() {
     if (ovData.ok && ovData.report) {
       setOverseerReport(ovData.report);
     }
+    if (mapData.ok && mapData.snapshot) {
+      setMapSnapshot(mapData.snapshot);
+    }
   }, [isOperator]);
 
   useEffect(() => {
@@ -172,6 +183,27 @@ export default function AdminPanelPage() {
         </p>
       </div>
     );
+  }
+
+  async function handleUploadMapSnapshot(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingMap(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/map-snapshot", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        notify(data.error || "Map snapshot upload failed.", "error");
+        return;
+      }
+      if (data.snapshot) setMapSnapshot(data.snapshot);
+      notify("Live World Atlas terrain map updated!", "emerald");
+    } finally {
+      setUploadingMap(false);
+      e.target.value = "";
+    }
   }
 
   async function handleItemImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -1262,6 +1294,50 @@ export default function AdminPanelPage() {
                   </button>
                 </div>
               </form>
+            </div>
+
+            {/* Live World Atlas Map Snapshot Slot */}
+            <div className="ore-panel p-5 flex flex-col gap-3">
+              <div className="border-b border-[#26262E] pb-2.5 flex items-center justify-between gap-2">
+                <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">
+                  LIVE WORLD ATLAS MAP
+                </h2>
+                <span className="font-mono text-[10px] text-[#6BC349] uppercase">
+                  ZERO-PUSH SYNC
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-20 h-20 bg-[#0A0A0C] border border-[#26262E] shrink-0 overflow-hidden">
+                  <img
+                    src={mapSnapshot?.imageUrl || "/assets/map/overworld-day.webp"}
+                    alt="Current World Atlas Map"
+                    className="w-full h-full object-cover pixel-art"
+                  />
+                </div>
+                <div className="min-w-0 flex flex-col gap-1 text-[11px] font-mono">
+                  <div className="text-[#F3F4F6] truncate">
+                    {mapSnapshot?.sourceLabel || "Bundled Snapshot"}
+                  </div>
+                  <div className="text-[#9CA3AF] tabular-nums">
+                    {mapSnapshot?.updatedAt
+                      ? `Updated ${new Date(mapSnapshot.updatedAt).toLocaleString()}`
+                      : "Waiting for first live sync"}
+                  </div>
+                  <label className="ore-btn ore-btn-primary px-3 py-1.5 text-[10px] font-mono uppercase mt-1 self-start cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingMap ? "Uploading Map..." : "Upload Map (.webp / .png)"}</span>
+                    <input
+                      type="file"
+                      accept="image/webp,image/png,image/jpeg"
+                      onChange={handleUploadMapSnapshot}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+              <p className="text-[11px] text-[#9CA3AF] leading-relaxed">
+                Updated automatically whenever your PC watcher detects a fresh Minecraft Bedrock Realm download, or drop a rendered <code className="text-[#F3F4F6]">overworld-day.webp</code> here anytime.
+              </p>
             </div>
           </div>
 
