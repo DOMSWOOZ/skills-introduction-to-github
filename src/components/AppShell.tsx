@@ -141,51 +141,55 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-[#F3F4F6] pb-16 md:pb-0">
       {/* Ultra-Clean Minimal Stepped-Voxel Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-b border-[#26262E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* CHiBi ZONE REALM Stepped-Voxel Logo */}
-          <Link href="/" className="flex items-center shrink-0 select-none">
-            <img
-              src="/assets/chibizone-realm-logo-nav.svg"
-              alt="CHiBi ZONE REALM"
-              className="h-10 sm:h-12 w-auto object-contain"
-            />
-          </Link>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[76px] sm:h-[86px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            {/* CHiBi ZONE REALM Stepped-Voxel Logo */}
+            <Link href="/" className="flex items-center shrink-0 select-none py-1">
+              <img
+                src="/assets/chibizone-realm-logo-nav.svg"
+                alt="CHiBi ZONE REALM"
+                className="h-14 sm:h-[70px] w-auto object-contain"
+              />
+            </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
-            {NAV_ITEMS.map((item) => {
-              const active =
-                item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
-              return (
+            <div className="hidden md:block w-[1px] h-9 bg-[#26262E] shrink-0" />
+
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+              {NAV_ITEMS.map((item) => {
+                const active =
+                  item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`px-3 py-1.5 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] border transition-colors ${
+                      active
+                        ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
+                        : "bg-transparent border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#18181C] hover:border-[#26262E]"
+                    }`}
+                  >
+                    <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+
+              {isOperator && (
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  href="/admin"
                   className={`px-3 py-1.5 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] border transition-colors ${
-                    active
-                      ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
-                      : "bg-transparent border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#18181C] hover:border-[#26262E]"
+                    pathname?.startsWith("/admin")
+                      ? "bg-[#22250F] border-[#E2FD52] text-[#E2FD52]"
+                      : "bg-transparent border-transparent text-[#E2FD52]/80 hover:text-[#E2FD52] hover:bg-[#18181C] hover:border-[#26262E]"
                   }`}
                 >
-                  <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain" />
-                  <span>{item.label}</span>
+                  <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain" />
+                  <span>Admin</span>
                 </Link>
-              );
-            })}
-
-            {isOperator && (
-              <Link
-                href="/admin"
-                className={`px-3 py-1.5 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] border transition-colors ${
-                  pathname?.startsWith("/admin")
-                    ? "bg-[#22250F] border-[#E2FD52] text-[#E2FD52]"
-                    : "bg-transparent border-transparent text-[#E2FD52]/80 hover:text-[#E2FD52] hover:bg-[#18181C] hover:border-[#26262E]"
-                }`}
-              >
-                <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain" />
-                <span>Admin</span>
-              </Link>
-            )}
-          </nav>
+              )}
+            </nav>
+          </div>
 
           {/* Right Live Balance + Auth Controls */}
           <div className="flex items-center gap-2 shrink-0">
