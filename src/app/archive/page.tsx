@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { MapPin, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { VoxelRedstoneTrace, VoxelSwoosh } from "@/components/VoxelMotifs";
 import type { ArchiveMemoryDto } from "@/lib/data-store";
 
 function RealmArchiveInner() {
@@ -211,20 +212,21 @@ function RealmArchiveInner() {
   return (
     <div className="flex flex-col gap-5">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-1">
         <div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6]">
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] leading-none">
             REALM ARCHIVE
           </h1>
-          <p className="text-xs text-[#9CA3AF] mt-1">
+          <VoxelSwoosh color="#6BC349" highlight="#A3E4B7" width={215} className="mt-1.5" />
+          <p className="text-xs text-[#9CA3AF] mt-1.5">
             Share build screenshots and name regions organically to shape the Realm map together.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
           {me?.canClaimArchiveBonus && profile?.inviteVerified && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 ore-slot text-[11px] font-mono text-[#E2FD52]">
-              <span>DAILY POST BONUS:</span>
+            <span className="hidden sm:inline-flex vx-keycap-dark text-[#E2FD52]">
+              <span>DAILY POST BONUS ·</span>
               <EmeraldAmount amount={25} prefix="+" size="sm" className="text-[#6BC349]" />
               <span>+1 SPIN</span>
             </span>
@@ -233,7 +235,7 @@ function RealmArchiveInner() {
             type="button"
             disabled={!profile?.inviteVerified}
             onClick={() => setShowUploadModal(true)}
-            className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase"
+            className="ore-btn ore-btn-primary px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase"
           >
             <Plus className="w-4 h-4" />
             <span>Share Memory</span>
@@ -241,44 +243,49 @@ function RealmArchiveInner() {
         </div>
       </div>
 
-      {/* Player-Named Region Filter Strip */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {albums.map((alb) => {
-          const isSelected = albumFilter === alb;
-          const count = alb === "ALL" ? memories.length : regionCounts.get(alb) || 0;
-          return (
-            <button
-              key={alb}
-              type="button"
-              onClick={() => setAlbumFilter(alb)}
-              className={`px-3 py-1.5 text-xs font-mono uppercase border cursor-pointer transition-colors duration-150 ${
-                isSelected
-                  ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
-                  : "bg-[#121214] border-[#26262E] text-[#9CA3AF] hover:bg-[#1A1A20] hover:border-white/25 hover:text-[#F3F4F6]"
-              }`}
-            >
-              {alb}{" "}
-              <span className="text-[10px] opacity-75 tabular-nums">({count})</span>
-            </button>
-          );
-        })}
+      {/* Player-Named Region Keycap Rail */}
+      <div className="vx-chassis px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {albums.map((alb, idx) => {
+            const isSelected = albumFilter === alb;
+            const count = alb === "ALL" ? memories.length : regionCounts.get(alb) || 0;
+            return (
+              <button
+                key={alb}
+                type="button"
+                onClick={() => setAlbumFilter(alb)}
+                className={
+                  isSelected
+                    ? "ore-btn ore-btn-primary px-3 py-1 pb-1.5 font-mc-ten text-[11px] uppercase"
+                    : idx === 1
+                    ? "vx-keycap hover:brightness-105 cursor-pointer !text-[11px]"
+                    : "vx-keycap-dark hover:bg-[#26282E] cursor-pointer !text-[11px]"
+                }
+              >
+                {alb === "ALL" ? "ALL REGIONS" : alb}{" "}
+                <span className="opacity-80 tabular-nums">({count})</span>
+              </button>
+            );
+          })}
+        </div>
+        <VoxelRedstoneTrace width={118} nodeColor="#6BC349" className="hidden md:block" />
       </div>
 
-      {/* Sharp-Grid Photo Gallery */}
+      {/* Sharp-Grid Stepped-Voxel Photo Chassis Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {visible.map((mem) => (
           <article
             key={mem.id}
             onClick={() => openLightbox(mem)}
-            className="ore-panel hover:border-[#6BC349] transition-colors cursor-pointer flex flex-col overflow-hidden"
+            className="vx-chassis hover:border-[#6BC349] transition-colors cursor-pointer flex flex-col overflow-hidden"
           >
-            <div className="relative aspect-[16/10] bg-[#0B0B0D] border-b border-[#26262E] overflow-hidden">
+            <div className="relative aspect-[16/10] bg-[#09090A] border-b-2 border-[#09090A] overflow-hidden">
               <img
                 src={mem.imageUrl}
                 alt={mem.title}
                 className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
               />
-              <span className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 bg-[#0A0A0C]/85 border border-[#26262E] font-mono text-[10px] uppercase text-[#E2FD52]">
+              <span className="vx-keycap absolute top-2.5 left-2.5 max-w-[calc(100%-1.25rem)] truncate !text-[10px] !py-0.5 !pb-1">
                 {mem.album}
               </span>
             </div>
@@ -291,11 +298,11 @@ function RealmArchiveInner() {
                   {mem.caption}
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#26262E] font-mono text-[11px]">
-                <span className="text-[#9CA3AF]">{mem.authorGamertag}</span>
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t-2 border-[#09090A] font-mojangles text-[11px]">
+                <span className="font-mono text-[#9CA3AF]">{mem.authorGamertag}</span>
                 {mem.x !== null && mem.z !== null && (
                   <span className="text-[#6BC349] tabular-nums">
-                    {mem.x}, {mem.y ?? 64}, {mem.z}
+                    ⌖ {mem.x}, {mem.y ?? 64}, {mem.z}
                   </span>
                 )}
               </div>

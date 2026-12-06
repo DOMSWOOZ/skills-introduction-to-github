@@ -8,11 +8,11 @@ import { useRealm } from "./RealmProvider";
 import { EmeraldAmount } from "./CurrencyDisplay";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: "/assets/star-golden.png" },
+  { href: "/", label: "Home", icon: "/assets/chest.png" },
   { href: "/map", label: "World Atlas", icon: "/assets/conduit-128.png" },
   { href: "/archive", label: "Archive", icon: "/assets/workbench.png" },
-  { href: "/play", label: "Loot Reel", icon: "/assets/casino-kit/loot-emerald.svg" },
-  { href: "/market", label: "Market", icon: "/assets/marketplace-icon.png" },
+  { href: "/play", label: "Loot Reel", icon: "/assets/star-golden.png" },
+  { href: "/market", label: "Marketplace", icon: "/assets/marketplace-icon.png" },
   { href: "/about", label: "About", icon: "/assets/enchanted-book.png" },
 ];
 
@@ -110,69 +110,73 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0A0A0C] text-[#F3F4F6] pb-16 md:pb-0">
-      {/* Ultra-Clean Minimal Stepped-Voxel Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-b border-[#26262E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* CHiBi ZONE REALM Stepped-Voxel Logo */}
-          <Link href="/" className="flex items-center shrink-0 select-none">
-            <img
-              src="/assets/chibizone-realm-logo-nav.svg"
-              alt="CHiBi ZONE REALM"
-              className="h-10 sm:h-12 w-auto object-contain"
-            />
-          </Link>
+    <div className="min-h-screen flex flex-col text-[#F3F4F6] pb-16 md:pb-0">
+      {/* V2 Stepped-Voxel Ore UI Sticky Header */}
+      <header className="sticky top-0 z-40 vx-navbar">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            {/* CHiBi ZONE REALM Stepped-Voxel Logo */}
+            <Link href="/" className="flex items-center shrink-0 select-none">
+              <img
+                src="/assets/chibizone-realm-logo-nav.svg"
+                alt="CHiBi ZONE REALM"
+                className="h-10 sm:h-11 w-auto object-contain"
+              />
+            </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
-            {NAV_ITEMS.map((item) => {
-              const active =
-                item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
-              return (
+            <div className="hidden md:block w-[2px] h-7 bg-[#2A2B30] shrink-0" />
+
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary Navigation">
+              {NAV_ITEMS.map((item) => {
+                const active =
+                  item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`px-3 py-1.5 pb-2 flex items-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.05em] transition-colors ${
+                      active
+                        ? "vx-nav-active"
+                        : "border-2 border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1E1F24]"
+                    }`}
+                  >
+                    <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain shrink-0" />
+                    <span className="whitespace-nowrap">{item.label}</span>
+                  </Link>
+                );
+              })}
+
+              {isOperator && (
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`px-3 py-1.5 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] border transition-colors ${
-                    active
-                      ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
-                      : "bg-transparent border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#18181C] hover:border-[#26262E]"
+                  href="/admin"
+                  className={`px-3 py-1.5 pb-2 flex items-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.05em] transition-colors ${
+                    pathname?.startsWith("/admin")
+                      ? "vx-nav-active-volt font-bold"
+                      : "border-2 border-transparent text-[#E2FD52]/85 hover:text-[#E2FD52] hover:bg-[#1E1F24]"
                   }`}
                 >
-                  <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain" />
-                  <span>{item.label}</span>
+                  <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain shrink-0" />
+                  <span>Admin</span>
                 </Link>
-              );
-            })}
+              )}
+            </nav>
+          </div>
 
-            {isOperator && (
-              <Link
-                href="/admin"
-                className={`px-3 py-1.5 flex items-center gap-2 text-xs font-mono uppercase tracking-[0.06em] border transition-colors ${
-                  pathname?.startsWith("/admin")
-                    ? "bg-[#22250F] border-[#E2FD52] text-[#E2FD52]"
-                    : "bg-transparent border-transparent text-[#E2FD52]/80 hover:text-[#E2FD52] hover:bg-[#18181C] hover:border-[#26262E]"
-                }`}
-              >
-                <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain" />
-                <span>Admin</span>
-              </Link>
-            )}
-          </nav>
-
-          {/* Right Live Balance + Auth Controls */}
+          {/* Right Live Balance Keycaps + Auth Controls */}
           <div className="flex items-center gap-2 shrink-0">
             {profile && profile.inviteVerified && (
-              <div className="hidden sm:flex items-center gap-1.5">
+              <div className="hidden sm:flex items-center gap-2">
                 <Link
                   href="/market"
-                  className="px-2.5 py-1 bg-[#121214] border border-[#26262E] hover:border-[#6BC349] text-xs text-[#6BC349] transition-colors"
+                  className="vx-keycap hover:brightness-105 transition-all text-[11px]"
                   title="Emerald Balance — Open Marketplace"
                 >
-                  <EmeraldAmount amount={profile.emeraldBalance} size="sm" />
+                  <EmeraldAmount amount={profile.emeraldBalance} size="sm" className="text-[#09090A]" />
                 </Link>
                 <Link
                   href="/play"
-                  className="px-2.5 py-1 bg-[#121214] border border-[#26262E] hover:border-[#E2FD52] font-mojangles text-xs text-[#E2FD52] tabular-nums transition-colors"
+                  className="vx-keycap vx-keycap-volt hover:brightness-105 transition-all text-[11px]"
                   title="Available Loot Reel Spin Tokens"
                 >
                   {profile.spinTokens} {profile.spinTokens === 1 ? "SPIN" : "SPINS"}
@@ -181,7 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {loading ? (
-              <div className="w-24 h-8 bg-[#18181C] border border-[#26262E]" />
+              <div className="w-24 h-8 bg-[#18181C] border-2 border-[#09090A]" />
             ) : me?.authenticated && profile ? (
               <div className="relative">
                 <button
@@ -190,12 +194,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     setEditTag(profile.gamertag || "");
                     setMenuOpen((o) => !o);
                   }}
-                  className="ore-btn px-2.5 py-1.5 text-xs font-mono"
+                  className="vx-keycap-dark hover:bg-[#25262B] transition-colors cursor-pointer !py-1 !pl-1.5 !pr-2.5"
                 >
                   <img
                     src={profile.avatarUrl || "/assets/creeper-128.png"}
                     alt=""
-                    className="w-5 h-5 pixel-art object-cover border border-[#26262E]"
+                    className="w-6 h-6 pixel-art object-cover border-2 border-[#6BC349]"
                   />
                   <span className="max-w-[110px] truncate text-[#F3F4F6]">
                     {profile.gamertag || profile.discordUsername}

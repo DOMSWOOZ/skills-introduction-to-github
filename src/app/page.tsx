@@ -2,9 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Heart } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import {
+  VoxelCoiledCable,
+  VoxelRedstoneTrace,
+  VoxelSegmentBar,
+  VoxelSparkle,
+  VoxelSwoosh,
+  VoxelTrsPlug,
+  VoxelUmiLouvers,
+} from "@/components/VoxelMotifs";
 import { DAILY_STREAK_REWARDS } from "@/lib/slot-engine";
 import { getMarketplaceTier, getUnlockedTier, getNextTierDef } from "@/lib/marketplace-tiers";
 import type { AtlasPinDto, ArchiveMemoryDto, MarketItemDto, SpinRecordDto } from "@/lib/data-store";
@@ -43,9 +52,13 @@ export default function HomeDashboardPage() {
   const nextDay = checkedIn ? cycleDone : (effectiveStreak % 7) + 1;
   const unlockedTier = getUnlockedTier(effectiveStreak);
   const nextTier = getNextTierDef(effectiveStreak);
+  const streakPct = nextTier
+    ? Math.min(100, Math.round((effectiveStreak / Math.max(1, nextTier.minCheckIns)) * 100))
+    : 100;
   const fundPct = supporterConfig
     ? Math.min(100, Math.round((supporterConfig.fundedUsd / Math.max(1, supporterConfig.goalUsd)) * 100))
     : 0;
+  const greetingName = (profile?.gamertag || profile?.discordUsername || "CREW").toUpperCase();
 
   async function handleClaimCheckIn() {
     setClaiming(true);
@@ -70,91 +83,108 @@ export default function HomeDashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Compact Realm Status Header */}
-      <section className="ore-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
-          <div className="border border-[#26262E] shrink-0 bg-[#0B0B0D] overflow-hidden flex items-center justify-center">
-            <img
-              src="/assets/chibizone-realm-logo-showcase.png"
-              alt="CHiBi ZONE REALM"
-              className="h-24 sm:h-28 w-auto object-contain block"
-            />
+      {/* V2 Armored Stepped-Voxel Hero Chassis */}
+      <section className="vx-chassis umi-corners">
+        <div className="vx-armor-bar px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2 h-2 bg-[#A3E4B7] border-2 border-[#09090A] inline-block shrink-0" />
+            <span className="font-mojangles text-xs text-white uppercase tracking-wider [text-shadow:1px_1px_0_#1D4D13]">
+              CHIBI ZONE SURVIVAL REALM
+            </span>
           </div>
-          <div className="min-w-0">
-            <h1 className="sr-only">CHiBi ZONE REALM</h1>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349]/60 font-mono text-[10px] uppercase tracking-wider text-[#6BC349]">
-                VANILLA SURVIVAL REALM
-              </span>
-              <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
-                SPAWN: 915, 63, -295
-              </span>
-            </div>
-            <p className="text-xs text-[#9CA3AF] mt-2 max-w-md leading-relaxed">
-              Check in daily, share builds, and redeem Emeralds for real Minecraft prizes.
-            </p>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="hidden sm:inline font-mojangles text-[11px] text-[#E4FBE9] tabular-nums">
+              SWOOZ-MAHAL SPAWN · 915, 63, -295
+            </span>
+            <Link href="/market" className="vx-keycap !text-[10px] !py-0.5 !pb-1">
+              TIER {unlockedTier.roman} UNLOCKED
+            </Link>
           </div>
         </div>
 
-        {/* Live Member Metrics Strip (Single Currency: Emeralds + Spin Tokens + Unlocked Market Tier) */}
-        <div className="grid grid-cols-3 gap-2 shrink-0">
-          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
-            <div className="micro-label text-[10px]">Emeralds</div>
-            <div className="text-lg font-bold text-[#6BC349] mt-0.5">
-              <EmeraldAmount amount={profile?.emeraldBalance || 0} size="md" />
+        <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 min-w-0">
+            <div className="vx-slot umi-corners p-1.5 shrink-0 bg-[#09090A] self-start sm:self-auto">
+              <img
+                src="/assets/chibizone-realm-logo-showcase.png"
+                alt="CHiBi ZONE REALM"
+                className="h-24 sm:h-28 w-auto object-contain block"
+              />
+            </div>
+            <div className="min-w-0 flex flex-col gap-1.5">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] leading-none">
+                  {profile ? `WELCOME BACK, ${greetingName}` : "CHIBI ZONE REALM"}
+                </h1>
+                <VoxelSparkle color="#E2FD52" size={14} />
+              </div>
+              <VoxelSwoosh color="#6BC349" highlight="#A3E4B7" width={235} />
+              <p className="text-xs sm:text-[13px] text-[#9CA3AF] mt-1 max-w-md leading-relaxed">
+                Check in daily, log builds around SWOOZ-MAHAL, spin free tokens on the Loot Reel, and redeem Emeralds for real Minecraft collector drops.
+              </p>
             </div>
           </div>
-          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
-            <div className="micro-label text-[10px]">Spin Tokens</div>
-            <div className="font-mojangles text-lg font-bold text-[#E2FD52] tabular-nums mt-0.5">
-              {profile?.spinTokens || 0}
+
+          {/* Hardware Metric Sockets + UMI Louvers + 1/4" Gold TRS Plug */}
+          <div className="flex items-center gap-4 shrink-0">
+            <div className="hidden xl:flex flex-col items-end gap-2">
+              <VoxelUmiLouvers count={5} />
+              <VoxelTrsPlug direction="left" />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
+              <div className="vx-slot px-3.5 py-2.5 min-w-[100px]">
+                <div className="micro-label text-[10px]">Emeralds</div>
+                <div className="text-base sm:text-lg font-bold text-[#6BC349] mt-1">
+                  <EmeraldAmount amount={profile?.emeraldBalance || 0} size="md" />
+                </div>
+              </div>
+              <Link href="/play" className="vx-slot px-3.5 py-2.5 min-w-[100px] hover:border-[#E2FD52] transition-colors block">
+                <div className="micro-label text-[10px]">Spin Tokens</div>
+                <div className="font-mojangles text-base sm:text-lg font-bold text-[#E2FD52] tabular-nums mt-1">
+                  {profile?.spinTokens || 0} READY
+                </div>
+              </Link>
+              <Link
+                href="/market"
+                className="vx-slot px-3.5 py-2.5 min-w-[100px] hover:border-[#6BC349] transition-colors block"
+              >
+                <div className="micro-label text-[10px]">Daily Streak</div>
+                <div
+                  className="font-mojangles text-base sm:text-lg font-bold tabular-nums mt-1"
+                  style={{ color: unlockedTier.accent }}
+                >
+                  {effectiveStreak} {effectiveStreak === 1 ? "DAY" : "DAYS"}
+                </div>
+              </Link>
             </div>
           </div>
-          <Link
-            href="/market"
-            className="ore-slot px-3.5 py-2.5 min-w-[100px] hover:border-[#6BC349] transition-colors block"
-          >
-            <div className="micro-label text-[10px]">Market Tier</div>
-            <div
-              className="font-mojangles text-base font-bold tabular-nums mt-0.5"
-              style={{ color: unlockedTier.accent }}
-            >
-              TIER {unlockedTier.roman}
-            </div>
-            <div className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
-              {nextTier ? `${effectiveStreak} / ${nextTier.minCheckIns}d Streak` : "ALL UNLOCKED"}
-            </div>
-          </Link>
         </div>
       </section>
 
-      {/* Primary Retention Loop: Daily Check-In + 7-Day Streak & Daily Bonus Quests */}
+      {/* Primary Retention Loop: 7-Day Check-In Armored Deck + Daily Bonus Cartridges */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 ore-panel p-5 flex flex-col justify-between gap-4">
-          <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#26262E]">
-            <div className="flex items-center gap-3">
-              <div className="ore-slot p-2">
-                <img
-                  src="/assets/casino-kit/loot-emerald.svg"
-                  alt=""
-                  className="w-6 h-6 pixel-art"
-                />
-              </div>
-              <div>
-                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6]">
-                  7-DAY CHECK-IN
-                </h2>
-              </div>
+        <div className="lg:col-span-8 vx-chassis flex flex-col justify-between">
+          <div className="vx-armor-bar-stone px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/assets/casino-kit/loot-emerald.svg"
+                alt=""
+                className="w-5 h-5 pixel-art shrink-0"
+              />
+              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
+                7-DAY CHECK-IN PROGRESS
+              </h2>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 ore-slot font-mojangles text-xs text-[#9CA3AF] tabular-nums">
-                {effectiveStreak}D STREAK · DAY {cycleDone} OF 7
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="vx-keycap !text-[10px]">
+                DAY {cycleDone} / 7
               </span>
               {checkedIn ? (
                 <Link
                   href="/play"
-                  className="ore-btn ore-btn-volt px-4 py-2 font-mc-ten text-xs uppercase"
+                  className="ore-btn ore-btn-volt px-4 py-1.5 pb-2 font-mc-ten text-xs uppercase"
                 >
                   GO SPIN →
                 </Link>
@@ -163,7 +193,7 @@ export default function HomeDashboardPage() {
                   type="button"
                   disabled={claiming || !profile?.inviteVerified}
                   onClick={handleClaimCheckIn}
-                  className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase"
+                  className="ore-btn ore-btn-primary px-4 py-1.5 pb-2 font-mc-ten text-xs uppercase"
                 >
                   {claiming ? "Claiming..." : `CLAIM DAY ${nextDay}`}
                 </button>
@@ -171,66 +201,100 @@ export default function HomeDashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-            {DAILY_STREAK_REWARDS.map((step) => {
-              const isDone = step.day <= cycleDone;
-              const isNext = !checkedIn && step.day === nextDay;
-              return (
-                <div
-                  key={step.day}
-                  className={`p-2.5 border flex flex-col items-center justify-center text-center gap-1.5 ${
-                    step.day === 7 ? "col-span-2 sm:col-span-1" : ""
-                  } ${
-                    isNext
-                      ? "border-[#E2FD52] bg-[#1E2110]"
-                      : isDone
-                      ? "border-[#6BC349]/70 bg-[#122013]"
-                      : "border-[#26262E] bg-[#16161A]"
-                  }`}
-                >
-                  <span
-                    className={`font-mono text-[10px] uppercase whitespace-nowrap ${
-                      isNext
-                        ? "text-[#E2FD52] font-bold"
-                        : isDone
-                        ? "text-[#6BC349]"
-                        : "text-[#9CA3AF]"
+          <div className="p-4 sm:p-5 flex flex-col gap-4">
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+              {DAILY_STREAK_REWARDS.map((step) => {
+                const isDone = step.day <= cycleDone;
+                const isNext = !checkedIn && step.day === nextDay;
+                const isMega = step.day === 7 && !isDone && !isNext;
+                return (
+                  <div
+                    key={step.day}
+                    className={`p-2.5 border-2 flex flex-col items-center justify-center text-center gap-1.5 ${
+                      step.day === 7 ? "col-span-2 sm:col-span-1" : ""
                     }`}
+                    style={
+                      isNext
+                        ? {
+                            background: "linear-gradient(180deg, #2C3114 0%, #1A1E0B 100%)",
+                            borderColor: "#E2FD52",
+                            boxShadow: "inset 0 2px 0 #F6FFB2, inset 0 -3px 0 #5C6B0E",
+                          }
+                        : isDone
+                        ? {
+                            background: "linear-gradient(180deg, #1B3318 0%, #122013 100%)",
+                            borderColor: "#09090A",
+                            boxShadow: "inset 0 2px 0 #6BC349, inset 0 -3px 0 #0F260E",
+                          }
+                        : isMega
+                        ? {
+                            background: "linear-gradient(180deg, #261A10 0%, #16110D 100%)",
+                            borderColor: "#09090A",
+                            boxShadow: "inset 0 2px 0 #D97706, inset 0 -3px 0 #09090A",
+                          }
+                        : {
+                            background: "linear-gradient(180deg, #1A1B1E 0%, #121215 100%)",
+                            borderColor: "#09090A",
+                            boxShadow: "inset 0 2px 0 #2E2F35, inset 0 -3px 0 #09090A",
+                          }
+                    }
                   >
-                    Day {step.day}
-                  </span>
-                  <EmeraldAmount
-                    amount={step.emeralds}
-                    prefix="+"
-                    size="sm"
-                    className="text-xs text-[#F3F4F6]"
-                  />
-                  <span className="px-1.5 py-0.5 bg-[#0E0E12] border border-[#26262E] font-mojangles text-[10px] text-[#E2FD52] tabular-nums whitespace-nowrap">
-                    +{step.spinTokens} {step.spinTokens === 1 ? "SPIN" : "SPINS"}
-                  </span>
-                </div>
-              );
-            })}
+                    <span
+                      className={`font-mojangles text-[10px] uppercase whitespace-nowrap ${
+                        isNext
+                          ? "text-[#E2FD52]"
+                          : isDone
+                          ? "text-[#6BC349]"
+                          : isMega
+                          ? "text-[#FDE047]"
+                          : "text-[#9CA3AF]"
+                      }`}
+                    >
+                      {isNext ? "READY NOW" : isDone ? "DONE ✓" : isMega ? "DAY 7 MEGA" : `DAY ${step.day}`}
+                    </span>
+                    <EmeraldAmount
+                      amount={step.emeralds}
+                      prefix="+"
+                      size="sm"
+                      className="text-xs text-[#F3F4F6]"
+                    />
+                    <span className="px-1.5 py-0.5 bg-[#0B0B0C] border border-[#2A2B30] font-mojangles text-[10px] text-[#E2FD52] tabular-nums whitespace-nowrap">
+                      +{step.spinTokens} {step.spinTokens === 1 ? "SPIN" : "SPINS"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+              <div className="flex-1">
+                <VoxelSegmentBar percent={streakPct} segments={14} tone="emerald" height={11} />
+              </div>
+              <span className="font-mojangles text-[11px] text-[#9CA3AF] uppercase whitespace-nowrap tabular-nums">
+                {nextTier
+                  ? `${effectiveStreak} / ${nextTier.minCheckIns} DAYS TO TIER ${nextTier.roman} ${nextTier.name.toUpperCase()}`
+                  : `${effectiveStreak}D STREAK · ALL 4 TIERS UNLOCKED`}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Daily Contribution Bonus Card */}
-        <div className="lg:col-span-4 ore-panel p-5 flex flex-col justify-between gap-3">
-          <div className="pb-3 border-b border-[#26262E]">
-            <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
-              DAILY BONUSES
-            </h2>
+        {/* Daily Contribution Bonus Cartridge Rack */}
+        <div className="lg:col-span-4 vx-chassis flex flex-col">
+          <div className="vx-armor-bar-stone px-4 py-2.5 flex items-center justify-between gap-2">
+            <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">DAILY BONUSES</h2>
+            <VoxelRedstoneTrace width={92} nodeColor="#6BC349" />
           </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="p-4 flex flex-col gap-3 flex-1 justify-center">
             <Link
               href="/map"
-              className="ore-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
+              className="vx-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <img src="/assets/conduit-128.png" alt="" className="w-6 h-6 pixel-art shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs font-mono font-semibold text-[#F3F4F6]">
+                  <div className="text-xs font-mojangles uppercase text-[#F3F4F6]">
                     Pin a Map Location
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1.5 mt-0.5">
@@ -240,11 +304,11 @@ export default function HomeDashboardPage() {
                 </div>
               </div>
               <span
-                className={`px-2 py-0.5 font-mono text-[10px] uppercase border shrink-0 ${
+                className={
                   me?.canClaimAtlasBonus
-                    ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
-                    : "border-[#26262E] text-[#6B7280]"
-                }`}
+                    ? "vx-keycap vx-keycap-emerald !text-[10px]"
+                    : "vx-keycap-dark !text-[10px] text-[#9CA3AF]"
+                }
               >
                 {me?.canClaimAtlasBonus ? "READY" : "DONE ✓"}
               </span>
@@ -252,12 +316,12 @@ export default function HomeDashboardPage() {
 
             <Link
               href="/archive"
-              className="ore-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
+              className="vx-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <img src="/assets/workbench.png" alt="" className="w-6 h-6 pixel-art shrink-0" />
                 <div className="min-w-0">
-                  <div className="text-xs font-mono font-semibold text-[#F3F4F6]">
+                  <div className="text-xs font-mojangles uppercase text-[#F3F4F6]">
                     Share an Archive Memory
                   </div>
                   <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1.5 mt-0.5">
@@ -267,11 +331,11 @@ export default function HomeDashboardPage() {
                 </div>
               </div>
               <span
-                className={`px-2 py-0.5 font-mono text-[10px] uppercase border shrink-0 ${
+                className={
                   me?.canClaimArchiveBonus
-                    ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
-                    : "border-[#26262E] text-[#6B7280]"
-                }`}
+                    ? "vx-keycap vx-keycap-emerald !text-[10px]"
+                    : "vx-keycap-dark !text-[10px] text-[#9CA3AF]"
+                }
               >
                 {me?.canClaimArchiveBonus ? "READY" : "DONE ✓"}
               </span>
@@ -280,116 +344,101 @@ export default function HomeDashboardPage() {
         </div>
       </section>
 
-      {/* 4-Pillar Quick-Jump Cards */}
+      {/* 4-Pillar Voxel Portal Cards */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link
           href="/map"
-          className="ore-panel p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-4"
+          className="vx-chassis p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
         >
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <img src="/assets/conduit-128.png" alt="" className="w-8 h-8 pixel-art" />
-            <span className="font-mojangles text-xs text-[#6BC349] tabular-nums">
-              {pins.length} PINS
-            </span>
+            <span className="vx-keycap !text-[10px]">{pins.length} PINS</span>
           </div>
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">WORLD ATLAS</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Shared bases, farms &amp; Nether portals.
+              Shared Overworld &amp; Nether coordinates with crew-named regions.
             </p>
           </div>
         </Link>
 
         <Link
           href="/archive"
-          className="ore-panel p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-4"
+          className="vx-chassis p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
         >
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <img src="/assets/workbench.png" alt="" className="w-8 h-8 pixel-art" />
-            <span className="font-mojangles text-xs text-[#6BC349] tabular-nums">
-              {memories.length} PHOTOS
-            </span>
+            <span className="vx-keycap !text-[10px]">{memories.length} PHOTOS</span>
           </div>
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">REALM ARCHIVE</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Crew screenshots &amp; build gallery.
+              Crew screenshots &amp; build milestones that name regions on the map.
             </p>
           </div>
         </Link>
 
         <Link
           href="/play"
-          className="ore-panel p-4 hover:border-[#E2FD52] transition-colors flex flex-col justify-between gap-4"
+          className="vx-chassis p-4 hover:border-[#E2FD52] transition-colors flex flex-col justify-between gap-3"
+          style={{ boxShadow: "inset 2px 2px 0 #4D5718, inset -2px -2px 0 #09090A" }}
         >
-          <div className="flex items-start justify-between gap-2">
-            <img
-              src="/assets/casino-kit/loot-nether-star.svg"
-              alt=""
-              className="w-8 h-8 pixel-art"
-            />
-            <span className="font-mojangles text-xs text-[#E2FD52] tabular-nums">
-              {profile?.spinTokens || 0} READY
+          <div className="flex items-center justify-between gap-2">
+            <img src="/assets/star-golden.png" alt="" className="w-8 h-8 pixel-art" />
+            <span className="vx-keycap vx-keycap-volt !text-[10px]">
+              {profile?.spinTokens || 0} SPINS
             </span>
           </div>
           <div>
-            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">LOOT REEL</h3>
+            <h3 className="font-mc-ten text-lg uppercase text-[#E2FD52]">LOOT REEL</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Spend free daily Spin Tokens for Emeralds.
+              Pull the voxel lever with stacked tokens. 80% win rate, zero paid spins.
             </p>
           </div>
         </Link>
 
         <Link
           href="/market"
-          className="ore-panel p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-4"
+          className="vx-chassis p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
         >
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <img src="/assets/marketplace-icon.png" alt="" className="w-8 h-8 pixel-art" />
-            <span className="font-mojangles text-xs text-[#6BC349] tabular-nums">
-              {items.length} DROPS
-            </span>
+            <span className="vx-keycap !text-[10px]">{items.length} DROPS</span>
           </div>
           <div>
             <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">MARKETPLACE</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Redeem Emeralds for real Minecraft prizes.
+              Trade Emeralds for real Minecraft plushies, collector books &amp; gear.
             </p>
           </div>
         </Link>
       </section>
 
-      {/* Community Patreon Realm Supporter Fund Strip */}
+      {/* Community Patreon Realm Supporter Power Bank */}
       {supporterConfig && (
-        <section className="ore-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="ore-slot p-2 shrink-0">
-              <Heart className="w-4 h-4 text-[#E2FD52]" />
-            </div>
+        <section className="vx-chassis p-4 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <VoxelCoiledCable className="hidden sm:block" />
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="micro-label text-[#E2FD52]">PATREON REALM SUPPORTERS</span>
-                <span className="font-mono text-[10px] text-[#9CA3AF] tabular-nums">
-                  ${supporterConfig.fundedUsd} / ${supporterConfig.goalUsd} MONTHLY GOAL ·{" "}
-                  {supporterConfig.activePaidCount}{" "}
-                  {supporterConfig.activePaidCount === 1 ? "SUPPORTER" : "SUPPORTERS"}
-                </span>
+              <div className="font-mc-ten text-base sm:text-lg uppercase text-[#E2FD52]">
+                COMMUNITY PRIZE POOL &amp; SERVER FUND
               </div>
-              <p className="text-xs text-[#9CA3AF] mt-1">
-                ${supporterConfig.tierPriceUsd}/mo helps fund the Realm &amp; monthly prize drops — unlocks Marketplace redemptions.
+              <p className="text-xs text-[#9CA3AF] mt-0.5">
+                Optional ${supporterConfig.tierPriceUsd}/mo Patreon Supporters fund the Bedrock Realm &amp; unlock real-world Marketplace drops ({supporterConfig.activePaidCount} backing).
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0 flex-wrap">
-            <div className="w-32 sm:w-40">
-              <div className="w-full h-2 bg-[#0A0A0C] border border-[#26262E] overflow-hidden">
-                <div className="h-full bg-[#6BC349]" style={{ width: `${fundPct}%` }} />
-              </div>
+            <div className="w-36 sm:w-44">
+              <VoxelSegmentBar percent={fundPct} segments={10} tone="volt" height={11} />
             </div>
+            <span className="vx-keycap !text-[11px]">
+              ${supporterConfig.fundedUsd} / ${supporterConfig.goalUsd}
+            </span>
 
             {profile?.isSupporter ? (
-              <span className="px-3 py-1.5 bg-[#122013] border border-[#6BC349] font-mono text-[11px] text-[#6BC349] uppercase">
+              <span className="vx-keycap vx-keycap-emerald !text-[10px]">
                 REALM SUPPORTER ✓
               </span>
             ) : supporterConfig.patreonUrl ? (
@@ -397,13 +446,13 @@ export default function HomeDashboardPage() {
                 href={supporterConfig.patreonUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ore-btn ore-btn-volt px-3.5 py-2 font-mc-ten text-xs uppercase"
+                className="ore-btn ore-btn-volt px-3.5 py-2 pb-2.5 font-mc-ten text-xs uppercase"
               >
                 <span>Support (${supporterConfig.tierPriceUsd}/mo)</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             ) : (
-              <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
+              <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mojangles uppercase">
                 Learn More →
               </Link>
             )}
@@ -411,31 +460,27 @@ export default function HomeDashboardPage() {
         </section>
       )}
 
-      {/* Bottom Split: Featured Real-World Drops + Latest Archive & Wins */}
+      {/* Bottom Split: Featured Real-World Drops + Recent Activity */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 ore-panel p-5 flex flex-col gap-4">
-          <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
-            <div>
-              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
-                MARKETPLACE
-              </h2>
-            </div>
-            <Link href="/market" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
+        <div className="lg:col-span-7 vx-chassis flex flex-col">
+          <div className="vx-armor-bar-stone px-4 py-2.5 flex items-center justify-between">
+            <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">FEATURED MARKETPLACE DROPS</h2>
+            <Link href="/market" className="ore-btn px-3 py-1 pb-1.5 text-[11px] font-mojangles uppercase">
               View All →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {items.slice(0, 4).map((item) => {
               const tierDef = getMarketplaceTier(item.tier);
               return (
                 <Link
                   key={item.id}
                   href="/market"
-                  className="ore-slot p-3.5 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
+                  className="vx-slot p-3.5 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-14 h-14 bg-[#0E0E12] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="w-14 h-14 bg-[#0B0B0D] border-2 border-[#09090A] flex items-center justify-center shrink-0 overflow-hidden">
                       <img
                         src={item.imageUrl}
                         alt={item.title}
@@ -452,7 +497,7 @@ export default function HomeDashboardPage() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span
-                          className="px-1.5 py-0.5 border font-mono text-[9px] uppercase"
+                          className="px-1.5 py-0.5 border font-mojangles text-[9px] uppercase"
                           style={{
                             borderColor: tierDef.border,
                             color: tierDef.accent,
@@ -470,9 +515,11 @@ export default function HomeDashboardPage() {
                       </h3>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#26262E] pt-2.5 text-xs">
-                    <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#6BC349]" />
-                    <span className="font-mono text-[11px] text-[#9CA3AF]">View →</span>
+                  <div className="flex items-center justify-between border-t-2 border-[#09090A] pt-2.5 text-xs">
+                    <span className="vx-keycap !text-[10px] !py-0.5 !pb-1">
+                      <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#09090A]" />
+                    </span>
+                    <span className="font-mojangles text-[11px] text-[#6BC349]">VIEW →</span>
                   </div>
                 </Link>
               );
@@ -480,34 +527,30 @@ export default function HomeDashboardPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 ore-panel p-5 flex flex-col gap-3">
-          <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
-            <div>
-              <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
-                RECENT ACTIVITY
-              </h2>
-            </div>
-            <Link href="/archive" className="ore-btn px-3 py-1.5 text-xs font-mono uppercase">
+        <div className="lg:col-span-5 vx-chassis flex flex-col">
+          <div className="vx-armor-bar-stone px-4 py-2.5 flex items-center justify-between">
+            <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">RECENT ACTIVITY</h2>
+            <Link href="/archive" className="ore-btn px-3 py-1 pb-1.5 text-[11px] font-mojangles uppercase">
               Archive →
             </Link>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="p-4 flex flex-col gap-2.5">
             {memories.slice(0, 2).map((m) => (
               <Link
                 key={m.id}
                 href="/archive"
-                className="ore-slot p-2.5 hover:border-[#6BC349] transition-colors flex items-center gap-3"
+                className="vx-slot p-2.5 hover:border-[#6BC349] transition-colors flex items-center gap-3"
               >
                 <img
                   src={m.imageUrl}
                   alt={m.title}
-                  className="w-12 h-12 object-cover border border-[#26262E] shrink-0"
+                  className="w-12 h-12 object-cover border-2 border-[#09090A] shrink-0"
                 />
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-[#F3F4F6] truncate">{m.title}</div>
-                  <div className="font-mono text-[10px] text-[#9CA3AF] mt-0.5">
-                    {m.authorGamertag} · {m.album}
+                  <div className="font-mojangles text-[10px] text-[#9CA3AF] mt-0.5 uppercase">
+                    {m.authorGamertag} · <span className="text-[#E2FD52]">{m.album}</span>
                   </div>
                 </div>
               </Link>
@@ -519,7 +562,7 @@ export default function HomeDashboardPage() {
               .map((s) => (
                 <div
                   key={s.id}
-                  className="ore-slot px-3 py-2 flex items-center justify-between text-xs font-mono tabular-nums"
+                  className="vx-slot px-3 py-2 flex items-center justify-between text-xs font-mojangles tabular-nums"
                 >
                   <span className="text-[#9CA3AF] truncate">
                     <strong className="text-[#F3F4F6]">{s.gamertag}</strong> · {s.tier}

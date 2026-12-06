@@ -19,7 +19,7 @@
 :root {
   --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-  --bg-canvas: #0a0a0c;
+  --bg-canvas: #09090a;
   --bg-panel: #121214;
   --bg-slot: #18181c;
   --bg-hover: #1e1e24;
@@ -29,10 +29,12 @@
   --text-secondary: #9ca3af;
   --text-muted: #6b7280;
   --accent-emerald: #6bc349;
+  --accent-emerald-specular: #a3e4b7;
   --accent-emerald-deep: #3c8527;
   --accent-emerald-shadow: #1d4d13;
   --accent-volt: #e2fd52;
   --accent-orange: #df4601;
+  --bone-cream: #edebe4;
 }
 
 * {
@@ -43,18 +45,25 @@
 html,
 body {
   background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(rgba(107, 195, 73, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 195, 73, 0.024) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: var(--text-primary);
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
+/* ==================== V2 TYPOGRAPHY LAYER ==================== */
 .font-mc-ten {
   font-family: "MinecraftTen", var(--font-inter), sans-serif;
   letter-spacing: 0.03em;
+  text-shadow: 2px 2px 0 #09090a;
 }
 
 .font-mojangles {
   font-family: "Mojangles", var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .font-mono {
@@ -67,7 +76,7 @@ body {
 }
 
 .micro-label {
-  font-family: var(--font-mono), monospace;
+  font-family: "Mojangles", var(--font-mono), monospace;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -75,7 +84,7 @@ body {
   color: var(--text-secondary);
 }
 
-/* Ultra-clean minimal dark-stone panels (1px hairline borders, zero drop shadows) */
+/* ==================== CLEAN DARK PANELS (PRESERVED FOR /play & /admin) ==================== */
 .ore-panel {
   background-color: var(--bg-panel);
   border: 1px solid var(--border-subtle);
@@ -99,25 +108,224 @@ body {
   background-color: #131318;
 }
 
+/* ==================== V2 STEPPED-VOXEL ORE UI CHASSIS & KEYCAPS ==================== */
+.vx-chassis {
+  position: relative;
+  background: linear-gradient(180deg, #1e1e20 0%, #18181a 38%, #121214 78%, #0b0b0c 100%);
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 2px 2px 0 #2e2f33,
+    inset -2px -2px 0 #09090a;
+}
+
+.vx-armor-bar {
+  background: linear-gradient(180deg, #6bc349 0%, #3c8527 45%, #2a641c 100%);
+  border-bottom: 3px solid #1d4d13;
+  box-shadow: inset 0 2px 0 #a3e4b7;
+}
+
+.vx-armor-bar-stone {
+  background: linear-gradient(180deg, #25262a 0%, #1a1b1e 100%);
+  border-bottom: 2px solid #09090a;
+  box-shadow: inset 0 2px 0 #35373d;
+}
+
+.vx-slot {
+  background: linear-gradient(180deg, #101012 0%, #151518 100%);
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 2px 2px 0 #09090a,
+    inset -2px -2px 0 #2a2b30;
+}
+
+/* Corner UMI registration brackets */
+.umi-corners {
+  position: relative;
+}
+.umi-corners::before,
+.umi-corners::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 5;
+}
+.umi-corners::before {
+  top: -4px;
+  left: -4px;
+  border-top: 2px solid #6bc349;
+  border-left: 2px solid #6bc349;
+}
+.umi-corners::after {
+  bottom: -4px;
+  right: -4px;
+  border-bottom: 2px solid #6bc349;
+  border-right: 2px solid #6bc349;
+}
+
+/* UMI-0099 Bone-Cream 3D Stone Keycap Badge */
+.vx-keycap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #edebe4;
+  color: #09090a;
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -3px 0 #8c8d90;
+  padding: 3px 9px 5px;
+  font-family: "Mojangles", var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vx-keycap-emerald {
+  background-color: #6bc349;
+  color: #09090a;
+  box-shadow:
+    inset 0 2px 0 #a3e4b7,
+    inset 0 -3px 0 #1d4d13;
+}
+
+.vx-keycap-volt {
+  background-color: #e2fd52;
+  color: #09090a;
+  box-shadow:
+    inset 0 2px 0 #f8ffc4,
+    inset 0 -3px 0 #8ba418;
+}
+
+.vx-keycap-cyan {
+  background-color: #38bdf8;
+  color: #09090a;
+  box-shadow:
+    inset 0 2px 0 #bae6fd,
+    inset 0 -3px 0 #0369a1;
+}
+
+.vx-keycap-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #1c1d20;
+  color: #edebe4;
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 0 2px 0 #35373d,
+    inset 0 -3px 0 #09090a;
+  padding: 3px 9px 5px;
+  font-family: "Mojangles", var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Segmented Voxel Progress Track */
+.vx-seg-track {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #0b0b0c;
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 2px 2px 0 #050506,
+    inset -1px -1px 0 #26272b;
+}
+
+.vx-seg {
+  flex: 1;
+  background: #1b1c20;
+  border-top: 2px solid #26272c;
+}
+
+.vx-seg-emerald {
+  background: #3c8527;
+  border-top: 2px solid #a3e4b7;
+  border-bottom: 2px solid #1d4d13;
+}
+
+.vx-seg-cyan {
+  background: #0284c7;
+  border-top: 2px solid #7dd3fc;
+  border-bottom: 2px solid #0c4a6e;
+}
+
+.vx-seg-volt {
+  background: #c9e534;
+  border-top: 2px solid #f7ffb8;
+  border-bottom: 2px solid #7a8f12;
+}
+
+.vx-seg-orange {
+  background: #df4601;
+  border-top: 2px solid #fdba74;
+  border-bottom: 2px solid #7c2d12;
+}
+
+/* ==================== V2 NAVBAR & PRIMARY BUTTONS UI LAYER ==================== */
+.vx-navbar {
+  background: linear-gradient(180deg, #1b1c1f 0%, #121214 100%);
+  border-bottom: 3px solid #09090a;
+  box-shadow:
+    inset 0 -2px 0 #2b2d32,
+    0 2px 0 #3c8527;
+}
+
+.vx-nav-active {
+  background: linear-gradient(180deg, #3c8527 0%, #265919 100%);
+  color: #ffffff;
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 0 2px 0 #a3e4b7,
+    inset 0 -3px 0 #1d4d13;
+  text-shadow: 1px 1px 0 #09090a;
+}
+
+.vx-nav-active-volt {
+  background: linear-gradient(180deg, #c9e534 0%, #99b01b 100%);
+  color: #09090a;
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 0 2px 0 #f7ffb8,
+    inset 0 -3px 0 #5b690c;
+}
+
+/* Tactile 3D Stepped Dark-Stone Secondary Button */
 .ore-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: #18181c;
+  background: linear-gradient(180deg, #2a2b30 0%, #1d1e22 100%);
   color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  transition: background-color 150ms ease, border-color 150ms ease, transform 80ms ease;
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 0 2px 0 #3f4149,
+    inset 0 -3px 0 #0e0e10;
+  transition: background-color 150ms ease, border-color 150ms ease, filter 120ms ease, transform 80ms ease;
   cursor: pointer;
 }
 
 .ore-btn:hover:not(:disabled) {
-  background-color: #212127;
-  border-color: var(--border-active);
+  background: linear-gradient(180deg, #32343b 0%, #24252b 100%);
+  box-shadow:
+    inset 0 2px 0 #525560,
+    inset 0 -3px 0 #0e0e10;
 }
 
 .ore-btn:active:not(:disabled) {
   transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 0 #151619,
+    inset 0 -1px 0 #0e0e10;
 }
 
 .ore-btn:disabled {
@@ -125,29 +333,62 @@ body {
   cursor: not-allowed;
 }
 
+/* Tactile 3D Mojang / Xbox Emerald Armor Primary Button */
 .ore-btn-primary {
-  background-color: var(--accent-emerald-deep);
-  border: 1px solid var(--accent-emerald);
-  border-bottom: 2px solid var(--accent-emerald-shadow);
+  background: linear-gradient(180deg, #52a836 0%, #3c8527 65%, #2d6b1d 100%);
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 0 2px 0 #a3e4b7,
+    inset 2px 0 0 #6bc349,
+    inset -2px 0 0 #2a641c,
+    inset 0 -4px 0 #1d4d13;
   color: #ffffff;
+  text-shadow: 2px 2px 0 #1d4d13;
 }
 
 .ore-btn-primary:hover:not(:disabled) {
-  background-color: #46992e;
-  border-color: #a3e4b7;
+  background: linear-gradient(180deg, #62bd44 0%, #46992e 65%, #347a22 100%);
+  box-shadow:
+    inset 0 2px 0 #c6f3d4,
+    inset 2px 0 0 #7fd660,
+    inset -2px 0 0 #2f7020,
+    inset 0 -4px 0 #1d4d13;
 }
 
+.ore-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 #2a641c,
+    inset 0 -2px 0 #1d4d13;
+}
+
+/* Tactile 3D Electric Volt Button */
 .ore-btn-volt {
-  background-color: #222610;
-  border: 1px solid var(--accent-volt);
-  color: var(--accent-volt);
+  background: linear-gradient(180deg, #e2fd52 0%, #b8d92a 100%);
+  border: 2px solid #09090a;
+  box-shadow:
+    inset 0 2px 0 #f8ffc4,
+    inset 0 -4px 0 #7c9412;
+  color: #09090a;
+  text-shadow: none;
+  font-weight: 700;
 }
 
 .ore-btn-volt:hover:not(:disabled) {
-  background-color: #2c3114;
+  background: linear-gradient(180deg, #ecff78 0%, #c8e838 100%);
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -4px 0 #7c9412;
 }
 
-/* 3-Reel Lever-Only Slot Cabinet Styles */
+.ore-btn-volt:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 #95b01e,
+    inset 0 -2px 0 #6b800d;
+}
+
+/* ==================== 3-REEL LEVER-ONLY SLOT CABINET STYLES ==================== */
 .voxel-drum-col {
   flex: 1;
   position: relative;

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { VoxelSwoosh, VoxelUmiLouvers } from "@/components/VoxelMotifs";
 import {
   EMERALDS_PER_USD,
   MARKETPLACE_TIERS,
@@ -187,40 +188,49 @@ export default function AboutPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Compact Page Header */}
-      <section className="ore-panel p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="border border-[#26262E] shrink-0 bg-[#0B0B0D] overflow-hidden hidden sm:flex items-center justify-center">
-            <img
-              src="/assets/chibizone-realm-logo-showcase.png"
-              alt="CHiBi ZONE REALM"
-              className="h-16 w-auto object-contain block"
-            />
-          </div>
-          <div className="min-w-0">
-            <span className="micro-label text-[#6BC349]">REALM GUIDE &amp; TRANSPARENCY</span>
-            <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] mt-0.5 leading-none">
-              HOW CHiBi ZONE WORKS
-            </h1>
-            <p className="text-xs text-[#9CA3AF] mt-1.5 max-w-xl leading-relaxed">
-              Clear rules for earning Emeralds, unlocking prize tiers, Loot Reel probabilities, and reaching the Operators.
-            </p>
-          </div>
+      {/* V2 Armored Stepped-Voxel Guide Header */}
+      <section className="vx-chassis umi-corners">
+        <div className="vx-armor-bar px-4 py-2 flex items-center justify-between gap-2">
+          <span className="font-mojangles text-xs text-white uppercase [text-shadow:1px_1px_0_#1D4D13]">
+            PLAYER GUIDE &amp; TRANSPARENCY
+          </span>
+          <span className="vx-keycap !text-[10px] !py-0.5 !pb-1">100% FREE TO PLAY</span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => selectTab("support")}
-          className="ore-btn ore-btn-volt px-3.5 py-2 text-xs font-mono uppercase shrink-0 self-start md:self-center"
-        >
-          <Bug className="w-3.5 h-3.5" />
-          <span>Report a Bug</span>
-        </button>
+        <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="vx-slot p-1.5 shrink-0 bg-[#09090A] hidden sm:flex items-center justify-center">
+              <img
+                src="/assets/chibizone-realm-logo-showcase.png"
+                alt="CHiBi ZONE REALM"
+                className="h-16 w-auto object-contain block"
+              />
+            </div>
+            <div className="min-w-0">
+              <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] leading-none">
+                HOW CHiBi ZONE WORKS
+              </h1>
+              <VoxelSwoosh color="#6BC349" highlight="#A3E4B7" width={235} className="mt-1.5" />
+              <p className="text-xs text-[#9CA3AF] mt-1.5 max-w-xl leading-relaxed">
+                Clear rules for earning Emeralds, unlocking prize tiers, Loot Reel probabilities, and reaching the Operators.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => selectTab("support")}
+            className="ore-btn ore-btn-volt px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase shrink-0 self-start md:self-center"
+          >
+            <Bug className="w-3.5 h-3.5" />
+            <span>Report a Bug</span>
+          </button>
+        </div>
       </section>
 
-      {/* 4-Tab Section Switcher */}
+      {/* V2 Armored 4-Tab Section Switcher */}
       <nav
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5"
         aria-label="About sections"
       >
         {TABS.map((t) => {
@@ -230,29 +240,35 @@ export default function AboutPage() {
               key={t.id}
               type="button"
               onClick={() => selectTab(t.id)}
-              className={`p-3.5 border text-left transition-colors cursor-pointer ${
+              className={
                 active
-                  ? "bg-[#152014] border-[#6BC349]"
-                  : "bg-[#121216] border-[#26262E] hover:bg-[#18181E] hover:border-white/25"
-              }`}
+                  ? "ore-btn ore-btn-primary !flex-col !items-start !justify-start !gap-1 p-3.5 pb-4 text-left"
+                  : "vx-chassis p-3.5 text-left transition-colors cursor-pointer hover:border-[#6BC349]"
+              }
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="w-full flex items-center justify-between gap-2">
                 <span
                   className={`font-mc-ten text-sm uppercase ${
-                    active ? "text-[#F3F4F6]" : "text-[#9CA3AF]"
+                    active ? "text-white" : "text-[#9CA3AF]"
                   }`}
                 >
                   {t.label}
                 </span>
                 <span
-                  className={`font-mono text-[10px] ${
-                    active ? "text-[#6BC349] font-bold" : "text-[#6B7280]"
+                  className={`font-mojangles text-[10px] ${
+                    active ? "text-[#E4FBE9]" : "text-[#6B7280]"
                   }`}
                 >
                   {t.num}
                 </span>
               </div>
-              <div className="text-[11px] text-[#9CA3AF] mt-1 leading-snug">{t.sub}</div>
+              <div
+                className={`text-[11px] leading-snug [text-shadow:none] font-normal normal-case ${
+                  active ? "text-[#E4FBE9]" : "text-[#9CA3AF]"
+                }`}
+              >
+                {t.sub}
+              </div>
             </button>
           );
         })}
@@ -262,19 +278,22 @@ export default function AboutPage() {
       {activeTab === "how" && (
         <div className="flex flex-col gap-5">
           {/* 3-Step Core Loop */}
-          <section className="ore-panel p-5 flex flex-col gap-4">
-            <div className="border-b border-[#26262E] pb-3">
-              <div className="micro-label text-[#6BC349]">THE DAILY LOOP</div>
-              <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
-                3 STEPS TO WIN REAL MINECRAFT PRIZES
-              </h2>
+          <section className="vx-chassis flex flex-col">
+            <div className="vx-armor-bar-stone px-5 py-3 flex items-center justify-between gap-3">
+              <div>
+                <div className="micro-label text-[#6BC349]">THE DAILY LOOP</div>
+                <h2 className="font-mc-ten text-xl uppercase text-[#F3F4F6] mt-0.5">
+                  3 STEPS TO WIN REAL MINECRAFT PRIZES
+                </h2>
+              </div>
+              <VoxelUmiLouvers count={4} className="hidden sm:block" />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="ore-slot p-4 flex flex-col justify-between gap-3">
+            <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="vx-slot p-4 flex flex-col justify-between gap-3">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 bg-[#152014] border border-[#6BC349]/60 font-mono text-[10px] font-bold text-[#6BC349]">
+                    <span className="vx-keycap vx-keycap-emerald !text-[10px]">
                       STEP 1
                     </span>
                     <img
@@ -295,10 +314,10 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <div className="ore-slot p-4 flex flex-col justify-between gap-3">
+              <div className="vx-slot p-4 flex flex-col justify-between gap-3">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 bg-[#1E2110] border border-[#E2FD52]/60 font-mono text-[10px] font-bold text-[#E2FD52]">
+                    <span className="vx-keycap vx-keycap-volt !text-[10px]">
                       STEP 2
                     </span>
                     <img
@@ -326,10 +345,10 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <div className="ore-slot p-4 flex flex-col justify-between gap-3">
+              <div className="vx-slot p-4 flex flex-col justify-between gap-3">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 bg-[#1D1426] border border-[#C084FC]/60 font-mono text-[10px] font-bold text-[#C084FC]">
+                    <span className="vx-keycap vx-keycap-cyan !text-[10px]">
                       STEP 3
                     </span>
                     <img

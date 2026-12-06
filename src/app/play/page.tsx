@@ -253,13 +253,13 @@ export default function LootReelPage() {
           <button
             type="button"
             onClick={() => setTurbo((t) => !t)}
-            className={`ore-btn px-3 py-2 text-xs font-mono uppercase ${
-              turbo ? "border-[#E2FD52] text-[#E2FD52]" : ""
+            className={`ore-btn px-3 py-2 text-[11px] font-mojangles uppercase ${
+              turbo ? "text-[#E2FD52]" : ""
             }`}
           >
             Fast Mode: {turbo ? "ON" : "OFF"}
           </button>
-          <Link href="/market" className="ore-btn px-3 py-2 text-xs font-mono uppercase">
+          <Link href="/market" className="ore-btn px-3 py-2 text-[11px] font-mojangles uppercase">
             Marketplace →
           </Link>
         </div>
@@ -582,7 +582,7 @@ export default function LootReelPage() {
                     type="button"
                     disabled={claimingCheckIn || !profile?.inviteVerified}
                     onClick={handleQuickCheckIn}
-                    className="ore-btn ore-btn-primary px-2.5 py-1 font-mono text-[10px] uppercase"
+                    className="ore-btn ore-btn-primary px-2.5 py-1 pb-1.5 font-mc-ten text-[10px] uppercase"
                   >
                     Claim
                   </button>

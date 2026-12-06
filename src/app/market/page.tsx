@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Expand, ExternalLink, Heart, Lock, Package, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { VoxelSegmentBar, VoxelSwoosh } from "@/components/VoxelMotifs";
 import {
   MARKETPLACE_TIERS,
   getMarketplaceTier,
@@ -124,23 +125,24 @@ export default function MarketplacePage() {
   return (
     <div className="flex flex-col gap-5">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-1">
         <div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6]">
-            MARKETPLACE
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] leading-none">
+            REALM MARKETPLACE
           </h1>
-          <p className="text-xs text-[#9CA3AF] mt-1">
+          <VoxelSwoosh color="#38BDF8" highlight="#7DD3FC" width={225} className="mt-1.5" />
+          <p className="text-xs text-[#9CA3AF] mt-1.5">
             Check in daily to unlock Tiers I–IV · 1,000 EM = $1 value.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="ore-slot px-3.5 py-2">
+          <div className="vx-slot px-3.5 py-2">
             <div className="micro-label text-[10px]">Your Balance</div>
             <EmeraldAmount amount={balance} size="md" className="text-[#6BC349] text-base font-bold" />
           </div>
           {profile?.role === "OPERATOR" && (
-            <Link href="/admin" className="ore-btn ore-btn-volt px-3.5 py-2.5 text-xs font-mono uppercase">
+            <Link href="/admin" className="ore-btn ore-btn-volt px-3.5 py-2.5 font-mc-ten text-xs uppercase">
               Manage Stock →
             </Link>
           )}
@@ -150,12 +152,12 @@ export default function MarketplacePage() {
       {/* Patreon Supporter Membership Banner */}
       {supporterConfig && (
         <section
-          className={`ore-panel p-4 flex flex-wrap items-center justify-between gap-3 ${
+          className={`vx-chassis p-4 flex flex-wrap items-center justify-between gap-3 ${
             profile?.isSupporter ? "border-[#6BC349]/50" : "border-[#E2FD52]/50"
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="ore-slot p-2 shrink-0">
+            <div className="vx-slot p-2 shrink-0">
               <Heart
                 className={`w-4 h-4 ${
                   profile?.isSupporter ? "text-[#6BC349]" : "text-[#E2FD52]"
@@ -165,7 +167,7 @@ export default function MarketplacePage() {
             <div className="min-w-0">
               {profile?.isSupporter ? (
                 <>
-                  <div className="font-mono text-xs text-[#6BC349] font-semibold uppercase">
+                  <div className="font-mojangles text-xs text-[#6BC349] uppercase">
                     REALM SUPPORTER ACTIVE ✓ · PRIZE REDEMPTIONS UNLOCKED
                   </div>
                   <div className="font-mono text-[11px] text-[#9CA3AF] mt-0.5 tabular-nums">
@@ -174,7 +176,7 @@ export default function MarketplacePage() {
                 </>
               ) : (
                 <>
-                  <div className="font-mono text-xs text-[#E2FD52] font-semibold uppercase">
+                  <div className="font-mojangles text-xs text-[#E2FD52] uppercase">
                     {supporterConfig.requireForMarket
                       ? `PATREON REALM SUPPORTER ($${supporterConfig.tierPriceUsd}/MO) UNLOCKS PRIZE REDEMPTIONS`
                       : `SUPPORT THE REALM & MONTHLY PRIZE POOL ($${supporterConfig.tierPriceUsd}/MO)`}
@@ -192,7 +194,7 @@ export default function MarketplacePage() {
               href={supporterConfig.patreonUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ore-btn ore-btn-volt px-4 py-2 font-mc-ten text-xs uppercase shrink-0"
+              className="ore-btn ore-btn-volt px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase shrink-0"
             >
               <span>Join on Patreon (${supporterConfig.tierPriceUsd}/mo)</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -201,30 +203,29 @@ export default function MarketplacePage() {
         </section>
       )}
 
-      {/* 4-Tier Unlock Progress Ladder */}
-      <section className="ore-panel p-4 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26262E] pb-2.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="micro-label text-[#F3F4F6]">YOUR TIER RANK:</span>
+      {/* V2 Armored 4-Tier Unlock Progress Ladder (Preserves Fixed Selected + Hover Highlight!) */}
+      <section className="vx-chassis flex flex-col">
+        <div className="vx-armor-bar-stone px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="micro-label text-[#9CA3AF]">YOUR TIER RANK:</span>
             <span
-              className="px-2 py-0.5 border font-mono text-[11px] font-bold uppercase"
+              className="vx-keycap !text-[10px] !py-0.5 !pb-1"
               style={{
-                borderColor: unlockedTier.border,
-                color: unlockedTier.accent,
-                backgroundColor: unlockedTier.bg,
+                backgroundColor: unlockedTier.accent,
+                color: "#09090A",
               }}
             >
               TIER {unlockedTier.roman} · {unlockedTier.name}
             </span>
           </div>
-          <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums">
+          <span className="font-mojangles text-[11px] text-[#9CA3AF] tabular-nums">
             {nextTier
               ? `${streakDays} / ${nextTier.minCheckIns}-DAY STREAK TO UNLOCK TIER ${nextTier.roman} (${nextTier.name.toUpperCase()})`
               : `${streakDays}-DAY STREAK · ALL 4 TIERS UNLOCKED`}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {MARKETPLACE_TIERS.map((t) => {
             const isUnlocked = streakDays >= t.minCheckIns;
             const isSelected = tierFilter === t.tier;
@@ -234,6 +235,8 @@ export default function MarketplacePage() {
               t.minCheckIns === 0
                 ? 100
                 : Math.min(100, Math.round((streakDays / t.minCheckIns) * 100));
+            const segTone =
+              t.tier === 1 ? "emerald" : t.tier === 2 ? "cyan" : t.tier === 3 ? "volt" : "orange";
 
             return (
               <button
@@ -245,22 +248,21 @@ export default function MarketplacePage() {
                 onMouseLeave={() => setHoveredTier((prev) => (prev === t.tier ? null : prev))}
                 onFocus={() => setHoveredTier(t.tier)}
                 onBlur={() => setHoveredTier((prev) => (prev === t.tier ? null : prev))}
-                className="p-3 border text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2 active:translate-y-[1px]"
+                className="p-3.5 border-2 text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2 active:translate-y-[1px]"
                 style={{
                   borderColor: isSelected
                     ? t.border
                     : isHovered
                     ? `${t.border}CC`
-                    : "#26262E",
-                  backgroundColor: isSelected
+                    : "#09090A",
+                  background: isSelected
                     ? t.bg
                     : isHovered
-                    ? "#1A1A20"
-                    : isUnlocked
-                    ? "#121216"
-                    : "#101013",
-                  outline: isSelected ? `1px solid ${t.border}` : "none",
-                  outlineOffset: "-1px",
+                    ? "#1B1C22"
+                    : "linear-gradient(180deg, #18191D 0%, #111114 100%)",
+                  boxShadow: isSelected
+                    ? `inset 0 2px 0 ${t.accent}AA, inset 0 -3px 0 #09090A`
+                    : "inset 2px 2px 0 #2A2B31, inset -2px -2px 0 #09090A",
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -272,32 +274,24 @@ export default function MarketplacePage() {
                   </span>
                   {isUnlocked ? (
                     <span
-                      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase"
+                      className="inline-flex items-center gap-1 font-mojangles text-[10px] uppercase"
                       style={{ color: t.accent }}
                     >
                       <Check className="w-3 h-3" />
                       OPEN
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#9CA3AF] tabular-nums">
+                    <span className="inline-flex items-center gap-1 font-mojangles text-[10px] text-[#9CA3AF] tabular-nums">
                       <Lock className="w-3 h-3" />
-                      {t.minCheckIns}-Day Streak
+                      {t.minCheckIns}d Streak
                     </span>
                   )}
                 </div>
 
                 <div className="text-[11px] text-[#9CA3AF] leading-snug">{t.summary}</div>
 
-                <div className="flex flex-col gap-1 pt-1">
-                  <div className="w-full h-1.5 bg-[#0A0A0C] border border-[#26262E] overflow-hidden">
-                    <div
-                      className="h-full"
-                      style={{
-                        width: `${pct}%`,
-                        backgroundColor: isUnlocked ? t.accent : "#4B5563",
-                      }}
-                    />
-                  </div>
+                <div className="flex flex-col gap-1.5 pt-1">
+                  <VoxelSegmentBar percent={pct} segments={10} tone={segTone} height={8} />
                   <div className="flex items-center justify-between font-mono text-[10px] text-[#6B7280] tabular-nums">
                     <span>
                       {t.minCheckIns === 0
@@ -404,12 +398,12 @@ export default function MarketplacePage() {
             return (
               <div
                 key={item.id}
-                className={`ore-panel flex flex-col justify-between overflow-hidden ${
+                className={`vx-chassis flex flex-col justify-between overflow-hidden ${
                   tierLocked ? "opacity-90" : ""
                 }`}
               >
                 <div>
-                  <div className="relative aspect-[16/10] bg-[#0B0B0D] border-b border-[#26262E] flex items-center justify-center overflow-hidden group">
+                  <div className="relative aspect-[16/10] bg-[#0B0B0D] border-b-2 border-[#09090A] flex items-center justify-center overflow-hidden group">
                     {isSprite ? (
                       <div className="ore-slot p-5 flex items-center justify-center">
                         <img
@@ -526,11 +520,13 @@ export default function MarketplacePage() {
                       <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] leading-snug">
                         {item.title}
                       </h2>
-                      <EmeraldAmount
-                        amount={item.priceEm}
-                        size="md"
-                        className="text-[#6BC349] text-base font-bold shrink-0"
-                      />
+                      <span className="vx-keycap shrink-0">
+                        <EmeraldAmount
+                          amount={item.priceEm}
+                          size="sm"
+                          className="text-[#09090A]"
+                        />
+                      </span>
                     </div>
                     <p className="text-xs text-[#9CA3AF] mt-2 leading-relaxed line-clamp-3 whitespace-pre-line">
                       {item.description}

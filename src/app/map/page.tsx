@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Copy, Crosshair, Plus, Trash2, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { VoxelSwoosh } from "@/components/VoxelMotifs";
 import type { ArchiveMemoryDto, AtlasPinDto, PinCategory, PinDimension } from "@/lib/data-store";
 
 // Exact unmined world render bounds from export-realm-maps.bat: b(-512,-1024,2560,2560)
@@ -268,20 +269,21 @@ function WorldAtlasInner() {
   return (
     <div className="flex flex-col gap-5">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#26262E] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-2">
         <div>
-          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6]">
+          <h1 className="font-mc-ten text-2xl sm:text-3xl uppercase text-[#F3F4F6] leading-none">
             WORLD ATLAS
           </h1>
-          <p className="text-xs text-[#9CA3AF] mt-1">
-            Shared bases, farms &amp; Nether portals on the live Realm map.
+          <VoxelSwoosh color="#6BC349" highlight="#A3E4B7" width={205} className="mt-1.5" />
+          <p className="text-xs text-[#9CA3AF] mt-1.5">
+            Shared Overworld &amp; Nether coordinates with organic player-named regions.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
           {me?.canClaimAtlasBonus && profile?.inviteVerified && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 ore-slot text-[11px] font-mono text-[#E2FD52]">
-              <span>DAILY PIN BONUS:</span>
+            <span className="hidden sm:inline-flex vx-keycap-dark text-[#E2FD52]">
+              <span>DAILY PIN BONUS ·</span>
               <EmeraldAmount amount={25} prefix="+" size="sm" className="text-[#6BC349]" />
               <span>+1 SPIN</span>
             </span>
@@ -290,7 +292,7 @@ function WorldAtlasInner() {
             type="button"
             disabled={!profile?.inviteVerified}
             onClick={() => setShowAddModal(true)}
-            className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase"
+            className="ore-btn ore-btn-primary px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase"
           >
             <Plus className="w-4 h-4" />
             <span>Log Coordinates</span>
@@ -298,87 +300,88 @@ function WorldAtlasInner() {
         </div>
       </div>
 
-      {/* Main Split: 8-Col Map Canvas + 4-Col Coordinate Directory */}
+      {/* Main Split: 8-Col Armored Map Chassis + 4-Col Coordinate Directory */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-8 flex flex-col gap-3">
-          {/* Layer & Zoom Controls */}
-          <div className="ore-panel p-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1 flex-wrap">
-              {(["day", "night", "y55", "y0"] as MapLayer[]).map((l) => (
+        <div className="lg:col-span-8 flex flex-col gap-3.5">
+          <div className="vx-chassis umi-corners">
+            {/* Layer & Zoom Controls */}
+            <div className="vx-armor-bar-stone px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {(["day", "night", "y55", "y0"] as MapLayer[]).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setLayer(l)}
+                    className={`px-2.5 py-1 pb-1.5 text-[10px] font-mojangles uppercase transition-colors cursor-pointer ${
+                      layer === l
+                        ? "ore-btn ore-btn-primary !py-1 !pb-1.5 !text-[10px]"
+                        : "ore-btn !py-1 !pb-1.5 !text-[10px] text-[#9CA3AF]"
+                    }`}
+                  >
+                    {l === "day" ? "Surface" : l === "night" ? "Night" : l.toUpperCase()}
+                  </button>
+                ))}
                 <button
-                  key={l}
                   type="button"
-                  onClick={() => setLayer(l)}
-                  className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
-                    layer === l
-                      ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
-                      : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-                  }`}
+                  onClick={() => setShowWater((w) => !w)}
+                  className={
+                    showWater
+                      ? "vx-keycap vx-keycap-cyan !text-[10px] cursor-pointer"
+                      : "ore-btn !py-1 !pb-1.5 !px-2.5 !text-[10px] font-mojangles uppercase text-[#38BDF8]"
+                  }
                 >
-                  {l === "day" ? "Surface" : l === "night" ? "Night" : l.toUpperCase()}
+                  Water
                 </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setShowWater((w) => !w)}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
-                  showWater
-                    ? "bg-[#10202C] border-[#38BDF8] text-[#38BDF8]"
-                    : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-                }`}
-              >
-                Water Mask
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowRegions((r) => !r)}
-                className={`px-2.5 py-1 text-[11px] font-mono uppercase border transition-colors cursor-pointer ${
-                  showRegions
-                    ? "bg-[#1E2110] border-[#E2FD52]/80 text-[#E2FD52]"
-                    : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-                }`}
-              >
-                Regions ({organicRegions.length})
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setShowRegions((r) => !r)}
+                  className={
+                    showRegions
+                      ? "vx-keycap vx-keycap-volt !text-[10px] cursor-pointer"
+                      : "ore-btn !py-1 !pb-1.5 !px-2.5 !text-[10px] font-mojangles uppercase text-[#9CA3AF]"
+                  }
+                >
+                  Regions ({organicRegions.length})
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => focusCoords(915, -295)}
+                  className="ore-btn px-2.5 py-1 pb-1.5 text-[10px] font-mojangles uppercase text-[#6BC349]"
+                >
+                  <Crosshair className="w-3.5 h-3.5" />
+                  <span>SWOOZ-MAHAL</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => zoomAtPoint(view.zoom / 1.25)}
+                  className="ore-btn px-2 py-1 pb-1.5 text-xs font-mojangles"
+                  aria-label="Zoom out"
+                  title="Zoom out (or scroll down on map)"
+                >
+                  −
+                </button>
+                <span className="vx-keycap-dark !text-[10px] !px-2">
+                  {view.zoom.toFixed(2)}×
+                </span>
+                <button
+                  type="button"
+                  onClick={() => zoomAtPoint(view.zoom * 1.25)}
+                  className="ore-btn px-2 py-1 pb-1.5 text-xs font-mojangles"
+                  aria-label="Zoom in"
+                  title="Zoom in (or scroll up on map)"
+                >
+                  +
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => focusCoords(915, -295)}
-                className="ore-btn px-2.5 py-1 text-[11px] font-mono uppercase"
-              >
-                <Crosshair className="w-3.5 h-3.5" />
-                <span>SWOOZ-MAHAL</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => zoomAtPoint(view.zoom / 1.25)}
-                className="ore-btn px-2.5 py-1 text-xs font-mono"
-                aria-label="Zoom out"
-                title="Zoom out (or scroll down on map)"
-              >
-                −
-              </button>
-              <span className="font-mono text-[11px] text-[#9CA3AF] tabular-nums w-11 text-center">
-                {view.zoom.toFixed(2)}×
-              </span>
-              <button
-                type="button"
-                onClick={() => zoomAtPoint(view.zoom * 1.25)}
-                className="ore-btn px-2.5 py-1 text-xs font-mono"
-                aria-label="Zoom in"
-                title="Zoom in (or scroll up on map)"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          {/* Interactive World Render Viewport */}
-          <div
-            ref={viewportRef}
-            className="ore-panel relative w-full h-[460px] sm:h-[540px] overflow-hidden bg-[#070709] select-none touch-none cursor-grab active:cursor-grabbing"
+            {/* Interactive World Render Viewport */}
+            <div
+              ref={viewportRef}
+              className="relative w-full h-[460px] sm:h-[520px] overflow-hidden bg-[#070709] border-b-2 border-[#09090A] select-none touch-none cursor-grab active:cursor-grabbing"
             onDoubleClick={(e) => {
               zoomAtPoint(view.zoom * 1.4, e.clientX, e.clientY);
             }}
@@ -546,53 +549,60 @@ function WorldAtlasInner() {
             </div>
           </div>
 
-          {/* Organic Player-Named Regions Strip */}
+          {/* Organic Player-Named Regions Strip (inside armored map chassis footer) */}
           {organicRegions.length > 0 && (
-            <div className="ore-panel p-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="micro-label text-[10px] mr-1">CREW-NAMED REGIONS:</span>
-                {organicRegions.map((reg) => (
+            <div className="px-3.5 py-2.5 bg-[#111114] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="micro-label text-[10px]">CREW-NAMED REGIONS:</span>
+                {organicRegions.map((reg, idx) => (
                   <div
                     key={reg.name}
-                    className="inline-flex items-center border border-[#26262E] bg-[#121216] font-mono text-[10px]"
+                    className={
+                      idx === 0
+                        ? "vx-keycap !p-0 overflow-hidden"
+                        : "vx-keycap-dark !p-0 overflow-hidden"
+                    }
                   >
                     <button
                       type="button"
                       onClick={() => focusCoords(reg.x, reg.z)}
-                      className="px-2 py-1 uppercase text-[#E2FD52] hover:bg-[#1A1A20] cursor-pointer transition-colors"
+                      className="px-2 py-1 uppercase cursor-pointer hover:opacity-85 transition-opacity"
                       title={`Focus map on ${reg.name} (${reg.x}, ${reg.z})`}
                     >
                       {reg.name}
                     </button>
                     <Link
                       href={`/archive?region=${encodeURIComponent(reg.name)}`}
-                      className="px-1.5 py-1 border-l border-[#26262E] text-[#9CA3AF] hover:text-[#6BC349] hover:bg-[#1A1A20] transition-colors tabular-nums"
+                      className={`px-1.5 py-1 border-l-2 border-[#09090A] tabular-nums ${
+                        idx === 0 ? "text-[#1D4D13]" : "text-[#6BC349]"
+                      }`}
                       title={`View ${reg.count} Archive photo(s) in ${reg.name}`}
                     >
-                      {reg.count}p →
+                      {reg.count} →
                     </Link>
                   </div>
                 ))}
               </div>
               <Link
                 href="/archive"
-                className="font-mono text-[10px] text-[#9CA3AF] hover:text-[#6BC349] uppercase"
+                className="font-mojangles text-[10px] text-[#6BC349] hover:text-[#A3E4B7] uppercase"
               >
                 + Name a Region in Archive
               </Link>
             </div>
           )}
+          </div>
 
           {/* Selected Pin Telemetry Strip */}
           {selectedPin && (
-            <div className="ore-panel p-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="vx-chassis p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
-                    className="px-2 py-0.5 border font-mono text-[10px] uppercase"
+                    className="vx-keycap !text-[10px] !py-0.5 !pb-1"
                     style={{
-                      borderColor: CATEGORY_META[selectedPin.category].color,
-                      color: CATEGORY_META[selectedPin.category].color,
+                      backgroundColor: CATEGORY_META[selectedPin.category].color,
+                      color: "#09090A",
                     }}
                   >
                     {selectedPin.category} · {selectedPin.dimension}
@@ -601,7 +611,7 @@ function WorldAtlasInner() {
                     by {selectedPin.ownerGamertag}
                   </span>
                 </div>
-                <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-1">
+                <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6] mt-1.5">
                   {selectedPin.title}
                 </h2>
                 {selectedPin.notes && (
@@ -609,19 +619,19 @@ function WorldAtlasInner() {
                 )}
               </div>
 
-              <div className="flex items-center gap-3 flex-wrap">
-                <div className="ore-slot px-3 py-2 font-mono text-xs tabular-nums">
-                  <div className="text-[10px] text-[#9CA3AF] uppercase">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="vx-slot px-3 py-2 font-mojangles text-xs tabular-nums">
+                  <div className="text-[9px] font-mono text-[#9CA3AF] uppercase">
                     {selectedPin.dimension}
                   </div>
-                  <div className="text-[#F3F4F6] font-semibold">
+                  <div className="text-[#6BC349] font-semibold mt-0.5">
                     {selectedPin.x}, {selectedPin.y}, {selectedPin.z}
                   </div>
                 </div>
                 {selectedPin.dimension === "OVERWORLD" && (
-                  <div className="ore-slot px-3 py-2 font-mono text-xs tabular-nums">
-                    <div className="text-[10px] text-[#C084FC] uppercase">Nether ÷8 Link</div>
-                    <div className="text-[#EDEBE4] font-semibold">
+                  <div className="vx-slot px-3 py-2 font-mojangles text-xs tabular-nums">
+                    <div className="text-[9px] font-mono text-[#C084FC] uppercase">Nether ÷8 Link</div>
+                    <div className="text-[#EDEBE4] font-semibold mt-0.5">
                       X:{Math.round(selectedPin.x / 8)} Z:{Math.round(selectedPin.z / 8)}
                     </div>
                   </div>
@@ -639,53 +649,72 @@ function WorldAtlasInner() {
           )}
         </div>
 
-        {/* Right 4-Col Directory List */}
-        <div className="lg:col-span-4 ore-panel p-4 flex flex-col gap-3">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search bases, farms, builders..."
-            className="ore-input w-full px-3 py-2 text-xs font-mono"
-          />
-
-          <div className="flex flex-wrap gap-1.5">
-            {(["ALL", "BASE", "FARM", "PORTAL", "HUB", "POI"] as const).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-2 py-1 text-[10px] font-mono uppercase border cursor-pointer transition-colors ${
-                  categoryFilter === cat
-                    ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
-                    : "bg-[#18181C] border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6]"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+        {/* Right 4-Col Armored Coordinate Directory */}
+        <div className="lg:col-span-4 vx-chassis flex flex-col">
+          <div className="vx-armor-bar px-4 py-2 flex items-center justify-between gap-2">
+            <span className="font-mojangles text-xs text-white uppercase [text-shadow:1px_1px_0_#1D4D13]">
+              COORDINATE DIRECTORY
+            </span>
+            <span className="vx-keycap !text-[10px] !py-0.5 !pb-1">
+              {filteredPins.length} {filteredPins.length === 1 ? "PIN" : "PINS"}
+            </span>
           </div>
 
-          <div className="flex flex-col gap-2 max-h-[540px] overflow-y-auto pr-0.5">
-            {filteredPins.map((pin) => {
-              const meta = CATEGORY_META[pin.category];
-              const isSelected = selectedPin?.id === pin.id;
-              const canDelete =
-                profile?.role === "OPERATOR" ||
-                (profile && pin.createdByUserId === profile.userId);
-              return (
-                <div
-                  key={pin.id}
-                  onClick={() => {
-                    setSelectedPinId(pin.id);
-                    if (pin.dimension === "OVERWORLD") focusCoords(pin.x, pin.z);
-                  }}
-                  className={`p-3 border cursor-pointer transition-colors ${
-                    isSelected
-                      ? "bg-[#151A13] border-[#6BC349]"
-                      : "bg-[#16161A] border-[#26262E] hover:border-white/25"
-                  }`}
+          <div className="p-3.5 flex flex-col gap-3">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search bases, farms, builders..."
+              className="ore-input w-full px-3 py-2 text-xs font-mono"
+            />
+
+            <div className="flex flex-wrap gap-1.5">
+              {(["ALL", "BASE", "FARM", "PORTAL", "HUB", "POI"] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat)}
+                  className={
+                    categoryFilter === cat
+                      ? "vx-keycap vx-keycap-emerald !text-[9px] !py-0.5 !pb-1 cursor-pointer"
+                      : "vx-keycap-dark !text-[9px] !py-0.5 !pb-1 hover:bg-[#26282E] cursor-pointer"
+                  }
                 >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-2 max-h-[540px] overflow-y-auto pr-0.5">
+              {filteredPins.map((pin) => {
+                const meta = CATEGORY_META[pin.category];
+                const isSelected = selectedPin?.id === pin.id;
+                const canDelete =
+                  profile?.role === "OPERATOR" ||
+                  (profile && pin.createdByUserId === profile.userId);
+                return (
+                  <div
+                    key={pin.id}
+                    onClick={() => {
+                      setSelectedPinId(pin.id);
+                      if (pin.dimension === "OVERWORLD") focusCoords(pin.x, pin.z);
+                    }}
+                    className="p-3 cursor-pointer transition-colors"
+                    style={
+                      isSelected
+                        ? {
+                            background: "linear-gradient(180deg, #1B2C18 0%, #121E12 100%)",
+                            border: "2px solid #6BC349",
+                            boxShadow: "inset 0 2px 0 #A3E4B7",
+                          }
+                        : {
+                            background: "#141418",
+                            border: "2px solid #09090A",
+                            boxShadow: "inset 2px 2px 0 #26272B, inset -2px -2px 0 #09090A",
+                          }
+                    }
+                  >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <img src={meta.icon} alt="" className="w-4 h-4 pixel-art shrink-0" />
@@ -729,11 +758,12 @@ function WorldAtlasInner() {
                 </div>
               );
             })}
-            {filteredPins.length === 0 && (
-              <div className="ore-slot p-5 text-center text-xs font-mono text-[#9CA3AF]">
-                No pins match that filter yet.
-              </div>
-            )}
+              {filteredPins.length === 0 && (
+                <div className="vx-slot p-5 text-center text-xs font-mono text-[#9CA3AF]">
+                  No pins match that filter yet.
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
