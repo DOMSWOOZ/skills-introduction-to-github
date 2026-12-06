@@ -7,7 +7,13 @@ import { Copy, Crosshair, Plus, Trash2, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import { VoxelSwoosh } from "@/components/VoxelMotifs";
-import type { ArchiveMemoryDto, AtlasPinDto, PinCategory, PinDimension } from "@/lib/data-store";
+import type {
+  ArchiveMemoryDto,
+  AtlasPinDto,
+  MapSnapshotDto,
+  PinCategory,
+  PinDimension,
+} from "@/lib/data-store";
 
 // Exact unmined world render bounds from export-realm-maps.bat: b(-512,-1024,2560,2560)
 const MAP_ORIGIN_X = -512;
@@ -34,6 +40,11 @@ function WorldAtlasInner() {
   const { me, refreshMe, notify } = useRealm();
   const [pins, setPins] = useState<AtlasPinDto[]>([]);
   const [memories, setMemories] = useState<ArchiveMemoryDto[]>([]);
+  const [mapSnapshot, setMapSnapshot] = useState<MapSnapshotDto>({
+    imageUrl: "/assets/map/overworld-day.webp",
+    updatedAt: null,
+    sourceLabel: "Bundled Snapshot",
+  });
   const [showRegions, setShowRegions] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | PinCategory>("ALL");
   const [search, setSearch] = useState("");
@@ -122,6 +133,9 @@ function WorldAtlasInner() {
     const atlasData = await atlasRes.json().catch(() => ({}));
     if (atlasData.ok && Array.isArray(atlasData.pins)) {
       setPins(atlasData.pins);
+    }
+    if (atlasData.ok && atlasData.mapSnapshot?.imageUrl) {
+      setMapSnapshot(atlasData.mapSnapshot);
     }
     const archiveData = await archiveRes.json().catch(() => ({}));
     if (archiveData.ok && Array.isArray(archiveData.memories)) {
@@ -435,7 +449,7 @@ function WorldAtlasInner() {
             >
               <div className="relative w-[760px] h-[760px] shrink-0">
                 <img
-                  src="/assets/map/overworld-day.webp"
+                  src={mapSnapshot.imageUrl}
                   alt="CHiBi~ZONE Overworld Map"
                   draggable={false}
                   className="w-full h-full object-cover pixel-art block"
@@ -503,6 +517,11 @@ function WorldAtlasInner() {
             <div className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 bg-[#0A0A0C]/85 border border-[#26262E] font-mono text-[10px] text-[#9CA3AF]">
               DRAG TO PAN · SCROLL OR PINCH TO ZOOM · DOUBLE-CLICK TO FOCUS
             </div>
+            {mapSnapshot.updatedAt && (
+              <div className="pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[#0A0A0C]/85 border border-[#6BC349]/50 font-mono text-[10px] text-[#6BC349] uppercase tabular-nums">
+                MAP SYNCED {new Date(mapSnapshot.updatedAt).toLocaleDateString()}
+              </div>
+            )}
           </div>
 
           {/* Organic Player-Named Regions Strip (inside armored map chassis footer) */}

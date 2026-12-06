@@ -218,6 +218,13 @@ interface DevStoreFile {
   bugReports?: BugReportDto[];
   inviteTokens?: InviteTokenDto[];
   lastOverseerAudit?: string;
+  mapSnapshot?: MapSnapshotDto;
+}
+
+export interface MapSnapshotDto {
+  imageUrl: string;
+  updatedAt: string | null;
+  sourceLabel: string;
 }
 
 const DEV_DB_PATH = path.join(process.cwd(), ".dev-data", "db.json");
@@ -2632,4 +2639,73 @@ export async function saveLastOverseerAuditJson(payloadJson: string): Promise<vo
       target: realmSettings.key,
       set: { value: payloadJson, updatedAt: new Date() },
     });
+}
+
+// ==================== LIVE WORLD ATLAS MAP SNAPSHOT ====================
+const DEFAULT_MAP_SNAPSHOT: MapSnapshotDto = {
+  imageUrl: "/assets/map/overworld-day.webp",
+  updatedAt: null,
+  sourceLabel: "Bundled Snapshot",
+};
+
+export async function getMapSnapshot(): Promise<MapSnapshotDto> {
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    return store.mapSnapshot || DEFAULT_MAP_SNAPSHOT;
+  }
+  const db = await getReadyDb();
+  const [row] = await db
+    .select()
+    .from(realmSettings)
+    .where(eq(realmSettings.key, "map_snapshot_json"))
+    .limit(1);
+  if (!row?.value) return DEFAULT_MAP_SNAPSHOT;
+  try {
+    const parsed = JSON.parse(row.value) as Partial<MapSnapshotDto>;
+    if (typeof parsed.imageUrl === "string" && parsed.imageUrl.trim().length > 0) {
+      return {
+        imageUrl: parsed.imageUrl.trim(),
+        updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : null,
+        sourceLabel:
+          typeof parsed.sourceLabel === "string" && parsed.sourceLabel.trim()
+            ? parsed.sourceLabel.trim()
+            : "Live Snapshot",
+      };
+    }
+  } catch {
+    // Fallback cleanly to bundled snapshot
+  }
+  return DEFAULT_MAP_SNAPSHOT;
+}
+
+export async function saveMapSnapshot(input: {
+  imageUrl: string;
+  sourceLabel?: string;
+}): Promise<MapSnapshotDto> {
+  const snapshot: MapSnapshotDto = {
+    imageUrl: input.imageUrl.trim(),
+    updatedAt: new Date().toISOString(),
+    sourceLabel: (input.sourceLabel || "Live Snapshot").trim().slice(0, 80),
+  };
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    store.mapSnapshot = snapshot;
+    writeDevStore(store);
+    return snapshot;
+  }
+
+  const db = await getReadyDb();
+  await db
+    .insert(realmSettings)
+    .values({
+      key: "map_snapshot_json",
+      value: JSON.stringify(snapshot),
+      updatedAt: new Date(),
+    })
+    .onConflictDoUpdate({
+      target: realmSettings.key,
+      set: { value: JSON.stringify(snapshot), updatedAt: new Date() },
+    });
+  return snapshot;
 }

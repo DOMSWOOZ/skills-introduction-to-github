@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSession } from "@/lib/session";
-import { createAtlasPin, listAtlasPins } from "@/lib/data-store";
+import { createAtlasPin, getMapSnapshot, listAtlasPins } from "@/lib/data-store";
 
 const CreatePinSchema = z.object({
   title: z
@@ -19,8 +19,8 @@ const CreatePinSchema = z.object({
 
 export async function GET() {
   try {
-    const pins = await listAtlasPins();
-    return NextResponse.json({ ok: true, pins });
+    const [pins, mapSnapshot] = await Promise.all([listAtlasPins(), getMapSnapshot()]);
+    return NextResponse.json({ ok: true, pins, mapSnapshot });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : "Failed to load Atlas pins." },
