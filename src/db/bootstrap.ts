@@ -694,6 +694,42 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "waymo_10_egift_drop_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time addition: Staged Uber, Uber Eats & DoorDash Digital eGift Cards (default hidden — toggle on in /admin)
+  const [deliveryDropsAdded] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "uber_ubereats_doordash_egifts_v1"))
+    .limit(1);
+
+  if (!deliveryDropsAdded) {
+    const newIds = ["item-uber-egift", "item-ubereats-egift", "item-doordash-egift"];
+    for (const itemId of newIds) {
+      const drop = SEED_MARKET_ITEMS.find((i) => i.id === itemId);
+      if (drop) {
+        await db
+          .insert(schema.marketItems)
+          .values({
+            id: drop.id,
+            title: drop.title,
+            description: drop.description,
+            itemType: drop.itemType,
+            tier: drop.tier,
+            imageUrl: drop.imageUrl,
+            galleryImages: drop.galleryImages,
+            priceEm: drop.priceEm,
+            stock: drop.stock,
+            variants: drop.variants,
+            active: drop.active,
+          })
+          .onConflictDoNothing();
+      }
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "uber_ubereats_doordash_egifts_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {
