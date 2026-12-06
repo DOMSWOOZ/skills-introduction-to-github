@@ -218,6 +218,37 @@ export default function AboutPage() {
         </button>
       </section>
 
+      {/* Featured Interactive 3D Dev Picture Book Shelf */}
+      <Link
+        href="/books"
+        className="group ore-panel border-[#3C8527] hover:border-[#6BC349] bg-[#101612] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+      >
+        <div className="flex items-center gap-4 min-w-0">
+          <img
+            src="/assets/books/vol-01/cover-front.webp"
+            alt="Dev Picture Book Vol. 1 Hardcover"
+            className="w-16 h-20 object-cover border-2 border-[#09090A] outline outline-1 outline-[#6BC349] shrink-0 group-hover:scale-[1.03] transition-transform"
+          />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className="px-1.5 py-0.5 bg-[#E2FD52] text-[#09090A] font-mojangles text-[10px] font-bold uppercase tracking-wider">
+                NEW · VOL. 1
+              </span>
+              <span className="micro-label text-[#6BC349]">INTERACTIVE 3D PICTURE BOOK</span>
+            </div>
+            <h2 className="font-mc-ten text-lg sm:text-xl uppercase text-[#EDEBE4] leading-tight">
+              DEV PICTURE BOOK — VOL. 1: FROM A TO-DO LIST TO REALM HQ
+            </h2>
+            <p className="text-xs text-[#9CA3AF] mt-1 leading-relaxed">
+              Flip real 3D illustrated pages to see how our self-painting World Atlas, 24h Loot Reel, Overseer Watchdog &amp; Starbucks drops work behind the scenes.
+            </p>
+          </div>
+        </div>
+        <span className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase shrink-0 self-start sm:self-center">
+          Open 3D Book →
+        </span>
+      </Link>
+
       {/* 4-Tab Section Switcher */}
       <nav
         className="grid grid-cols-2 lg:grid-cols-4 gap-2"

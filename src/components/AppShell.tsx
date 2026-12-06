@@ -393,19 +393,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         ) : (
           <div className="bg-[#0F1511] border-b border-[#2A3B28] px-4 py-2">
-            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
+            <div className="max-w-7xl mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 text-xs min-w-0">
                 <span className="px-1.5 py-0.5 bg-[#192F1A] border border-[#6BC349]/70 text-[#6BC349] font-mojangles text-[10px] uppercase tracking-wider shrink-0">
                   NEW IN MARKET
                 </span>
-                <span className="text-[#F3F4F6] font-mono text-[11px] leading-snug">
-                  <strong className="text-[#EDEBE4]">$5 Starbucks eGifts, 500 EM Care Packages &amp; Real Drops</strong>
+                <span className="text-[#F3F4F6] font-mono text-[11px] leading-snug lg:truncate">
+                  <strong className="text-[#EDEBE4]">$5 Starbucks eGifts &amp; 500 EM Care Packages</strong>
                   <span className="text-[#9CA3AF] hidden sm:inline">
-                    {" "}— Check in daily, pin builds &amp; post photos to earn Emeralds. Patreon Supporters (${patreonPrice}/mo) fund the Realm &amp; unlock Marketplace drops.
+                    {" "}— Earn Emeralds daily · Patreon (${patreonPrice}/mo) funds the Realm &amp; unlocks drops.
                   </span>
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                {!pathname?.startsWith("/books") && (
+                  <Link
+                    href="/books"
+                    className="px-2.5 py-1 bg-[#161920] border border-[#38BDF8]/70 text-[#38BDF8] hover:bg-[#1C2330] font-mojangles text-[10px] uppercase tracking-wider transition-colors whitespace-nowrap"
+                  >
+                    Read Vol. 1
+                  </Link>
+                )}
                 {pathname?.startsWith("/market") ? (
                   <Link
                     href="/play"
