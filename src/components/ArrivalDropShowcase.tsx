@@ -20,54 +20,71 @@ interface ShowcaseSlide {
   isPortraitCard?: boolean;
 }
 
-const SLIDES: ShowcaseSlide[] = [
-  {
-    id: "starbucks",
-    badge: "NEW DROP",
-    priceTag: "5,000 EM · TIER I",
-    headline: "WIN A $5 STARBUCKS DIGITAL eGIFT CARD",
-    subline:
-      "Check in daily, pin builds & spin the Loot Reel — redeem instant digital coffee codes via Discord DM.",
-    imageSrc: "/assets/market-starbucks-5.png",
-    imageAlt: "$5 Starbucks Digital eGift Card",
-    ctaLabel: "View Drop",
-    ctaHref: "/market",
-    accentHex: "#6BC349",
-    bgTint: "radial-gradient(circle at 14% 50%, rgba(107,195,73,0.16) 0%, rgba(13,17,14,0.98) 54%)",
-    borderHex: "#3C8527",
-  },
-  {
-    id: "care-package",
-    badge: "STARTER PERK",
-    priceTag: "500 EM · 2–3 DAYS",
-    headline: "500 EM IN-GAME SURVIVAL CARE PACKAGE",
-    subline:
-      "Fast first-win reward! Pick a Builder, Explorer, or Farmer Shulker kit delivered straight to your Realm base.",
-    imageSrc: "/assets/market-care-package.png",
-    imageAlt: "Realm Survival Care Package",
-    ctaLabel: "See Kits",
-    ctaHref: "/market",
-    accentHex: "#E2FD52",
-    bgTint: "radial-gradient(circle at 14% 50%, rgba(226,253,82,0.14) 0%, rgba(16,17,12,0.98) 54%)",
-    borderHex: "#8C9C26",
-  },
-  {
-    id: "dev-book-v1",
-    badge: "3D INTERACTIVE",
-    priceTag: "VOL. 1 · 6 CHAPTERS",
-    headline: "FLIP THROUGH DEV PICTURE BOOK VOL. 1",
-    subline:
-      "Real 3D page-turning storybook showing our auto-sync World Atlas, Overseer Watchdog, Loot Reel & V2 sneak peek.",
-    imageSrc: "/assets/books/vol-01/cover-front.webp",
-    imageAlt: "Dev Picture Book Vol. 1 Hardcover",
-    ctaLabel: "Open 3D Book",
-    ctaHref: "/books",
-    accentHex: "#38BDF8",
-    bgTint: "radial-gradient(circle at 14% 50%, rgba(56,189,248,0.15) 0%, rgba(11,16,20,0.98) 54%)",
-    borderHex: "#2578A3",
-    isPortraitCard: true,
-  },
-];
+const STARBUCKS_SLIDE: ShowcaseSlide = {
+  id: "starbucks",
+  badge: "NEW DROP",
+  priceTag: "5,000 EM · TIER I",
+  headline: "WIN A $5 STARBUCKS DIGITAL eGIFT CARD",
+  subline:
+    "Check in daily, pin builds & spin the Loot Reel — redeem instant digital coffee codes via Discord DM.",
+  imageSrc: "/assets/market-starbucks-5.png",
+  imageAlt: "$5 Starbucks Digital eGift Card",
+  ctaLabel: "View Drop",
+  ctaHref: "/market",
+  accentHex: "#6BC349",
+  bgTint: "radial-gradient(circle at 14% 50%, rgba(107,195,73,0.16) 0%, rgba(13,17,14,0.98) 54%)",
+  borderHex: "#3C8527",
+};
+
+const CARE_PACKAGE_SLIDE: ShowcaseSlide = {
+  id: "care-package",
+  badge: "STARTER PERK",
+  priceTag: "500 EM · 2–3 DAYS",
+  headline: "500 EM IN-GAME SURVIVAL CARE PACKAGE",
+  subline:
+    "Fast first-win reward! Pick a Builder, Explorer, or Farmer Shulker kit delivered straight to your Realm base.",
+  imageSrc: "/assets/market-care-package.png",
+  imageAlt: "Realm Survival Care Package",
+  ctaLabel: "See Kits",
+  ctaHref: "/market",
+  accentHex: "#E2FD52",
+  bgTint: "radial-gradient(circle at 14% 50%, rgba(226,253,82,0.14) 0%, rgba(16,17,12,0.98) 54%)",
+  borderHex: "#8C9C26",
+};
+
+const COLLECTIBLES_SLIDE: ShowcaseSlide = {
+  id: "collectibles",
+  badge: "REAL DROPS",
+  priceTag: "TIERS I–IV · SHIPPED",
+  headline: "UNLOCK OFFICIAL MINECRAFT PLUSHIES & BOX SETS",
+  subline:
+    "Keep your daily check-in streak alive to unlock Tier II–IV Mojang plushies, handbooks & collector grails.",
+  imageSrc: "/assets/market-creeper-plush-9in.png",
+  imageAlt: "Official Minecraft Creeper Plush",
+  ctaLabel: "Browse Market",
+  ctaHref: "/market",
+  accentHex: "#E2FD52",
+  bgTint: "radial-gradient(circle at 14% 50%, rgba(226,253,82,0.14) 0%, rgba(16,17,12,0.98) 54%)",
+  borderHex: "#8C9C26",
+  isPortraitCard: true,
+};
+
+const DEV_BOOK_SLIDE: ShowcaseSlide = {
+  id: "dev-book-v1",
+  badge: "3D INTERACTIVE",
+  priceTag: "VOL. 1 · 6 CHAPTERS",
+  headline: "FLIP THROUGH DEV PICTURE BOOK VOL. 1",
+  subline:
+    "Real 3D page-turning storybook showing our auto-sync World Atlas, Overseer Watchdog, Loot Reel & V2 sneak peek.",
+  imageSrc: "/assets/books/vol-01/cover-front.webp",
+  imageAlt: "Dev Picture Book Vol. 1 Hardcover",
+  ctaLabel: "Open 3D Book",
+  ctaHref: "/books",
+  accentHex: "#38BDF8",
+  bgTint: "radial-gradient(circle at 14% 50%, rgba(56,189,248,0.15) 0%, rgba(11,16,20,0.98) 54%)",
+  borderHex: "#2578A3",
+  isPortraitCard: true,
+};
 
 const ROTATE_MS = 5000;
 
@@ -84,19 +101,44 @@ export function ArrivalDropShowcase({
   isSupporter: boolean;
   onDismiss: () => void;
 }) {
+  const [carePackageActive, setCarePackageActive] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  // If user is already on /books, default initial slide to Starbucks (0)
+  // Sync with live /admin Inventory visibility so hidden drops are never advertised
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/market", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!alive || !data?.ok || !Array.isArray(data.items)) return;
+        const hasCarePkg = data.items.some(
+          (item: { id?: string; stock?: number }) =>
+            item.id === "item-realm-care-package" && (item.stock ?? 0) > 0
+        );
+        setCarePackageActive(hasCarePkg);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const slides: ShowcaseSlide[] = [
+    STARBUCKS_SLIDE,
+    carePackageActive ? CARE_PACKAGE_SLIDE : COLLECTIBLES_SLIDE,
+    DEV_BOOK_SLIDE,
+  ];
+
   useEffect(() => {
     if (paused) return;
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % SLIDES.length);
+      setActiveIndex((prev) => (prev + 1) % slides.length);
     }, ROTATE_MS);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [paused, slides.length]);
 
-  const slide = SLIDES[activeIndex];
+  const slide = slides[activeIndex % slides.length];
   const primaryHref =
     pathname?.startsWith("/market") && slide.ctaHref === "/market"
       ? "/play"
@@ -295,7 +337,7 @@ export function ArrivalDropShowcase({
           <div className="flex items-center gap-2 ml-1">
             {/* Tactile Stepped Slide Selector Pills */}
             <div className="flex items-center gap-1" role="tablist" aria-label="Featured drop slides">
-              {SLIDES.map((s, idx) => {
+              {slides.map((s, idx) => {
                 const isAct = idx === activeIndex;
                 return (
                   <button
