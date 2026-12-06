@@ -69,6 +69,22 @@ const COLLECTIBLES_SLIDE: ShowcaseSlide = {
   isPortraitCard: true,
 };
 
+const WAYMO_SLIDE: ShowcaseSlide = {
+  id: "waymo-10",
+  badge: "NEW RIDE DROP",
+  priceTag: "10,000 EM · + FREE $10 CODE",
+  headline: "$10 WAYMO RIDE eGIFT + FREE CREW CODE",
+  subline:
+    "Redeem a $10 Waymo Gift Card in Tier II — or copy free code DOMUWHUL ($10 off first ride · 10 uses/mo).",
+  imageSrc: "/assets/market-waymo-10.png",
+  imageAlt: "$10 Waymo Ride Digital eGift Card",
+  ctaLabel: "Claim Waymo",
+  ctaHref: "/market",
+  accentHex: "#38BDF8",
+  bgTint: "radial-gradient(circle at 14% 50%, rgba(56,189,248,0.16) 0%, rgba(11,16,22,0.98) 54%)",
+  borderHex: "#2578A3",
+};
+
 const DEV_BOOK_SLIDE: ShowcaseSlide = {
   id: "dev-book-v1",
   badge: "3D INTERACTIVE",
@@ -126,6 +142,7 @@ export function ArrivalDropShowcase({
 
   const slides: ShowcaseSlide[] = [
     STARBUCKS_SLIDE,
+    WAYMO_SLIDE,
     carePackageActive ? CARE_PACKAGE_SLIDE : COLLECTIBLES_SLIDE,
     DEV_BOOK_SLIDE,
   ];

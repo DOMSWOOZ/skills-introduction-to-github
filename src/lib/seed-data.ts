@@ -220,6 +220,20 @@ export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
     active: true,
   },
   {
+    id: "item-waymo-10-egift",
+    title: "$10 Waymo Ride Digital Gift Card",
+    description:
+      "Tier II official Waymo One digital gift card ($10 ride credit — never expires and works for both new & returning riders in Waymo cities like LA, SF, Phoenix & Austin). Purchased directly via Waymo Wallet and sent to your email once marked Fulfilled in /admin.",
+    itemType: "DIGITAL",
+    tier: 2,
+    imageUrl: "/assets/market-waymo-10.png",
+    galleryImages: ["/assets/market-waymo-10.png"],
+    priceEm: 10000,
+    stock: 3,
+    variants: ["$10 Waymo Digital Gift Card"],
+    active: true,
+  },
+  {
     id: "item-sticker-pack",
     title: "CHiBi~ZONE Die-Cut Sticker Pack",
     description:

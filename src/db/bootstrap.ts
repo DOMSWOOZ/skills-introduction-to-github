@@ -661,6 +661,39 @@ async function runBootstrap(): Promise<void> {
       .values({ key: "starbucks_and_care_package_v1", value: "1" })
       .onConflictDoNothing();
   }
+
+  // One-time addition: Tier II $10 Waymo Ride Digital Gift Card
+  const [waymoDropAdded] = await db
+    .select()
+    .from(schema.realmSettings)
+    .where(eq(schema.realmSettings.key, "waymo_10_egift_drop_v1"))
+    .limit(1);
+
+  if (!waymoDropAdded) {
+    const drop = SEED_MARKET_ITEMS.find((i) => i.id === "item-waymo-10-egift");
+    if (drop) {
+      await db
+        .insert(schema.marketItems)
+        .values({
+          id: drop.id,
+          title: drop.title,
+          description: drop.description,
+          itemType: drop.itemType,
+          tier: drop.tier,
+          imageUrl: drop.imageUrl,
+          galleryImages: drop.galleryImages,
+          priceEm: drop.priceEm,
+          stock: drop.stock,
+          variants: drop.variants,
+          active: drop.active,
+        })
+        .onConflictDoNothing();
+    }
+    await db
+      .insert(schema.realmSettings)
+      .values({ key: "waymo_10_egift_drop_v1", value: "1" })
+      .onConflictDoNothing();
+  }
 }
 
 export async function ensurePostgresReady(): Promise<void> {
