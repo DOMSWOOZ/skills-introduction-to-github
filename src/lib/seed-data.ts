@@ -188,6 +188,38 @@ export const SEED_ARCHIVE_MEMORIES: SeedMemory[] = [
 
 export const SEED_MARKET_ITEMS: SeedMarketItem[] = [
   {
+    id: "item-realm-care-package",
+    title: "Realm Survival Care Package (In-Game Delivery)",
+    description:
+      "Fast starter Tier I perk (~2–3 days of check-ins & spins): an in-game Shulker drop delivered straight to your base or spawn chest in SWOOZY WORLD ORDER. Pick your kit when redeeming!",
+    itemType: "REALM_PERK",
+    tier: 1,
+    imageUrl: "/assets/market-care-package.png",
+    galleryImages: ["/assets/market-care-package.png"],
+    priceEm: 500,
+    stock: 25,
+    variants: [
+      "Builder Kit (Scaffolding + Lanterns)",
+      "Explorer Kit (Ender Pearls + Rockets)",
+      "Farmer Kit (Golden Carrots + Bone Blocks)",
+    ],
+    active: true,
+  },
+  {
+    id: "item-starbucks-5-egift",
+    title: "$5 Starbucks Digital eGift Card",
+    description:
+      "Tier I real-world coffee run (~$5 instant digital eGift): redeem your Emeralds and receive an official $5 Starbucks eGift code via Discord DM once marked Fulfilled in /admin. Zero shipping wait!",
+    itemType: "DIGITAL",
+    tier: 1,
+    imageUrl: "/assets/market-starbucks-5.png",
+    galleryImages: ["/assets/market-starbucks-5.png"],
+    priceEm: 5000,
+    stock: 5,
+    variants: ["$5 Starbucks eGift Code"],
+    active: true,
+  },
+  {
     id: "item-sticker-pack",
     title: "CHiBi~ZONE Die-Cut Sticker Pack",
     description:
