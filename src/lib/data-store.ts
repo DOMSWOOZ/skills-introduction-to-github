@@ -52,6 +52,9 @@ export type BugStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "DISMISSED";
 
 export interface SupporterConfigDto {
   patreonUrl: string;
+  discordUrl: string;
+  realmUrl: string;
+  requireVerifiedForRealmLink: boolean;
   contactEmail: string;
   tierPriceUsd: number;
   goalUsd: number;
@@ -213,6 +216,9 @@ export interface MarketOrderDto {
 interface DevStoreFile {
   inviteCode: string;
   patreonUrl: string;
+  discordUrl?: string;
+  realmUrl?: string;
+  requireVerifiedForRealmLink?: boolean;
   contactEmail?: string;
   tierPriceUsd: number;
   goalUsd: number;
@@ -1155,8 +1161,21 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
       process.env.CONTACT_EMAIL ||
       "chibizonerealm@gmail.com"
     ).trim();
+    const discordUrl = (
+      store.discordUrl ??
+      process.env.DISCORD_INVITE_URL ??
+      "https://discord.gg/7Zdreycu5"
+    ).trim();
+    const realmUrl = (
+      store.realmUrl ??
+      process.env.REALM_INVITE_URL ??
+      "https://realms.gg/Y5KfXaobJ7g2zUc"
+    ).trim();
     return {
       patreonUrl: store.patreonUrl || "",
+      discordUrl,
+      realmUrl,
+      requireVerifiedForRealmLink: Boolean(store.requireVerifiedForRealmLink),
       contactEmail,
       tierPriceUsd,
       goalUsd,
@@ -1173,6 +1192,17 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
   const map = new Map(settingsRows.map((r) => [r.key, r.value]));
 
   const patreonUrl = (map.get("patreon_url") ?? process.env.PATREON_URL ?? "").trim();
+  const discordUrl = (
+    map.get("discord_url") ??
+    process.env.DISCORD_INVITE_URL ??
+    "https://discord.gg/7Zdreycu5"
+  ).trim();
+  const realmUrl = (
+    map.get("realm_url") ??
+    process.env.REALM_INVITE_URL ??
+    "https://realms.gg/Y5KfXaobJ7g2zUc"
+  ).trim();
+  const requireVerifiedForRealmLink = map.get("require_verified_for_realm_link") === "true";
   const contactEmail = (
     map.get("contact_email") ??
     process.env.CONTACT_EMAIL ??
@@ -1200,6 +1230,9 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
 
   return {
     patreonUrl,
+    discordUrl,
+    realmUrl,
+    requireVerifiedForRealmLink,
     contactEmail,
     tierPriceUsd,
     goalUsd,
@@ -1213,6 +1246,9 @@ export async function getSupporterConfig(): Promise<SupporterConfigDto> {
 
 export async function updateSupporterConfig(patch: {
   patreonUrl?: string;
+  discordUrl?: string;
+  realmUrl?: string;
+  requireVerifiedForRealmLink?: boolean;
   contactEmail?: string;
   tierPriceUsd?: number;
   goalUsd?: number;
@@ -1222,6 +1258,11 @@ export async function updateSupporterConfig(patch: {
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
     if (patch.patreonUrl !== undefined) store.patreonUrl = patch.patreonUrl.trim().slice(0, 300);
+    if (patch.discordUrl !== undefined) store.discordUrl = patch.discordUrl.trim().slice(0, 300);
+    if (patch.realmUrl !== undefined) store.realmUrl = patch.realmUrl.trim().slice(0, 300);
+    if (patch.requireVerifiedForRealmLink !== undefined) {
+      store.requireVerifiedForRealmLink = Boolean(patch.requireVerifiedForRealmLink);
+    }
     if (patch.contactEmail !== undefined) {
       store.contactEmail = patch.contactEmail.trim().slice(0, 160);
     }
@@ -1245,6 +1286,18 @@ export async function updateSupporterConfig(patch: {
   const entries: Array<[string, string]> = [];
   if (patch.patreonUrl !== undefined) {
     entries.push(["patreon_url", patch.patreonUrl.trim().slice(0, 300)]);
+  }
+  if (patch.discordUrl !== undefined) {
+    entries.push(["discord_url", patch.discordUrl.trim().slice(0, 300)]);
+  }
+  if (patch.realmUrl !== undefined) {
+    entries.push(["realm_url", patch.realmUrl.trim().slice(0, 300)]);
+  }
+  if (patch.requireVerifiedForRealmLink !== undefined) {
+    entries.push([
+      "require_verified_for_realm_link",
+      patch.requireVerifiedForRealmLink ? "true" : "false",
+    ]);
   }
   if (patch.contactEmail !== undefined) {
     entries.push(["contact_email", patch.contactEmail.trim().slice(0, 160)]);
