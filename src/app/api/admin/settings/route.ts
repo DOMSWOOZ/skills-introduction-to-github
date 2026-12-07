@@ -11,6 +11,9 @@ import {
 const PatchSettingsSchema = z.object({
   inviteCode: z.string().min(4).max(32).optional(),
   patreonUrl: z.string().max(300).optional(),
+  discordUrl: z.string().max(300).optional(),
+  realmUrl: z.string().max(300).optional(),
+  requireVerifiedForRealmLink: z.boolean().optional(),
   contactEmail: z
     .string()
     .trim()
@@ -65,6 +68,9 @@ export async function PATCH(req: Request) {
     let supporterConfig = await getSupporterConfig();
     if (
       parsed.data.patreonUrl !== undefined ||
+      parsed.data.discordUrl !== undefined ||
+      parsed.data.realmUrl !== undefined ||
+      parsed.data.requireVerifiedForRealmLink !== undefined ||
       parsed.data.contactEmail !== undefined ||
       parsed.data.tierPriceUsd !== undefined ||
       parsed.data.goalUsd !== undefined ||
@@ -73,6 +79,9 @@ export async function PATCH(req: Request) {
     ) {
       supporterConfig = await updateSupporterConfig({
         patreonUrl: parsed.data.patreonUrl,
+        discordUrl: parsed.data.discordUrl,
+        realmUrl: parsed.data.realmUrl,
+        requireVerifiedForRealmLink: parsed.data.requireVerifiedForRealmLink,
         contactEmail: parsed.data.contactEmail,
         tierPriceUsd: parsed.data.tierPriceUsd,
         goalUsd: parsed.data.goalUsd,

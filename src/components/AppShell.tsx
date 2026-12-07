@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useRealm } from "./RealmProvider";
 import { EmeraldAmount } from "./CurrencyDisplay";
@@ -57,6 +57,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const showArrivalBanner = !bannerDismissed && !pathname?.startsWith("/admin");
   const patreonUrl = me?.supporterConfig?.patreonUrl || "https://www.patreon.com/CHiBiZONE";
+  const discordUrl = me?.supporterConfig?.discordUrl || "https://discord.gg/7Zdreycu5";
+  const realmUrl =
+    me?.supporterConfig?.realmUrl !== undefined
+      ? me.supporterConfig.realmUrl
+      : "https://realms.gg/Y5KfXaobJ7g2zUc";
   const patreonPrice = me?.supporterConfig?.tierPriceUsd || 5;
 
   async function handleDiscordSignIn() {
@@ -409,6 +414,63 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6">{children}</main>
+
+      {/* Global Realm & Community Footer */}
+      <footer className="border-t border-[#26262E] bg-[#0B0B0E] mt-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
+          <div className="flex items-center gap-2 text-[#9CA3AF]">
+            <span className="w-2 h-2 bg-[#6BC349] inline-block shrink-0" />
+            <span className="text-[#EDEBE4] font-semibold">CHiBi ZONE REALM</span>
+            <span className="text-[#6B7280]">·</span>
+            <span>SWOOZY WORLD ORDER</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {realmUrl && (
+              <a
+                href={realmUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2.5 py-1 bg-[#132214] border border-[#3C8527] text-[#6BC349] hover:border-[#6BC349] hover:text-[#A3E4B7] uppercase inline-flex items-center gap-1 transition-colors"
+              >
+                <span>Join Realm</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+            {discordUrl && (
+              <a
+                href={discordUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2.5 py-1 bg-[#16192C] border border-[#5865F2]/80 text-[#C7D2FE] hover:border-[#5865F2] hover:text-white uppercase inline-flex items-center gap-1 transition-colors"
+              >
+                <span>Discord</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+            <a
+              href={patreonUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 bg-[#1A1C10] border border-[#E2FD52]/50 text-[#E2FD52] hover:border-[#E2FD52] uppercase inline-flex items-center gap-1 transition-colors"
+            >
+              <span>Patreon</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <Link
+              href="/books"
+              className="px-2.5 py-1 bg-[#121318] border border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6] hover:border-white/25 uppercase transition-colors"
+            >
+              Dev Books
+            </Link>
+            <Link
+              href="/about"
+              className="px-2.5 py-1 bg-[#121318] border border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6] hover:border-white/25 uppercase transition-colors"
+            >
+              Guide
+            </Link>
+          </div>
+        </div>
+      </footer>
 
       {/* Mobile Bottom Tab Bar (< md) */}
       <nav

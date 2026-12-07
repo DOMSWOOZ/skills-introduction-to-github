@@ -33,12 +33,17 @@ export async function GET(req: Request) {
     const atlasCd = profile ? getCooldownStatus(profile.lastAtlasBonusDate, nowMs) : null;
     const archiveCd = profile ? getCooldownStatus(profile.lastArchiveBonusDate, nowMs) : null;
 
+    const publicSafeConfig =
+      supporterConfig.requireVerifiedForRealmLink && !profile?.inviteVerified
+        ? { ...supporterConfig, realmUrl: "" }
+        : supporterConfig;
+
     const res = NextResponse.json({
       ok: true,
       authenticated: sess.authenticated,
       authMode: sess.authMode,
       profile,
-      supporterConfig,
+      supporterConfig: publicSafeConfig,
       todayKey,
       checkedInToday: checkInCd ? !checkInCd.ready : false,
       canClaimAtlasBonus: atlasCd ? atlasCd.ready : false,

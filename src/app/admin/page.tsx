@@ -67,8 +67,11 @@ export default function AdminPanelPage() {
   } | null>(null);
   const [uploadingMap, setUploadingMap] = useState(false);
 
-  // Patreon Realm Supporter, Invite Policy & Contact Email settings
+  // Patreon Realm Supporter, Community Links, Invite Policy & Contact Email settings
   const [patreonUrl, setPatreonUrl] = useState("");
+  const [discordUrl, setDiscordUrl] = useState("https://discord.gg/7Zdreycu5");
+  const [realmUrl, setRealmUrl] = useState("https://realms.gg/Y5KfXaobJ7g2zUc");
+  const [requireVerifiedForRealmLink, setRequireVerifiedForRealmLink] = useState(false);
   const [contactEmail, setContactEmail] = useState("chibizonerealm@gmail.com");
   const [tierPriceUsd, setTierPriceUsd] = useState("5");
   const [goalUsd, setGoalUsd] = useState("50");
@@ -149,6 +152,9 @@ export default function AdminPanelPage() {
     }
     if (sData.ok && sData.supporterConfig) {
       setPatreonUrl(sData.supporterConfig.patreonUrl || "");
+      setDiscordUrl(sData.supporterConfig.discordUrl || "https://discord.gg/7Zdreycu5");
+      setRealmUrl(sData.supporterConfig.realmUrl || "https://realms.gg/Y5KfXaobJ7g2zUc");
+      setRequireVerifiedForRealmLink(Boolean(sData.supporterConfig.requireVerifiedForRealmLink));
       setContactEmail(sData.supporterConfig.contactEmail || "chibizonerealm@gmail.com");
       setTierPriceUsd(String(sData.supporterConfig.tierPriceUsd || 5));
       setGoalUsd(String(sData.supporterConfig.goalUsd || 50));
@@ -477,6 +483,9 @@ export default function AdminPanelPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patreonUrl,
+          discordUrl,
+          realmUrl,
+          requireVerifiedForRealmLink,
           contactEmail,
           tierPriceUsd: Number(tierPriceUsd),
           goalUsd: Number(goalUsd),
@@ -1545,6 +1554,28 @@ export default function AdminPanelPage() {
               </div>
 
               <div>
+                <label className="micro-label block mb-1">Minecraft Bedrock Realm Link</label>
+                <input
+                  type="url"
+                  value={realmUrl}
+                  onChange={(e) => setRealmUrl(e.target.value)}
+                  placeholder="https://realms.gg/..."
+                  className="ore-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="micro-label block mb-1">Discord Server Invite URL</label>
+                <input
+                  type="url"
+                  value={discordUrl}
+                  onChange={(e) => setDiscordUrl(e.target.value)}
+                  placeholder="https://discord.gg/..."
+                  className="ore-input w-full px-3 py-2 text-xs font-mono"
+                />
+              </div>
+
+              <div>
                 <label className="micro-label block mb-1">
                   Support / Contact Email (shown on /about)
                 </label>
@@ -1595,6 +1626,23 @@ export default function AdminPanelPage() {
                   type="checkbox"
                   checked={requireForMarket}
                   onChange={(e) => setRequireForMarket(e.target.checked)}
+                  className="w-4 h-4 accent-[#6BC349] shrink-0"
+                />
+              </label>
+
+              <label className="ore-slot p-3 flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div className="text-xs font-mono text-[#F3F4F6]">
+                    Only Show Direct Realm Link to Verified Members
+                  </div>
+                  <div className="text-[10px] text-[#9CA3AF] mt-0.5">
+                    Leave off for public access; turn on to require Discord sign-in + invite code first.
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={requireVerifiedForRealmLink}
+                  onChange={(e) => setRequireVerifiedForRealmLink(e.target.checked)}
                   className="w-4 h-4 accent-[#6BC349] shrink-0"
                 />
               </label>
