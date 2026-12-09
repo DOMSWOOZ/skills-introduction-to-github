@@ -3,10 +3,14 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Copy, Crosshair, Plus, Trash2, X } from "lucide-react";
+import { Copy, Crosshair, Globe2, Grid3x3, MapPinPlus, Plus, Trash2, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import { VoxelSwoosh } from "@/components/VoxelMotifs";
+import {
+  WorldTileViewport,
+  type WorldTileViewportHandle,
+} from "@/components/WorldTileViewport";
 import type {
   ArchiveMemoryDto,
   AtlasPinDto,
@@ -14,18 +18,6 @@ import type {
   PinCategory,
   PinDimension,
 } from "@/lib/data-store";
-
-// Exact unmined world render bounds from export-realm-maps.bat: b(-512,-1024,2560,2560)
-const MAP_ORIGIN_X = -512;
-const MAP_ORIGIN_Z = -1024;
-const MAP_SIZE = 2560;
-const MAP_CANVAS_PX = 760;
-const MIN_ZOOM = 0.65;
-const MAX_ZOOM = 4.5;
-
-function clampZoom(z: number): number {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +z.toFixed(3)));
-}
 
 const CATEGORY_META: Record<PinCategory, { label: string; color: string; icon: string }> = {
   BASE: { label: "Base", color: "#6BC349", icon: "/assets/chest.png" },
@@ -46,73 +38,17 @@ function WorldAtlasInner() {
     sourceLabel: "Bundled Snapshot",
   });
   const [showRegions, setShowRegions] = useState(true);
+  const [showGrid, setShowGrid] = useState(false);
+  const [pickMode, setPickMode] = useState(false);
+  const [zoomPpb, setZoomPpb] = useState(0.75);
   const [categoryFilter, setCategoryFilter] = useState<"ALL" | PinCategory>("ALL");
   const [search, setSearch] = useState("");
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const mapRef = useRef<WorldTileViewportHandle>(null);
 
-  // Interactive pan & zoom state (atomic so wheel/pinch/button zoom stays cursor-locked)
-  const [view, setView] = useState({ zoom: 1.45, x: -75, y: 145 });
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const pinchStartRef = useRef<{ dist: number; zoom: number; midX: number; midY: number; origX: number; origY: number } | null>(null);
-  const dragRef = useRef<{ active: boolean; pointerId: number | null; startX: number; startY: number; origX: number; origY: number }>({
-    active: false,
-    pointerId: null,
-    startX: 0,
-    startY: 0,
-    origX: 0,
-    origY: 0,
-  });
-
-  const zoomAtPoint = useCallback((nextZoomRaw: number, clientX?: number, clientY?: number) => {
-    setView((prev) => {
-      const nextZoom = clampZoom(nextZoomRaw);
-      if (nextZoom === prev.zoom) return prev;
-      const ratio = nextZoom / prev.zoom;
-      let cx = 0;
-      let cy = 0;
-      if (
-        typeof clientX === "number" &&
-        typeof clientY === "number" &&
-        viewportRef.current
-      ) {
-        const rect = viewportRef.current.getBoundingClientRect();
-        cx = clientX - (rect.left + rect.width / 2);
-        cy = clientY - (rect.top + rect.height / 2);
-      }
-      return {
-        zoom: nextZoom,
-        x: Math.round(cx - ratio * (cx - prev.x)),
-        y: Math.round(cy - ratio * (cy - prev.y)),
-      };
-    });
-  }, []);
-
-  // Non-passive mouse-wheel & trackpad scroll zoom directly on the map viewport
-  useEffect(() => {
-    const el = viewportRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const sensitivity = e.ctrlKey ? 0.006 : 0.0014;
-      const factor = Math.exp(-e.deltaY * sensitivity);
-      setView((prev) => {
-        const nextZoom = clampZoom(prev.zoom * factor);
-        if (nextZoom === prev.zoom) return prev;
-        const ratio = nextZoom / prev.zoom;
-        const rect = el.getBoundingClientRect();
-        const cx = e.clientX - (rect.left + rect.width / 2);
-        const cy = e.clientY - (rect.top + rect.height / 2);
-        return {
-          zoom: nextZoom,
-          x: Math.round(cx - ratio * (cx - prev.x)),
-          y: Math.round(cy - ratio * (cy - prev.y)),
-        };
-      });
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+  const handleZoomChange = useCallback((ppb: number) => {
+    setZoomPpb(ppb);
   }, []);
 
   // New pin form state
@@ -168,26 +104,21 @@ function WorldAtlasInner() {
     loadPins();
   }, [loadPins]);
 
-  const focusCoords = useCallback((wx: number, wz: number) => {
-    const nx = (wx - MAP_ORIGIN_X) / MAP_SIZE;
-    const nz = (wz - MAP_ORIGIN_Z) / MAP_SIZE;
-    const targetZoom = 1.9;
-    setView({
-      zoom: targetZoom,
-      x: Math.round((0.5 - nx) * MAP_CANVAS_PX * targetZoom),
-      y: Math.round((0.5 - nz) * MAP_CANVAS_PX * targetZoom),
-    });
+  const focusCoords = useCallback((wx: number, wz: number, targetPpb = 2.4) => {
+    mapRef.current?.focusCoords(wx, wz, targetPpb);
   }, []);
 
-  // Support deep link /map?x=855&z=-340 from Archive memories
+  // Support deep links /map?x=855&z=-340 or /map?x=915&z=-295&zoom=4
   useEffect(() => {
     const qx = searchParams.get("x");
     const qz = searchParams.get("z");
+    const qzoom = searchParams.get("zoom");
     if (qx !== null && qz !== null) {
       const nx = Number(qx);
       const nz = Number(qz);
+      const nzZoom = qzoom !== null ? Number(qzoom) : 2.4;
       if (Number.isFinite(nx) && Number.isFinite(nz)) {
-        focusCoords(nx, nz);
+        focusCoords(nx, nz, Number.isFinite(nzZoom) ? nzZoom : 2.4);
       }
     }
   }, [searchParams, focusCoords]);
@@ -321,12 +252,40 @@ function WorldAtlasInner() {
                 >
                   Regions ({organicRegions.length})
                 </button>
-              </div>
-
-              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => focusCoords(915, -295)}
+                  onClick={() => setShowGrid((g) => !g)}
+                  className={
+                    showGrid
+                      ? "vx-keycap vx-keycap-emerald !text-[10px] cursor-pointer"
+                      : "ore-btn !py-1 !pb-1.5 !px-2.5 !text-[10px] font-mojangles uppercase text-[#9CA3AF]"
+                  }
+                  title="Toggle Minecraft chunk/region coordinate grid"
+                >
+                  <Grid3x3 className="w-3 h-3" />
+                  <span>Grid</span>
+                </button>
+                {profile?.inviteVerified && (
+                  <button
+                    type="button"
+                    onClick={() => setPickMode((p) => !p)}
+                    className={
+                      pickMode
+                        ? "vx-keycap vx-keycap-volt !text-[10px] cursor-pointer"
+                        : "ore-btn !py-1 !pb-1.5 !px-2.5 !text-[10px] font-mojangles uppercase text-[#9CA3AF]"
+                    }
+                    title="Click any block on the map to pre-fill pin coordinates"
+                  >
+                    <MapPinPlus className="w-3 h-3" />
+                    <span>{pickMode ? "Picking..." : "Pick Pin"}</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => focusCoords(915, -295, 2.4)}
                   className="ore-btn px-2.5 py-1 pb-1.5 text-[10px] font-mojangles uppercase text-[#6BC349]"
                 >
                   <Crosshair className="w-3.5 h-3.5" />
@@ -334,195 +293,63 @@ function WorldAtlasInner() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => zoomAtPoint(view.zoom / 1.25)}
+                  onClick={() => mapRef.current?.fitWorld()}
+                  className="ore-btn px-2.5 py-1 pb-1.5 text-[10px] font-mojangles uppercase text-[#EDEBE4]"
+                  title="Zoom out to show the entire explored Realm continent"
+                >
+                  <Globe2 className="w-3.5 h-3.5" />
+                  <span>Full World</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => mapRef.current?.zoomBy(1 / 1.5)}
                   className="ore-btn px-2 py-1 pb-1.5 text-xs font-mojangles"
                   aria-label="Zoom out"
                   title="Zoom out (or scroll down on map)"
                 >
                   −
                 </button>
-                <span className="vx-keycap-dark !text-[10px] !px-2">
-                  {view.zoom.toFixed(2)}×
+                <span className="vx-keycap-dark !text-[10px] !px-2 tabular-nums">
+                  {zoomPpb >= 1 ? `${zoomPpb.toFixed(1)}×` : `${Math.round(zoomPpb * 100)}%`}
                 </span>
                 <button
                   type="button"
-                  onClick={() => zoomAtPoint(view.zoom * 1.25)}
+                  onClick={() => mapRef.current?.zoomBy(1.5)}
                   className="ore-btn px-2 py-1 pb-1.5 text-xs font-mojangles"
                   aria-label="Zoom in"
-                  title="Zoom in (or scroll up on map)"
+                  title="Zoom in down to individual blocks (or scroll up on map)"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            {/* Interactive World Render Viewport */}
-            <div
-              ref={viewportRef}
-              className="relative w-full h-[460px] sm:h-[520px] overflow-hidden bg-[#070709] border-b-2 border-[#09090A] select-none touch-none cursor-grab active:cursor-grabbing"
-            onDoubleClick={(e) => {
-              zoomAtPoint(view.zoom * 1.4, e.clientX, e.clientY);
-            }}
-            onPointerDown={(e) => {
-              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-              if (pointersRef.current.size === 2) {
-                const pts = Array.from(pointersRef.current.values());
-                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-                dragRef.current.active = false;
-                pinchStartRef.current = {
-                  dist,
-                  zoom: view.zoom,
-                  midX: (pts[0].x + pts[1].x) / 2,
-                  midY: (pts[0].y + pts[1].y) / 2,
-                  origX: view.x,
-                  origY: view.y,
-                };
-              } else {
-                pinchStartRef.current = null;
-                dragRef.current = {
-                  active: true,
-                  pointerId: e.pointerId,
-                  startX: e.clientX,
-                  startY: e.clientY,
-                  origX: view.x,
-                  origY: view.y,
-                };
-              }
-            }}
-            onPointerMove={(e) => {
-              if (!pointersRef.current.has(e.pointerId)) return;
-              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-              if (pointersRef.current.size === 2 && pinchStartRef.current && viewportRef.current) {
-                const pts = Array.from(pointersRef.current.values());
-                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-                const ps = pinchStartRef.current;
-                const nextZoom = clampZoom(ps.zoom * (dist / ps.dist));
-                const ratio = nextZoom / ps.zoom;
-                const rect = viewportRef.current.getBoundingClientRect();
-                const cx = ps.midX - (rect.left + rect.width / 2);
-                const cy = ps.midY - (rect.top + rect.height / 2);
-                setView({
-                  zoom: nextZoom,
-                  x: Math.round(cx - ratio * (cx - ps.origX)),
-                  y: Math.round(cy - ratio * (cy - ps.origY)),
-                });
-                return;
-              }
-              if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
-              const dx = e.clientX - dragRef.current.startX;
-              const dy = e.clientY - dragRef.current.startY;
-              setView((prev) => ({
-                ...prev,
-                x: dragRef.current.origX + dx,
-                y: dragRef.current.origY + dy,
-              }));
-            }}
-            onPointerUp={(e) => {
-              pointersRef.current.delete(e.pointerId);
-              if (pointersRef.current.size < 2) pinchStartRef.current = null;
-              if (dragRef.current.pointerId === e.pointerId) {
-                dragRef.current.active = false;
-                dragRef.current.pointerId = null;
-              }
-            }}
-            onPointerCancel={(e) => {
-              pointersRef.current.delete(e.pointerId);
-              pinchStartRef.current = null;
-              dragRef.current.active = false;
-              dragRef.current.pointerId = null;
-            }}
-            onPointerLeave={(e) => {
-              pointersRef.current.delete(e.pointerId);
-              if (pointersRef.current.size === 0) {
-                pinchStartRef.current = null;
-                dragRef.current.active = false;
-                dragRef.current.pointerId = null;
-              }
-            }}
-          >
-            <div
-              className="absolute inset-0 flex items-center justify-center"
-              style={{
-                transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.zoom})`,
-                transformOrigin: "center center",
+            {/* Interactive Multi-Zoom Tile Viewport */}
+            <WorldTileViewport
+              ref={mapRef}
+              mapSnapshot={mapSnapshot}
+              pins={filteredPins}
+              regions={organicRegions}
+              categoryMeta={CATEGORY_META}
+              selectedPinId={selectedPin?.id || null}
+              showRegions={showRegions}
+              showGrid={showGrid}
+              pickMode={pickMode}
+              onSelectPin={(id) => setSelectedPinId(id)}
+              onZoomChange={handleZoomChange}
+              onPickCoords={(x, z) => {
+                if (!profile?.inviteVerified) {
+                  notify("Sign in and verify your invite to log Atlas pins.", "error");
+                  setPickMode(false);
+                  return;
+                }
+                setXInput(String(x));
+                setZInput(String(z));
+                setDimension("OVERWORLD");
+                setPickMode(false);
+                setShowAddModal(true);
               }}
-            >
-              <div className="relative w-[760px] h-[760px] shrink-0">
-                <img
-                  src={mapSnapshot.imageUrl}
-                  alt="CHiBi~ZONE Overworld Map"
-                  draggable={false}
-                  className="w-full h-full object-cover pixel-art block"
-                />
-
-                {/* Organic Player-Named Regions (from Archive photo coordinates) */}
-                {showRegions &&
-                  organicRegions.map((reg) => {
-                    const leftPct = ((reg.x - MAP_ORIGIN_X) / MAP_SIZE) * 100;
-                    const topPct = ((reg.z - MAP_ORIGIN_Z) / MAP_SIZE) * 100;
-                    if (leftPct < 0 || leftPct > 100 || topPct < 0 || topPct > 100) return null;
-                    return (
-                      <div
-                        key={`region-${reg.name}`}
-                        style={{
-                          left: `${leftPct}%`,
-                          top: `${topPct}%`,
-                          transform: `translate(-50%, -145%) scale(${1 / view.zoom})`,
-                        }}
-                        className="pointer-events-none absolute z-10 px-2 py-0.5 bg-[#0A0A0C]/80 border border-[#E2FD52]/55 font-mono text-[9px] font-bold tracking-[0.12em] uppercase text-[#E2FD52] whitespace-nowrap"
-                      >
-                        {reg.name}
-                      </div>
-                    );
-                  })}
-
-                {/* Plotted Coordinate Pins */}
-                {filteredPins
-                  .filter((p) => p.dimension === "OVERWORLD")
-                  .map((pin) => {
-                    const leftPct = ((pin.x - MAP_ORIGIN_X) / MAP_SIZE) * 100;
-                    const topPct = ((pin.z - MAP_ORIGIN_Z) / MAP_SIZE) * 100;
-                    if (leftPct < 0 || leftPct > 100 || topPct < 0 || topPct > 100) return null;
-                    const meta = CATEGORY_META[pin.category];
-                    const isSelected = selectedPin?.id === pin.id;
-                    return (
-                      <button
-                        key={pin.id}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedPinId(pin.id);
-                        }}
-                        style={{
-                          left: `${leftPct}%`,
-                          top: `${topPct}%`,
-                          transform: `translate(-50%, -50%) scale(${1 / view.zoom})`,
-                        }}
-                        className={`absolute z-20 flex items-center gap-1.5 px-2 py-1 border text-left cursor-pointer transition-colors ${
-                          isSelected
-                            ? "bg-[#121810] border-[#E2FD52] text-[#E2FD52] z-30"
-                            : "bg-[#0D0D10]/90 border-[#26262E] text-[#F3F4F6] hover:border-[#6BC349]"
-                        }`}
-                      >
-                        <img src={meta.icon} alt="" className="w-3.5 h-3.5 pixel-art shrink-0" />
-                        <span className="font-mono text-[10px] whitespace-nowrap max-w-[140px] truncate">
-                          {pin.title}
-                        </span>
-                      </button>
-                    );
-                  })}
-              </div>
-            </div>
-
-            <div className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 bg-[#0A0A0C]/85 border border-[#26262E] font-mono text-[10px] text-[#9CA3AF]">
-              DRAG TO PAN · SCROLL OR PINCH TO ZOOM · DOUBLE-CLICK TO FOCUS
-            </div>
-            {mapSnapshot.updatedAt && (
-              <div className="pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[#0A0A0C]/85 border border-[#6BC349]/50 font-mono text-[10px] text-[#6BC349] uppercase tabular-nums">
-                MAP SYNCED {new Date(mapSnapshot.updatedAt).toLocaleDateString()}
-              </div>
-            )}
-          </div>
+            />
 
           {/* Organic Player-Named Regions Strip (inside armored map chassis footer) */}
           {organicRegions.length > 0 && (

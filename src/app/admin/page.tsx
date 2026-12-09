@@ -64,6 +64,11 @@ export default function AdminPanelPage() {
     imageUrl: string;
     updatedAt: string | null;
     sourceLabel: string;
+    tileManifest?: {
+      minZoom: number;
+      maxZoom: number;
+      tiles: Record<string, Array<[number, number, string]>>;
+    } | null;
   } | null>(null);
   const [uploadingMap, setUploadingMap] = useState(false);
 
@@ -1872,6 +1877,16 @@ export default function AdminPanelPage() {
                       ? `Updated ${new Date(mapSnapshot.updatedAt).toLocaleString()}`
                       : "Waiting for first live sync"}
                   </div>
+                  {mapSnapshot?.tileManifest && (
+                    <div className="text-[#E2FD52] text-[10px] uppercase tabular-nums">
+                      DEEP-ZOOM TILES ACTIVE ·{" "}
+                      {Object.values(mapSnapshot.tileManifest.tiles).reduce(
+                        (acc, list) => acc + list.length,
+                        0
+                      )}{" "}
+                      SUPER-TILES (Z{mapSnapshot.tileManifest.minZoom}..+{mapSnapshot.tileManifest.maxZoom})
+                    </div>
+                  )}
                   <label className="ore-btn ore-btn-primary px-3 py-1.5 text-[10px] font-mono uppercase mt-1 self-start cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingMap ? "Uploading Map..." : "Upload Map (.webp / .png)"}</span>

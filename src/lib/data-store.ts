@@ -237,10 +237,36 @@ interface DevStoreFile {
   mapSnapshot?: MapSnapshotDto;
 }
 
+export interface MapTileBoundsDto {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  coreMinX: number;
+  coreMaxX: number;
+  coreMinZ: number;
+  coreMaxZ: number;
+}
+
+export interface MapTileManifestDto {
+  version: string;
+  tileBaseUrl: string;
+  minZoom: number;
+  maxZoom: number;
+  tilePx: number;
+  gridByZoom: Record<string, number>;
+  /** Map of zoom level string -> array of [superTileX, superTileZ, shortHash] */
+  tiles: Record<string, Array<[number, number, string]>>;
+  bounds: MapTileBoundsDto;
+  totalChunks?: number;
+  worldName?: string;
+}
+
 export interface MapSnapshotDto {
   imageUrl: string;
   updatedAt: string | null;
   sourceLabel: string;
+  tileManifest?: MapTileManifestDto | null;
 }
 
 const DEV_DB_PATH = path.join(process.cwd(), ".dev-data", "db.json");
@@ -2835,6 +2861,39 @@ const DEFAULT_MAP_SNAPSHOT: MapSnapshotDto = {
   sourceLabel: "Bundled Snapshot",
 };
 
+function parseTileManifest(raw: unknown): MapTileManifestDto | null {
+  if (!raw || typeof raw !== "object") return null;
+  const m = raw as Partial<MapTileManifestDto>;
+  if (
+    typeof m.version !== "string" ||
+    typeof m.tileBaseUrl !== "string" ||
+    !m.tileBaseUrl.trim() ||
+    typeof m.minZoom !== "number" ||
+    typeof m.maxZoom !== "number" ||
+    typeof m.tilePx !== "number" ||
+    !m.gridByZoom ||
+    typeof m.gridByZoom !== "object" ||
+    !m.tiles ||
+    typeof m.tiles !== "object" ||
+    !m.bounds ||
+    typeof m.bounds !== "object"
+  ) {
+    return null;
+  }
+  return {
+    version: m.version,
+    tileBaseUrl: m.tileBaseUrl.trim().replace(/\/+$/, ""),
+    minZoom: m.minZoom,
+    maxZoom: m.maxZoom,
+    tilePx: m.tilePx,
+    gridByZoom: m.gridByZoom,
+    tiles: m.tiles,
+    bounds: m.bounds,
+    totalChunks: typeof m.totalChunks === "number" ? m.totalChunks : undefined,
+    worldName: typeof m.worldName === "string" ? m.worldName : undefined,
+  };
+}
+
 export async function getMapSnapshot(): Promise<MapSnapshotDto> {
   if (isDevFallbackAllowed()) {
     const store = readDevStore();
@@ -2857,6 +2916,7 @@ export async function getMapSnapshot(): Promise<MapSnapshotDto> {
           typeof parsed.sourceLabel === "string" && parsed.sourceLabel.trim()
             ? parsed.sourceLabel.trim()
             : "Live Snapshot",
+        tileManifest: parseTileManifest(parsed.tileManifest),
       };
     }
   } catch {
@@ -2866,13 +2926,17 @@ export async function getMapSnapshot(): Promise<MapSnapshotDto> {
 }
 
 export async function saveMapSnapshot(input: {
-  imageUrl: string;
+  imageUrl?: string;
   sourceLabel?: string;
+  tileManifest?: MapTileManifestDto | null;
 }): Promise<MapSnapshotDto> {
+  const existing = await getMapSnapshot();
   const snapshot: MapSnapshotDto = {
-    imageUrl: input.imageUrl.trim(),
+    imageUrl: (input.imageUrl?.trim() || existing.imageUrl || DEFAULT_MAP_SNAPSHOT.imageUrl).trim(),
     updatedAt: new Date().toISOString(),
-    sourceLabel: (input.sourceLabel || "Live Snapshot").trim().slice(0, 80),
+    sourceLabel: (input.sourceLabel || existing.sourceLabel || "Live Snapshot").trim().slice(0, 80),
+    tileManifest:
+      input.tileManifest !== undefined ? input.tileManifest : (existing.tileManifest ?? null),
   };
 
   if (isDevFallbackAllowed()) {
