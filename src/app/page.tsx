@@ -42,11 +42,6 @@ export default function HomeDashboardPage() {
 
   const profile = me?.profile || null;
   const supporterConfig = me?.supporterConfig || null;
-  const realmUrl =
-    supporterConfig?.realmUrl !== undefined
-      ? supporterConfig.realmUrl
-      : "https://realms.gg/Y5KfXaobJ7g2zUc";
-  const discordUrl = supporterConfig?.discordUrl || "https://discord.gg/7Zdreycu5";
   const checkedIn = Boolean(me?.checkedInToday);
   const effectiveStreak = profile?.streakDays || 0;
   const cycleDone = checkedIn
@@ -127,32 +122,6 @@ export default function HomeDashboardPage() {
               <p className="text-xs sm:text-[13px] text-[#9CA3AF] mt-1 max-w-md leading-relaxed">
                 Check in daily, log builds around SWOOZ-MAHAL, spin free tokens on the Loot Reel, and redeem Emeralds for real Minecraft collector drops.
               </p>
-              <div className="flex flex-wrap items-center gap-2 mt-2.5">
-                {realmUrl && (
-                  <a
-                    href={realmUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ore-btn ore-btn-primary px-3 py-1.5 font-mojangles text-[11px] uppercase tracking-wider inline-flex items-center gap-1.5"
-                    title="Open Minecraft Bedrock Realm Invite (Y5KfXaobJ7g2zUc)"
-                  >
-                    <span>Join Realm</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-                {discordUrl && (
-                  <a
-                    href={discordUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1.5 bg-[#16192C] border-2 border-[#5865F2] text-[#C7D2FE] hover:bg-[#1E2340] hover:text-white font-mojangles text-[11px] uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors active:translate-y-[1px]"
-                    title="Join the CHiBi ZONE Discord Server"
-                  >
-                    <span>Join Discord</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
             </div>
           </div>
 

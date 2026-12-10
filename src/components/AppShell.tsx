@@ -57,11 +57,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const showArrivalBanner = !bannerDismissed && !pathname?.startsWith("/admin");
   const patreonUrl = me?.supporterConfig?.patreonUrl || "https://www.patreon.com/CHiBiZONE";
-  const discordUrl = me?.supporterConfig?.discordUrl || "https://discord.gg/7Zdreycu5";
-  const realmUrl =
-    me?.supporterConfig?.realmUrl !== undefined
-      ? me.supporterConfig.realmUrl
-      : "https://realms.gg/Y5KfXaobJ7g2zUc";
   const patreonPrice = me?.supporterConfig?.tierPriceUsd || 5;
 
   async function handleDiscordSignIn() {
@@ -425,28 +420,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span>SWOOZY WORLD ORDER</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {realmUrl && (
-              <a
-                href={realmUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1 bg-[#132214] border border-[#3C8527] text-[#6BC349] hover:border-[#6BC349] hover:text-[#A3E4B7] uppercase inline-flex items-center gap-1 transition-colors"
-              >
-                <span>Join Realm</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-            {discordUrl && (
-              <a
-                href={discordUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1 bg-[#16192C] border border-[#5865F2]/80 text-[#C7D2FE] hover:border-[#5865F2] hover:text-white uppercase inline-flex items-center gap-1 transition-colors"
-              >
-                <span>Discord</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
             <a
               href={patreonUrl}
               target="_blank"
