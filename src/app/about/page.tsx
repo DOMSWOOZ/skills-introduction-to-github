@@ -67,11 +67,6 @@ export default function AboutPage() {
   const supporterConfig = me?.supporterConfig || null;
   const contactEmail = supporterConfig?.contactEmail || "chibizonerealm@gmail.com";
   const patreonUrl = supporterConfig?.patreonUrl || "https://www.patreon.com/CHiBiZONE";
-  const discordUrl = supporterConfig?.discordUrl || "https://discord.gg/7Zdreycu5";
-  const realmUrl =
-    supporterConfig?.realmUrl !== undefined
-      ? supporterConfig.realmUrl
-      : "https://realms.gg/Y5KfXaobJ7g2zUc";
   const tierPriceUsd = supporterConfig?.tierPriceUsd || 5;
 
   const streakDays = profile?.streakDays || 0;
@@ -213,38 +208,14 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-center">
-          {realmUrl && (
-            <a
-              href={realmUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ore-btn ore-btn-primary px-3.5 py-2 text-xs font-mono uppercase inline-flex items-center gap-1.5"
-            >
-              <span>Join Realm</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-          {discordUrl && (
-            <a
-              href={discordUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3.5 py-2 bg-[#16192C] border border-[#5865F2] text-[#C7D2FE] hover:bg-[#1E2340] hover:text-white text-xs font-mono uppercase inline-flex items-center gap-1.5 transition-colors active:translate-y-[1px]"
-            >
-              <span>Discord</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={() => selectTab("support")}
-            className="ore-btn ore-btn-volt px-3.5 py-2 text-xs font-mono uppercase shrink-0"
-          >
-            <Bug className="w-3.5 h-3.5" />
-            <span>Report a Bug</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => selectTab("support")}
+          className="ore-btn ore-btn-volt px-3.5 py-2 text-xs font-mono uppercase shrink-0 self-start md:self-center"
+        >
+          <Bug className="w-3.5 h-3.5" />
+          <span>Report a Bug</span>
+        </button>
       </section>
 
       {/* Featured Interactive 3D Dev Picture Book Shelf */}
@@ -917,34 +888,6 @@ export default function AboutPage() {
                 <span className="text-[#9CA3AF]">World Spawn</span>
                 <span className="text-[#F3F4F6] tabular-nums">915, 63, -295</span>
               </div>
-              {realmUrl && (
-                <div className="flex items-center justify-between gap-2 font-mono pt-1.5 border-t border-[#26262E]">
-                  <span className="text-[#9CA3AF]">Bedrock Realm</span>
-                  <a
-                    href={realmUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#6BC349] hover:underline flex items-center gap-1"
-                  >
-                    <span>Join Realm</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              )}
-              {discordUrl && (
-                <div className="flex items-center justify-between gap-2 font-mono pt-1.5 border-t border-[#26262E]">
-                  <span className="text-[#9CA3AF]">Discord Server</span>
-                  <a
-                    href={discordUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#818CF8] hover:underline flex items-center gap-1"
-                  >
-                    <span>discord.gg/7Zdreycu5</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              )}
               <div className="flex items-center justify-between gap-2 font-mono pt-1.5 border-t border-[#26262E]">
                 <span className="text-[#9CA3AF]">Patreon Page</span>
                 <a
