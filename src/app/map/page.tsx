@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Copy, Crosshair, Globe2, Grid3x3, MapPinPlus, Plus, Trash2, X } from "lucide-react";
+import { Camera, Copy, Crosshair, Globe2, Grid3x3, MapPinPlus, Plus, Trash2, Upload, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import {
@@ -50,7 +50,7 @@ function WorldAtlasInner() {
     setZoomPpb(ppb);
   }, []);
 
-  // New pin form state
+  // New pin + optional Archive combo form state
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<PinCategory>("BASE");
   const [dimension, setDimension] = useState<PinDimension>("OVERWORLD");
@@ -58,6 +58,10 @@ function WorldAtlasInner() {
   const [yInput, setYInput] = useState("64");
   const [zInput, setZInput] = useState("-295");
   const [notes, setNotes] = useState("");
+  const [alsoPostArchive, setAlsoPostArchive] = useState(false);
+  const [archiveImageUrl, setArchiveImageUrl] = useState("");
+  const [archiveRegion, setArchiveRegion] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const loadPins = useCallback(async () => {
@@ -140,14 +144,74 @@ function WorldAtlasInner() {
     [pins, selectedPinId, filteredPins]
   );
 
+  const existingRegions = useMemo(() => {
+    const names = new Set<string>();
+    memories.forEach((m) => {
+      const name = (m.album || "REALM").trim().toUpperCase();
+      if (name) names.add(name);
+    });
+    return Array.from(names);
+  }, [memories]);
+
+  const selectedPinMemory = useMemo(
+    () =>
+      selectedPin
+        ? memories.find((m) => m.x === selectedPin.x && m.z === selectedPin.z) || null
+        : null,
+    [memories, selectedPin]
+  );
+
   function copyCoords(pin: AtlasPinDto) {
     const str = `${pin.x}, ${pin.y}, ${pin.z}`;
     navigator.clipboard?.writeText(str).catch(() => {});
     notify(`Copied coordinates: ${str}`, "emerald");
   }
 
+  async function handleArchiveFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("scope", "archive");
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        notify(
+          res.status === 413
+            ? "Screenshot file is too large (max 4.5 MB)."
+            : data.error || "Image upload failed.",
+          "error"
+        );
+        return;
+      }
+      setArchiveImageUrl(data.url);
+      notify("Screenshot uploaded!", "emerald");
+    } catch {
+      notify("Network error while uploading screenshot. Please try again.", "error");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
   async function handleCreatePin(e: React.FormEvent) {
     e.preventDefault();
+    const resolvedX = Number(xInput);
+    const resolvedY = yInput.trim() === "" ? 64 : Number(yInput);
+    const resolvedZ = Number(zInput);
+
+    if (alsoPostArchive) {
+      if (!archiveImageUrl) {
+        notify("Upload a screenshot for the Realm Archive first.", "error");
+        return;
+      }
+      if (archiveRegion.trim().length < 2) {
+        notify("Enter or select a Region Name (at least 2 characters).", "error");
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       const res = await fetch("/api/atlas", {
@@ -157,13 +221,22 @@ function WorldAtlasInner() {
           title,
           category,
           dimension,
-          x: Number(xInput),
-          y: Number(yInput),
-          z: Number(zInput),
+          x: resolvedX,
+          y: resolvedY,
+          z: resolvedZ,
           notes,
+          ...(alsoPostArchive
+            ? {
+                alsoArchive: {
+                  imageUrl: archiveImageUrl,
+                  album: archiveRegion.trim(),
+                  caption: notes,
+                },
+              }
+            : {}),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         notify(data.error || "Could not add pin.", "error");
         return;
@@ -171,16 +244,30 @@ function WorldAtlasInner() {
       setShowAddModal(false);
       setTitle("");
       setNotes("");
+      setAlsoPostArchive(false);
+      setArchiveImageUrl("");
+      setArchiveRegion("");
       await loadPins();
       await refreshMe();
       setSelectedPinId(data.pin.id);
-      focusCoords(data.pin.x, data.pin.z);
-      notify(
-        data.bonusAwarded
-          ? "Pin logged! Earned daily Atlas bonus (+25 Emeralds & +1 Spin Token)."
-          : "Coordinates saved to the World Atlas!",
-        "emerald"
-      );
+      if (data.pin.dimension === "OVERWORLD") focusCoords(data.pin.x, data.pin.z);
+      if (alsoPostArchive) {
+        notify(
+          data.emeraldsAwarded > 0
+            ? `Pin + Archive photo posted at (${data.pin.x}, ${data.pin.y}, ${data.pin.z})! Earned +${data.emeraldsAwarded} Emeralds & +${data.spinTokensAwarded} Spin ${data.spinTokensAwarded === 1 ? "Token" : "Tokens"}.`
+            : `Pin + Archive photo posted with synced coordinates (${data.pin.x}, ${data.pin.y}, ${data.pin.z})!`,
+          "emerald"
+        );
+      } else {
+        notify(
+          data.bonusAwarded
+            ? "Pin logged! Earned daily Atlas bonus (+25 Emeralds & +1 Spin Token)."
+            : "Coordinates saved to the World Atlas!",
+          "emerald"
+        );
+      }
+    } catch {
+      notify("Network error while saving pin. Please try again.", "error");
     } finally {
       setSaving(false);
     }
@@ -430,6 +517,15 @@ function WorldAtlasInner() {
                     </div>
                   </div>
                 )}
+                {selectedPinMemory && (
+                  <Link
+                    href={`/archive?region=${encodeURIComponent(selectedPinMemory.album)}`}
+                    className="ore-btn px-3 py-2 text-xs font-mono uppercase text-[#E2FD52]"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Archive Photo</span>
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={() => copyCoords(selectedPin)}
@@ -544,8 +640,8 @@ function WorldAtlasInner() {
 
       {/* Add Coordinate Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-[#0A0A0C]/85 flex items-center justify-center p-4">
-          <div className="ore-panel max-w-md w-full p-5">
+        <div className="fixed inset-0 z-50 bg-[#0A0A0C]/85 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="ore-panel max-w-md w-full p-5 my-auto">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
               <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">
                 LOG ATLAS COORDINATES
@@ -553,7 +649,7 @@ function WorldAtlasInner() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6]"
+                className="p-1 text-[#9CA3AF] hover:text-[#F3F4F6] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -603,6 +699,7 @@ function WorldAtlasInner() {
                   <label className="micro-label block mb-1">X *</label>
                   <input
                     type="number"
+                    step="1"
                     required
                     value={xInput}
                     onChange={(e) => setXInput(e.target.value)}
@@ -613,6 +710,7 @@ function WorldAtlasInner() {
                   <label className="micro-label block mb-1">Y</label>
                   <input
                     type="number"
+                    step="1"
                     value={yInput}
                     onChange={(e) => setYInput(e.target.value)}
                     className="ore-input w-full px-2.5 py-2 text-xs font-mono tabular-nums"
@@ -622,6 +720,7 @@ function WorldAtlasInner() {
                   <label className="micro-label block mb-1">Z *</label>
                   <input
                     type="number"
+                    step="1"
                     required
                     value={zInput}
                     onChange={(e) => setZInput(e.target.value)}
@@ -639,12 +738,117 @@ function WorldAtlasInner() {
                   className="ore-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
+
+              {/* Optional Simultaneous Archive Photo */}
+              <div
+                className={`ore-slot p-3 flex flex-col gap-2.5 ${
+                  alsoPostArchive ? "border-[#6BC349]" : ""
+                }`}
+              >
+                <label className="flex items-start justify-between gap-3 cursor-pointer select-none">
+                  <span className="flex items-start gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={alsoPostArchive}
+                      onChange={(e) => setAlsoPostArchive(e.target.checked)}
+                      className="mt-0.5 accent-[#6BC349] cursor-pointer shrink-0"
+                    />
+                    <span className="min-w-0">
+                      <span className="block font-mono text-xs text-[#F3F4F6]">
+                        Also post screenshot to Realm Archive
+                      </span>
+                      <span className="block font-mono text-[10px] text-[#9CA3AF] tabular-nums mt-0.5">
+                        Uses these exact X, Y, Z coordinates ({xInput || "0"},{" "}
+                        {yInput.trim() || "64"}, {zInput || "0"})
+                      </span>
+                    </span>
+                  </span>
+                  {me?.canClaimArchiveBonus && (
+                    <span className="font-mono text-[10px] text-[#E2FD52] whitespace-nowrap shrink-0">
+                      +25 EM · +1 SPIN
+                    </span>
+                  )}
+                </label>
+
+                {alsoPostArchive && (
+                  <div className="flex flex-col gap-2.5 pt-2 border-t border-[#26262E]">
+                    <div>
+                      <label className="micro-label block mb-1">
+                        Screenshot Upload (PNG / JPG / WebP) *
+                      </label>
+                      <label className="ore-slot p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:border-[#6BC349] transition-colors">
+                        {archiveImageUrl ? (
+                          <img
+                            src={archiveImageUrl}
+                            alt="Archive preview"
+                            className="max-h-28 object-contain"
+                          />
+                        ) : (
+                          <>
+                            <Upload className="w-4 h-4 text-[#6BC349]" />
+                            <span className="font-mono text-[11px] text-[#9CA3AF]">
+                              {uploadingImage
+                                ? "Uploading to cloud storage..."
+                                : "Tap to choose screenshot (max 5 MB)"}
+                            </span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={handleArchiveFileSelect}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                    <div>
+                      <label className="micro-label block mb-1">Region Name *</label>
+                      <input
+                        type="text"
+                        required={alsoPostArchive}
+                        minLength={2}
+                        maxLength={64}
+                        value={archiveRegion}
+                        onChange={(e) => setArchiveRegion(e.target.value)}
+                        placeholder="e.g. SWOOZ-MAHAL, Spawn Bay..."
+                        className="ore-input w-full px-3 py-2 text-xs font-mono uppercase"
+                      />
+                      {existingRegions.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {existingRegions.map((reg) => {
+                            const active = archiveRegion.trim().toUpperCase() === reg;
+                            return (
+                              <button
+                                key={reg}
+                                type="button"
+                                onClick={() => setArchiveRegion(reg)}
+                                className={`px-2 py-0.5 text-[10px] font-mono uppercase border cursor-pointer transition-colors ${
+                                  active
+                                    ? "bg-[#152014] border-[#6BC349] text-[#6BC349]"
+                                    : "bg-[#121216] border-[#26262E] text-[#9CA3AF] hover:border-white/25 hover:text-[#F3F4F6]"
+                                }`}
+                              >
+                                {reg}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploadingImage || (alsoPostArchive && !archiveImageUrl)}
                 className="ore-btn ore-btn-primary w-full py-2.5 font-mc-ten text-xs uppercase mt-1"
               >
-                {saving ? "Saving..." : "Save Pin to World Atlas"}
+                {saving
+                  ? "Saving..."
+                  : alsoPostArchive
+                  ? "Save Pin + Post to Archive"
+                  : "Save Pin to World Atlas"}
               </button>
             </form>
           </div>

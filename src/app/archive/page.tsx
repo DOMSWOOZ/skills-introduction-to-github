@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { MapPin, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
-import type { ArchiveMemoryDto } from "@/lib/data-store";
+import type { ArchiveMemoryDto, PinCategory, PinDimension } from "@/lib/data-store";
 
 function RealmArchiveInner() {
   const searchParams = useSearchParams();
@@ -28,6 +28,9 @@ function RealmArchiveInner() {
   const [xStr, setXStr] = useState("");
   const [yStr, setYStr] = useState("");
   const [zStr, setZStr] = useState("");
+  const [alsoLogPin, setAlsoLogPin] = useState(false);
+  const [pinCategory, setPinCategory] = useState<PinCategory>("BASE");
+  const [pinDimension, setPinDimension] = useState<PinDimension>("OVERWORLD");
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -116,6 +119,28 @@ function RealmArchiveInner() {
       notify("Name this photo's region (at least 2 characters).", "error");
       return;
     }
+
+    const trimmedX = xStr.trim();
+    const trimmedY = yStr.trim();
+    const trimmedZ = zStr.trim();
+    if (alsoLogPin) {
+      const parsedX = Number(trimmedX);
+      const parsedZ = Number(trimmedZ);
+      if (!trimmedX || !trimmedZ || !Number.isFinite(parsedX) || !Number.isFinite(parsedZ)) {
+        notify(
+          "Enter X and Z coordinates so your Archive photo and Atlas pin share the exact same location.",
+          "error"
+        );
+        return;
+      }
+    }
+
+    const hasXZ = trimmedX !== "" && trimmedZ !== "";
+    const payloadX = trimmedX !== "" ? Math.round(Number(trimmedX)) : null;
+    const payloadZ = trimmedZ !== "" ? Math.round(Number(trimmedZ)) : null;
+    const payloadY =
+      trimmedY !== "" ? Math.round(Number(trimmedY)) : alsoLogPin || hasXZ ? 64 : null;
+
     setSaving(true);
     try {
       const res = await fetch("/api/archive", {
@@ -126,9 +151,18 @@ function RealmArchiveInner() {
           album: cleanRegion,
           caption,
           imageUrl,
-          x: xStr.trim() ? Number(xStr) : null,
-          y: yStr.trim() ? Number(yStr) : null,
-          z: zStr.trim() ? Number(zStr) : null,
+          x: payloadX,
+          y: payloadY,
+          z: payloadZ,
+          ...(alsoLogPin
+            ? {
+                alsoPin: {
+                  category: pinCategory,
+                  dimension: pinDimension,
+                  notes: caption,
+                },
+              }
+            : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -144,14 +178,26 @@ function RealmArchiveInner() {
       setXStr("");
       setYStr("");
       setZStr("");
+      setAlsoLogPin(false);
+      setPinCategory("BASE");
+      setPinDimension("OVERWORLD");
       await loadMemories();
       await refreshMe();
-      notify(
-        data.bonusAwarded
-          ? "Memory posted! Earned daily Archive bonus (+25 Emeralds & +1 Spin Token)."
-          : "Memory added to the Realm Archive!",
-        "emerald"
-      );
+      if (alsoLogPin && data.pin) {
+        notify(
+          data.emeraldsAwarded > 0
+            ? `Photo + Atlas Pin posted at (${data.pin.x}, ${data.pin.y}, ${data.pin.z})! Earned +${data.emeraldsAwarded} Emeralds & +${data.spinTokensAwarded} Spin ${data.spinTokensAwarded === 1 ? "Token" : "Tokens"}.`
+            : `Photo + Atlas Pin posted with synced coordinates (${data.pin.x}, ${data.pin.y}, ${data.pin.z})!`,
+          "emerald"
+        );
+      } else {
+        notify(
+          data.bonusAwarded
+            ? "Memory posted! Earned daily Archive bonus (+25 Emeralds & +1 Spin Token)."
+            : "Memory added to the Realm Archive!",
+          "emerald"
+        );
+      }
     } catch {
       notify("Network error while publishing memory. Please try again.", "error");
     } finally {
@@ -516,9 +562,11 @@ function RealmArchiveInner() {
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="micro-label block mb-1">X (Opt)</label>
+                  <label className="micro-label block mb-1">{alsoLogPin ? "X *" : "X (Opt)"}</label>
                   <input
                     type="number"
+                    step="1"
+                    required={alsoLogPin}
                     value={xStr}
                     onChange={(e) => setXStr(e.target.value)}
                     placeholder="915"
@@ -526,9 +574,12 @@ function RealmArchiveInner() {
                   />
                 </div>
                 <div>
-                  <label className="micro-label block mb-1">Y (Opt)</label>
+                  <label className="micro-label block mb-1">
+                    {alsoLogPin ? "Y (Default 64)" : "Y (Opt)"}
+                  </label>
                   <input
                     type="number"
+                    step="1"
                     value={yStr}
                     onChange={(e) => setYStr(e.target.value)}
                     placeholder="64"
@@ -536,9 +587,11 @@ function RealmArchiveInner() {
                   />
                 </div>
                 <div>
-                  <label className="micro-label block mb-1">Z (Opt)</label>
+                  <label className="micro-label block mb-1">{alsoLogPin ? "Z *" : "Z (Opt)"}</label>
                   <input
                     type="number"
+                    step="1"
+                    required={alsoLogPin}
                     value={zStr}
                     onChange={(e) => setZStr(e.target.value)}
                     placeholder="-295"
@@ -549,12 +602,83 @@ function RealmArchiveInner() {
               <p className="text-[10px] font-mono text-[#6B7280] -mt-1">
                 Adding X / Z coordinates plots your Region Name directly onto the World Atlas.
               </p>
+
+              {/* Optional Simultaneous Atlas Pin */}
+              <div
+                className={`ore-slot p-3 flex flex-col gap-2.5 ${
+                  alsoLogPin ? "border-[#6BC349]" : ""
+                }`}
+              >
+                <label className="flex items-start justify-between gap-3 cursor-pointer select-none">
+                  <span className="flex items-start gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={alsoLogPin}
+                      onChange={(e) => setAlsoLogPin(e.target.checked)}
+                      className="mt-0.5 accent-[#6BC349] cursor-pointer shrink-0"
+                    />
+                    <span className="min-w-0">
+                      <span className="block font-mono text-xs text-[#F3F4F6]">
+                        Also log as a Pin on World Atlas
+                      </span>
+                      <span className="block font-mono text-[10px] text-[#9CA3AF] tabular-nums mt-0.5">
+                        {alsoLogPin
+                          ? `Syncs pin to exact same coordinates (${xStr.trim() || "?"}, ${yStr.trim() || "64"}, ${zStr.trim() || "?"})`
+                          : "Syncs pin to exact same coordinates using Title & Story"}
+                      </span>
+                    </span>
+                  </span>
+                  {me?.canClaimAtlasBonus && (
+                    <span className="font-mono text-[10px] text-[#E2FD52] whitespace-nowrap shrink-0">
+                      +25 EM · +1 SPIN
+                    </span>
+                  )}
+                </label>
+
+                {alsoLogPin && (
+                  <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#26262E]">
+                    <div>
+                      <label className="micro-label block mb-1">Pin Category</label>
+                      <select
+                        value={pinCategory}
+                        onChange={(e) => setPinCategory(e.target.value as PinCategory)}
+                        className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                      >
+                        <option value="BASE">Base</option>
+                        <option value="FARM">Farm</option>
+                        <option value="PORTAL">Nether Portal</option>
+                        <option value="HUB">Shared Hub</option>
+                        <option value="POI">Point of Interest</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="micro-label block mb-1">Dimension</label>
+                      <select
+                        value={pinDimension}
+                        onChange={(e) => setPinDimension(e.target.value as PinDimension)}
+                        className="ore-input w-full px-2.5 py-2 text-xs font-mono"
+                      >
+                        <option value="OVERWORLD">Overworld</option>
+                        <option value="NETHER">Nether</option>
+                        <option value="END">The End</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="submit"
-                disabled={saving || uploading || !imageUrl}
+                disabled={
+                  saving || uploading || !imageUrl || (alsoLogPin && (!xStr.trim() || !zStr.trim()))
+                }
                 className="ore-btn ore-btn-primary w-full py-2.5 font-mc-ten text-xs uppercase mt-1"
               >
-                {saving ? "Publishing..." : "Publish to Archive"}
+                {saving
+                  ? "Publishing..."
+                  : alsoLogPin
+                  ? "Publish Photo + Log Atlas Pin"
+                  : "Publish to Archive"}
               </button>
             </form>
           </div>
