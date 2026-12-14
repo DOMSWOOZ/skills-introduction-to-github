@@ -1767,6 +1767,246 @@ export async function createAtlasPin(
   });
 }
 
+export async function createCombinedAtlasAndArchive(
+  userId: string,
+  input: {
+    title: string;
+    x: number;
+    y: number;
+    z: number;
+    category: PinCategory;
+    dimension: PinDimension;
+    notes: string;
+    imageUrl: string;
+    album: string;
+    caption: string;
+  }
+): Promise<{
+  pin: AtlasPinDto;
+  memory: ArchiveMemoryDto;
+  atlasBonusAwarded: boolean;
+  archiveBonusAwarded: boolean;
+  bonusAwarded: boolean;
+  emeraldsAwarded: number;
+  spinTokensAwarded: number;
+  profile: RealmProfileDto;
+}> {
+  const pinId = `pin-${crypto.randomBytes(6).toString("hex")}`;
+  const memId = `mem-${crypto.randomBytes(6).toString("hex")}`;
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+
+  // Single normalized coordinate tuple shared identically across Atlas Pin and Archive Memory
+  const normX = Math.round(input.x);
+  const normY = Math.round(input.y);
+  const normZ = Math.round(input.z);
+  const cleanTitle = input.title.trim().slice(0, 120);
+  const cleanNotes = input.notes.trim().slice(0, 600);
+  const cleanCaption = input.caption.trim().slice(0, 800);
+  const cleanAlbum = (input.album.trim().replace(/\s+/g, " ").toUpperCase() || "REALM").slice(0, 64);
+  const cleanImageUrl = input.imageUrl.trim();
+
+  if (isDevFallbackAllowed()) {
+    const store = readDevStore();
+    const prof = store.profiles[userId];
+    if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
+    const authorTag = prof.gamertag || prof.discordUsername;
+
+    const pin: AtlasPinDto = {
+      id: pinId,
+      title: cleanTitle,
+      category: input.category,
+      dimension: input.dimension,
+      x: normX,
+      y: normY,
+      z: normZ,
+      notes: cleanNotes,
+      ownerGamertag: authorTag,
+      createdByUserId: userId,
+      createdAt: nowIso,
+    };
+    const memory: ArchiveMemoryDto = {
+      id: memId,
+      title: cleanTitle,
+      caption: cleanCaption,
+      album: cleanAlbum,
+      imageUrl: cleanImageUrl,
+      x: normX,
+      y: normY,
+      z: normZ,
+      authorGamertag: authorTag,
+      createdByUserId: userId,
+      createdAt: nowIso,
+    };
+
+    store.pins.unshift(pin);
+    store.memories.unshift(memory);
+
+    let atlasBonusAwarded = false;
+    if (getCooldownStatus(prof.lastAtlasBonusDate, nowMs).ready) {
+      prof.lastAtlasBonusDate = nowIso;
+      prof.emeraldBalance += ACTIVITY_BONUS_EM;
+      prof.spinTokens += ACTIVITY_BONUS_TOKENS;
+      atlasBonusAwarded = true;
+    }
+
+    let archiveBonusAwarded = false;
+    if (getCooldownStatus(prof.lastArchiveBonusDate, nowMs).ready) {
+      prof.lastArchiveBonusDate = nowIso;
+      prof.emeraldBalance += ACTIVITY_BONUS_EM;
+      prof.spinTokens += ACTIVITY_BONUS_TOKENS;
+      archiveBonusAwarded = true;
+    }
+
+    writeDevStore(store);
+    const bonusCount = (atlasBonusAwarded ? 1 : 0) + (archiveBonusAwarded ? 1 : 0);
+    return {
+      pin,
+      memory,
+      atlasBonusAwarded,
+      archiveBonusAwarded,
+      bonusAwarded: bonusCount > 0,
+      emeraldsAwarded: bonusCount * ACTIVITY_BONUS_EM,
+      spinTokensAwarded: bonusCount * ACTIVITY_BONUS_TOKENS,
+      profile: prof,
+    };
+  }
+
+  const db = await getReadyDb();
+  return db.transaction(async (tx) => {
+    const [prof] = await tx
+      .select()
+      .from(realmProfiles)
+      .where(eq(realmProfiles.userId, userId))
+      .limit(1);
+    if (!prof || !prof.inviteVerified) throw new Error("Verified Realm profile required.");
+    assertNotFrozen(prof.accountStatus);
+    const authorTag = prof.gamertag || prof.discordUsername;
+
+    const [insertedPin] = await tx
+      .insert(atlasPins)
+      .values({
+        id: pinId,
+        title: cleanTitle,
+        category: input.category,
+        dimension: input.dimension,
+        x: normX,
+        y: normY,
+        z: normZ,
+        notes: cleanNotes,
+        ownerGamertag: authorTag,
+        createdByUserId: userId,
+      })
+      .returning();
+
+    const [insertedMemory] = await tx
+      .insert(archiveMemories)
+      .values({
+        id: memId,
+        title: cleanTitle,
+        caption: cleanCaption,
+        album: cleanAlbum,
+        imageUrl: cleanImageUrl,
+        x: normX,
+        y: normY,
+        z: normZ,
+        authorGamertag: authorTag,
+        createdByUserId: userId,
+      })
+      .returning();
+
+    let atlasBonusAwarded = false;
+    let updatedProf = prof;
+    if (getCooldownStatus(prof.lastAtlasBonusDate, nowMs).ready) {
+      const prevAtlas = prof.lastAtlasBonusDate;
+      const [u] = await tx
+        .update(realmProfiles)
+        .set({
+          lastAtlasBonusDate: nowIso,
+          emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${ACTIVITY_BONUS_EM}`,
+          spinTokens: sql`${realmProfiles.spinTokens} + ${ACTIVITY_BONUS_TOKENS}`,
+          updatedAt: new Date(nowMs),
+        })
+        .where(
+          and(
+            eq(realmProfiles.userId, userId),
+            prevAtlas === null
+              ? sql`${realmProfiles.lastAtlasBonusDate} IS NULL`
+              : eq(realmProfiles.lastAtlasBonusDate, prevAtlas)
+          )
+        )
+        .returning();
+      if (u) {
+        updatedProf = u;
+        atlasBonusAwarded = true;
+      }
+    }
+
+    let archiveBonusAwarded = false;
+    if (getCooldownStatus(updatedProf.lastArchiveBonusDate, nowMs).ready) {
+      const prevArchive = updatedProf.lastArchiveBonusDate;
+      const [u] = await tx
+        .update(realmProfiles)
+        .set({
+          lastArchiveBonusDate: nowIso,
+          emeraldBalance: sql`${realmProfiles.emeraldBalance} + ${ACTIVITY_BONUS_EM}`,
+          spinTokens: sql`${realmProfiles.spinTokens} + ${ACTIVITY_BONUS_TOKENS}`,
+          updatedAt: new Date(nowMs),
+        })
+        .where(
+          and(
+            eq(realmProfiles.userId, userId),
+            prevArchive === null
+              ? sql`${realmProfiles.lastArchiveBonusDate} IS NULL`
+              : eq(realmProfiles.lastArchiveBonusDate, prevArchive)
+          )
+        )
+        .returning();
+      if (u) {
+        updatedProf = u;
+        archiveBonusAwarded = true;
+      }
+    }
+
+    const bonusCount = (atlasBonusAwarded ? 1 : 0) + (archiveBonusAwarded ? 1 : 0);
+    return {
+      pin: {
+        id: insertedPin.id,
+        title: insertedPin.title,
+        category: insertedPin.category as PinCategory,
+        dimension: insertedPin.dimension as PinDimension,
+        x: insertedPin.x,
+        y: insertedPin.y,
+        z: insertedPin.z,
+        notes: insertedPin.notes,
+        ownerGamertag: insertedPin.ownerGamertag,
+        createdByUserId: insertedPin.createdByUserId,
+        createdAt: insertedPin.createdAt.toISOString(),
+      },
+      memory: {
+        id: insertedMemory.id,
+        title: insertedMemory.title,
+        caption: insertedMemory.caption,
+        album: insertedMemory.album,
+        imageUrl: insertedMemory.imageUrl,
+        x: insertedMemory.x,
+        y: insertedMemory.y,
+        z: insertedMemory.z,
+        authorGamertag: insertedMemory.authorGamertag,
+        createdByUserId: insertedMemory.createdByUserId,
+        createdAt: insertedMemory.createdAt.toISOString(),
+      },
+      atlasBonusAwarded,
+      archiveBonusAwarded,
+      bonusAwarded: bonusCount > 0,
+      emeraldsAwarded: bonusCount * ACTIVITY_BONUS_EM,
+      spinTokensAwarded: bonusCount * ACTIVITY_BONUS_TOKENS,
+      profile: mapPgProfile(updatedProf),
+    };
+  });
+}
+
 export async function deleteAtlasPin(
   userId: string,
   pinId: string,
