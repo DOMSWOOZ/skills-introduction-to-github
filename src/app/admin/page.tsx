@@ -713,7 +713,7 @@ export default function AdminPanelPage() {
           <button
             type="button"
             onClick={() => setTab("inventory")}
-            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer shrink-0 whitespace-nowrap ${
               tab === "inventory"
                 ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
                 : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
@@ -724,7 +724,7 @@ export default function AdminPanelPage() {
           <button
             type="button"
             onClick={() => setTab("orders")}
-            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer shrink-0 whitespace-nowrap ${
               tab === "orders"
                 ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
                 : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"
@@ -735,7 +735,7 @@ export default function AdminPanelPage() {
           <button
             type="button"
             onClick={() => setTab("bugs")}
-            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer shrink-0 whitespace-nowrap ${
               tab === "bugs"
                 ? "bg-[#221410] border-[#DF4601] text-[#F3F4F6]"
                 : openBugsCount > 0
@@ -748,7 +748,7 @@ export default function AdminPanelPage() {
           <button
             type="button"
             onClick={() => setTab("overseer")}
-            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer shrink-0 whitespace-nowrap ${
               tab === "overseer"
                 ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
                 : overseerReport?.overallStatus === "FAIL"
@@ -761,7 +761,7 @@ export default function AdminPanelPage() {
           <button
             type="button"
             onClick={() => setTab("settings")}
-            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer ${
+            className={`px-3.5 py-1.5 text-xs font-mono uppercase border cursor-pointer shrink-0 whitespace-nowrap ${
               tab === "settings"
                 ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
                 : "bg-[#121214] border-[#26262E] text-[#9CA3AF]"

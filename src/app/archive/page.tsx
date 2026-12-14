@@ -302,10 +302,10 @@ function RealmArchiveInner() {
                 onClick={() => setAlbumFilter(alb)}
                 className={
                   isSelected
-                    ? "ore-btn ore-btn-primary px-3 py-1 pb-1.5 font-mc-ten text-[11px] uppercase"
+                    ? "ore-btn ore-btn-primary px-3 py-1 pb-1.5 font-mc-ten text-[11px] uppercase shrink-0 whitespace-nowrap"
                     : idx === 1
-                    ? "vx-keycap hover:brightness-105 cursor-pointer !text-[11px]"
-                    : "vx-keycap-dark hover:bg-[#26282E] cursor-pointer !text-[11px]"
+                    ? "vx-keycap hover:brightness-105 cursor-pointer !text-[11px] shrink-0 whitespace-nowrap"
+                    : "vx-keycap-dark hover:bg-[#26282E] cursor-pointer !text-[11px] shrink-0 whitespace-nowrap"
                 }
               >
                 {alb === "ALL" ? "ALL REGIONS" : alb}{" "}

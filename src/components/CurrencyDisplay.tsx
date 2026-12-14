@@ -27,7 +27,7 @@ export function EmeraldAmount({
   const absStr = Math.abs(n).toLocaleString();
   const sign = signed ? (n >= 0 ? "+" : "-") : n < 0 ? "-" : "";
   return (
-    <span className={`inline-flex items-center gap-1 font-mojangles tabular-nums ${className}`}>
+    <span className={`inline-flex items-center gap-1 font-mojangles tabular-nums whitespace-nowrap shrink-0 ${className}`}>
       <span>
         {sign}
         {prefix}

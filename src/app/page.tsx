@@ -133,13 +133,13 @@ export default function HomeDashboardPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
-              <div className="vx-slot px-3.5 py-2.5 min-w-[100px]">
+              <div className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px]">
                 <div className="micro-label text-[10px]">Emeralds</div>
                 <div className="text-base sm:text-lg font-bold text-[#6BC349] mt-1">
                   <EmeraldAmount amount={profile?.emeraldBalance || 0} size="md" />
                 </div>
               </div>
-              <Link href="/play" className="vx-slot px-3.5 py-2.5 min-w-[100px] hover:border-[#E2FD52] transition-colors block">
+              <Link href="/play" className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#E2FD52] transition-colors block">
                 <div className="micro-label text-[10px]">Spin Tokens</div>
                 <div className="font-mojangles text-base sm:text-lg font-bold text-[#E2FD52] tabular-nums mt-1">
                   {profile?.spinTokens || 0} READY
@@ -147,7 +147,7 @@ export default function HomeDashboardPage() {
               </Link>
               <Link
                 href="/market"
-                className="vx-slot px-3.5 py-2.5 min-w-[100px] hover:border-[#6BC349] transition-colors block"
+                className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#6BC349] transition-colors block"
               >
                 <div className="micro-label text-[10px]">Daily Streak</div>
                 <div

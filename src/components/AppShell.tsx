@@ -141,70 +141,73 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col text-[#F3F4F6] pb-16 md:pb-0">
       {/* V2 Stepped-Voxel Ore UI Sticky Header */}
       <header className="sticky top-0 z-40 vx-navbar">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[76px] sm:h-[86px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 xl:py-0 xl:h-[86px] grid grid-cols-[1fr_auto] xl:grid-cols-[auto_1fr_auto] items-center gap-x-3 sm:gap-x-4 gap-y-2">
+          <div className="flex items-center gap-3.5 shrink-0 min-w-0">
             {/* CHiBi ZONE REALM Stepped-Voxel Logo */}
-            <Link href="/" className="flex items-center shrink-0 select-none py-1">
+            <Link href="/" className="flex items-center shrink-0 select-none py-0.5">
               <img
                 src="/assets/chibizone-realm-logo-nav.svg"
                 alt="CHiBi ZONE REALM"
-                className="h-14 sm:h-[70px] w-auto object-contain"
+                className="h-12 sm:h-14 xl:h-[68px] w-auto object-contain block"
               />
             </Link>
 
-            <div className="hidden md:block w-[2px] h-9 bg-[#2A2B30] shrink-0" />
-
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-1.5" aria-label="Primary Navigation">
-              {NAV_ITEMS.map((item) => {
-                const active =
-                  item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`px-3 py-1.5 pb-2 flex items-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.05em] transition-colors ${
-                      active
-                        ? "vx-nav-active"
-                        : "border-2 border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1E1F24]"
-                    }`}
-                  >
-                    <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain shrink-0" />
-                    <span className="whitespace-nowrap">{item.label}</span>
-                  </Link>
-                );
-              })}
-
-              {isOperator && (
-                <Link
-                  href="/admin"
-                  className={`px-3 py-1.5 pb-2 flex items-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.05em] transition-colors ${
-                    pathname?.startsWith("/admin")
-                      ? "vx-nav-active-volt font-bold"
-                      : "border-2 border-transparent text-[#E2FD52]/85 hover:text-[#E2FD52] hover:bg-[#1E1F24]"
-                  }`}
-                >
-                  <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain shrink-0" />
-                  <span>Admin</span>
-                </Link>
-              )}
-            </nav>
+            <div className="hidden xl:block w-[2px] h-9 bg-[#2A2B30] shrink-0" />
           </div>
 
+          {/* Tablet/Portrait-Monitor Row 2 & Desktop Row 1 Navigation */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex col-span-2 xl:col-span-1 order-3 xl:order-2 items-center gap-1 2xl:gap-1.5 overflow-x-auto no-scrollbar border-t border-[#26262E]/80 pt-2 pb-0.5 xl:border-t-0 xl:pt-0 xl:pb-0 min-w-0"
+          >
+            {NAV_ITEMS.map((item) => {
+              const active =
+                item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`h-8 px-2.5 2xl:px-3 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.04em] leading-none select-none outline-none transition-colors ${
+                    active
+                      ? "vx-nav-active"
+                      : "border-2 border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1E1F24] focus-visible:border-[#6BC349]"
+                  }`}
+                >
+                  <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain shrink-0 block" />
+                  <span className="whitespace-nowrap leading-none">{item.label}</span>
+                </Link>
+              );
+            })}
+
+            {isOperator && (
+              <Link
+                href="/admin"
+                className={`h-8 px-2.5 2xl:px-3 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.04em] leading-none select-none outline-none transition-colors ${
+                  pathname?.startsWith("/admin")
+                    ? "vx-nav-active-volt font-bold"
+                    : "border-2 border-transparent text-[#E2FD52]/85 hover:text-[#E2FD52] hover:bg-[#1E1F24] focus-visible:border-[#E2FD52]"
+                }`}
+              >
+                <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain shrink-0 block" />
+                <span className="whitespace-nowrap leading-none">Admin</span>
+              </Link>
+            )}
+          </nav>
+
           {/* Right Live Balance Keycaps + Auth Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="order-2 xl:order-3 flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
             {profile && profile.inviteVerified && (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
                 <Link
                   href="/market"
-                  className="vx-keycap hover:brightness-105 transition-all text-[11px]"
+                  className="vx-keycap hover:brightness-105 transition-all text-[11px] shrink-0 whitespace-nowrap"
                   title="Emerald Balance — Open Marketplace"
                 >
                   <EmeraldAmount amount={profile.emeraldBalance} size="sm" className="text-[#09090A]" />
                 </Link>
                 <Link
                   href="/play"
-                  className="vx-keycap vx-keycap-volt hover:brightness-105 transition-all text-[11px]"
+                  className="vx-keycap vx-keycap-volt hover:brightness-105 transition-all text-[11px] shrink-0 whitespace-nowrap"
                   title="Available Loot Reel Spin Tokens"
                 >
                   {profile.spinTokens} {profile.spinTokens === 1 ? "SPIN" : "SPINS"}
@@ -229,7 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     alt=""
                     className="w-6 h-6 pixel-art object-cover border-2 border-[#6BC349]"
                   />
-                  <span className="max-w-[110px] truncate text-[#F3F4F6]">
+                  <span className="max-w-[92px] sm:max-w-[116px] truncate text-[#F3F4F6]">
                     {profile.gamertag || profile.discordUsername}
                   </span>
                 </button>
@@ -447,7 +450,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Bottom Tab Bar (< md) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-t border-[#26262E] grid grid-cols-6"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0D0D10]/95 backdrop-blur-sm border-t border-[#26262E] grid grid-cols-6 pb-[env(safe-area-inset-bottom)]"
         aria-label="Mobile Navigation"
       >
         {NAV_ITEMS.map((item) => {
@@ -456,14 +459,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`py-2 flex flex-col items-center justify-center gap-1 text-[9px] font-mono uppercase border-t-2 transition-colors ${
+              className={`py-2 flex flex-col items-center justify-center gap-1 text-[9px] font-mono uppercase border-t-2 transition-colors min-w-0 ${
                 active
                   ? "border-[#6BC349] text-[#F3F4F6] bg-[#141A14]"
                   : "border-transparent text-[#9CA3AF]"
               }`}
             >
-              <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain" />
-              <span>{item.label === "World Atlas" ? "Atlas" : item.label === "Loot Reel" ? "Reel" : item.label}</span>
+              <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain shrink-0" />
+              <span className="truncate max-w-full px-0.5 leading-none">
+                {item.label === "World Atlas"
+                  ? "Atlas"
+                  : item.label === "Loot Reel"
+                  ? "Reel"
+                  : item.label === "Marketplace"
+                  ? "Market"
+                  : item.label}
+              </span>
             </Link>
           );
         })}

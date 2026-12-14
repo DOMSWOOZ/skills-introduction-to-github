@@ -346,7 +346,7 @@ export function ArrivalDropShowcase({
         }}
       />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         {/* Left: 3D Spinning Collectible Card Pedestal + Animated Copy */}
         <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
           {/* 3D Spinning Drop Card Frame */}
@@ -418,7 +418,7 @@ export function ArrivalDropShowcase({
         </div>
 
         {/* Right: Primary CTA + Patreon Supporter CTA + Slide Controls + Dismiss */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between md:justify-end gap-2 shrink-0">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <Link
               href={primaryHref}
