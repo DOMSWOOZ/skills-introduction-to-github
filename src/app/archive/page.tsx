@@ -297,7 +297,7 @@ function RealmArchiveInner() {
               key={alb}
               type="button"
               onClick={() => setAlbumFilter(alb)}
-              className={`px-3 py-1.5 text-xs font-mono uppercase border cursor-pointer transition-colors duration-150 ${
+              className={`px-3 py-1.5 text-xs font-mono uppercase border cursor-pointer shrink-0 whitespace-nowrap transition-colors duration-150 ${
                 isSelected
                   ? "bg-[#152014] border-[#6BC349] text-[#F3F4F6]"
                   : "bg-[#121214] border-[#26262E] text-[#9CA3AF] hover:bg-[#1A1A20] hover:border-white/25 hover:text-[#F3F4F6]"

@@ -107,6 +107,14 @@ body {
   background: #6bc349;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .ore-input {
   background-color: #0e0e11;
   border: 1px solid var(--border-subtle);

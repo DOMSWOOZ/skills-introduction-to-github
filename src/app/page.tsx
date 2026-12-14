@@ -97,14 +97,14 @@ export default function HomeDashboardPage() {
         </div>
 
         {/* Live Member Metrics Strip (Single Currency: Emeralds + Spin Tokens + Unlocked Market Tier) */}
-        <div className="grid grid-cols-3 gap-2 shrink-0">
-          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
+        <div className="grid grid-cols-3 gap-2 w-full sm:w-auto shrink-0">
+          <div className="ore-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px]">
             <div className="micro-label text-[10px]">Emeralds</div>
             <div className="text-lg font-bold text-[#6BC349] mt-0.5">
               <EmeraldAmount amount={profile?.emeraldBalance || 0} size="md" />
             </div>
           </div>
-          <div className="ore-slot px-3.5 py-2.5 min-w-[100px]">
+          <div className="ore-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px]">
             <div className="micro-label text-[10px]">Spin Tokens</div>
             <div className="font-mojangles text-lg font-bold text-[#E2FD52] tabular-nums mt-0.5">
               {profile?.spinTokens || 0}
@@ -112,7 +112,7 @@ export default function HomeDashboardPage() {
           </div>
           <Link
             href="/market"
-            className="ore-slot px-3.5 py-2.5 min-w-[100px] hover:border-[#6BC349] transition-colors block"
+            className="ore-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#6BC349] transition-colors block"
           >
             <div className="micro-label text-[10px]">Market Tier</div>
             <div
