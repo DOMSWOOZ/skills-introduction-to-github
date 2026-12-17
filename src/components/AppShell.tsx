@@ -433,12 +433,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <ExternalLink className="w-3 h-3" />
             </a>
             <Link
-              href="/vault"
-              className="px-2.5 py-1 bg-[#121318] border border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6] hover:border-white/25 uppercase transition-colors"
-            >
-              3D Vault
-            </Link>
-            <Link
               href="/books"
               className="px-2.5 py-1 bg-[#121318] border border-[#26262E] text-[#9CA3AF] hover:text-[#F3F4F6] hover:border-white/25 uppercase transition-colors"
             >
