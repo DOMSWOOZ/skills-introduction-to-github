@@ -634,114 +634,25 @@ export default function LootReelPage() {
         </div>
       </div>
 
-      {/* 12-Column Clean Reward Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left Rail: Interactive Holo Reward Tiers + Recent Realm Wins */}
-        <div className="lg:col-span-3 flex flex-col gap-4">
-          <div className="ore-panel p-4 flex flex-col gap-2">
-            <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#F3F4F6]">REWARD TIERS</span>
-              <span className="font-mono text-[10px] text-[#6BC349]">TAP TO VIEW</span>
-            </div>
-            <div className="flex flex-col gap-1.5 font-mono text-[11px] tabular-nums">
-              {[...SLOT_LOOT_TABLE].reverse().map((tier) => {
-                const isHit = lastResult && lastResult.tier === tier.tier;
-                const clickable = tier.matchType !== "MISS";
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    disabled={!clickable}
-                    onClick={() => openTierHoloCard(tier)}
-                    className={`tier-holo-card w-full text-left px-2.5 py-1.5 border flex items-center justify-between gap-2 ${
-                      clickable ? "cursor-pointer" : "cursor-default"
-                    } ${
-                      isHit
-                        ? "border-[#E2FD52] bg-[#1E210E]"
-                        : "border-[#26262E] bg-[#16161A]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {clickable && (
-                        <img
-                          src={getSprite3d(tier.id, tier.sprite)}
-                          alt=""
-                          className="w-5 h-5 object-contain shrink-0"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <div className="font-bold leading-tight" style={{ color: tier.accent }}>
-                          {tier.matchType === "TRIPLE"
-                            ? `3× ${tier.tier}`
-                            : tier.matchType === "DOUBLE"
-                            ? "2-MATCH"
-                            : "NO MATCH"}
-                        </div>
-                        <div className="text-[10px] text-[#9CA3AF] flex items-center gap-1">
-                          {tier.emeralds > 0 ? (
-                            <EmeraldAmount amount={tier.emeralds} prefix="+" size="sm" />
-                          ) : (
-                            <span>Try again next spin</span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold text-[#EDEBE4] shrink-0">
-                      {tier.odds}%
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="ore-panel p-4 flex-1 flex flex-col gap-2">
-            <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
-              <span className="micro-label text-[#F3F4F6]">RECENT REALM WINS</span>
-              <span className="w-2 h-2 bg-[#6BC349] inline-block" />
-            </div>
-            <div className="ore-scroll -mr-2 pr-3 flex flex-col divide-y divide-[#26262E] max-h-56 overflow-y-auto font-mono text-[11px] tabular-nums">
-              {recentSpins
-                .filter((s) => s.matchType !== "MISS")
-                .slice(0, 10)
-                .map((s) => (
-                  <div key={s.id} className="py-1.5 flex items-center justify-between gap-2">
-                    <span className="text-[#9CA3AF] truncate">
-                      <strong className="text-[#F3F4F6]">{s.gamertag}</strong>
-                    </span>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <EmeraldAmount
-                        amount={s.payoutEm}
-                        prefix="+"
-                        size="sm"
-                        className="text-[#6BC349]"
-                      />
-                      <span className="text-[10px] text-[#9CA3AF]">{s.tier}</span>
-                    </div>
-                  </div>
-                ))}
-              {recentSpins.filter((s) => s.matchType !== "MISS").length === 0 && (
-                <div className="py-4 text-center text-[#6B7280] text-[11px]">
-                  Pull the lever to record the first Realm win.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Center Stage: Blender 5.2 3D Pre-Rendered Cabinet + True 3D Forward-Pull Lever */}
-        <div
-          className={`lg:col-span-6 ore-panel p-4 sm:p-6 flex flex-col items-center justify-center gap-4 ${
+      {/* 12-Column Kadlec Responsive Layout (Mobile-first Hero Stage -> Right/Left Rails -> 3-Col Desktop) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 items-start">
+        {/* Center Stage (Hero CTA first in DOM for mobile; spans 2 cols on md..xl; center 6 cols on xl+) */}
+        <section
+          aria-label="Loot Reel Machine"
+          className={`order-1 md:col-span-2 xl:col-span-6 xl:order-2 ore-panel p-3 sm:p-5 xl:p-6 flex flex-col items-center justify-center gap-4 ${
             jackpotPulse ? "cabinet-jackpot-pulse" : ""
           }`}
         >
           <div
-            className={`relative w-full max-w-[540px] select-none ${
+            className={`relative w-full mx-auto max-w-[min(580px,calc(62vh*1.507))] xl:max-w-[min(560px,calc(60vh*1.507))] select-none ${
               cabinetThud ? "cabinet-micro-thud" : ""
             }`}
             style={{ aspectRatio: "1099 / 729" }}
           >
-            <div className="relative h-full" style={{ width: "79.62%" }}>
+            <div
+              className="relative h-full [container-type:inline-size]"
+              style={{ width: "79.62%", left: "3.2%" }}
+            >
               {/* 3-Column Voxel Cylinder Viewport */}
               <div
                 ref={viewportRef}
@@ -788,7 +699,7 @@ export default function LootReelPage() {
                                 <img
                                   src={getSprite3d(sym.id, sym.sprite)}
                                   alt={sym.itemTitle}
-                                  className="w-10 h-10 object-contain block"
+                                  className="w-[82%] h-[82%] max-w-10 max-h-10 object-contain block"
                                 />
                               </div>
                             </div>
@@ -876,7 +787,7 @@ export default function LootReelPage() {
                       : "bg-[#6BC349]"
                   }`}
                 />
-                <span className="font-mc-ten text-xs tracking-[0.16em] text-[#E2FD52] uppercase">
+                <span className="font-mc-ten text-[clamp(8px,3.1cqw,13px)] tracking-[0.14em] text-[#E2FD52] uppercase whitespace-nowrap">
                   {teaseActive ? "TRIPLE LOCK?" : "REALM LOOT REEL"}
                 </span>
                 <span
@@ -892,13 +803,13 @@ export default function LootReelPage() {
 
               {/* Crisp HTML Nameplate Typography inside 3D Chin Plate */}
               <div
-                className="pointer-events-none select-none absolute z-[25] font-mc-ten text-[10px] sm:text-xs tracking-[0.12em] text-[#EDEBE4] uppercase leading-none whitespace-nowrap"
+                className="pointer-events-none select-none absolute z-[25] font-mc-ten text-[clamp(7px,2.7cqw,12px)] tracking-[0.12em] text-[#EDEBE4] uppercase leading-none whitespace-nowrap"
                 style={{ left: "19.6%", top: "78.8%" }}
               >
                 REALM LOOT REEL
               </div>
               <div
-                className="pointer-events-none select-none absolute z-[25] font-mojangles text-[7px] sm:text-[8px] tracking-[0.12em] text-[#9CA3AF] uppercase leading-none whitespace-nowrap"
+                className="pointer-events-none select-none absolute z-[25] font-mojangles text-[clamp(5.5px,1.75cqw,8px)] tracking-[0.1em] text-[#9CA3AF] uppercase leading-none whitespace-nowrap"
                 style={{ left: "16.8%", top: "85.5%" }}
               >
                 CONNECT · COLLABORATE · CREATE
@@ -907,7 +818,7 @@ export default function LootReelPage() {
               {/* Non-Clickable LED Token Readout in Chin */}
               <div
                 id="slotCostReadout"
-                className={`pointer-events-none select-none absolute z-30 bg-[#0D0E12] border flex items-center justify-center px-1.5 font-mojangles text-[10px] font-bold uppercase tabular-nums transition-colors ${
+                className={`pointer-events-none select-none absolute z-30 bg-[#0D0E12] border flex items-center justify-center px-1 font-mojangles text-[clamp(6.5px,2.2cqw,10px)] font-bold uppercase tabular-nums whitespace-nowrap transition-colors ${
                   leverArmed ? "border-[#E2FD52]" : "border-[#26262E]"
                 }`}
                 style={{ left: "65.7%", top: "76.8%", width: "19.1%", height: "11.2%" }}
@@ -954,7 +865,7 @@ export default function LootReelPage() {
 
           {/* Non-Clickable Live Status Readout */}
           <div
-            className={`w-full ore-slot px-4 py-3 text-center transition-colors ${
+            className={`w-full max-w-[600px] xl:max-w-none ore-slot px-4 py-3 text-center transition-colors ${
               teaseActive ? "border-[#E2FD52]" : ""
             }`}
           >
@@ -1039,10 +950,10 @@ export default function LootReelPage() {
               </>
             )}
           </div>
-        </div>
+        </section>
 
-        {/* Right Rail: Daily Spin Sources + Clean Reward Stats */}
-        <div className="lg:col-span-3 flex flex-col gap-4">
+        {/* Right Rail (2nd in DOM so Free Spin actions appear right after machine on mobile; right col on md+ & xl+) */}
+        <aside className="order-2 md:order-3 xl:order-3 md:col-span-1 xl:col-span-3 flex flex-col gap-4">
           <div className="ore-panel p-4 flex flex-col gap-2.5">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
               <span className="micro-label text-[#E2FD52]">EARN FREE SPINS</span>
@@ -1141,7 +1052,7 @@ export default function LootReelPage() {
             </div>
           </div>
 
-          <div className="ore-panel p-4 flex-1 flex flex-col justify-between gap-3">
+          <div className="ore-panel p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
               <span className="micro-label text-[#F3F4F6]">YOUR STATS</span>
               <span className="font-mono text-[10px] text-[#6BC349]">ALL TIME</span>
@@ -1177,7 +1088,100 @@ export default function LootReelPage() {
               Spend Emeralds in the Marketplace.
             </div>
           </div>
-        </div>
+        </aside>
+
+        {/* Left Rail (3rd in DOM for mobile; left half on md..xl; left 3-col rail on xl+) */}
+        <aside className="order-3 md:order-2 xl:order-1 md:col-span-1 xl:col-span-3 flex flex-col gap-4">
+          <div className="ore-panel p-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
+              <span className="micro-label text-[#F3F4F6]">REWARD TIERS</span>
+              <span className="font-mono text-[10px] text-[#6BC349]">TAP TO VIEW</span>
+            </div>
+            <div className="flex flex-col gap-1.5 font-mono text-[11px] tabular-nums">
+              {[...SLOT_LOOT_TABLE].reverse().map((tier) => {
+                const isHit = lastResult && lastResult.tier === tier.tier;
+                const clickable = tier.matchType !== "MISS";
+                return (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    disabled={!clickable}
+                    onClick={() => openTierHoloCard(tier)}
+                    className={`tier-holo-card w-full text-left px-2.5 py-1.5 border flex items-center justify-between gap-2 ${
+                      clickable ? "cursor-pointer" : "cursor-default"
+                    } ${
+                      isHit
+                        ? "border-[#E2FD52] bg-[#1E210E]"
+                        : "border-[#26262E] bg-[#16161A]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      {clickable && (
+                        <img
+                          src={getSprite3d(tier.id, tier.sprite)}
+                          alt=""
+                          className="w-5 h-5 object-contain shrink-0"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-bold leading-tight" style={{ color: tier.accent }}>
+                          {tier.matchType === "TRIPLE"
+                            ? `3× ${tier.tier}`
+                            : tier.matchType === "DOUBLE"
+                            ? "2-MATCH"
+                            : "NO MATCH"}
+                        </div>
+                        <div className="text-[10px] text-[#9CA3AF] flex items-center gap-1">
+                          {tier.emeralds > 0 ? (
+                            <EmeraldAmount amount={tier.emeralds} prefix="+" size="sm" />
+                          ) : (
+                            <span>Try again next spin</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold text-[#EDEBE4] shrink-0">
+                      {tier.odds}%
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="ore-panel p-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between border-b border-[#26262E] pb-2">
+              <span className="micro-label text-[#F3F4F6]">RECENT REALM WINS</span>
+              <span className="w-2 h-2 bg-[#6BC349] inline-block" />
+            </div>
+            <div className="ore-scroll -mr-2 pr-3 flex flex-col divide-y divide-[#26262E] max-h-56 overflow-y-auto font-mono text-[11px] tabular-nums">
+              {recentSpins
+                .filter((s) => s.matchType !== "MISS")
+                .slice(0, 10)
+                .map((s) => (
+                  <div key={s.id} className="py-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[#9CA3AF] truncate">
+                      <strong className="text-[#F3F4F6]">{s.gamertag}</strong>
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <EmeraldAmount
+                        amount={s.payoutEm}
+                        prefix="+"
+                        size="sm"
+                        className="text-[#6BC349]"
+                      />
+                      <span className="text-[10px] text-[#9CA3AF]">{s.tier}</span>
+                    </div>
+                  </div>
+                ))}
+              {recentSpins.filter((s) => s.matchType !== "MISS").length === 0 && (
+                <div className="py-4 text-center text-[#6B7280] text-[11px]">
+                  Pull the lever to record the first Realm win.
+                </div>
+              )}
+            </div>
+          </div>
+        </aside>
       </div>
 
       {/* Pokemon TCGP-Inspired 3D Holographic Prize Card Reveal Modal */}
