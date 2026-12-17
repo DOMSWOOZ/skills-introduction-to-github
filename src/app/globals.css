@@ -248,8 +248,9 @@ body {
 }
 
 .voxel-drum-socket {
-  width: 48px;
-  height: 48px;
+  width: min(48px, 84%);
+  height: min(48px, 84%);
+  aspect-ratio: 1 / 1;
   background: #101216;
   border: 2px solid #22242c;
   display: flex;
