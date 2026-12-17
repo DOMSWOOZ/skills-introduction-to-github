@@ -57,8 +57,8 @@ export function HoloLootCard({ card, isModal = true, onClose }: HoloLootCardProp
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const ry = (nx - 0.5) * 40; // -20deg .. +20deg
-    const rx = (0.5 - ny) * 28; // -14deg .. +14deg
+    const ry = (nx - 0.5) * 24; // -12deg .. +12deg smooth tilt
+    const rx = (0.5 - ny) * 18; // -9deg .. +9deg smooth tilt
     setTilt({ rx, ry, mx: nx * 100, my: ny * 100, active: true });
   }
 
@@ -66,35 +66,35 @@ export function HoloLootCard({ card, isModal = true, onClose }: HoloLootCardProp
     setTilt({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
   }
 
+  function toggleFlip() {
+    setTilt({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
+    setFlippedToBack((b) => !b);
+  }
+
   const cardInner = (
     <div className="flex flex-col items-center gap-4 select-none">
       {/* Top Action Bar in Modal */}
       {isModal && (
-        <div className="w-full max-w-[330px] flex items-center justify-between gap-2 text-xs font-mono">
-          <span className="text-[11px] uppercase tracking-[0.1em] text-[#9CA3AF]">
-            TILT TO SHINE · TAP TO FLIP
-          </span>
-          <div className="flex items-center gap-1.5">
+        <div className="w-full max-w-[330px] flex items-center justify-end gap-1.5 text-xs font-mono">
+          <button
+            type="button"
+            onClick={toggleFlip}
+            className="ore-btn px-2.5 py-1 text-[10px] font-mojangles uppercase"
+            title="Flip card"
+          >
+            <RotateCw className="w-3 h-3" />
+            <span>Flip</span>
+          </button>
+          {onClose && (
             <button
               type="button"
-              onClick={() => setFlippedToBack((b) => !b)}
+              onClick={onClose}
               className="ore-btn px-2 py-1 text-[10px] font-mojangles uppercase"
-              title="Flip card"
+              aria-label="Close card preview"
             >
-              <RotateCw className="w-3 h-3" />
-              <span>Flip</span>
+              <X className="w-3.5 h-3.5" />
             </button>
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="ore-btn px-2 py-1 text-[10px] font-mojangles uppercase"
-                aria-label="Close card preview"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          )}
         </div>
       )}
 
@@ -105,7 +105,7 @@ export function HoloLootCard({ card, isModal = true, onClose }: HoloLootCardProp
         }`}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        onClick={() => setFlippedToBack((b) => !b)}
+        onDoubleClick={toggleFlip}
       >
         {/* TCGP-Style 4-Point Corner Lens Starburst Flares on Flip Landing */}
         {hasLanded && !flippedToBack && (
@@ -117,17 +117,17 @@ export function HoloLootCard({ card, isModal = true, onClose }: HoloLootCardProp
 
         {/* Outer Flip Entrance + Interactive Pointer Tilt Wrapper */}
         <div
-          className={`relative w-full h-full cursor-pointer ${
+          className={`relative w-full h-full cursor-grab active:cursor-grabbing ${
             !tilt.active && !flippedToBack ? "holo-idle-sway" : ""
-          } ${flippedToBack ? "" : "holo-flip-enter"}`}
+          } ${!hasLanded && !flippedToBack ? "holo-flip-enter" : ""}`}
           style={
             {
               transformStyle: "preserve-3d",
               transition: tilt.active
-                ? "transform 90ms linear"
-                : "transform 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+                ? "transform 140ms ease-out"
+                : "transform 680ms cubic-bezier(0.22, 1, 0.36, 1)",
               transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${(
-                tilt.ry + (flippedToBack ? 180 : 0)
+                flippedToBack ? 180 - tilt.ry : tilt.ry
               ).toFixed(2)}deg)`,
               "--mx": `${tilt.mx.toFixed(1)}%`,
               "--my": `${tilt.my.toFixed(1)}%`,
@@ -144,7 +144,11 @@ export function HoloLootCard({ card, isModal = true, onClose }: HoloLootCardProp
           {/* ==================== CARD FRONT FACE ==================== */}
           <div
             className="holo-card-face holo-card-front absolute inset-0 p-[7px]"
-            style={{ backfaceVisibility: "hidden" }}
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "translateZ(3px)",
+            }}
           >
             {/* Inner Dark-Stone Ore Card Plate */}
             <div className="relative w-full h-full bg-[#111216] border border-[#09090A] flex flex-col justify-between p-3 overflow-hidden">
@@ -233,26 +237,20 @@ export function HoloLootCard({ card, isModal = true, onClose }: HoloLootCardProp
 
           {/* ==================== CARD BACK FACE ==================== */}
           <div
-            className="holo-card-face holo-card-back absolute inset-0 p-[7px] bg-[#0B0C10]"
+            className="holo-card-face holo-card-back absolute inset-0 p-[7px]"
             style={{
               backfaceVisibility: "hidden",
-              transform: "rotateY(180deg)",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "rotateY(180deg) translateZ(3px)",
             }}
           >
-            <div className="relative w-full h-full bg-[#101216] border-2 border-[#3C8527] flex flex-col items-center justify-between p-4 overflow-hidden">
-              <div className="holo-glare-overlay pointer-events-none" aria-hidden="true" />
-              <div className="w-full flex items-center justify-between font-mojangles text-[9px] text-[#6BC349] uppercase">
-                <span>SWOOZY WORLD ORDER</span>
-                <span>LOOT REEL</span>
-              </div>
+            <div className="relative w-full h-full bg-[#0E0908] border border-[#09090A] overflow-hidden">
               <img
-                src="/assets/chibizone-realm-logo-showcase.png"
-                alt="CHiBi ZONE REALM"
-                className="w-48 h-auto object-contain"
+                src="/assets/casino-kit/3d/card-back-voxel.webp"
+                alt="CHiBi ZONE Voxel Card Back"
+                className="w-full h-full object-cover block pointer-events-none select-none"
               />
-              <div className="w-full border-t border-[#26262E] pt-2 text-center font-mojangles text-[10px] text-[#EDEBE4] uppercase tracking-[0.14em]">
-                PRIZE CARD
-              </div>
+              <div className="holo-glare-overlay pointer-events-none" aria-hidden="true" />
             </div>
           </div>
         </div>
