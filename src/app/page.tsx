@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
-import { ChibiZone3DStage } from "@/components/ChibiZone3DStage";
 import {
   VoxelCoiledCable,
   VoxelRedstoneTrace,
@@ -460,25 +459,6 @@ export default function HomeDashboardPage() {
           </div>
         </section>
       )}
-
-      {/* Interactive 3D Collectible Vault Stage */}
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="font-mc-ten text-base sm:text-lg uppercase text-[#F3F4F6]">
-              INTERACTIVE 3D RELIC VAULT
-            </span>
-            <span className="vx-keycap !text-[10px] !py-0.5 !pb-1">7 MODELS</span>
-          </div>
-          <Link
-            href="/vault"
-            className="font-mojangles text-[11px] uppercase text-[#6BC349] hover:text-[#A3E4B7] transition-colors"
-          >
-            Open Full 3D Vault →
-          </Link>
-        </div>
-        <ChibiZone3DStage />
-      </section>
 
       {/* Bottom Split: Featured Real-World Drops + Recent Activity */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
