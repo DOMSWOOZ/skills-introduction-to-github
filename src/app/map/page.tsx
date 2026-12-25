@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Camera, Copy, Crosshair, Globe2, Grid3x3, MapPinPlus, Plus, Trash2, Upload, X } from "lucide-react";
+import { Camera, Copy, Crosshair, Globe2, Grid3x3, MapPin, MapPinOff, MapPinPlus, Plus, Trash2, Upload, X } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
 import { VoxelSwoosh } from "@/components/VoxelMotifs";
@@ -37,6 +37,7 @@ function WorldAtlasInner() {
     updatedAt: null,
     sourceLabel: "Bundled Snapshot",
   });
+  const [showPins, setShowPins] = useState(true);
   const [showRegions, setShowRegions] = useState(true);
   const [showGrid, setShowGrid] = useState(false);
   const [pickMode, setPickMode] = useState(false);
@@ -139,6 +140,11 @@ function WorldAtlasInner() {
       );
     });
   }, [pins, categoryFilter, search]);
+
+  const overworldPinCount = useMemo(
+    () => filteredPins.filter((p) => p.dimension === "OVERWORLD").length,
+    [filteredPins]
+  );
 
   const selectedPin = useMemo(
     () => pins.find((p) => p.id === selectedPinId) || filteredPins[0] || null,
@@ -330,6 +336,21 @@ function WorldAtlasInner() {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
+                  aria-pressed={showPins}
+                  onClick={() => setShowPins((p) => !p)}
+                  className={
+                    showPins
+                      ? "vx-keycap vx-keycap-emerald !text-[10px] cursor-pointer"
+                      : "ore-btn !py-1 !pb-1.5 !px-2.5 !text-[10px] font-mojangles uppercase text-[#9CA3AF]"
+                  }
+                  title={showPins ? "Hide logged pins on the map" : "Show logged pins on the map"}
+                >
+                  {showPins ? <MapPin className="w-3 h-3" /> : <MapPinOff className="w-3 h-3" />}
+                  <span>Pins ({overworldPinCount})</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showRegions}
                   onClick={() => setShowRegions((r) => !r)}
                   className={
                     showRegions
@@ -341,6 +362,7 @@ function WorldAtlasInner() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={showGrid}
                   onClick={() => setShowGrid((g) => !g)}
                   className={
                     showGrid
@@ -419,6 +441,7 @@ function WorldAtlasInner() {
               regions={organicRegions}
               categoryMeta={CATEGORY_META}
               selectedPinId={selectedPin?.id || null}
+              showPins={showPins}
               showRegions={showRegions}
               showGrid={showGrid}
               pickMode={pickMode}

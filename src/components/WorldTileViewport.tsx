@@ -50,6 +50,7 @@ interface WorldTileViewportProps {
   regions: OrganicRegion[];
   categoryMeta: Record<PinCategory, { label: string; color: string; icon: string }>;
   selectedPinId: string | null;
+  showPins?: boolean;
   showRegions: boolean;
   showGrid: boolean;
   pickMode: boolean;
@@ -66,6 +67,7 @@ export const WorldTileViewport = React.forwardRef<WorldTileViewportHandle, World
       regions,
       categoryMeta,
       selectedPinId,
+      showPins = true,
       showRegions,
       showGrid,
       pickMode,
@@ -536,7 +538,8 @@ export const WorldTileViewport = React.forwardRef<WorldTileViewportHandle, World
           })}
 
         {/* Plotted Coordinate Pins (unbounded across the entire Minecraft world) */}
-        {overworldPins.map((pin) => {
+        {showPins &&
+          overworldPins.map((pin) => {
           const left = vpSize.w / 2 + (pin.x - cam.centerX) * cam.pxPerBlock;
           const top = vpSize.h / 2 + (pin.z - cam.centerZ) * cam.pxPerBlock;
           if (left < -180 || left > vpSize.w + 180 || top < -80 || top > vpSize.h + 80) {
