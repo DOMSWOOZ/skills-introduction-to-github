@@ -220,7 +220,7 @@ export default function AboutPage() {
           <button
             type="button"
             onClick={() => selectTab("support")}
-            className="ore-btn ore-btn-volt px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase shrink-0 self-start md:self-center"
+            className="ore-btn ore-btn-volt px-4 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase shrink-0 self-start md:self-center"
           >
             <Bug className="w-3.5 h-3.5" />
             <span>Report a Bug</span>
@@ -237,7 +237,7 @@ export default function AboutPage() {
           <img
             src="/assets/books/vol-01/cover-front.webp"
             alt="Dev Picture Book Vol. 1 Hardcover"
-            className="w-16 h-20 object-cover border-2 border-[#09090A] outline outline-1 outline-[#6BC349] shrink-0 group-hover:scale-[1.03] transition-transform"
+            className="w-16 h-20 object-cover border border-[#6BC349] shrink-0 group-hover:scale-[1.03] transition-transform"
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -260,7 +260,7 @@ export default function AboutPage() {
             </p>
           </div>
         </div>
-        <span className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase shrink-0 self-start sm:self-center">
+        <span className="ore-btn ore-btn-primary px-4 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase shrink-0 self-start sm:self-center">
           Open 3D Book →
         </span>
       </Link>
@@ -447,7 +447,7 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 ore-panel p-5 flex flex-col justify-between gap-4 border-[#E2FD52]/40">
+            <div className="lg:col-span-6 ore-panel p-5 flex flex-col justify-between gap-4 hover:border-[#E2FD52]/70 transition-colors">
               <div>
                 <div className="flex items-center justify-between border-b border-[#26262E] pb-3">
                   <div>
@@ -486,7 +486,7 @@ export default function AboutPage() {
                   href={patreonUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ore-btn ore-btn-volt px-3.5 py-2 font-mc-ten text-xs uppercase"
+                  className="ore-btn ore-btn-volt px-3.5 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
                 >
                   <span>View Patreon (${tierPriceUsd}/mo)</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -513,8 +513,8 @@ export default function AboutPage() {
               {DAILY_STREAK_REWARDS.map((d) => (
                 <div
                   key={d.day}
-                  className={`ore-slot p-2.5 flex flex-col items-center justify-center text-center gap-1 ${
-                    d.day === 7 ? "col-span-2 sm:col-span-1 border-[#E2FD52]/50" : ""
+                  className={`ore-slot p-2.5 flex flex-col items-center justify-center text-center gap-1 hover:border-white/25 transition-colors ${
+                    d.day === 7 ? "col-span-2 sm:col-span-1" : ""
                   }`}
                 >
                   <span className="font-mono text-[10px] uppercase text-[#9CA3AF]">
@@ -1073,7 +1073,7 @@ export default function AboutPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="ore-btn ore-btn-primary w-full py-2.5 mt-1 font-mc-ten text-sm uppercase"
+                className="ore-btn ore-btn-primary w-full py-2.5 mt-1 font-mono text-xs font-bold tracking-[0.04em] uppercase"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{submitting ? "Sending Report..." : "Submit Bug Report"}</span>

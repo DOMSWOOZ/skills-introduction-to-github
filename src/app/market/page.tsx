@@ -144,7 +144,7 @@ export default function MarketplacePage() {
             <EmeraldAmount amount={balance} size="md" className="text-[#6BC349] text-base font-bold" />
           </div>
           {profile?.role === "OPERATOR" && (
-            <Link href="/admin" className="ore-btn ore-btn-volt px-3.5 py-2.5 font-mc-ten text-xs uppercase">
+            <Link href="/admin" className="ore-btn ore-btn-volt px-3.5 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase">
               Manage Stock →
             </Link>
           )}
@@ -153,11 +153,7 @@ export default function MarketplacePage() {
 
       {/* Patreon Supporter Membership Banner */}
       {supporterConfig && (
-        <section
-          className={`vx-chassis p-4 flex flex-wrap items-center justify-between gap-3 ${
-            profile?.isSupporter ? "border-[#6BC349]/50" : "border-[#E2FD52]/50"
-          }`}
-        >
+        <section className="vx-chassis p-4 flex flex-wrap items-center justify-between gap-3 hover:border-[#E2FD52]/70 transition-colors">
           <div className="flex items-center gap-3 min-w-0">
             <div className="vx-slot p-2 shrink-0">
               <Heart
@@ -202,11 +198,15 @@ export default function MarketplacePage() {
                     const promo = items.find((i) => i.id === "item-patreon-1mo-free");
                     setTab("store");
                     setTierFilter(1);
-                    if (promo && balance >= promo.priceEm && profile?.inviteVerified) {
+                    if (!profile?.inviteVerified) {
+                      notify("Sign in with Discord & enter the Realm Invite Code to claim your 1-Month Pass.", "volt");
+                    } else if (promo && balance >= promo.priceEm) {
                       openCheckout(promo);
+                    } else if (promo) {
+                      notify(`Earn ${(promo.priceEm - balance).toLocaleString()} more Emeralds to claim the 1-Month Patreon Pass.`, "volt");
                     }
                   }}
-                  className="ore-btn ore-btn-primary px-3.5 py-2 pb-2.5 font-mc-ten text-xs uppercase cursor-pointer"
+                  className="ore-btn ore-btn-primary px-3.5 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase cursor-pointer"
                 >
                   Claim 1 Mo Free (5,000 EM)
                 </button>
@@ -216,7 +216,7 @@ export default function MarketplacePage() {
                   href={supporterConfig.patreonUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ore-btn ore-btn-volt px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase shrink-0"
+                  className="ore-btn ore-btn-volt px-4 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase shrink-0"
                 >
                   <span>Join on Patreon (${supporterConfig.tierPriceUsd}/mo)</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -272,27 +272,26 @@ export default function MarketplacePage() {
                 onMouseLeave={() => setHoveredTier((prev) => (prev === t.tier ? null : prev))}
                 onFocus={() => setHoveredTier(t.tier)}
                 onBlur={() => setHoveredTier((prev) => (prev === t.tier ? null : prev))}
-                className="p-3.5 border-2 text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2 active:translate-y-[1px]"
+                className="p-3.5 border text-left transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-2 active:translate-y-[1px] outline-none"
                 style={{
                   borderColor: isSelected
                     ? t.border
                     : isHovered
                     ? `${t.border}CC`
-                    : "#09090A",
-                  background: isSelected
+                    : "#26262E",
+                  backgroundColor: isSelected
                     ? t.bg
                     : isHovered
-                    ? "#1B1C22"
-                    : "linear-gradient(180deg, #18191D 0%, #111114 100%)",
-                  boxShadow: isSelected
-                    ? `inset 0 2px 0 ${t.accent}AA, inset 0 -3px 0 #09090A`
-                    : "inset 2px 2px 0 #2A2B31, inset -2px -2px 0 #09090A",
+                    ? "#1A1A20"
+                    : "#141418",
+                  outline: isSelected ? `1px solid ${t.border}` : "none",
+                  outlineOffset: "-1px",
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="font-mc-ten text-sm uppercase transition-colors"
-                    style={{ color: isSelected || isHovered || isUnlocked ? t.accent : "#9CA3AF" }}
+                    className="font-mono text-xs font-bold uppercase transition-colors"
+                    style={{ color: isSelected || isHovered ? t.accent : "#F3F4F6" }}
                   >
                     TIER {t.roman} · {t.name}
                   </span>
@@ -432,7 +431,7 @@ export default function MarketplacePage() {
                 }`}
               >
                 <div>
-                  <div className="relative aspect-[16/10] bg-[#0B0B0D] border-b-2 border-[#09090A] flex items-center justify-center overflow-hidden group">
+                  <div className="relative aspect-[16/10] bg-[#0B0B0D] border-b border-[#26262E] flex items-center justify-center overflow-hidden group">
                     {isSprite ? (
                       <div className="ore-slot p-5 flex items-center justify-center">
                         <img
@@ -625,7 +624,7 @@ export default function MarketplacePage() {
                       !profile?.inviteVerified
                     }
                     onClick={() => openCheckout(item)}
-                    className="ore-btn ore-btn-primary px-3.5 py-1.5 font-mc-ten text-xs uppercase shrink-0"
+                    className="ore-btn ore-btn-primary px-3.5 py-1.5 font-mono text-xs font-bold tracking-[0.04em] uppercase shrink-0"
                   >
                     {itemSupporterBlocked
                       ? "Supporters"
@@ -929,7 +928,7 @@ export default function MarketplacePage() {
                 <button
                   type="submit"
                   disabled={redeeming}
-                  className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase"
+                  className="ore-btn ore-btn-primary px-4 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
                 >
                   {redeeming ? "Confirming..." : "Confirm Redemption"}
                 </button>

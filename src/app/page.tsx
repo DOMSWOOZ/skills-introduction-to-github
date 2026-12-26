@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { useRealm } from "@/components/RealmProvider";
 import { EmeraldAmount } from "@/components/CurrencyDisplay";
+import { CountdownTimer } from "@/components/CountdownTimer";
 import {
   VoxelCoiledCable,
   VoxelRedstoneTrace,
@@ -133,13 +134,19 @@ export default function HomeDashboardPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 w-full sm:w-auto">
-              <div className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px]">
+              <Link
+                href="/market"
+                className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#6BC349] focus-visible:border-[#6BC349] active:translate-y-[1px] transition-colors block"
+              >
                 <div className="micro-label text-[10px]">Emeralds</div>
                 <div className="text-base sm:text-lg font-bold text-[#6BC349] mt-1">
                   <EmeraldAmount amount={profile?.emeraldBalance || 0} size="md" />
                 </div>
-              </div>
-              <Link href="/play" className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#E2FD52] transition-colors block">
+              </Link>
+              <Link
+                href="/play"
+                className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#E2FD52] focus-visible:border-[#E2FD52] active:translate-y-[1px] transition-colors block"
+              >
                 <div className="micro-label text-[10px]">Spin Tokens</div>
                 <div className="font-mojangles text-base sm:text-lg font-bold text-[#E2FD52] tabular-nums mt-1">
                   {profile?.spinTokens || 0} READY
@@ -147,7 +154,7 @@ export default function HomeDashboardPage() {
               </Link>
               <Link
                 href="/market"
-                className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#6BC349] transition-colors block"
+                className="vx-slot px-2.5 sm:px-3.5 py-2.5 min-w-0 sm:min-w-[100px] hover:border-[#6BC349] focus-visible:border-[#6BC349] active:translate-y-[1px] transition-colors block"
               >
                 <div className="micro-label text-[10px]">Daily Streak</div>
                 <div
@@ -181,10 +188,15 @@ export default function HomeDashboardPage() {
               <span className="vx-keycap !text-[10px]">
                 DAY {cycleDone} / 7
               </span>
+              {checkedIn && me?.checkInNextAt && (
+                <span className="vx-keycap-dark !text-[10px] text-[#9CA3AF]">
+                  <CountdownTimer targetIso={me.checkInNextAt} onExpire={refreshMe} />
+                </span>
+              )}
               {checkedIn ? (
                 <Link
                   href="/play"
-                  className="ore-btn ore-btn-volt px-4 py-1.5 pb-2 font-mc-ten text-xs uppercase"
+                  className="ore-btn ore-btn-volt px-3.5 py-1.5 font-mono text-xs font-bold tracking-[0.04em] uppercase"
                 >
                   GO SPIN →
                 </Link>
@@ -193,7 +205,7 @@ export default function HomeDashboardPage() {
                   type="button"
                   disabled={claiming || !profile?.inviteVerified}
                   onClick={handleClaimCheckIn}
-                  className="ore-btn ore-btn-primary px-4 py-1.5 pb-2 font-mc-ten text-xs uppercase"
+                  className="ore-btn ore-btn-primary px-3.5 py-1.5 font-mono text-xs font-bold tracking-[0.04em] uppercase"
                 >
                   {claiming ? "Claiming..." : `CLAIM DAY ${nextDay}`}
                 </button>
@@ -205,40 +217,10 @@ export default function HomeDashboardPage() {
             <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
               {DAILY_STREAK_REWARDS.map((step) => {
                 const isDone = step.day <= cycleDone;
-                const isNext = !checkedIn && step.day === nextDay;
+                const isNext = Boolean(profile?.inviteVerified && !checkedIn && step.day === nextDay);
                 const isMega = step.day === 7 && !isDone && !isNext;
-                return (
-                  <div
-                    key={step.day}
-                    className={`p-2.5 border-2 flex flex-col items-center justify-center text-center gap-1.5 ${
-                      step.day === 7 ? "col-span-2 sm:col-span-1" : ""
-                    }`}
-                    style={
-                      isNext
-                        ? {
-                            background: "linear-gradient(180deg, #2C3114 0%, #1A1E0B 100%)",
-                            borderColor: "#E2FD52",
-                            boxShadow: "inset 0 2px 0 #F6FFB2, inset 0 -3px 0 #5C6B0E",
-                          }
-                        : isDone
-                        ? {
-                            background: "linear-gradient(180deg, #1B3318 0%, #122013 100%)",
-                            borderColor: "#09090A",
-                            boxShadow: "inset 0 2px 0 #6BC349, inset 0 -3px 0 #0F260E",
-                          }
-                        : isMega
-                        ? {
-                            background: "linear-gradient(180deg, #261A10 0%, #16110D 100%)",
-                            borderColor: "#09090A",
-                            boxShadow: "inset 0 2px 0 #D97706, inset 0 -3px 0 #09090A",
-                          }
-                        : {
-                            background: "linear-gradient(180deg, #1A1B1E 0%, #121215 100%)",
-                            borderColor: "#09090A",
-                            boxShadow: "inset 0 2px 0 #2E2F35, inset 0 -3px 0 #09090A",
-                          }
-                    }
-                  >
+                const dayContent = (
+                  <>
                     <span
                       className={`font-mojangles text-[10px] uppercase whitespace-nowrap ${
                         isNext
@@ -250,7 +232,7 @@ export default function HomeDashboardPage() {
                           : "text-[#9CA3AF]"
                       }`}
                     >
-                      {isNext ? "READY NOW" : isDone ? "DONE ✓" : isMega ? "DAY 7 MEGA" : `DAY ${step.day}`}
+                      {isNext ? "READY" : isDone ? "DONE ✓" : isMega ? "DAY 7 MEGA" : `DAY ${step.day}`}
                     </span>
                     <EmeraldAmount
                       amount={step.emeralds}
@@ -258,9 +240,36 @@ export default function HomeDashboardPage() {
                       size="sm"
                       className="text-xs text-[#F3F4F6]"
                     />
-                    <span className="px-1.5 py-0.5 bg-[#0B0B0C] border border-[#2A2B30] font-mojangles text-[10px] text-[#E2FD52] tabular-nums whitespace-nowrap">
+                    <span className="px-1.5 py-0.5 bg-[#0B0B0C] border border-[#26262E] font-mojangles text-[10px] text-[#E2FD52] tabular-nums whitespace-nowrap">
                       +{step.spinTokens} {step.spinTokens === 1 ? "SPIN" : "SPINS"}
                     </span>
+                  </>
+                );
+                if (isNext) {
+                  return (
+                    <button
+                      key={step.day}
+                      type="button"
+                      disabled={claiming}
+                      onClick={handleClaimCheckIn}
+                      className={`p-2.5 border border-[#26262E] bg-[#16161B] hover:border-[#E2FD52] hover:bg-[#1E2110] focus-visible:border-[#E2FD52] active:translate-y-[1px] transition-colors flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer outline-none ${
+                        step.day === 7 ? "col-span-2 sm:col-span-1" : ""
+                      }`}
+                    >
+                      {dayContent}
+                    </button>
+                  );
+                }
+                return (
+                  <div
+                    key={step.day}
+                    className={`p-2.5 border flex flex-col items-center justify-center text-center gap-1.5 transition-colors ${
+                      isDone
+                        ? "border-[#26262E] bg-[#131814] hover:border-[#6BC349]/70"
+                        : "border-[#26262E] bg-[#141418] hover:border-white/25 hover:bg-[#1A1A20]"
+                    } ${step.day === 7 ? "col-span-2 sm:col-span-1" : ""}`}
+                  >
+                    {dayContent}
                   </div>
                 );
               })}
@@ -289,7 +298,7 @@ export default function HomeDashboardPage() {
           <div className="p-4 flex flex-col gap-3 flex-1 justify-center">
             <Link
               href="/map"
-              className="vx-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
+              className="group vx-slot p-3 hover:border-[#6BC349] focus-visible:border-[#6BC349] active:translate-y-[1px] transition-colors flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <img src="/assets/conduit-128.png" alt="" className="w-6 h-6 pixel-art shrink-0" />
@@ -303,20 +312,28 @@ export default function HomeDashboardPage() {
                   </div>
                 </div>
               </div>
-              <span
-                className={
-                  me?.canClaimAtlasBonus
-                    ? "vx-keycap vx-keycap-emerald !text-[10px]"
-                    : "vx-keycap-dark !text-[10px] text-[#9CA3AF]"
-                }
-              >
-                {me?.canClaimAtlasBonus ? "READY" : "DONE ✓"}
-              </span>
+              {!profile?.inviteVerified ? (
+                <span className="vx-keycap-dark !text-[10px] text-[#9CA3AF] shrink-0">
+                  +1 SPIN
+                </span>
+              ) : me?.canClaimAtlasBonus ? (
+                <span className="px-2 py-0.5 border border-[#26262E] group-hover:border-[#6BC349] text-[#6BC349] bg-[#121614] font-mojangles text-[10px] uppercase shrink-0 transition-colors">
+                  READY
+                </span>
+              ) : (
+                <span className="vx-keycap-dark !text-[10px] text-[#9CA3AF] shrink-0 tabular-nums">
+                  {me?.atlasBonusNextAt ? (
+                    <CountdownTimer targetIso={me.atlasBonusNextAt} onExpire={refreshMe} />
+                  ) : (
+                    "DONE ✓"
+                  )}
+                </span>
+              )}
             </Link>
 
             <Link
               href="/archive"
-              className="vx-slot p-3 hover:border-[#6BC349] transition-colors flex items-center justify-between gap-3"
+              className="group vx-slot p-3 hover:border-[#6BC349] focus-visible:border-[#6BC349] active:translate-y-[1px] transition-colors flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <img src="/assets/workbench.png" alt="" className="w-6 h-6 pixel-art shrink-0" />
@@ -330,32 +347,40 @@ export default function HomeDashboardPage() {
                   </div>
                 </div>
               </div>
-              <span
-                className={
-                  me?.canClaimArchiveBonus
-                    ? "vx-keycap vx-keycap-emerald !text-[10px]"
-                    : "vx-keycap-dark !text-[10px] text-[#9CA3AF]"
-                }
-              >
-                {me?.canClaimArchiveBonus ? "READY" : "DONE ✓"}
-              </span>
+              {!profile?.inviteVerified ? (
+                <span className="vx-keycap-dark !text-[10px] text-[#9CA3AF] shrink-0">
+                  +1 SPIN
+                </span>
+              ) : me?.canClaimArchiveBonus ? (
+                <span className="px-2 py-0.5 border border-[#26262E] group-hover:border-[#6BC349] text-[#6BC349] bg-[#121614] font-mojangles text-[10px] uppercase shrink-0 transition-colors">
+                  READY
+                </span>
+              ) : (
+                <span className="vx-keycap-dark !text-[10px] text-[#9CA3AF] shrink-0 tabular-nums">
+                  {me?.archiveBonusNextAt ? (
+                    <CountdownTimer targetIso={me.archiveBonusNextAt} onExpire={refreshMe} />
+                  ) : (
+                    "DONE ✓"
+                  )}
+                </span>
+              )}
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 4-Pillar Voxel Portal Cards */}
+      {/* 4-Pillar Voxel Portal Cards (Uniform clean 1px rest, highlight only on interaction) */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link
           href="/map"
-          className="vx-chassis p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
+          className="group vx-chassis p-4 hover:border-[#6BC349] focus-visible:border-[#6BC349] active:translate-y-[1px] transition-colors flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between gap-2">
             <img src="/assets/conduit-128.png" alt="" className="w-8 h-8 pixel-art" />
             <span className="vx-keycap !text-[10px]">{pins.length} PINS</span>
           </div>
           <div>
-            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">WORLD ATLAS</h3>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6] group-hover:text-[#6BC349] transition-colors">WORLD ATLAS</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
               Shared Overworld &amp; Nether coordinates with crew-named regions.
             </p>
@@ -364,14 +389,14 @@ export default function HomeDashboardPage() {
 
         <Link
           href="/archive"
-          className="vx-chassis p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
+          className="group vx-chassis p-4 hover:border-[#6BC349] focus-visible:border-[#6BC349] active:translate-y-[1px] transition-colors flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between gap-2">
             <img src="/assets/workbench.png" alt="" className="w-8 h-8 pixel-art" />
             <span className="vx-keycap !text-[10px]">{memories.length} PHOTOS</span>
           </div>
           <div>
-            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">REALM ARCHIVE</h3>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6] group-hover:text-[#6BC349] transition-colors">REALM ARCHIVE</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
               Crew screenshots &amp; build milestones that name regions on the map.
             </p>
@@ -380,17 +405,22 @@ export default function HomeDashboardPage() {
 
         <Link
           href="/play"
-          className="vx-chassis p-4 hover:border-[#E2FD52] transition-colors flex flex-col justify-between gap-3"
-          style={{ boxShadow: "inset 2px 2px 0 #4D5718, inset -2px -2px 0 #09090A" }}
+          className="group vx-chassis p-4 hover:border-[#E2FD52] focus-visible:border-[#E2FD52] active:translate-y-[1px] transition-colors flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between gap-2">
             <img src="/assets/star-golden.png" alt="" className="w-8 h-8 pixel-art" />
-            <span className="vx-keycap vx-keycap-volt !text-[10px]">
-              {profile?.spinTokens || 0} SPINS
+            <span
+              className={
+                (profile?.spinTokens || 0) > 0
+                  ? "vx-keycap vx-keycap-volt !text-[10px]"
+                  : "vx-keycap !text-[10px]"
+              }
+            >
+              {profile?.spinTokens || 0} {(profile?.spinTokens || 0) === 1 ? "SPIN" : "SPINS"}
             </span>
           </div>
           <div>
-            <h3 className="font-mc-ten text-lg uppercase text-[#E2FD52]">LOOT REEL</h3>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6] group-hover:text-[#E2FD52] transition-colors">LOOT REEL</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
               Pull the voxel lever with stacked tokens. 80% win rate, zero paid spins.
             </p>
@@ -399,14 +429,14 @@ export default function HomeDashboardPage() {
 
         <Link
           href="/market"
-          className="vx-chassis p-4 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
+          className="group vx-chassis p-4 hover:border-[#6BC349] focus-visible:border-[#6BC349] active:translate-y-[1px] transition-colors flex flex-col justify-between gap-3"
         >
           <div className="flex items-center justify-between gap-2">
             <img src="/assets/marketplace-icon.png" alt="" className="w-8 h-8 pixel-art" />
             <span className="vx-keycap !text-[10px]">{items.length} DROPS</span>
           </div>
           <div>
-            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">MARKETPLACE</h3>
+            <h3 className="font-mc-ten text-lg uppercase text-[#F3F4F6] group-hover:text-[#6BC349] transition-colors">MARKETPLACE</h3>
             <p className="text-xs text-[#9CA3AF] mt-1">
               Trade Emeralds for real Minecraft plushies, collector books &amp; gear.
             </p>
@@ -446,7 +476,7 @@ export default function HomeDashboardPage() {
                 href={supporterConfig.patreonUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ore-btn ore-btn-volt px-3.5 py-2 pb-2.5 font-mc-ten text-xs uppercase"
+                className="ore-btn ore-btn-volt px-3.5 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
               >
                 <span>Support (${supporterConfig.tierPriceUsd}/mo)</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -465,7 +495,7 @@ export default function HomeDashboardPage() {
         <div className="lg:col-span-7 vx-chassis flex flex-col">
           <div className="vx-armor-bar-stone px-4 py-2.5 flex items-center justify-between">
             <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">FEATURED MARKETPLACE DROPS</h2>
-            <Link href="/market" className="ore-btn px-3 py-1 pb-1.5 text-[11px] font-mojangles uppercase">
+            <Link href="/market" className="ore-btn px-3 py-1 text-[11px] font-mojangles uppercase">
               View All →
             </Link>
           </div>
@@ -480,7 +510,7 @@ export default function HomeDashboardPage() {
                   className="vx-slot p-3.5 hover:border-[#6BC349] transition-colors flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-14 h-14 bg-[#0B0B0D] border-2 border-[#09090A] flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="w-14 h-14 bg-[#0B0B0D] border border-[#26262E] flex items-center justify-center shrink-0 overflow-hidden">
                       <img
                         src={item.imageUrl}
                         alt={item.title}
@@ -510,12 +540,12 @@ export default function HomeDashboardPage() {
                           {item.stock < 0 ? "OPEN" : `${item.stock} LEFT`}
                         </span>
                       </div>
-                      <h3 className="font-mc-ten text-sm uppercase text-[#F3F4F6] mt-1 leading-snug">
+                      <h3 className="font-mono text-xs font-bold uppercase text-[#F3F4F6] mt-1 leading-snug">
                         {item.title}
                       </h3>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between border-t-2 border-[#09090A] pt-2.5 text-xs">
+                  <div className="flex items-center justify-between border-t border-[#26262E] pt-2.5 text-xs">
                     <span className="vx-keycap !text-[10px] !py-0.5 !pb-1">
                       <EmeraldAmount amount={item.priceEm} size="sm" className="text-[#09090A]" />
                     </span>
@@ -530,7 +560,7 @@ export default function HomeDashboardPage() {
         <div className="lg:col-span-5 vx-chassis flex flex-col">
           <div className="vx-armor-bar-stone px-4 py-2.5 flex items-center justify-between">
             <h2 className="font-mc-ten text-lg uppercase text-[#F3F4F6]">RECENT ACTIVITY</h2>
-            <Link href="/archive" className="ore-btn px-3 py-1 pb-1.5 text-[11px] font-mojangles uppercase">
+            <Link href="/archive" className="ore-btn px-3 py-1 text-[11px] font-mojangles uppercase">
               Archive →
             </Link>
           </div>
@@ -545,7 +575,7 @@ export default function HomeDashboardPage() {
                 <img
                   src={m.imageUrl}
                   alt={m.title}
-                  className="w-12 h-12 object-cover border-2 border-[#09090A] shrink-0"
+                  className="w-12 h-12 object-cover border border-[#26262E] shrink-0"
                 />
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-[#F3F4F6] truncate">{m.title}</div>

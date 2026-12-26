@@ -876,7 +876,7 @@ export default function AdminPanelPage() {
             <button
               type="button"
               onClick={openAddDropModal}
-              className="ore-btn ore-btn-primary px-3.5 py-2 font-mc-ten text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="ore-btn ore-btn-primary px-3.5 py-2 font-mono text-xs font-bold uppercase tracking-[0.04em] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Marketplace Drop</span>
@@ -1391,7 +1391,7 @@ export default function AdminPanelPage() {
                   <button
                     type="submit"
                     disabled={creating || uploading}
-                    className="ore-btn ore-btn-primary px-5 py-2 font-mc-ten text-xs uppercase cursor-pointer"
+                    className="ore-btn ore-btn-primary px-5 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase cursor-pointer"
                   >
                     {creating
                       ? "Saving..."
@@ -1689,7 +1689,7 @@ export default function AdminPanelPage() {
               <button
                 type="submit"
                 disabled={savingPatreon}
-                className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
+                className="ore-btn ore-btn-primary w-full py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
               >
                 {savingPatreon ? "Saving..." : "Save Patreon Settings"}
               </button>
@@ -1749,7 +1749,7 @@ export default function AdminPanelPage() {
                 <button
                   type="submit"
                   disabled={generatingInvite}
-                  className="ore-btn ore-btn-primary w-full py-2 font-mc-ten text-xs uppercase"
+                  className="ore-btn ore-btn-primary w-full py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{generatingInvite ? "Generating..." : "Generate & Copy 1-Time Code"}</span>
@@ -2336,7 +2336,7 @@ export default function AdminPanelPage() {
                 type="button"
                 disabled={runningAudit}
                 onClick={handleRunOverseerAudit}
-                className="ore-btn ore-btn-primary px-4 py-2 font-mc-ten text-xs uppercase"
+                className="ore-btn ore-btn-primary px-4 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${runningAudit ? "animate-spin" : ""}`} />
                 <span>{runningAudit ? "Auditing Build..." : "Run Full Audit Now"}</span>

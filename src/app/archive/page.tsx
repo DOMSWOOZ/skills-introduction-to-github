@@ -281,7 +281,7 @@ function RealmArchiveInner() {
             type="button"
             disabled={!profile?.inviteVerified}
             onClick={() => setShowUploadModal(true)}
-            className="ore-btn ore-btn-primary px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase"
+            className="ore-btn ore-btn-primary px-4 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
           >
             <Plus className="w-4 h-4" />
             <span>Share Memory</span>
@@ -302,7 +302,7 @@ function RealmArchiveInner() {
                 onClick={() => setAlbumFilter(alb)}
                 className={
                   isSelected
-                    ? "ore-btn ore-btn-primary px-3 py-1 pb-1.5 font-mc-ten text-[11px] uppercase shrink-0 whitespace-nowrap"
+                    ? "ore-btn ore-btn-primary px-3 py-1 font-mono text-[11px] font-bold tracking-[0.04em] uppercase shrink-0 whitespace-nowrap"
                     : idx === 1
                     ? "vx-keycap hover:brightness-105 cursor-pointer !text-[11px] shrink-0 whitespace-nowrap"
                     : "vx-keycap-dark hover:bg-[#26282E] cursor-pointer !text-[11px] shrink-0 whitespace-nowrap"
@@ -325,7 +325,7 @@ function RealmArchiveInner() {
             onClick={() => openLightbox(mem)}
             className="vx-chassis hover:border-[#6BC349] transition-colors cursor-pointer flex flex-col overflow-hidden"
           >
-            <div className="relative aspect-[16/10] bg-[#09090A] border-b-2 border-[#09090A] overflow-hidden">
+            <div className="relative aspect-[16/10] bg-[#09090A] border-b border-[#26262E] overflow-hidden">
               <img
                 src={mem.imageUrl}
                 alt={mem.title}
@@ -344,7 +344,7 @@ function RealmArchiveInner() {
                   {mem.caption}
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-2.5 border-t-2 border-[#09090A] font-mojangles text-[11px]">
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#26262E] font-mojangles text-[11px]">
                 <span className="font-mono text-[#9CA3AF]">{mem.authorGamertag}</span>
                 {mem.x !== null && mem.z !== null && (
                   <span className="text-[#6BC349] tabular-nums">
@@ -679,7 +679,7 @@ function RealmArchiveInner() {
                 disabled={
                   saving || uploading || !imageUrl || (alsoLogPin && (!xStr.trim() || !zStr.trim()))
                 }
-                className="ore-btn ore-btn-primary w-full py-2.5 font-mc-ten text-xs uppercase mt-1"
+                className="ore-btn ore-btn-primary w-full py-2.5 font-mono text-xs font-bold tracking-[0.04em] uppercase mt-1"
               >
                 {saving
                   ? "Publishing..."

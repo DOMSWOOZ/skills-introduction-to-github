@@ -319,7 +319,7 @@ function WorldAtlasInner() {
             type="button"
             disabled={!profile?.inviteVerified}
             onClick={() => setShowAddModal(true)}
-            className="ore-btn ore-btn-primary px-4 py-2 pb-2.5 font-mc-ten text-xs uppercase"
+            className="ore-btn ore-btn-primary px-4 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
           >
             <Plus className="w-4 h-4" />
             <span>Log Coordinates</span>
@@ -893,7 +893,7 @@ function WorldAtlasInner() {
               <button
                 type="submit"
                 disabled={saving || uploadingImage || (alsoPostArchive && !archiveImageUrl)}
-                className="ore-btn ore-btn-primary w-full py-2.5 font-mc-ten text-xs uppercase mt-1"
+                className="ore-btn ore-btn-primary w-full py-2.5 font-mono text-xs font-bold tracking-[0.04em] uppercase mt-1"
               >
                 {saving
                   ? "Saving..."

@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={`h-8 px-2.5 2xl:px-3 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.04em] leading-none select-none outline-none transition-colors ${
                     active
                       ? "vx-nav-active"
-                      : "border-2 border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1E1F24] focus-visible:border-[#6BC349]"
+                      : "border border-transparent text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1E1F24] focus-visible:border-[#6BC349]"
                   }`}
                 >
                   <img src={item.icon} alt="" className="w-4 h-4 pixel-art object-contain shrink-0 block" />
@@ -185,7 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className={`h-8 px-2.5 2xl:px-3 shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 text-[11px] font-mojangles uppercase tracking-[0.04em] leading-none select-none outline-none transition-colors ${
                   pathname?.startsWith("/admin")
                     ? "vx-nav-active-volt font-bold"
-                    : "border-2 border-transparent text-[#E2FD52]/85 hover:text-[#E2FD52] hover:bg-[#1E1F24] focus-visible:border-[#E2FD52]"
+                    : "border border-transparent text-[#E2FD52]/85 hover:text-[#E2FD52] hover:bg-[#1E1F24] focus-visible:border-[#E2FD52]"
                 }`}
               >
                 <img src="/assets/anvil.png" alt="" className="w-4 h-4 pixel-art object-contain shrink-0 block" />
@@ -216,7 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
 
             {loading ? (
-              <div className="w-24 h-8 bg-[#18181C] border-2 border-[#09090A]" />
+              <div className="w-24 h-8 bg-[#18181C] border border-[#26262E]" />
             ) : me?.authenticated && profile ? (
               <div className="relative">
                 <button
@@ -526,7 +526,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="ore-btn ore-btn-primary w-full py-2.5 mt-1 font-mc-ten text-sm uppercase"
+                className="ore-btn ore-btn-primary w-full py-2.5 mt-1 font-mono text-xs font-bold tracking-[0.04em] uppercase"
               >
                 {submitting ? "Verifying..." : "Unlock Realm Access"}
               </button>

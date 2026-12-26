@@ -281,7 +281,7 @@ export function HoloLootCard({ card, isModal = true, onClose }: HoloLootCardProp
           <button
             type="button"
             onClick={onClose}
-            className="mt-1 ore-btn ore-btn-primary px-5 py-2 pb-2.5 font-mc-ten text-xs uppercase"
+            className="mt-1 ore-btn ore-btn-primary px-5 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
           >
             Back to Loot Reel
           </button>

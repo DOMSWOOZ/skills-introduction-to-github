@@ -614,7 +614,7 @@ export default function LootReelPage() {
               type="button"
               disabled={claimingCheckIn}
               onClick={handleQuickCheckIn}
-              className="ore-btn ore-btn-primary px-3.5 py-2 font-mc-ten text-xs uppercase"
+              className="ore-btn ore-btn-primary px-3.5 py-2 font-mono text-xs font-bold tracking-[0.04em] uppercase"
             >
               {claimingCheckIn ? "Claiming..." : "Claim Free Daily Spin"}
             </button>
@@ -985,7 +985,7 @@ export default function LootReelPage() {
                     type="button"
                     disabled={claimingCheckIn || !profile?.inviteVerified}
                     onClick={handleQuickCheckIn}
-                    className="ore-btn ore-btn-primary px-2.5 py-1 pb-1.5 font-mc-ten text-[10px] uppercase"
+                    className="ore-btn ore-btn-primary px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.04em] uppercase"
                   >
                     Claim
                   </button>
