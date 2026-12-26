@@ -112,6 +112,7 @@ export interface RealmProfileDto {
   userId: string;
   discordId: string | null;
   discordUsername: string;
+  email?: string | null;
   gamertag: string;
   avatarUrl: string | null;
   skinUrl?: string;
@@ -1070,10 +1071,16 @@ export async function listAllMembers(): Promise<RealmProfileDto[]> {
   }
   const db = await getReadyDb();
   const rows = await db
-    .select()
+    .select({
+      profile: realmProfiles,
+      email: authUsers.email,
+    })
     .from(realmProfiles)
+    .leftJoin(authUsers, eq(realmProfiles.userId, authUsers.id))
     .orderBy(desc(realmProfiles.emeraldBalance));
-  return attachMemberSecuritySummaries(rows.map(mapPgProfile));
+  return attachMemberSecuritySummaries(
+    rows.map((r) => ({ ...mapPgProfile(r.profile), email: r.email ?? null }))
+  );
 }
 
 // ==================== SINGLE-USE INVITE TOKENS ====================

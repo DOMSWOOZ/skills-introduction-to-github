@@ -666,26 +666,36 @@ export default function AdminPanelPage() {
     );
   }
 
-  async function handleToggleSupporter(member: RealmProfileDto) {
-    const nextStatus: SupporterStatus = member.isSupporter ? "INACTIVE" : "COMP";
+  async function handleSetSupporterStatus(member: RealmProfileDto, nextStatus: SupporterStatus) {
     const res = await fetch("/api/admin/members", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         userId: member.userId,
         supporterStatus: nextStatus,
-        supporterTier: nextStatus === "COMP" ? "Community Member" : "",
+        supporterTier:
+          nextStatus === "ACTIVE"
+            ? "Realm Supporter"
+            : nextStatus === "COMP"
+            ? "Community Member"
+            : "",
       }),
     });
     if (res.ok) {
       await loadAdminData();
       await refreshMe();
+      const label = member.gamertag || `@${member.discordUsername}`;
       notify(
-        nextStatus === "COMP"
-          ? `Unlocked Marketplace Supporter access for ${member.gamertag || member.discordUsername}.`
-          : `Removed Supporter access from ${member.gamertag || member.discordUsername}.`,
+        nextStatus === "ACTIVE"
+          ? `Marked ${label} as Paid Patreon Supporter (counts toward Community Fund).`
+          : nextStatus === "COMP"
+          ? `Granted COMP Marketplace access to ${label}.`
+          : `Removed Supporter access from ${label}.`,
         "emerald"
       );
+    } else {
+      const data = await res.json().catch(() => null);
+      notify(data?.error || "Could not update supporter status.", "error");
     }
   }
 
@@ -1987,6 +1997,12 @@ export default function AdminPanelPage() {
                               <span className="text-[#6B7280]">· {m.inviteCodeUsed}</span>
                             )}
                           </div>
+                          {(m.email || m.discordId) && (
+                            <div className="flex items-center gap-x-2 flex-wrap text-[10px] text-[#6B7280] font-mono mt-0.5">
+                              {m.email && <span className="break-all">{m.email}</span>}
+                              {m.discordId && <span className="tabular-nums">ID: {m.discordId}</span>}
+                            </div>
+                          )}
                           {/* Anti-Alt Overlap & Integrity Pills */}
                           <div className="flex items-center gap-1 flex-wrap mt-1">
                             {isFrozen && (
@@ -2064,18 +2080,36 @@ export default function AdminPanelPage() {
                         </td>
                         <td className="px-3.5 py-2.5 text-right">
                           <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleSupporter(m)}
-                              title={
-                                m.isSupporter
-                                  ? "Revoke Marketplace redemption access (keeps free site access)"
-                                  : "Grant Marketplace redemption access"
-                              }
-                              className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
-                            >
-                              {m.isSupporter ? "Revoke Market" : "Grant Market"}
-                            </button>
+                            {m.supporterStatus !== "ACTIVE" && (
+                              <button
+                                type="button"
+                                onClick={() => handleSetSupporterStatus(m, "ACTIVE")}
+                                title="Mark as Paid Patreon Supporter (counts toward Community Fund & unlocks Marketplace)"
+                                className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap border-[#6BC349]/70 text-[#6BC349]"
+                              >
+                                Mark Patreon
+                              </button>
+                            )}
+                            {m.supporterStatus === "INACTIVE" && (
+                              <button
+                                type="button"
+                                onClick={() => handleSetSupporterStatus(m, "COMP")}
+                                title="Grant free COMP Marketplace access (does not count as paid Patreon)"
+                                className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
+                              >
+                                Grant Comp
+                              </button>
+                            )}
+                            {(m.supporterStatus === "ACTIVE" || m.supporterStatus === "COMP") && (
+                              <button
+                                type="button"
+                                onClick={() => handleSetSupporterStatus(m, "INACTIVE")}
+                                title="Revoke Marketplace redemption access (keeps free site access)"
+                                className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
+                              >
+                                Revoke
+                              </button>
+                            )}
                             {m.role !== "OPERATOR" && (
                               <button
                                 type="button"
