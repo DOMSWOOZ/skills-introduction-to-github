@@ -1544,8 +1544,8 @@ export default function AdminPanelPage() {
 
       {/* TAB 3: PATREON SUPPORTERS, INVITE CODE & CREW ROSTER */}
       {tab === "settings" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-5 flex flex-col gap-5">
+        <div className="flex flex-col gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
             <form onSubmit={handleSavePatreonSettings} className="ore-panel p-5 flex flex-col gap-3">
               <div className="flex items-center gap-2 border-b border-[#26262E] pb-2.5">
                 <Heart className="w-4 h-4 text-[#E2FD52]" />
@@ -1695,6 +1695,7 @@ export default function AdminPanelPage() {
               </button>
             </form>
 
+            <div className="flex flex-col gap-5">
             <div className="ore-panel p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2 border-b border-[#26262E] pb-2.5">
                 <div className="flex items-center gap-2">
@@ -1913,16 +1914,17 @@ export default function AdminPanelPage() {
                 Updated automatically whenever your PC watcher detects a fresh Minecraft Bedrock Realm download, or drop a rendered <code className="text-[#F3F4F6]">overworld-day.webp</code> here anytime.
               </p>
             </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-7 ore-panel overflow-hidden">
+          <div className="ore-panel overflow-hidden">
             <div className="px-4 py-3 border-b border-[#26262E] flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-mc-ten text-base uppercase text-[#F3F4F6]">
                   REGISTERED MEMBERS &amp; ANTI-ALT MONITOR
                 </h2>
                 <p className="text-[11px] text-[#9CA3AF] mt-0.5">
-                  Grant/Revoke controls Marketplace access only. Freeze Alt blocks check-ins, spins, and redemptions on duplicate accounts.
+                  Mark Patreon counts toward the Community Fund &amp; unlocks Marketplace. Grant Comp unlocks Marketplace without counting as paid. Freeze Alt blocks check-ins, spins, and redemptions.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1937,15 +1939,15 @@ export default function AdminPanelPage() {
               </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-xs tabular-nums">
+              <table className="w-full min-w-[820px] text-left font-mono text-xs tabular-nums border-collapse">
                 <thead className="bg-[#16161A] border-b border-[#26262E] text-[10px] uppercase text-[#9CA3AF]">
                   <tr>
-                    <th className="px-3.5 py-2.5">Gamertag &amp; Signals</th>
-                    <th className="px-3.5 py-2.5">Supporter</th>
-                    <th className="px-3.5 py-2.5">Tier</th>
-                    <th className="px-3.5 py-2.5">Emeralds</th>
-                    <th className="px-3.5 py-2.5">Streak</th>
-                    <th className="px-3.5 py-2.5 text-right">Controls</th>
+                    <th className="px-4 py-2.5 text-left">Gamertag &amp; Signals</th>
+                    <th className="px-3 py-2.5 text-left whitespace-nowrap w-[118px]">Supporter</th>
+                    <th className="px-3 py-2.5 text-center whitespace-nowrap w-[68px]">Tier</th>
+                    <th className="px-3 py-2.5 text-right whitespace-nowrap w-[112px]">Emeralds</th>
+                    <th className="px-3 py-2.5 text-right whitespace-nowrap w-[116px]">Streak</th>
+                    <th className="px-4 py-2.5 text-right whitespace-nowrap w-[280px]">Controls</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#26262E]">
@@ -1953,6 +1955,12 @@ export default function AdminPanelPage() {
                     const mTier = getUnlockedTier(m.streakDays);
                     const sec = m.security;
                     const isFrozen = m.accountStatus === "FROZEN";
+                    const hasAntiAltPills = Boolean(
+                      isFrozen ||
+                        (sec && sec.sameDeviceWith.length > 0) ||
+                        (sec && sec.sameDeviceWith.length === 0 && sec.sameNetworkWith.length > 0) ||
+                        (sec && sec.discordAccountAgeDays !== null && sec.discordAccountAgeDays < 30)
+                    );
                     return (
                       <tr
                         key={m.userId}
@@ -1964,7 +1972,7 @@ export default function AdminPanelPage() {
                             : "hover:bg-[#18181C]"
                         }
                       >
-                        <td className="px-3.5 py-2.5">
+                        <td className="px-4 py-2.5 align-middle">
                           <div className="flex items-center gap-1.5">
                             <input
                               type="text"
@@ -1977,7 +1985,7 @@ export default function AdminPanelPage() {
                               }
                               placeholder="Set Gamertag"
                               maxLength={24}
-                              className={`ore-input w-32 px-2 py-0.5 text-xs font-mono ${
+                              className={`ore-input w-40 px-2 py-1 text-xs font-mono ${
                                 !m.gamertag ? "border-[#E2FD52]" : ""
                               }`}
                             />
@@ -1985,13 +1993,13 @@ export default function AdminPanelPage() {
                               <button
                                 type="button"
                                 onClick={() => handleSaveMemberGamertag(m)}
-                                className="ore-btn ore-btn-primary px-1.5 py-0.5 text-[10px] font-mono uppercase"
+                                className="ore-btn ore-btn-primary h-7 px-2 text-[10px] font-mono uppercase whitespace-nowrap"
                               >
                                 Save
                               </button>
                             )}
                           </div>
-                          <div className="text-[10px] text-[#9CA3AF] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <div className="text-[10px] text-[#9CA3AF] mt-1 flex items-center gap-1.5 flex-wrap">
                             <span>@{m.discordUsername}</span>
                             {m.inviteCodeUsed && (
                               <span className="text-[#6B7280]">· {m.inviteCodeUsed}</span>
@@ -2004,45 +2012,47 @@ export default function AdminPanelPage() {
                             </div>
                           )}
                           {/* Anti-Alt Overlap & Integrity Pills */}
-                          <div className="flex items-center gap-1 flex-wrap mt-1">
-                            {isFrozen && (
-                              <span className="px-1.5 py-0.5 bg-[#22110C] border border-[#DF4601] text-[9px] font-bold text-[#DF4601] uppercase inline-flex items-center gap-1">
-                                <Ban className="w-2.5 h-2.5" />
-                                FROZEN
-                              </span>
-                            )}
-                            {sec && sec.sameDeviceWith.length > 0 && (
-                              <span
-                                className="px-1.5 py-0.5 bg-[#22110C] border border-[#DF4601] text-[9px] font-bold text-[#DF4601] uppercase inline-flex items-center gap-1"
-                                title={`Exact same browser/device cookie seen on: ${sec.sameDeviceWith.join(", ")}`}
-                              >
-                                <AlertTriangle className="w-2.5 h-2.5" />
-                                ALT DEVICE: {sec.sameDeviceWith.slice(0, 2).join(", ")}
-                              </span>
-                            )}
-                            {sec &&
-                              sec.sameDeviceWith.length === 0 &&
-                              sec.sameNetworkWith.length > 0 && (
+                          {hasAntiAltPills && (
+                            <div className="flex items-center gap-1 flex-wrap mt-1">
+                              {isFrozen && (
+                                <span className="px-1.5 py-0.5 bg-[#22110C] border border-[#DF4601] text-[9px] font-bold text-[#DF4601] uppercase inline-flex items-center gap-1">
+                                  <Ban className="w-2.5 h-2.5" />
+                                  FROZEN
+                                </span>
+                              )}
+                              {sec && sec.sameDeviceWith.length > 0 && (
                                 <span
-                                  className="px-1.5 py-0.5 bg-[#1E2110] border border-[#E2FD52]/70 text-[9px] font-bold text-[#E2FD52] uppercase inline-flex items-center gap-1"
-                                  title={`Shared Wi-Fi / IP hash with: ${sec.sameNetworkWith.join(", ")} (could be alt or roommate)`}
+                                  className="px-1.5 py-0.5 bg-[#22110C] border border-[#DF4601] text-[9px] font-bold text-[#DF4601] uppercase inline-flex items-center gap-1"
+                                  title={`Exact same browser/device cookie seen on: ${sec.sameDeviceWith.join(", ")}`}
                                 >
                                   <AlertTriangle className="w-2.5 h-2.5" />
-                                  SAME IP: {sec.sameNetworkWith.slice(0, 2).join(", ")}
+                                  ALT DEVICE: {sec.sameDeviceWith.slice(0, 2).join(", ")}
                                 </span>
                               )}
-                            {sec &&
-                              sec.discordAccountAgeDays !== null &&
-                              sec.discordAccountAgeDays < 30 && (
-                                <span className="px-1.5 py-0.5 bg-[#181612] border border-[#DF4601]/60 text-[9px] text-[#E2FD52] uppercase">
-                                  NEW DISCORD ({sec.discordAccountAgeDays}D)
-                                </span>
-                              )}
-                          </div>
+                              {sec &&
+                                sec.sameDeviceWith.length === 0 &&
+                                sec.sameNetworkWith.length > 0 && (
+                                  <span
+                                    className="px-1.5 py-0.5 bg-[#1E2110] border border-[#E2FD52]/70 text-[9px] font-bold text-[#E2FD52] uppercase inline-flex items-center gap-1"
+                                    title={`Shared Wi-Fi / IP hash with: ${sec.sameNetworkWith.join(", ")} (could be alt or roommate)`}
+                                  >
+                                    <AlertTriangle className="w-2.5 h-2.5" />
+                                    SAME IP: {sec.sameNetworkWith.slice(0, 2).join(", ")}
+                                  </span>
+                                )}
+                              {sec &&
+                                sec.discordAccountAgeDays !== null &&
+                                sec.discordAccountAgeDays < 30 && (
+                                  <span className="px-1.5 py-0.5 bg-[#181612] border border-[#DF4601]/60 text-[9px] text-[#E2FD52] uppercase">
+                                    NEW DISCORD ({sec.discordAccountAgeDays}D)
+                                  </span>
+                                )}
+                            </div>
+                          )}
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="px-3 py-2.5 align-middle whitespace-nowrap">
                           <span
-                            className={`px-1.5 py-0.5 text-[10px] border font-bold ${
+                            className={`inline-flex items-center justify-center whitespace-nowrap px-2 py-0.5 text-[10px] border font-bold leading-none ${
                               m.supporterStatus === "ACTIVE"
                                 ? "border-[#6BC349] text-[#6BC349] bg-[#122013]"
                                 : m.supporterStatus === "COMP"
@@ -2059,9 +2069,9 @@ export default function AdminPanelPage() {
                               : "FREE"}
                           </span>
                         </td>
-                        <td className="px-3.5 py-2.5">
+                        <td className="px-3 py-2.5 align-middle text-center whitespace-nowrap">
                           <span
-                            className="px-1.5 py-0.5 text-[10px] border font-bold"
+                            className="inline-flex items-center justify-center whitespace-nowrap px-2 py-0.5 text-[10px] border font-bold leading-none"
                             style={{
                               borderColor: mTier.border,
                               color: mTier.accent,
@@ -2071,21 +2081,23 @@ export default function AdminPanelPage() {
                             T{mTier.tier}
                           </span>
                         </td>
-                        <td className="px-3.5 py-2.5 text-[#6BC349]">
-                          <EmeraldAmount amount={m.emeraldBalance} size="sm" />
+                        <td className="px-3 py-2.5 align-middle text-right whitespace-nowrap text-[#6BC349]">
+                          <div className="inline-flex items-center justify-end">
+                            <EmeraldAmount amount={m.emeraldBalance} size="sm" />
+                          </div>
                         </td>
-                        <td className="px-3.5 py-2.5 text-[#9CA3AF]">
+                        <td className="px-3 py-2.5 align-middle text-right whitespace-nowrap text-[#9CA3AF]">
                           <span className="text-[#F3F4F6]">{m.streakDays}d</span>
                           <span className="text-[10px] text-[#6B7280] ml-1">({m.totalCheckIns} tot)</span>
                         </td>
-                        <td className="px-3.5 py-2.5 text-right">
-                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                        <td className="px-4 py-2.5 align-middle text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5 flex-nowrap">
                             {m.supporterStatus !== "ACTIVE" && (
                               <button
                                 type="button"
                                 onClick={() => handleSetSupporterStatus(m, "ACTIVE")}
                                 title="Mark as Paid Patreon Supporter (counts toward Community Fund & unlocks Marketplace)"
-                                className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap border-[#6BC349]/70 text-[#6BC349]"
+                                className="ore-btn h-7 px-2.5 text-[10px] font-mono uppercase whitespace-nowrap border-[#6BC349]/70 text-[#6BC349]"
                               >
                                 Mark Patreon
                               </button>
@@ -2095,7 +2107,7 @@ export default function AdminPanelPage() {
                                 type="button"
                                 onClick={() => handleSetSupporterStatus(m, "COMP")}
                                 title="Grant free COMP Marketplace access (does not count as paid Patreon)"
-                                className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
+                                className="ore-btn h-7 px-2.5 text-[10px] font-mono uppercase whitespace-nowrap"
                               >
                                 Grant Comp
                               </button>
@@ -2105,28 +2117,31 @@ export default function AdminPanelPage() {
                                 type="button"
                                 onClick={() => handleSetSupporterStatus(m, "INACTIVE")}
                                 title="Revoke Marketplace redemption access (keeps free site access)"
-                                className="ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap"
+                                className="ore-btn h-7 px-2.5 text-[10px] font-mono uppercase whitespace-nowrap"
                               >
                                 Revoke
                               </button>
                             )}
                             {m.role !== "OPERATOR" && (
-                              <button
-                                type="button"
-                                onClick={() => handleToggleFreezeMember(m)}
-                                title={
-                                  isFrozen
-                                    ? "Unfreeze account so member can check in & spin again"
-                                    : "Freeze alt/duplicate account (blocks check-ins, spins & redemptions)"
-                                }
-                                className={`ore-btn px-2 py-1 text-[10px] font-mono uppercase whitespace-nowrap ${
-                                  isFrozen
-                                    ? "border-[#6BC349] text-[#6BC349]"
-                                    : "text-[#DF4601] border-[#DF4601]/50"
-                                }`}
-                              >
-                                {isFrozen ? "Unfreeze" : "Freeze Alt"}
-                              </button>
+                              <>
+                                <span className="w-px h-4 bg-[#26262E] mx-0.5 shrink-0" aria-hidden="true" />
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleFreezeMember(m)}
+                                  title={
+                                    isFrozen
+                                      ? "Unfreeze account so member can check in & spin again"
+                                      : "Freeze alt/duplicate account (blocks check-ins, spins & redemptions)"
+                                  }
+                                  className={`ore-btn h-7 px-2.5 text-[10px] font-mono uppercase whitespace-nowrap ${
+                                    isFrozen
+                                      ? "border-[#6BC349] text-[#6BC349]"
+                                      : "text-[#DF4601] border-[#DF4601]/50"
+                                  }`}
+                                >
+                                  {isFrozen ? "Unfreeze" : "Freeze Alt"}
+                                </button>
+                              </>
                             )}
                           </div>
                         </td>
